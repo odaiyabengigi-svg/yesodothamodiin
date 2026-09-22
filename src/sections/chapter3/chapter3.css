@@ -1450,12 +1450,14 @@
   justify-content: flex-start;
 }
 
-/* עמודה אחת בלבד: אחרי שהאיור ירד אין יותר טור שמור לצידו, והטקסט
-   נשאר במקומו ובמידתו (62ch) במקום להימתח על כל הרוחב */
+/* שני טורים: הטקסט מימין והאיור משמאל. ב-RTL הטור הראשון בגריד הוא
+   הימני, ולכן סדר המקור בלבד קובע ואין צורך בכלל היפוך. היחס נותן
+   לאיור כ-44% מרוחב האזור, ושני הטורים ממורכזים זה מול זה אנכית. */
 .ch3op__inner {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.78fr);
   align-items: center;
+  gap: clamp(32px, 4.4vw, 76px);
 }
 
 /* עמודת הטקסט — RTL מלא ויישור לימין. הקו האנכי הדק יושב מימין
@@ -1467,6 +1469,67 @@
   border-inline-start: 1px solid var(--gold);
   direction: rtl;
   text-align: right;
+}
+
+/* ---- האיור ----
+   בלי כרטיס, מסגרת, רקע או צל. רקע הקובץ הוא שמנת אטומה בגוון בהיר
+   מעט מרקע הפרק, ולכן ארבעת קצותיו נמסכים אל הרקע בדעיכה רכה —
+   חזקה מעט יותר בצד הפונה אל הטקסט — והוא נקרא כחלק מן העמוד ולא
+   כמלבן שהודבק עליו. הדעיכה נוגעת בשוליים בלבד: מרכז האיור, הגלובוס
+   ושני הכיתובים שבו נשארים מלאים וחדים. */
+.ch3op__art {
+  align-self: center;
+  width: 100%;
+  --ch3op-fade-x: linear-gradient(
+    to right,
+    rgba(0, 0, 0, 0) 0%,
+    rgba(0, 0, 0, 0.6) 3%,
+    #000 9%,
+    #000 86%,
+    rgba(0, 0, 0, 0.45) 96%,
+    rgba(0, 0, 0, 0) 100%
+  );
+  --ch3op-fade-y: linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0) 0%,
+    rgba(0, 0, 0, 0.6) 3%,
+    #000 9%,
+    #000 91%,
+    rgba(0, 0, 0, 0.6) 97%,
+    rgba(0, 0, 0, 0) 100%
+  );
+  -webkit-mask-image: var(--ch3op-fade-x), var(--ch3op-fade-y);
+  mask-image: var(--ch3op-fade-x), var(--ch3op-fade-y);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+
+.ch3op__img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: none;
+}
+
+/* מסך צר: טור אחד — קודם הטקסט ומתחתיו האיור, ממורכז ומוגבל ברוחב
+   כדי שלא ייקח את המסך לעצמו */
+@media (max-width: 900px) {
+  .ch3op__inner {
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(28px, 6vw, 44px);
+  }
+
+  .ch3op__text {
+    max-width: none;
+  }
+
+  .ch3op__art {
+    width: min(100%, 460px);
+    justify-self: center;
+  }
 }
 
 /* כותרת העמוד של המסך — הגודל, המשקל, הצבע וגובה השורה מגיעים כולם
