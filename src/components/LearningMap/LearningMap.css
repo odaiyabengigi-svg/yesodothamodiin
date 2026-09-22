@@ -37,9 +37,48 @@
   align-self: center;
 }
 
+/* מעטפת האיור — גובה קבוע שקרוב לגובה רשימת ההסברים שלצידה, ומרכזה
+   מיושר למרכז הרשימה (שתיהן באותה שורה ברשת, וממורכזות בה).
+
+   השוליים השליליים בצד ההתחלה — הצד הימני ב-RTL — מקרבים את האיור אל
+   הרשימה בלי להזיז את הרשימה עצמה ובלי transform.
+
+   overflow: hidden נחוץ בגלל ההגדלה שלמטה: האיור גדל בתוך המעטפת,
+   ומה שחורג ממנה הוא השוליים הדקורטיביים של הקובץ בלבד. */
 .lmap__art {
   grid-area: 2 / 2;
   align-self: center;
+  width: 100%;
+  height: clamp(500px, 62vh, 650px);
+  margin-inline-start: -28px;
+  overflow: hidden;
+
+  /* הדעיכה יושבת על המעטפת ולא על התמונה: התמונה מוגדלת וחורגת ממנה,
+     ולכן דעיכה עליה הייתה נופלת מחוץ לשטח הנראה והקצוות היו נחתכים
+     בקו חד. כאן היא נופלת תמיד על גבולות המסגרת הנראית.
+     מרכז האיור — ובכללו העיגול — נשאר באטימות מלאה. */
+  --lmap-fade-x: linear-gradient(
+    to right,
+    rgba(0, 0, 0, 0) 0,
+    rgba(0, 0, 0, 0.55) 4%,
+    #000 10%,
+    #000 88%,
+    rgba(0, 0, 0, 0.5) 96%,
+    rgba(0, 0, 0, 0) 100%
+  );
+  --lmap-fade-y: linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0) 0,
+    rgba(0, 0, 0, 0.55) 4%,
+    #000 10%,
+    #000 90%,
+    rgba(0, 0, 0, 0.5) 96%,
+    rgba(0, 0, 0, 0) 100%
+  );
+  -webkit-mask-image: var(--lmap-fade-x), var(--lmap-fade-y);
+  -webkit-mask-composite: source-in;
+  mask-image: var(--lmap-fade-x), var(--lmap-fade-y);
+  mask-composite: intersect;
 }
 
 /* ---------- עמודת הטקסט ---------- */
@@ -132,37 +171,58 @@
    דעיכה קצרה בקצה הימני — הצד שפונה אל הטקסט, ושם גם נגמר החיתוך —
    ודעיכה עדינה מאוד בשאר הקצוות, שאחרת גיליון השמנת של הקובץ נקרא
    כמלבן שהונח על רקע העמוד. */
+/* התמונה ממלאת את המעטפת ביחס המקורי שלה, ומוגדלת בתוכה: כך הרחפן,
+   החייל, הרכב והעיגול המרכזי נראים גדולים יותר בפועל, ולא רק השטח
+   שסביבם. transform-origin במרכז, ולכן ההגדלה נפרשת לכל הכיוונים
+   והמרכז נשאר במקומו. */
 .lmap__img {
   display: block;
   width: 100%;
-  height: auto;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+  /* ההזזה השמאלית מכניסה את העיגול המרכזי — שיושב בחלקו הימני של
+     האיור — כולו אל תוך המסגרת אחרי ההגדלה */
+  transform: translateX(-26px) scale(1.32);
+  transform-origin: center;
   border: 0;
   border-radius: 0;
   background: none;
   box-shadow: none;
 
-  --lmap-fade-x: linear-gradient(
+  /* דעיכה גם על התמונה עצמה: כשהעמודה צרה, האיור אינו ממלא את גובה
+     המעטפת, וקצותיו שלו הם שנראים. שתי הדעיכות משלימות זו את זו —
+     זו של המעטפת נופלת על גבולות המסגרת, וזו שכאן על גבולות האיור. */
+  --lmap-img-fade-x: linear-gradient(
     to right,
     rgba(0, 0, 0, 0) 0,
-    rgba(0, 0, 0, 0.5) 4%,
-    #000 9%,
-    #000 93%,
-    rgba(0, 0, 0, 0.5) 97.5%,
-    rgba(0, 0, 0, 0) 100%
-  );
-  --lmap-fade-y: linear-gradient(
-    to bottom,
-    rgba(0, 0, 0, 0) 0,
-    rgba(0, 0, 0, 0.5) 3.5%,
+    rgba(0, 0, 0, 0.5) 3%,
     #000 8%,
     #000 92%,
-    rgba(0, 0, 0, 0.5) 96.5%,
+    rgba(0, 0, 0, 0.5) 97%,
     rgba(0, 0, 0, 0) 100%
   );
-  -webkit-mask-image: var(--lmap-fade-x), var(--lmap-fade-y);
+  --lmap-img-fade-y: linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0) 0,
+    rgba(0, 0, 0, 0.5) 3%,
+    #000 8%,
+    #000 92%,
+    rgba(0, 0, 0, 0.5) 97%,
+    rgba(0, 0, 0, 0) 100%
+  );
+  -webkit-mask-image: var(--lmap-img-fade-x), var(--lmap-img-fade-y);
   -webkit-mask-composite: source-in;
-  mask-image: var(--lmap-fade-x), var(--lmap-fade-y);
+  mask-image: var(--lmap-img-fade-x), var(--lmap-img-fade-y);
   mask-composite: intersect;
+}
+
+/* עמודה צרה: המעטפת הגבוהה הייתה משאירה חלל ריק מעל האיור ומתחתיו,
+   ולכן גובהה נגזר כאן מן הרוחב שנשאר לה */
+@container (max-width: 1000px) {
+  .lmap__art {
+    height: clamp(360px, 44vh, 520px);
+  }
 }
 
 /* ---------- אין מקום לשתי עמודות ----------
@@ -189,8 +249,14 @@
 
   .lmap__art {
     grid-area: 3 / 1;
-    /* האיור אינו משתלט על המסך הצר: רוחב מלא עד תקרה נוחה, וממורכז */
+    /* האיור אינו משתלט על המסך הצר: רוחב מלא עד תקרה נוחה, וממורכז.
+       הגובה וההגדלה מצטמצמים יחד איתו, אחרת הוא נחתך יותר מדי. */
     width: min(100%, 520px);
+    height: clamp(300px, 64vw, 420px);
     margin-inline: auto;
+  }
+
+  .lmap__img {
+    transform: translateX(-12px) scale(1.16);
   }
 }
