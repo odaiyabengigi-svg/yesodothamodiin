@@ -52,12 +52,38 @@
 }
 
 /* ---------- סולם הרמות ---------- */
+/* רוחב אזור התוכן — ולא רוחב המסך — הוא שקובע אם יש מקום לרשימת
+   הרמות ולכרטיס זה לצד זה: בעמוד הפרק התוכן חולק את הרוחב עם תפריט
+   הצד ועם שולי ה-5 ס״מ, ולכן במסך 1100 נשארו לכרטיס 29 פיקסלים. */
+#by-level .container {
+  container: bylevel / inline-size;
+}
+
 .ladder {
   display: grid;
   grid-template-columns: minmax(280px, 380px) 1fr;
   gap: clamp(22px, 3vw, 44px);
   align-items: stretch;
   margin-top: 34px;
+}
+
+/* אין מקום לשתי העמודות: רשימת הרמות עולה מעל הכרטיס — אותו סידור
+   שהיה עד היום במסך צר, רק שהוא נקבע לפי רוחב אזור התוכן ולא לפי
+   רוחב המסך. הרשימה עצמה, המספור, החצים ומצב הבחירה אינם משתנים. */
+@container bylevel (max-width: 1150px) {
+  .ladder {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .ladder__list {
+    justify-content: flex-start;
+  }
+
+  .ladder__item:not(:last-child),
+  .ladder__item:not(:last-child) .ladder__arrow {
+    flex: none;
+  }
 }
 
 /* עמודת הרמות נמתחת לגובה הכרטיסייה (align-items: stretch ב-.ladder):
@@ -152,16 +178,165 @@
   display: flex;
 }
 
-/* הכרטיס ממלא את כל גובה העמודה, והתוכן מתפרס בין ראשו לתחתיתו
-   כדי שלא ייווצר חלל ריק. */
-.ladder__card {
+/* הכרטיס חצוי לשניים: כ-58% לטקסט בצד ימין וכ-42% לתמונה בצד שמאל.
+   ב-RTL הטור הראשון בגריד הוא הימני, ולכן סדר המקור בלבד קובע.
+
+   הגובה קבוע בכל ארבע הרמות — כך הכרטיס אינו קופץ כשמחליפים רמה
+   ומלל באורך אחר נכנס במקומו. הריפוד ירד מן הכרטיס ועבר לעמודת
+   הטקסט בלבד, כדי שהתמונה תגיע עד קצוות הכרטיס. */
+/* עמודת הכרטיס היא ה"מכל" של הפיצול: החלוקה לשני טורים נקבעת לפי
+   הרוחב שיש לכרטיס עצמו ולא לפי רוחב המסך. בעמוד פרק הכרטיס חולק את
+   הרוחב עם תפריט הצד, עם שולי ה-5 ס״מ ועם עמודת הרמות, ולכן מסך רחב
+   אינו מעיד על כרטיס רחב: ב-1440 נשארים לו 359 פיקסלים בלבד. */
+.ladder__panel {
+  container-type: inline-size;
+}
+
+/* שתי המחלקות בסלקטור, כדי לגבור על הריפוד של .card--pad: הריפוד
+   שייך עכשיו לעמודת הטקסט בלבד.
+
+   ברירת המחדל היא טור אחד — הטקסט ומתחתיו התמונה; שני הטורים נפתחים
+   רק כשיש לכרטיס רוחב אמיתי (ראו ה-@container למטה). */
+.card.ladder__card {
   flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-height: 390px;
+  padding: 0;
+  overflow: hidden;
+  direction: rtl;
+  text-align: right;
+}
+
+/* ארבעת הטקסטים באותו תא: גובה הכרטיס נקבע לפי הארוך שבהם, ולכן הוא
+   אחיד בכל הרמות ואינו חותך אף שורה */
+.ladder__textStack {
+  display: grid;
+  min-width: 0;
+}
+
+/* עמודת הטקסט — התוכן מתפרס בין ראש הכרטיס לתחתיתו כדי שלא ייווצר
+   חלל ריק, ורוחב השורה מצומצם מעט כדי שלא תיווצר שורה ארוכה מדי. */
+.ladder__text {
+  grid-area: 1 / 1;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   gap: var(--s-5);
-  direction: rtl;
-  text-align: right;
+  padding: clamp(22px, 2.2vw, 32px);
+  min-width: 0;
+  /* visibility ולא display: הרמות שאינן פעילות ממשיכות לתרום לגובה,
+     ובכל זאת אינן נקראות ואינן נגישות למקלדת.
+
+     המעבר הוא הצלבה ולא הבהוב: היוצאת דוהה החוצה בזמן שהנכנסת דוהה
+     פנימה — שתיהן באותו תא — ולכן הכרטיס אינו נראה ריק לרגע.
+     ה-visibility מתחלף רק בתום הדעיכה, אחרת היא הייתה נעלמת מיד. */
+  visibility: hidden;
+  opacity: 0;
+  transition:
+    opacity 260ms ease,
+    visibility 0s linear 260ms;
+}
+
+.ladder__text.is-on {
+  visibility: visible;
+  opacity: 1;
+  transition:
+    opacity 260ms ease,
+    visibility 0s;
+}
+
+.ladder__text p {
+  max-width: 52ch;
+  /* מונע מילה בודדת בשורה אחרונה */
+  text-wrap: pretty;
+}
+
+/* עמודת התמונה — ממלאת את גובה הכרטיס ומגיעה עד קצהו השמאלי. בלי
+   מסגרת פנימית, בלי כרטיסייה נוספת ובלי צל. ארבע התמונות יושבות זו
+   על זו וממלאות את אותו שטח בדיוק, ולכן כל רמה ממוסגרת באותו אופן
+   וההחלפה אינה ממתינה להורדה. */
+.ladder__media {
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.ladder__img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  opacity: 0;
+  /* הצלבה, כמו בטקסט: התמונה היוצאת דוהה בזמן שהנכנסת עולה */
+  transition: opacity 260ms ease;
+}
+
+.ladder__img.is-on {
+  opacity: 1;
+}
+
+/* דעיכה לבנה רחבה בין התמונה לטקסט: שכבת גרדיאנט מעל קצה התמונה,
+   ולא הורדת אטימות של התמונה כולה. הצד השמאלי נשאר ברור, והמעבר
+   אל הלבן של הכרטיס נגמר הרבה לפני עמודת הטקסט — ולכן אין קו חיתוך.
+   הלבן הוא צבע הכרטיס עצמו, ולכן שני המשטחים נפגשים באותו גוון. */
+/* בטור אחד התמונה יושבת מתחת לטקסט, ולכן הדעיכה הלבנה פונה מעלה
+   אל הטקסט; בשני טורים היא פונה ימינה אליו. */
+.ladder__mediaFade {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(
+    to top,
+    rgba(255, 255, 255, 0) 30%,
+    rgba(255, 255, 255, 0.45) 62%,
+    rgba(255, 255, 255, 0.92) 88%,
+    var(--white) 100%
+  );
+}
+
+/* ---- הכרטיס ברוחב מלא: טקסט מימין, תמונה משמאל ---- */
+@container (min-width: 520px) {
+  .card.ladder__card {
+    grid-template-columns: minmax(0, 58fr) minmax(0, 42fr);
+  }
+
+  .ladder__mediaFade {
+    background: linear-gradient(
+      to left,
+      var(--white) 0%,
+      rgba(255, 255, 255, 0.98) 14%,
+      rgba(255, 255, 255, 0.82) 30%,
+      rgba(255, 255, 255, 0.45) 48%,
+      rgba(255, 255, 255, 0.12) 68%,
+      rgba(255, 255, 255, 0) 84%
+    );
+  }
+}
+
+/* ---- הכרטיס צר: התמונה יורדת מתחת לטקסט ומקבלת גובה משלה ----
+   הגובה נגזר מרוחב הכרטיס ביחס 5:4 ולא ממספר קבוע: האיור הוא לאורך,
+   ורצועה נמוכה הייתה חותכת ממנו את רוב הנושא. */
+@container (max-width: 519px) {
+  .ladder__media {
+    height: auto;
+    aspect-ratio: 5 / 4;
+  }
+}
+
+/* הסלקטורים כאן הם אלה שנושאים את המעבר בפועל — עם המחלקה is-on,
+   אחרת הכלל חלש מהם בסלקטור ואינו מבטל דבר */
+@media (prefers-reduced-motion: reduce) {
+  .ladder__text,
+  .ladder__text.is-on,
+  .ladder__img,
+  .ladder__img.is-on {
+    transition: none;
+  }
 }
 
 /* ההבחנה המרכזית — טקסט חופשי, ללא מסגרת/רקע/צל/פינות מעוגלות */
@@ -377,6 +552,8 @@
   .ladder__list {
     justify-content: flex-start;
   }
+  /* פריסת הכרטיס עצמו נקבעת לפי רוחבו ולא לפי רוחב המסך — ראו
+     ה-@container שליד כללי הכרטיס למעלה */
   .ladder__item:not(:last-child),
   .ladder__item:not(:last-child) .ladder__arrow {
     flex: none;
