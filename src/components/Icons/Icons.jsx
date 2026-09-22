@@ -155,6 +155,43 @@ const paths = {
   menu: <path {...P} d="M4 7h16M4 12h16M4 17h16" />,
   close: <path {...P} d="M6 6l12 12M18 6L6 18" />,
   chevron: <path {...P} d="m8 10 4 4 4-4" />,
+
+  /* ארבעת האייקונים של צרכני המודיעין האופרטיבי. כולם קו בלבד באותה
+     משיכה, ולכל אחד פרט מוקד עגול אחד שצובע את עצמו ב---icon-accent
+     כשהוא מוגדר — נגיעה אחת של זהב בתוך קו כחול. בלי ההגדרה הם
+     נשארים currentColor ככל שאר האייקונים. */
+  star: (
+    <>
+      <path {...P} d="M12 3.6 14.55 8.8l5.7.83-4.13 4.03.98 5.69L12 16.66l-5.1 2.69.98-5.69L3.75 9.63l5.7-.83z" />
+      <circle cx="12" cy="11.6" r="1.35" fill="var(--icon-accent, currentColor)" stroke="none" />
+    </>
+  ),
+  mapPin: (
+    <>
+      <path {...P} d="M3.5 6.5 9 4.5l6 2 5.5-2v13l-5.5 2-6-2-5.5 2z" />
+      <path {...P} d="M9 4.5v13" />
+      <path {...P} d="M15.4 16c1.9-2.3 2.85-3.85 2.85-5.2a2.85 2.85 0 1 0-5.7 0c0 1.35.95 2.9 2.85 5.2z" />
+      <circle cx="15.4" cy="10.7" r="1.05" fill="var(--icon-accent, currentColor)" stroke="none" />
+    </>
+  ),
+  anchor: (
+    <>
+      <path {...P} d="M12 7.4v12.3" />
+      <path {...P} d="M8.6 10.4h6.8" />
+      <path {...P} d="M4.6 13.7c0 3.6 3.35 6.1 7.4 6.1s7.4-2.5 7.4-6.1" />
+      <path {...P} d="M2.9 13.7h3.1M18 13.7h3.1" />
+      <circle {...P} cx="12" cy="5.4" r="2" stroke="var(--icon-accent, currentColor)" />
+    </>
+  ),
+  plane: (
+    <>
+      <path
+        {...P}
+        d="M12 2.9c.92 0 1.5 1.02 1.5 2.42v4.05l6.6 3.83v2.15l-6.6-2.07v3.72l2.15 1.57v1.54L12 19.14l-3.65 1.06v-1.54l2.15-1.57V13.3L3.9 15.35V13.2l6.6-3.83V5.32c0-1.4.58-2.42 1.5-2.42z"
+      />
+      <circle cx="12" cy="6.6" r="0.95" fill="var(--icon-accent, currentColor)" stroke="none" />
+    </>
+  ),
 }
 
 export default function Icon({ name, size = 24, className, title }) {

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import Icon from '../../components/Icons/Icons'
 import { operational as op } from '../../data/chapter3'
 import './chapter3.css'
 
@@ -36,10 +37,15 @@ export default function S3Operational() {
           <h3 className="opsec__sub opconsumers__title">{op.consumersTitle}</h3>
           <span className="gold-rule gold-rule--sm" aria-hidden="true" />
 
-          {/* ארבעת הצרכנים בשורה אחת, מימין לשמאל, מופרדים בקו זהב דק */}
+          {/* ארבעת הצרכנים בשורה אחת, מימין לשמאל, מופרדים בקו זהב דק.
+              האייקון יושב מימין לשם — ב-RTL זהו הצד הפותח — והוא
+              דקורטיבי בלבד: aria-hidden, בלי title, בלי לחיצה. */}
           <ul className="opconsumers">
             {op.consumers.map((c) => (
               <li className="opconsumer" key={c.id}>
+                <span className="opconsumer__icon" aria-hidden="true">
+                  <Icon name={c.icon} size={28} />
+                </span>
                 {c.title}
               </li>
             ))}
