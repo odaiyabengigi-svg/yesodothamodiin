@@ -529,16 +529,37 @@
   mask-composite: intersect;
 }
 
-.purpose__visual img {
+/* שני האיורים תופסים את אותו חלון בדיוק — אותו גודל, אותו מרכז
+   ואותה התקרבות — ולכן החלפת הטאב אינה מזיזה דבר ואינה משנה את גובה
+   המקטע. contain ולא cover: האיור של המודיעין המסכל נבנה עם שוליים
+   שקופים סביבו, וחיתוך היה קוטע את קצות המסלול והמגן. */
+.purpose__art {
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
   object-position: center;
+  background: transparent;
   /* ההתקרבות אל ציור המפה: ההרים, האגם ושני המסלולים גדלים, והשוליים
      הריקים שבקובץ יוצאים מן החלון */
   transform: scale(1.45);
   transform-origin: center;
+
+  /* האיור הלא-פעיל נשאר מורכב ושקוף, ולכן הוא כבר טעון כשלוחצים */
+  opacity: 0;
+  transition: opacity 250ms ease;
+}
+
+.purpose__art.is-on {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .purpose__art {
+    transition: none;
+  }
 }
 
 /* עמודה אחת — התוכן קודם והאיור מתחתיו. חל רק כשהמקטע צר מכדי להכיל

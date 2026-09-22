@@ -1,7 +1,15 @@
 import { useCallback, useLayoutEffect, useRef, useState } from 'react'
 import { byPurpose } from '../data/chapter1'
 import purposeArt from '../assets/images/מודיעין לפי ייעוד תמונת רקע.png'
+import purposeArtNegative from '../assets/images/תמונה פרק 1 מודיעין שלילי.png'
 import './sections.css'
+
+/* לכל ייעוד האיור שלו. המפתח הוא מזהה הטאב, ולכן אין כאן תנאי על
+   שם או על סדר: טאב שאין לו איור משלו מקבל את איור ברירת המחדל. */
+const PURPOSE_ART = {
+  positive: purposeArt,
+  negative: purposeArtNegative,
+}
 
 /**
  * "מודיעין לפי ייעוד" — רכיב אחד בשתי עמודות: התוכן מימין והאיור
@@ -118,9 +126,22 @@ export default function ByPurpose() {
           </div>
         </div>
 
-        {/* איור דקורטיבי בלבד — אינו מוסר מידע שאינו כתוב לצדו */}
+        {/* איור דקורטיבי בלבד — אינו מוסר מידע שאינו כתוב לצדו.
+
+            שני האיורים מורכבים תמיד, זה מעל זה, ורק האטימות שלהם
+            מתחלפת. כך שניהם נטענים ומפוענחים כבר בכניסה לעמוד, ואין
+            הבהוב בלחיצה הראשונה על הטאב — ולכן גם ההחלפה עצמה היא
+            מעבר אטימות חלק ולא החלפת src. */}
         <div className="purpose__visual" aria-hidden="true">
-          <img src={purposeArt} alt="" />
+          {byPurpose.items.map((item) => (
+            <img
+              key={item.id}
+              className={`purpose__art${item.id === open ? ' is-on' : ''}`}
+              src={PURPOSE_ART[item.id] || purposeArt}
+              alt=""
+              decoding="async"
+            />
+          ))}
         </div>
       </div>
     </section>
