@@ -167,80 +167,40 @@ export const gate1 = {
   },
 }
 
-/* המסך האינטראקטיבי של "מודיעין כמערכת לומדת".
-   הטקסטים אינם חדשים: כל נקודה מצביעה על אותו ניסוח שכבר קיים
-   ב-gate1 — שני הצדדים ושלושת הרבדים — ולכן אין כאן כפילות מלל.
-   x ו-y הם אחוזים ביחס לאיור, כדי שהנקודות יישארו על אותו פרט
-   בתצלום בכל רוחב מסך. */
+/* המסך "מודיעין כמערכת לומדת".
+   הטקסטים אינם חדשים: כל שורה מצביעה על אותו ניסוח שכבר קיים
+   ב-gate1 — שני הצדדים ושלושת הרבדים — ולכן אין כאן כפילות מלל. */
 export const learningMap = {
-  hint: 'לחצו על נקודות המידע וגלו כיצד תמונת המודיעין נבנית',
-  doneMessage: 'השלמתם את תמונת המודיעין',
-  /* עיגולי זהב דקורטיביים שמפוזרים באיור המקורי ונראים כמו נקודות
-     לחיצות. הם מכוסים בכתם שמנת מטושטש, כדי שרק חמש הנקודות שיש
-     להן פעולה ייקראו כאינטראקטיביות. אחוזים ביחס לאיור, כמו
-     הנקודות עצמן; size הוא קוטר הכתם באחוזי רוחב האיור. */
-  decorDots: [
-    { x: 91.57, y: 9.14 },
-    { x: 21.17, y: 29.44 },
-    { x: 1.67, y: 30.82 },
-    { x: 63.34, y: 31.88, size: 1.7 },
-    { x: 7.6, y: 60.04 },
-    { x: 22.19, y: 70.78 },
-    { x: 92.88, y: 78.11 },
-    { x: 2.93, y: 79.49, size: 2.5 },
-    { x: 15.31, y: 88.0 },
-    { x: 97.07, y: 50.05 },
-    { x: 83.94, y: 88.63, size: 2.0 },
-    /* שני עיגולים קטנים על טבעת העדשה — כתם צר יותר, כדי שהקו
-       המקווקו שסביבם יישאר שלם */
-    { x: 36.48, y: 64.08, size: 1.5 },
-    { x: 36.15, y: 79.6, size: 1.8 },
-  ],
-  alt: 'איור: בצד אחד שטח שבו נעים כוחות, במרכז עדשה שממקדת את תמונת השטח, ובצד השני קצין מודיעין מול מסכים',
-  points: [
+  /* האיור חתוך לפני אזור החוקר שמול המסכים, ולכן התיאור אינו מזכיר
+     אותו: תיאור חלופי מתאר את מה שרואים בפועל. */
+  alt: 'איור: שטח שבו נעים כוחות — רחפן, חייל, רכב וכפר — ולצדו עדשה שממקדת את תמונת השטח',
+  /* סדר התצוגה ברשימה, מלמעלה למטה. הוא אינו סדר המקור ב-gate1:
+     הרשימה נפתחת בצדדים שבין הכחול לאדום ועוברת אל שלושת הרבדים. */
+  rows: [
     {
-      id: 'red',
-      term: gate1.learningSystem.sides[0].term,
-      text: gate1.learningSystem.sides[0].text,
-      x: 16,
-      y: 55,
-    },
-    {
-      id: 'knowing',
-      term: gate1.knowingVsUnderstanding.layers[0].term,
-      text: gate1.knowingVsUnderstanding.layers[0].text,
-      x: 12.5,
-      y: 15,
-    },
-    {
-      id: 'understanding',
-      term: gate1.knowingVsUnderstanding.layers[1].term,
-      text: gate1.knowingVsUnderstanding.layers[1].text,
-      x: 43,
-      y: 56,
-    },
-    {
-      id: 'direction',
-      term: gate1.knowingVsUnderstanding.layers[2].term,
-      text: gate1.knowingVsUnderstanding.layers[2].text,
-      x: 57,
-      y: 47,
-    },
-    {
-      id: 'blue',
+      key: 'blue',
       term: gate1.learningSystem.sides[1].term,
       text: gate1.learningSystem.sides[1].text,
-      x: 84,
-      y: 58,
     },
-  ],
-  /* שתי שורות הפתיחה שכבר קיימות בפרק משמשות כאן כמקרא לנקודות */
-  groups: [
-    { lead: gate1.learningSystem.meetingLead, ids: ['red', 'blue'] },
     {
-      title: gate1.knowingVsUnderstanding.title,
-      lead: gate1.knowingVsUnderstanding.lead,
-      ids: ['knowing', 'understanding', 'direction'],
+      key: 'direction',
+      term: gate1.knowingVsUnderstanding.layers[2].term,
+      text: gate1.knowingVsUnderstanding.layers[2].text,
+    },
+    {
+      key: 'understanding',
+      term: gate1.knowingVsUnderstanding.layers[1].term,
+      text: gate1.knowingVsUnderstanding.layers[1].text,
+    },
+    {
+      key: 'red',
+      term: gate1.learningSystem.sides[0].term,
+      text: gate1.learningSystem.sides[0].text,
+    },
+    {
+      key: 'knowing',
+      term: gate1.knowingVsUnderstanding.layers[0].term,
+      text: gate1.knowingVsUnderstanding.layers[0].text,
     },
   ],
 }

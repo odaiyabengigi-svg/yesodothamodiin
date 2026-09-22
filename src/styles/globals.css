@@ -317,8 +317,7 @@ svg {
    במרכזה קו שיער בזהב חיוור שנפתח מנקודה קטנה ונמוג לשני הצדדים —
    סימן ש"חלק אחד נגמר", בעוצמה שכמעט אינה נקראת.
 
-   מסכי הנייבי הם ניגוד מכוון ולא רקע, ולכן לא נוגעים בגבולות שלהם.
-   מסך האיור ("מודיעין כמערכת לומדת") נכנס ויוצא בדעיכה משלו. */
+   מסכי הנייבי הם ניגוד מכוון ולא רקע, ולכן לא נוגעים בגבולות שלהם. */
 .hasMotif .section + .section::before {
   content: '';
   position: absolute;
@@ -357,8 +356,12 @@ svg {
   mask-image: linear-gradient(to left, transparent, #000 22%, #000 78%, transparent);
 }
 
-.hasMotif :is(.section--navy, .section--learning) + .section::before,
-.hasMotif .section + :is(.section--navy, .section--learning)::before {
+/* ‏.section--learning ירד מן הרשימה: "מודיעין כמערכת לומדת" היה מסך
+   שהאיור הוא הרקע שלו והוא נכנס ויצא בדעיכה משלו, ולכן רצועת המעבר
+   הייתה מיותרת בשני גבולותיו. עכשיו הוא מקטע תוכן רגיל בתוך המסגרת,
+   בלי דעיכה — ובלי הכלל הזה הוא היה המקטע היחיד בפרק בלי סימן מעבר. */
+.hasMotif .section--navy + .section::before,
+.hasMotif .section + .section--navy::before {
   content: none;
 }
 

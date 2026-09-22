@@ -1,544 +1,196 @@
-/* "מודיעין כמערכת לומדת" — האיור הוא הרקע של המקטע כולו.
-   אין כאן תמונה בתוך העמוד, אין כרטיס, מסגרת, פינות מעוגלות או צל,
-   ואין רקע שני מאחורי האיור: שכבת הרקע אטומה ומכסה את גיליון
-   המוטיבים של העמוד. */
+/* "מודיעין כמערכת לומדת" — שתי עמודות: הכותרת והרשימה מימין, האיור
+   משמאל. אין כאן כרטיסים, מסגרות, צללים או רכיבים לחיצים. */
+
+/* המכולה נמדדת לפי רוחב אזור התוכן ולא לפי רוחב המסך: בעמוד הפרק
+   התוכן חולק את הרוחב עם תפריט הצד ועם שולי ה-5 ס״מ, ולכן מסך רחב
+   אינו מעיד על מקום לשתי עמודות — ב-1100 נשארים לתוכן 442 פיקסלים
+   בלבד.
+
+   ה-container הוא המעטפת ולא ‎.lmap עצמו: שאילתת container חלה על
+   צאצאי המכולה בלבד, ואלמנט אינו יכול להגיב למכולה של עצמו. */
+.lmap__wrap {
+  container-type: inline-size;
+}
 
 .lmap {
-  /* ממלא את המקטע לגובהו (המקטע הוא flex-column) ולרוחבו המלא,
-     מקצה לקצה ועד תפריט הצד */
-  flex: 1 1 auto;
-  align-self: stretch;
   width: 100%;
-  position: relative;
+  display: grid;
+  /* 52% לטקסט ו-48% לאיור. fr ולא אחוזים: המרווח ביניהם נגרע מן
+     הרוחב הפנוי ואינו מוסיף עליו, ולכן אין גלישה. */
+  grid-template-columns: minmax(0, 52fr) minmax(0, 48fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  column-gap: clamp(24px, 3vw, 52px);
+  direction: rtl;
+  text-align: right;
 }
 
-/* ---------- שכבת הרקע ---------- */
-.lmap__bg {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  overflow: hidden;
-  /* גוון השמנת של האיור עצמו (‎#fdfaee), כדי ששולי המסגרת שמחוץ
-     לחיתוך יימשכו ברצף מן האיור ולא ייראו כרקע שני */
-  background: #fdfaee;
-  /* השכבה נמוגה בשני קצותיה: היא עולה מרקע העמוד בראש המקטע
-     ונמוגה אליו בחזרה בשליש התחתון. האיור, קווי המפה וגוון השמנת
-     שלו דועכים יחד, ולכן אין קו הפרדה — לא מול המסך שמעל ולא מול
-     זה שמתחת. בקצוות נחשפים קווי הטופוגרפיה של גיליון הפרק, אותה
-     שפה גרפית בדיוק, שממשיכה ברצף לשני הכיוונים.
-
-     הדעיכה העליונה מתחילה ב-30% ולא באפס, ונפגשת בדיוק בערך שאליו
-     מגיעה הרצועה שבתחתית מסך הסרטון שמעל (ראו VideoSection.css).
-     שני צדי הגבול נפגשים באותה אטימות, ולכן אין ביניהם קו או קפיצה
-     אלא מדרון אחד שעובר בין המסכים. היא מסתיימת ב-13%, ומשם ומטה
-     האיור אטום, ולכן הרחפן שעליו יושבת הנקודה ידיעה (15%) נשאר מלא. */
-  /* גם שני הצדדים נמוגים, לא רק מלמעלה ומלמטה: בלי זה נשארים שני
-     קצוות אנכיים חדים והאיור נקרא כמלבן שהונח על העמוד. שתי
-     הדעיכות נחתכות זו בזו (mask-composite), ולכן גם הפינות רכות. */
-  --lmap-fade-y: linear-gradient(
-    to bottom,
-    rgba(0, 0, 0, 0.3) 0,
-    rgba(0, 0, 0, 0.5) 4%,
-    rgba(0, 0, 0, 0.8) 9%,
-    #000 13% 56%,
-    rgba(0, 0, 0, 0.92) 72%,
-    rgba(0, 0, 0, 0.6) 85%,
-    rgba(0, 0, 0, 0.22) 94%,
-    rgba(0, 0, 0, 0) 100%
-  );
-  --lmap-fade-x: linear-gradient(
-    to left,
-    rgba(0, 0, 0, 0) 0,
-    rgba(0, 0, 0, 0.55) 3%,
-    #000 9% 91%,
-    rgba(0, 0, 0, 0.55) 97%,
-    rgba(0, 0, 0, 0) 100%
-  );
-  -webkit-mask-image: var(--lmap-fade-y), var(--lmap-fade-x);
-  mask-image: var(--lmap-fade-y), var(--lmap-fade-x);
-  -webkit-mask-composite: source-in;
-  mask-composite: intersect;
-}
-
-/* כתם שמנת מטושטש שמכסה עיגול זהב דקורטיבי באיור. הוא מתפוגג
-   לשקיפות מלאה בשוליו, ולכן אינו משאיר חור, קצה או עיגול נגדי —
-   רק מרפה את הנקודה עד שאינה נקראת עוד כאלמנט לחיץ. */
-.lmap__decor {
-  position: absolute;
-  top: var(--dy);
-  left: var(--dx);
-  width: var(--ds);
-  aspect-ratio: 1;
-  transform: translate(-50%, -50%);
-  border-radius: 50%;
-  background: radial-gradient(
-    circle closest-side,
-    #fdfaee 0 46%,
-    rgba(253, 250, 238, 0.86) 66%,
-    rgba(253, 250, 238, 0) 100%
-  );
-}
-
-/* ---------- מסגרת האיור ----------
-   הקופסה שאליה האיור נפרש. ברירת המחדל היא המקטע עצמו; כשיחידות
-   container נתמכות היא מחושבת בדיוק כמו cover, ולכן הנקודות
-   שממוקמות באחוזים בתוכה יושבות על אותו פרט בכל יחס מסך. */
-.lmap__frame {
-  position: absolute;
-  inset: 0;
-}
-
-@supports (width: 1cqw) {
-  .lmap__bg,
-  .lmap__fore {
-    container-type: size;
-  }
-
-  .lmap__frame {
-    inset: auto;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    /* יחס האיור: 1672 / 941.
-
-       הרוחב הוא חיתוך cover, אבל עם תקרה של 120cqw: הנקודה השמאלית
-       ביותר ("ידיעה") יושבת ב-12.5% מרוחב האיור, ולכן חיתוך רחב
-       מזה היה מוציא אותה אל מחוץ למסך. עם התקרה נשארת לה רצועת
-       ביטחון, וכשהיא נכנסת לפעולה נותר פס דק מעל האיור ומתחתיו —
-       שם ממילא הדעיכה ממיסה אותו אל הרקע. */
-    --lmap-w: min(max(100cqw, calc(100cqh * 1672 / 941)), 120cqw);
-    width: var(--lmap-w);
-    height: calc(var(--lmap-w) * 941 / 1672);
-  }
-}
-
-.lmap__img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center;
-  border: 0;
-  border-radius: 0;
-  box-shadow: none;
-  background: none;
-}
-
-/* ---------- שכבת התוכן ---------- */
-.lmap__fore {
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  /* השכבה עצמה שקופה ללחיצה; רק הנקודות וההסבר לוכדים אותה */
-  pointer-events: none;
-}
-
+/* הכותרת בשורה הראשונה ובטור הימני בלבד; הרשימה והאיור חולקים את
+   השורה שמתחתיה, ושניהם ממורכזים בה. כך מרכז האיור נופל בדיוק על
+   מרכז הרשימה — ‏align-items: center על הרשת כולה היה ממרכז אותו
+   מול הטור כולו, כלומר גם מול הכותרת, והאיור היה יושב גבוה מדי. */
 .lmap__head {
-  position: absolute;
-  top: clamp(24px, 5vh, 54px);
-  inset-inline-start: var(--ch-gutter);
-  max-width: min(46ch, 48%);
+  grid-area: 1 / 1;
 }
 
+.lmap__list {
+  grid-area: 2 / 1;
+  align-self: center;
+}
+
+.lmap__art {
+  grid-area: 2 / 2;
+  align-self: center;
+}
+
+/* ---------- עמודת הטקסט ---------- */
 .lmap__title {
   margin: 0;
   font-size: var(--font-h2-size);
   line-height: 1.2;
   color: var(--navy);
-  /* הילת שמנת במקום מלבן לבן: הכיתוב יושב ישירות על האיור */
-  text-shadow:
-    0 0 10px var(--paper),
-    0 0 24px var(--paper);
 }
 
 .lmap__rule {
   display: block;
   width: 64px;
   height: 3px;
-  margin: 14px 0 12px;
+  margin: 14px 0 0;
   border-radius: 2px;
   background: var(--gold);
 }
 
-.lmap__hint {
+/* המרווח בין הכותרת לרשימה יושב על הכותרת ולא על הרשימה: ‏align-self
+   ממרכז את קופסת השוליים של הפריט, ושוליים עליונים על הרשימה היו
+   מסיטים את הטקסט שבתוכה בחצי מהם — 14 פיקסלים מתחת למרכז האיור. */
+.lmap__head {
+  margin-bottom: clamp(18px, 2.2vw, 28px);
+}
+
+.lmap__list {
   margin: 0;
-  font-size: var(--font-body-size);
-  line-height: 1.6;
-  color: var(--ink-soft);
-  text-shadow:
-    0 0 8px var(--paper),
-    0 0 18px var(--paper);
-}
-
-/* ---------- נקודות המידע ----------
-   הנקודה היא סמן זהב עם טבעת נייבי והילת שמנת סביבה — ניגוד גבוה
-   מול קווי האיור החיוורים, כדי שייקרא מיד כאלמנט לחיץ. מעליה תגית
-   בהירה עם הכיתוב, וגבעול זהב קצר מחבר ביניהן, כך שאין ספק איזה
-   כיתוב שייך לאיזו נקודה.
-
-   קופסת הלחיצה עצמה ממורכזת על הנקודה, ולכן מרכז הסמן יושב בדיוק
-   על האחוזים שהוגדרו לו והקו המקשר שיוצא מן ההסבר מכוון אליו.
-   התגית יושבת מחוץ לזרימה אך בתוך הכפתור, ולכן גם לחיצה עליה
-   פותחת את ההסבר. */
-.lspot {
-  position: absolute;
-  /* מיקום פיזי ולא לוגי: האחוזים נמדדים על האיור, שאינו מתהפך ב-RTL */
-  top: var(--y);
-  left: var(--x);
-  transform: translate(-50%, -50%);
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
   padding: 0;
-  background: none;
-  border: 0;
-  border-radius: 50%;
-  cursor: pointer;
-  pointer-events: auto;
-  color: var(--navy);
+  list-style: none;
 }
 
-/* ---------- הסמן ---------- */
-.lspot__dot {
+/* ‏min-width: 0 על פריטי הרשת — בלעדיו טקסט ארוך מרחיב את הטור
+   במקום להישבר */
+.lmap__head,
+.lmap__list,
+.lmap__art {
+  min-width: 0;
+}
+
+/* מרווח אנכי אחיד בין השורות: הריפוד של שתי שורות סמוכות מצטרף
+   לכ-32 פיקסלים ביניהן, ושורה נשארת אווררית גם כשהיא נשברת לשתיים */
+.lmap__row {
+  padding-block: clamp(14px, 1.6vw, 17px);
+}
+
+.lmap__row:first-child {
+  padding-block-start: 0;
+}
+
+/* קו זהב דק בין שורה לשורה — לא מסגרת ולא כרטיס. הקו יושב מעל השורה
+   השנייה ואילך, ולכן אין קו פותח מעל הראשונה ואין קו סוגר בתחתית. */
+.lmap__row + .lmap__row {
   position: relative;
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  background: var(--gold);
-  border: 2px solid var(--navy);
-  /* טבעת שמנת מפרידה את הסמן מקווי האיור, וצל רך מרים אותו מעליו */
-  box-shadow:
-    0 0 0 4px rgba(251, 248, 241, 0.92),
-    0 3px 10px rgba(7, 26, 45, 0.22);
-  transition:
-    transform 180ms ease,
-    background-color 180ms ease,
-    border-color 180ms ease,
-    box-shadow 180ms ease;
+  border-top: 1px solid rgba(196, 163, 71, 0.38);
 }
 
-/* פעימה — טבעת זהב שנפתחת מן הסמן והולכת ונעלמת. רמז שיש כאן מה
-   ללחוץ, בלי הנפשה שמושכת את העין מן האיור. */
-.lspot__dot::after {
+/* הנקודה הזהובה בקצה הקו. מיקום פיזי (left) ולא לוגי: היא יושבת
+   בקצה השמאלי של הקו בכל מקרה. */
+.lmap__row + .lmap__row::before {
   content: '';
   position: absolute;
-  inset: -4px;
+  top: -3px;
+  left: 0;
+  width: 5px;
+  height: 5px;
   border-radius: 50%;
-  border: 2px solid var(--gold);
-  animation: lspotPulse 2.6s ease-out infinite;
+  background: var(--gold);
 }
 
-@keyframes lspotPulse {
-  0% {
-    transform: scale(0.72);
-    opacity: 0.6;
-  }
-  70% {
-    transform: scale(1.75);
-    opacity: 0;
-  }
-  100% {
-    transform: scale(1.75);
-    opacity: 0;
-  }
+/* שתי מחלקות ולא אחת: ‏.ch1 p מגביל כל פסקה בפרק ל-68ch וגובר על
+   מחלקה בודדת. כאן השורה אמורה למלא את רוחב העמודה, ולכן התקרה
+   מבוטלת במפורש; הגודל והרווח בין השורות נשארים של הפרק. */
+.lmap .lmap__text {
+  max-width: none;
+  margin: 0;
+  color: var(--ink-soft);
 }
 
-/* ---------- התגית ---------- */
-.lspot__label {
-  position: absolute;
-  /* נמדד ממרכז הסמן ולא מקצה הכפתור, כדי שהמרווח יישאר קבוע.
-     המרווח גדול דיו כדי שההסבר שנפתח מנקודה שכנה יעבור מתחת לתגית
-     ולא דרכה. */
-  bottom: calc(50% + 44px);
-  left: 50%;
-  /* --shift נקבע ברכיב, ורק לתגיות שהיו חורגות משולי המקטע */
-  transform: translateX(calc(-50% + var(--shift, 0px)));
-  padding: 6px 13px;
-  border-radius: 999px;
-  background: var(--white);
-  border: 1px solid rgba(7, 26, 45, 0.12);
-  box-shadow: 0 2px 10px rgba(7, 26, 45, 0.12);
-  font-family: var(--font-heading);
-  font-size: clamp(16px, 1.15vw, 20px);
+.lmap__term {
   font-weight: 700;
-  line-height: 1.2;
-  color: var(--navy);
-  white-space: nowrap;
-  transition:
-    background-color 180ms ease,
-    border-color 180ms ease,
-    color 180ms ease,
-    box-shadow 180ms ease,
-    transform 180ms ease;
+  color: var(--teal);
 }
 
-/* הגבעול שמחבר את התגית לסמן */
-.lspot__label::after {
-  content: '';
-  position: absolute;
-  top: 100%;
-  /* מקזז את הזזת התגית, כדי שהגבעול יישאר מכוון למרכז הסמן */
-  left: calc(50% - var(--shift, 0px));
-  transform: translateX(-50%);
-  width: 2px;
-  height: 15px;
-  background: var(--gold);
-}
+/* ---------- האיור ----------
+   הקובץ כבר חתוך לפני אזור החוקר והמסכים, ולכן אין כאן חיתוך ב-CSS
+   ואין עיוות: התמונה נפרשת לרוחב הטור בגובה הטבעי שלה.
 
-/* ---------- מצבים ---------- */
-.lspot:hover .lspot__dot,
-.lspot:focus-visible .lspot__dot {
-  transform: scale(1.16);
-  background: var(--gold-lift);
-  box-shadow:
-    0 0 0 5px rgba(251, 248, 241, 0.95),
-    0 0 0 9px rgba(196, 163, 71, 0.28),
-    0 4px 12px rgba(7, 26, 45, 0.24);
-}
+   בלי מסגרת, פינות מעוגלות, רקע או צל. שתי מסכות נחתכות זו בזו:
+   דעיכה קצרה בקצה הימני — הצד שפונה אל הטקסט, ושם גם נגמר החיתוך —
+   ודעיכה עדינה מאוד בשאר הקצוות, שאחרת גיליון השמנת של הקובץ נקרא
+   כמלבן שהונח על רקע העמוד. */
+.lmap__img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
 
-.lspot:hover .lspot__label,
-.lspot:focus-visible .lspot__label {
-  transform: translateX(calc(-50% + var(--shift, 0px))) translateY(-2px);
-  border-color: var(--gold);
-  color: var(--gold-ink);
-  box-shadow: 0 4px 14px rgba(7, 26, 45, 0.16);
-}
-
-.lspot:focus-visible {
-  outline: 3px solid var(--teal);
-  outline-offset: 2px;
-}
-
-/* נקודה שכבר נפתחה — הפעימה נעצרת, והסמן נשאר בולט אך שקט */
-.lspot.is-seen .lspot__dot::after {
-  animation: none;
-  opacity: 0;
-}
-
-/* הנקודה הפתוחה — סמן נייבי מלא בטבעת זהב, ותגית נייבי הפוכה.
-   זהו המצב הבולט ביותר במסך, ולכן אין ספק איזה הסבר פתוח. */
-.lspot.is-active .lspot__dot {
-  transform: scale(1.16);
-  background: var(--navy);
-  border-color: var(--gold);
-  box-shadow:
-    0 0 0 5px rgba(251, 248, 241, 0.95),
-    0 0 0 9px rgba(196, 163, 71, 0.32),
-    0 4px 12px rgba(7, 26, 45, 0.26);
-}
-
-.lspot.is-active .lspot__label {
-  background: var(--navy);
-  border-color: var(--navy);
-  color: var(--paper);
-  box-shadow: 0 4px 14px rgba(7, 26, 45, 0.22);
-}
-
-
-/* ---------- ההסבר ---------- */
-.lmap__note {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-
-.lnote {
-  position: absolute;
-  top: var(--ny);
-  /* ההסבר אינו מתחיל משמאל לשולי המקטע: .lmap__fore הוא container
-     בגודל, ולכן 100cqw הוא רוחב המקטע ואילו 100% הוא רוחב המסגרת
-     שחורגת ממנו. בלי החסם הזה משפט שלם נחתך ב-overflow. */
-  left: max(var(--nx), calc((100% - 100cqw) / 2 + 24px));
-  width: clamp(320px, 26vw, 400px);
-  padding: 20px;
-  direction: rtl;
-  text-align: right;
-  pointer-events: auto;
-  isolation: isolate;
-  /* דעיכה בפתיחה ובסגירה. ההנפשה על האטימות בלבד, כדי שה-transform
-     שקובע את צד הפתיחה יישאר על כנו. */
-  opacity: 0;
-  transition: opacity 200ms ease;
-}
-
-.lnote.is-on {
-  opacity: 1;
-}
-
-/* ההסבר הסגור אינו חוסם לחיצות על האיור שמתחתיו */
-.lnote:not(.is-on) {
-  pointer-events: none;
-}
-
-/* שכבת הקריאוּת שמאחורי המלל — לא כרטיס: אין לה מסגרת ואין לה צל,
-   וארבעת קצותיה נמוגים לשקיפות מלאה, ולכן היא נקראת כהתבהרות של
-   האיור ולא כמלבן שהודבק עליו.
-
-   המסכה יושבת על השכבה עצמה ולא על הרקע בלבד — היא מפוגגת יחד עם
-   הצבע גם את ה-backdrop-filter. בלעדיה היה נשאר מלבן טשטוש חד בדיוק
-   במקום שהגרדיאנט מנסה להעלים.
-
-   עצירות המסכה בפיקסלים ולא באחוזים: כך אזור הדעיכה שווה תמיד
-   לריפוד ולחריגה שסביבו, והמלל עצמו נשאר אטום לחלוטין בכל גודל
-   הסבר — באחוזים הוא היה מתפוגג בהסברים קצרים. */
-.lnote::before {
-  content: '';
-  position: absolute;
-  inset: -14px -24px;
-  z-index: 0;
-  border-radius: 14px;
-  background: rgba(248, 245, 236, 0.93);
-  -webkit-backdrop-filter: blur(6px);
-  backdrop-filter: blur(6px);
-  --lnote-fade-x: linear-gradient(
-    to left,
-    transparent 0,
-    #000 44px,
-    #000 calc(100% - 44px),
-    transparent 100%
+  --lmap-fade-x: linear-gradient(
+    to right,
+    rgba(0, 0, 0, 0) 0,
+    rgba(0, 0, 0, 0.5) 4%,
+    #000 9%,
+    #000 93%,
+    rgba(0, 0, 0, 0.5) 97.5%,
+    rgba(0, 0, 0, 0) 100%
   );
-  --lnote-fade-y: linear-gradient(
+  --lmap-fade-y: linear-gradient(
     to bottom,
-    transparent 0,
-    #000 32px,
-    #000 calc(100% - 32px),
-    transparent 100%
+    rgba(0, 0, 0, 0) 0,
+    rgba(0, 0, 0, 0.5) 3.5%,
+    #000 8%,
+    #000 92%,
+    rgba(0, 0, 0, 0.5) 96.5%,
+    rgba(0, 0, 0, 0) 100%
   );
-  -webkit-mask-image: var(--lnote-fade-x), var(--lnote-fade-y);
+  -webkit-mask-image: var(--lmap-fade-x), var(--lmap-fade-y);
   -webkit-mask-composite: source-in;
-  mask-image: var(--lnote-fade-x), var(--lnote-fade-y);
+  mask-image: var(--lmap-fade-x), var(--lmap-fade-y);
   mask-composite: intersect;
 }
 
-/* הנקודה בחצי השמאלי של האיור פותחת ימינה, ובחצי הימני — שמאלה,
-   כך שההסבר תמיד נפתח פנימה ואינו יוצא מן המקטע */
-/* --note-dy נמדד ברכיב: אם ההסבר היה מכסה תגית של נקודה שכנה, הוא
-   מוזז אנכית במידה המזערית שמפנה אותה. ברוב המקרים הוא אפס. */
-.lnote[data-side='right'] {
-  transform: translate(46px, calc(-50% + var(--note-dy, 0px)));
-}
-
-.lnote[data-side='left'] {
-  transform: translate(calc(-100% - 46px), calc(-50% + var(--note-dy, 0px)));
-}
-
-/* הקו הדק היחיד — מקשר בין הנקודה להסבר */
-.lnote__link {
-  position: absolute;
-  /* מקוזז כנגד הזזת ההסבר, ולכן הוא ממשיך לצאת בגובה הנקודה עצמה */
-  top: calc(50% - var(--note-dy, 0px));
-  z-index: 1;
-  width: 46px;
-  height: 2px;
-  background: var(--gold);
-}
-
-.lnote[data-side='right'] .lnote__link {
-  left: -46px;
-}
-
-.lnote[data-side='left'] .lnote__link {
-  right: -46px;
-}
-
-/* הכחול הכהה של האתר על שכבת השמנת — יחס ניגודיות של כ-15:1,
-   הרבה מעל הרף של 4.5:1. הילת הטקסט ירדה: השכבה שמאחוריו כבר
-   מספקת את הקריאוּת, והילה מעליה הייתה מלכלכת את האותיות. */
-.lnote__text {
-  position: relative;
-  z-index: 1;
-  margin: 0;
-  font-size: clamp(19.5px, 1.32vw, 22.5px);
-  font-weight: 500;
-  line-height: 1.6;
-  color: var(--navy);
-}
-
-/* ההנפשה חייבת לשמור על ה-transform של הצד, ולכן היא על אטימות בלבד */
-@media (prefers-reduced-motion: reduce) {
-  .lspot__dot::after {
-    animation: none;
-    opacity: 0;
-  }
-  .lnote {
-    transition: none;
-  }
-  .lspot__dot,
-  .lspot__label {
-    transition: none;
-  }
-}
-
-/* ---------- מסך צר ----------
-   במסך צר ה-cover היה חותך את קצות האיור ומוציא את הנקודות שבשוליו
-   מחוץ למקטע. לכן האיור נפרש כאן על רוחב המקטע ומתמרכז אנכית, כל
-   חמש הנקודות נשארות בתוכו, וההסבר נפתח מתחת לאיור. */
-@media (max-width: 860px) {
-  @supports (width: 1cqw) {
-    .lmap__frame {
-      width: min(100cqw, calc(100cqh * 1672 / 941));
-      height: min(100cqh, calc(100cqw * 941 / 1672));
-    }
+/* ---------- אין מקום לשתי עמודות ----------
+   התנאי הוא רוחב אזור התוכן ולא רוחב המסך. סדר המקור כבר נכון —
+   קודם הכותרת והרשימה ואחריהן האיור — ולכן די בביטול הטורים.
+   הקווים בין השורות קצרים כאן ממילא, ברוחב העמודה היחידה. */
+@container (max-width: 620px) {
+  .lmap {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto auto;
+    row-gap: clamp(22px, 5vw, 36px);
   }
 
-  .lmap__img {
-    object-fit: contain;
-  }
-
+  /* המרווח בין השורות מגיע כאן מ-row-gap, ולכן שוליי הכותרת יורדים —
+     אחרת השניים מצטברים */
   .lmap__head {
-    inset-inline-start: var(--ch-gutter);
-    inset-inline-end: var(--ch-gutter);
-    max-width: none;
+    grid-area: 1 / 1;
+    margin-bottom: 0;
   }
 
-  /* במסך צר האיור קטן והנקודות צפופות: הסמן והתגית מתכווצים
-     בשיעור זהה, וקופסת הלחיצה נשארת בגודל אצבע */
-  .lspot {
-    width: 38px;
-    height: 38px;
+  .lmap__list {
+    grid-area: 2 / 1;
   }
 
-  .lspot__dot {
-    width: 16px;
-    height: 16px;
-  }
-
-  .lspot__label {
-    bottom: calc(50% + 19px);
-    padding: 4px 8px;
-    font-size: 19px;
-  }
-
-  .lspot__label::after {
-    height: 11px;
-  }
-
-  .lnote,
-  .lnote[data-side='right'],
-  .lnote[data-side='left'] {
-    top: 100%;
-    left: 0;
-    right: 0;
-    width: auto;
-    transform: none;
-    margin-top: clamp(20px, 4vh, 34px);
-    padding-inline: var(--ch-gutter);
-  }
-
-  /* כאן ההסבר יושב מתחת לאיור על רקע השמנת הנקי ולא מעל האיור, ולכן
-     שכבת הקריאוּת מיותרת. בלעדיה גם אין קצה חד במקום שבו המקטע היה
-     חותך אותה. */
-  .lnote::before {
-    content: none;
-  }
-
-  .lnote__link,
-  .lnote[data-side='right'] .lnote__link,
-  .lnote[data-side='left'] .lnote__link {
-    position: static;
-    display: block;
-    width: 56px;
-    margin: 0 0 12px;
+  .lmap__art {
+    grid-area: 3 / 1;
+    /* האיור אינו משתלט על המסך הצר: רוחב מלא עד תקרה נוחה, וממורכז */
+    width: min(100%, 520px);
+    margin-inline: auto;
   }
 }
