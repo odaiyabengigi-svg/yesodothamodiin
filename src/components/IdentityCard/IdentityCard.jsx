@@ -36,21 +36,26 @@ export default function IdentityCard({ data, tone = 'navy', layout = 'card' }) {
         ))}
       </dl>
 
-      <div className="idcard__questions">
-        <h4 className="idcard__qTitle">{data.questionsTitle}</h4>
-        {/* המספר הוא סימון סידורי בלבד, והרשימה כבר מוסרת את המניין
-            לקורא מסך — ולכן הוא מוסתר מן הנגישות ואינו נקרא פעמיים */}
-        <ul className="idcard__qList">
-          {data.questions.map((q, i) => (
-            <li className="idcard__q" key={q}>
-              <span className="idcard__qNum ltr-num" aria-hidden="true">
-                {i + 1}
-              </span>
-              <p className="idcard__qText">{q}</p>
-            </li>
-          ))}
-        </ul>
-      </div>
+      {/* אזור השאלות מותנה בנתונים: כרטיס שאין לו שאלות אינו מרנדר
+          אותו כלל — לא כותרת, לא רשימה ולא המעטפת עם המרווח שלה.
+          כך אין צורך בדגל נוסף, והכרטיס בפרק 3 אינו מושפע. */}
+      {data.questions?.length ? (
+        <div className="idcard__questions">
+          <h4 className="idcard__qTitle">{data.questionsTitle}</h4>
+          {/* המספר הוא סימון סידורי בלבד, והרשימה כבר מוסרת את המניין
+              לקורא מסך — ולכן הוא מוסתר מן הנגישות ואינו נקרא פעמיים */}
+          <ul className="idcard__qList">
+            {data.questions.map((q, i) => (
+              <li className="idcard__q" key={q}>
+                <span className="idcard__qNum ltr-num" aria-hidden="true">
+                  {i + 1}
+                </span>
+                <p className="idcard__qText">{q}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
     </div>
   )
 }
