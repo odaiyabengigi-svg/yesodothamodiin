@@ -1,12 +1,13 @@
-import { useId, useState } from 'react'
 import Icon from '../../components/Icons/Icons'
 import { research as rs } from '../../data/chapter3'
 import './chapter3.css'
 
+/* תחנה 9 — המחקר האופרטיבי.
+   ארבעת התוצרים כארבעה כרטיסים קבועים. אין כאן לחיצה, מצב פתוח וסגור,
+   חץ או אנימציה: ההגדרה המלאה של כל תוצר מוצגת תמיד מתחת לראשי התיבות
+   ולשמו המלא. לכן הכרטיס הוא div ולא button — הוא תוכן לקריאה ולא
+   פקד — ואין לו aria-expanded, aria-controls או כיתוב הזמנה ללחוץ. */
 export default function S9Research() {
-  const uid = useId()
-  const [open, setOpen] = useState(null)
-
   return (
     <section className="section section--white" id={rs.id} aria-labelledby="ch3-rs-title">
       <div className="container">
@@ -22,34 +23,22 @@ export default function S9Research() {
         </header>
 
         <ul className="abbrs">
-          {rs.cards.map((c) => {
-            const isOpen = open === c.id
-            return (
-              <li key={c.id}>
-                <button
-                  type="button"
-                  className={`abbr${isOpen ? ' is-open' : ''}`}
-                  aria-expanded={isOpen}
-                  aria-controls={`${uid}-${c.id}`}
-                  onClick={() => setOpen(isOpen ? null : c.id)}
-                >
-                  <span className="abbr__top">
-                    <span className="abbr__icon">
-                      <Icon name={c.icon} size={22} />
-                    </span>
-                    <span>
-                      <span className="abbr__code">{c.abbr}</span>
-                      <span className="abbr__title">{c.title}</span>
-                    </span>
+          {rs.cards.map((c) => (
+            <li key={c.id}>
+              <div className="abbr">
+                <span className="abbr__top">
+                  <span className="abbr__icon">
+                    <Icon name={c.icon} size={22} />
                   </span>
-                  <span className="abbr__text" id={`${uid}-${c.id}`} hidden={!isOpen}>
-                    {c.text}
+                  <span>
+                    <span className="abbr__code">{c.abbr}</span>
+                    <span className="abbr__title">{c.title}</span>
                   </span>
-                  {!isOpen ? <span className="abbr__cue">לפתיחת ההגדרה</span> : null}
-                </button>
-              </li>
-            )
-          })}
+                </span>
+                <span className="abbr__text">{c.text}</span>
+              </div>
+            </li>
+          ))}
         </ul>
       </div>
     </section>

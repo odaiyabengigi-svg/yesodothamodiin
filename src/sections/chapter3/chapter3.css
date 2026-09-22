@@ -272,12 +272,16 @@
 }
 
 /* ---------- המחקר האופרטיבי (תחנה 9) ---------- */
-/* כרטיסים נפתחים — כל אחד בגובה התוכן שלו, בלי מתיחה לגובה השכן */
+/* ארבעה כרטיסים קבועים בשורה אחת, כולם בגובה אחיד. אין כאן פתיחה
+   וסגירה, ולכן גם אין מצב is-open, אין הנפה ב-hover ואין transition:
+   הכרטיס אינו פקד אלא תוכן לקריאה. */
 .abbrs {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 18px;
-  align-items: start;
+  /* stretch ולא start: ההגדרה מוצגת עכשיו בכל הכרטיסים תמיד, אורכה
+     שונה מכרטיס לכרטיס, וכאן כולם נמתחים לגובה הארוך שבהם */
+  align-items: stretch;
 }
 
 .abbr {
@@ -285,7 +289,7 @@
   flex-direction: column;
   gap: 12px;
   width: 100%;
-  height: auto;
+  height: 100%;
   min-height: 0;
   padding: 24px 22px;
   background: var(--white);
@@ -293,16 +297,6 @@
   border-radius: var(--radius);
   box-shadow: var(--shadow-card);
   text-align: start;
-  transition: transform 0.18s ease, border-color 0.18s ease;
-}
-
-.abbr:hover {
-  transform: translateY(-3px);
-  border-color: var(--gold);
-}
-
-.abbr.is-open {
-  border-color: var(--gold);
 }
 
 .abbr__top {
@@ -338,16 +332,10 @@
   min-height: 2lh;
 }
 
+/* ההגדרה המלאה — גלויה תמיד, מתחת לראשי התיבות ולשם המלא */
 .abbr__text {
   color: var(--ink-soft);
   font-size: var(--font-body-size);
-}
-
-.abbr__cue {
-  margin-top: auto;
-  font-size: var(--font-small-size);
-  font-weight: 700;
-  color: var(--teal-ink);
 }
 
 /* ---------- מודיעין למטרות (תחנה 10) ---------- */
