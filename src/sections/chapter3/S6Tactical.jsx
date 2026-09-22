@@ -20,9 +20,13 @@ export default function S6Tactical() {
           <div>
             <h3 className="s3sub">{tac.outputsTitle}</h3>
             <span className="gold-rule gold-rule--sm" aria-hidden="true" />
-            <p className="s3hint">{tac.outputsHint}</p>
+            {/* alwaysOpen: חמש התפוקות נקראות ברצף, והלחיצה רק הסתירה
+                אותן. אין כפתור, חץ, מצב פתיחה ולא פאנל משותף מתחת —
+                האייקון, הכותרת וההסבר יושבים יחד בכל כרטיס.
+                ‏columns={3} ועוד חמישה פריטים — שלושה בשורה העליונה
+                ושניים בתחתונה. */}
             <div style={{ marginTop: '18px' }}>
-              <ExpandCards items={tac.outputs} columns={3} />
+              <ExpandCards items={tac.outputs} columns={3} alwaysOpen />
             </div>
           </div>
         </div>

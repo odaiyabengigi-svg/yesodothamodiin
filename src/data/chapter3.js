@@ -349,7 +349,6 @@ export const tactical = {
     },
   ],
   outputsTitle: 'מהן התפוקות של המודיעין המבצעי?',
-  outputsHint: 'לחצו על כל תפוקה כדי לפתוח את ההסבר.',
   outputs: [
     {
       id: 'o1',
