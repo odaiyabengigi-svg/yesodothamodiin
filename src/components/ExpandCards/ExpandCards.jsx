@@ -3,11 +3,14 @@ import Icon from '../Icons/Icons'
 import './ExpandCards.css'
 
 /**
- * שתי התנהגויות, אותו עיצוב כרטיס:
+ * שלוש התנהגויות, אותו עיצוב כרטיס:
  *
  * ברירת מחדל — כרטיסי בחירה בגובה אחיד קבוע + פאנל תוכן אחד משותף מתחתיהם.
  * inline      — כל כרטיס הוא אקורדיון עצמאי שנפתח בתוך עצמו. הרשת מיושרת
  *               ל-start, ולכן פתיחת כרטיס אינה מותחת את הכרטיסים שלידו.
+ * alwaysOpen  — בלי מנגנון לחיצה כלל: הכותרת והתוכן המלא של כל נושא
+ *               מוצגים יחד עם טעינת העמוד. מתאים למקום שבו כל הנושאים
+ *               נועדו להיקרא ברצף, והלחיצה רק הסתירה אותם.
  */
 export default function ExpandCards({
   items,
@@ -16,6 +19,7 @@ export default function ExpandCards({
   progressLabel,
   completedMessage,
   inline = false,
+  alwaysOpen = false,
 }) {
   const uid = useId()
   const panelId = `${uid}-panel`
@@ -118,6 +122,32 @@ export default function ExpandCards({
       <Icon name="chevron" size={20} className="xcard__chev" />
     </>
   )
+
+  /* וריאנט פתוח — אין כאן כפתור, חץ, מצב פתיחה או פאנל משותף, ולכן
+     גם אין מה למדוד או לשמור במצב. הכרטיס הוא article ולא button:
+     אין בו פעולה, ואסור שקורא מסך או מקלדת יציעו אותו כדבר לחיץ. */
+  if (alwaysOpen) {
+    return (
+      <div className="xcards xcards--open">
+        <ul className={`xcards__grid xcards__grid--${columns}`}>
+          {items.map((item) => (
+            <li key={item.id}>
+              <article className="xcard xcard--open">
+                <span className="xcard__icon">
+                  <Icon name={item.icon} size={24} />
+                </span>
+                <div className="xcard__body">
+                  <h3 className="xcard__title">{item.title2 || item.title}</h3>
+                  <span className="xcard__rule" aria-hidden="true" />
+                  <p className="xcards__panelText xcard__openText">{item.text}</p>
+                </div>
+              </article>
+            </li>
+          ))}
+        </ul>
+      </div>
+    )
+  }
 
   if (inline) {
     return (

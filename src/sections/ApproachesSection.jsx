@@ -32,7 +32,9 @@ export default function ApproachesSection() {
             {choosingApproach.intro}
           </p>
 
-          <ExpandCards items={choosingApproach.factors} columns={2} />
+          {/* ארבעת הגורמים גלויים במלואם: אין כאן תשובה שממתינה לחשיפה,
+              אלא ארבעה הסברים שנועדו להיקרא ברצף */}
+          <ExpandCards items={choosingApproach.factors} columns={2} alwaysOpen />
 
           {/* "חשוב לזכור" — תוכן רגיל על רקע העמוד: ללא כרטיס, מסגרת, רקע או צל.
               הכותרת בזהב כהה עם קו זהב אנכי קצר לצדה, והטקסט מתחתיה. */}

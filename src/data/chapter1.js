@@ -287,7 +287,7 @@ export const approaches = {
 
 export const choosingApproach = {
   title: 'כיצד בוחרים גישה?',
-  intro: 'ארבעה גורמים מנחים את הבחירה. לחצו על כל גורם כדי לפתוח את ההסבר.',
+  intro: 'ארבעה גורמים מנחים את הבחירה.',
   factors: [
     {
       id: 'goal',

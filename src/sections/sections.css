@@ -734,25 +734,58 @@
    תוכן רגיל על רקע העמוד: ללא כרטיס, מסגרת, רקע, צל או אייקון.
    הכותרת בזהב כהה עם קו זהב אנכי דק לצדה (בצד ההתחלה — ימין ב-RTL),
    והטקסט מתחתיה ברוחב קריאה נוח. */
+/* שורה אחת: הכותרת מימין, קו זהב דק, והמשפט לצדו. baseline ולא
+   center — הכותרת והמשפט בגדלים שונים, ויישור לפי קו הבסיס מיישב
+   אותם על אותה שורת כתב ממש. */
 .remember {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-3);
   margin-top: var(--s-6);
   direction: rtl;
   text-align: right;
 }
 
 .remember__title {
+  flex: none;
+  /* הכותרת אינה נשברת: היא התווית של השורה, לא חלק מן המשפט */
+  white-space: nowrap;
   font-family: var(--font-heading);
   font-size: var(--font-h3-size);
   font-weight: var(--font-h3-weight);
   letter-spacing: 0.04em;
   line-height: var(--lh-tight);
   color: var(--gold-ink);
-  border-inline-start: 2px solid var(--gold);
-  padding-inline-start: var(--s-3);
-  margin-bottom: var(--s-3);
+  margin: 0;
 }
 
+/* הקו האנכי עבר מן הכותרת אל המשפט: ב-RTL ה-inline-start שלו הוא
+   הצד הימני, כלומר בדיוק בין השניים. קו אחד בלבד, דק מקודם. */
 .remember__text {
-  max-width: 62ch;
+  flex: 1;
+  min-width: 0;
+  max-width: none;
   margin: 0;
+  padding-inline-start: var(--s-3);
+  border-inline-start: 1px solid var(--gold);
+}
+
+/* מסך צר — אין די רוחב לשורה אחת, והשניים נערמים. הקו האנכי היה
+   נקרא שם כקו שרירותי לצד פסקה, ולכן הוא חוזר להיות קו הכותרת. */
+@media (max-width: 700px) {
+  .remember {
+    display: block;
+  }
+
+  .remember__title {
+    white-space: normal;
+    border-inline-start: 2px solid var(--gold);
+    padding-inline-start: var(--s-3);
+    margin-bottom: var(--s-3);
+  }
+
+  .remember__text {
+    padding-inline-start: 0;
+    border-inline-start: 0;
+  }
 }
