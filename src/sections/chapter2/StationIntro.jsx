@@ -1,11 +1,12 @@
 import { chapter2Meta, intro } from '../../data/chapter2'
-import earthImage from '../../assets/images/כדור לווין פרק 2 שקוף.png'
+import openerImage from '../../assets/images/פרק 2 פתיח.png'
 import './chapter2.css'
 
 /* מסך התוכן הראשון של הפרק, מיד אחרי מסך הפתיחה. שני טורים בלבד:
    מימין הטקסט — כותרת המסך, פסקת הפתיחה ומטרת הפרק — ומשמאל איור
-   כדור הארץ והלוויין. שם הפרק והמשפט הקצר יושבים במסך הפתיחה שלפניו,
-   ולכן אינם חוזרים כאן. הטקסטים עצמם לא השתנו.
+   חדר המחקר: החוקר מול מסכי המצב, הגלובוס, הלוויין וקו הרכס. שם
+   הפרק והמשפט הקצר יושבים במסך הפתיחה שלפניו, ולכן אינם חוזרים כאן.
+   הטקסטים עצמם לא השתנו.
 
    האיור דקורטיבי בלבד: כל מה שהוא מוסר כבר כתוב לצדו, ולכן הוא נמסר
    כ-aria-hidden ובלי alt — במקום להמציא לו תיאור שאינו מן הפרק. */
@@ -25,7 +26,7 @@ export default function StationIntro() {
         </div>
 
         <div className="ch2op__art" aria-hidden="true">
-          <img className="ch2op__img" src={earthImage} alt="" />
+          <img className="ch2op__img" src={openerImage} alt="" />
         </div>
       </div>
     </section>
