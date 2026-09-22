@@ -127,18 +127,6 @@ export default function S3Operational() {
             <span className="opnote__label">מן הניתוח לבסיס המודיעיני</span>
             {op.outcome}
           </p>
-
-          <h3 className="opsec__sub opsec__sub--sm">{op.questionsTitle}</h3>
-          <ul className="opq">
-            {op.questions.map((q, i) => (
-              <li key={q}>
-                <span className="opq__num ltr-num" aria-hidden="true">
-                  {i + 1}
-                </span>
-                <span>{q}</span>
-              </li>
-            ))}
-          </ul>
         </div>
       </div>
     </section>

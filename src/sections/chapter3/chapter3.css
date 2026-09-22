@@ -663,25 +663,24 @@
   max-width: none;
 }
 
+/* גובה כל מסך במקטע נגזר מן התוכן שלו. קודם הוא נכפה לגובה מסך מלא
+   והתוכן מורכז בתוכו; אחרי שירד ממנו אזור "שאלות מרכזיות" נשארו שם
+   כ-300 פיקסלים של חלל ריק, שהיו דוחפים את המשך הפרק מטה. */
 .opscreen {
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  min-height: calc(100vh - var(--header-h));
-  min-height: calc(100svh - var(--header-h));
+  justify-content: flex-start;
+  min-height: 0;
   padding-block: clamp(40px, 5vw, 72px);
 }
 
-/* המסך הראשון במקטע נפתח מיד אחרי קו ההפרדה. גובה המסך והמרכוז
-   האנכי שלו הם שדחפו את הכותרת "מודיעין אופרטיבי" כ-260 פיקסלים
-   מטה, והם שיצרו את החלל שבין מקטע הפתיח לבינה. שאר המסכים במקטע
-   נשארים כשהיו, ולכן הקצב הפנימי של המקטע לא השתנה.
+/* המסך הראשון במקטע נפתח מיד אחרי קו ההפרדה, בלי ריפוד עליון משלו:
+   הכותרת "מודיעין אופרטיבי" נצמדת לראש המקטע ואין חלל בינה לבין
+   מקטע הפתיח שמעליה.
 
    שלוש מחלקות בבורר, כדי לגבור על ‎.opscreen לבדו בלי תלות בסדר
    הטעינה של הגיליונות. */
 .chapterPage .opsec__wrap > .opscreen:first-child {
-  min-height: 0;
-  justify-content: flex-start;
   padding-block-start: 0;
 }
 
@@ -841,11 +840,6 @@
   margin-top: 0;
 }
 
-/* מרווח קבוע אחרי הנתיב, ולא clamp: המידה נמדדת מאזור שגובהו
-   קבוע, ולכן אין סיבה שתשתנה */
-.opsec__sub--sm {
-  margin-top: 34px;
-}
 
 .opsec__hint {
   margin: 12px 0 0;
@@ -1183,29 +1177,6 @@
   pointer-events: auto;
 }
 
-/* ---------- שאלות מרכזיות ---------- */
-.opq {
-  display: grid;
-  gap: 10px;
-  margin: 14px 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.opq li {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 12px;
-  align-items: baseline;
-  font-size: var(--font-body-size);
-  color: var(--ink-soft);
-}
-
-.opq__num {
-  font-family: var(--font-heading);
-  font-weight: 700;
-  color: var(--gold-ink);
-}
 
 @media (prefers-reduced-motion: reduce) {
   .opstop__text,
