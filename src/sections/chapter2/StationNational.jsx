@@ -1,11 +1,12 @@
 import IdentityCard from '../../components/IdentityCard/IdentityCard'
 import { national } from '../../data/chapter2'
-import globeImage from '../../assets/images/ch2-national-globe.webp'
+import nationalImage from '../../assets/images/פרק 2 מודיעין לאומי.png'
 import './chapter2.css'
 
-/* שני טורים: מימין כל תוכן המסך — הכותרת וכרטיס הזהות — ומשמאל איור
-   הגלובוס. ב-RTL הטור הראשון בגריד הוא הימני, ולכן סדר המקור בלבד
-   קובע ואין צורך בכלל היפוך.
+/* שני טורים: מימין כל תוכן המסך — הכותרת וכרטיס הזהות — ומשמאל האיור:
+   שושנת הרוחות, תצלומי הלוויין, לוחות הנתונים והקשרים שביניהם. ב-RTL
+   הטור הראשון בגריד הוא הימני, ולכן סדר המקור בלבד קובע ואין צורך
+   בכלל היפוך.
 
    האיור דקורטיבי: כל מה שהוא מראה כתוב ממילא בטקסט שלצידו, ולכן הוא
    נמסר כ-aria-hidden ובלי alt במקום לקבל תיאור שאינו מן הפרק. */
@@ -29,7 +30,7 @@ export default function StationNational() {
         </div>
 
         <div className="natl__art" aria-hidden="true">
-          <img className="natl__img" src={globeImage} alt="" />
+          <img className="natl__img" src={nationalImage} alt="" />
         </div>
       </div>
     </section>
