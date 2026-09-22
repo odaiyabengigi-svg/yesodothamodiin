@@ -1,16 +1,16 @@
 import ChangeMap from '../../components/ChangeMap/ChangeMap'
 import ScenarioSteps from '../../components/ScenarioSteps/ScenarioSteps'
-import VideoModal from '../../components/VideoModal/VideoModal'
+import VideoPlaceholder from '../../components/VideoPlaceholder/VideoPlaceholder'
 import { context as ctx } from '../../data/chapter3'
 import './chapter3.css'
 
 /* המסך נקרא כמפת שינוי אחת ולא כרצף כרטיסים: כותרת ופתיח, אחריהם
-   האינפוגרפיקה המעגלית עם אזור ההסבר שמתחלף לצדה, ומתחתיהם רצועת
-   התרחיש שממנה נפתח התרגול.
+   הנגן, אחריו האינפוגרפיקה המעגלית עם אזור ההסבר שמתחלף לצדה,
+   ומתחתיהם רצועת התרחיש שממנה נפתח התרגול.
 
    כל הידע שהיה כאן קודם נשאר: חמשת הגורמים הם צמתי המפה, העיקרון
-   נקרא כשורה שקטה מתחת לפתיח, הסרטון עבר לחלון מודאלי שנפתח
-   מקישור טקסט, וחמש שאלות התרגול נקראות אחת בכל פעם. */
+   נקרא כשורה שקטה מתחת לפתיח, והסרטון יושב בעמוד עצמו — נגן מובנה
+   ולא קישור שפותח חלון — וחמש שאלות התרגול נקראות אחת בכל פעם. */
 export default function S4Context() {
   return (
     <section className="section section--cream ctxmap" id={ctx.id} aria-labelledby="ch3-ctx-title">
@@ -24,13 +24,15 @@ export default function S4Context() {
 
           <p className="ctxmap__intro">{ctx.intro}</p>
           <p className="ctxmap__principle">{ctx.principle}</p>
-
-          {/* div ולא p: הרכיב מכיל גם את חלון ה-dialog, ו-p אינו יכול
-              להכיל אותו */}
-          <div className="ctxmap__video">
-            <VideoModal video={ctx.video} label={ctx.videoLink} />
-          </div>
         </header>
+
+        {/* הנגן יצא מתוך ה-header: הוא תוכן המסך ולא הכותרת שלו.
+            ‏videoWrap ו-VideoPlaceholder הם בדיוק אותו עוטף ואותו רכיב
+            שמשמשים את שאר הסרטונים באתר, ולכן הרוחב (--video-max),
+            יחס 16:9, הנעיצה לימין והעיצוב זהים להם. */}
+        <div className="ctxmap__video videoWrap">
+          <VideoPlaceholder video={ctx.video} />
+        </div>
 
         <ChangeMap factors={ctx.factors} hub={ctx.hub} />
 
