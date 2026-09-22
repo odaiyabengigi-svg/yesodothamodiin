@@ -52,7 +52,12 @@ function Rings({ angle }) {
 
       {/* הדגשת הנושא הפעיל: קשת קצרה בטורקיז שסוגרת את הפתח שבו הוא
           יושב. pathLength=360 מאפשר לחשוב במעלות — קשת של 34 מעלות
-          שממורכזת על זווית הנושא. היא נעה בין הנושאים ברצף. */}
+          שממורכזת על זווית הנושא.
+
+          הזווית שמגיעה לכאן היא הזווית המצטברת ולא זווית הנושא עצמו,
+          והיא רק גדלה. ההיסט הוא הזווית בסימן הפוך, ומסלול העיגול
+          ב-SVG מתקדם עם כיוון השעון — ולכן היסט שקטן והולך מסובב את
+          הקשת עם כיוון השעון, תמיד. */}
       <circle
         className="sboard__ring sboard__ring--active"
         cx="200"
@@ -73,7 +78,27 @@ function Rings({ angle }) {
 export default function StationStrategic() {
   const uid = useId()
   const [open, setOpen] = useState(board.nodes[0].id)
+  /* הזווית המצטברת של קשת ההדגשה, בנפרד מן הנושא הפעיל. היא אינה
+     מתאפסת בלחיצה ואינה נגזרת מן הנושא: בכל בחירה מוסיפים לה את
+     המרחק עם כיוון השעון בלבד, ולכן היא רק גדלה והקשת לעולם אינה
+     חוזרת לאחור. הערך מטפס מעל 360 ככל שמסתובבים, וזה תקין —
+     stroke-dashoffset מחזורי, ותבנית הקו חוזרת על עצמה בכל 360. */
+  const [turn, setTurn] = useState(board.nodes[0].angle)
   const active = board.nodes.find((n) => n.id === open) || board.nodes[0]
+
+  /* המרחק מן הזווית הנוכחית אל הנושא שנבחר, תמיד עם כיוון השעון.
+     הנושאים יושבים על 270°, 0°, 90° ו-180°, כלומר למי? ← מטרה ←
+     איך? ← במלחמה ← וחזרה ללמי?, והשארית ב-360 מחזירה תמיד ערך
+     בתחום [0,360) — גם כשהמסלול הקצר נראה כמו סיבוב לאחור.
+
+     setTurn בצורתו הפונקציונלית הוא שמחזיק גם רצף לחיצות מהיר: כל
+     לחיצה נמדדת מול התוצאה של קודמתה ולא מול ערך שהספיק להתיישן,
+     ולכן אין קפיצה, חזרה לאחור או איפוס. לחיצה חוזרת על הנושא הפעיל
+     נותנת מרחק 0 והקשת נשארת במקומה. */
+  const select = (node) => {
+    setOpen(node.id)
+    setTurn((prev) => prev + ((((node.angle - prev) % 360) + 360) % 360))
+  }
 
   return (
     <section className="section section--white" id={strategic.id} aria-labelledby="ch2-strategic-title">
@@ -93,7 +118,7 @@ export default function StationStrategic() {
               שבעמודה השמאלית, וקשת ההדגשה נעה אליו. */}
           <div className="sboard__diagram" role="tablist" aria-label={board.title}>
             <div className="sboard__circle">
-              <Rings angle={active.angle} />
+              <Rings angle={turn} />
               <p className="sboard__center">{board.centerLabel}</p>
             </div>
 
@@ -108,7 +133,7 @@ export default function StationStrategic() {
                   aria-controls={`${uid}-panel`}
                   className={`sboard__node sboard__node--${n.pos}${isOpen ? ' is-on' : ''}`}
                   key={n.id}
-                  onClick={() => setOpen(n.id)}
+                  onClick={() => select(n)}
                 >
                   <span className="sboard__nodeTitle">{n.title}</span>
                   <span className="sboard__nodeSub">{n.sub}</span>
