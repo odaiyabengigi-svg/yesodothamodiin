@@ -1,21 +1,20 @@
-import { useId, useState } from 'react'
 import Icon from '../Icons/Icons'
 import './IdentityCard.css'
 
 /**
  * "כרטיס זהות" — שפה גרפית אחידה לרמות המודיעין (תחנות 3 ו-6).
- * השורות מוצגות תמיד; השאלות לדוגמה נפתחות בלחיצה בלבד.
+ * השורות והשאלות לדוגמה מוצגות תמיד, מיד עם טעינת העמוד.
+ *
+ * השאלות היו קודם מאחורי כפתור "לחשיפת השאלה". הלחיצה לא הוסיפה
+ * דבר — אין כאן תשובה שנחשפת, רק נוסח השאלה — ולכן היא הוסרה יחד עם
+ * הכפתור, החץ והרמז שהסביר ללחוץ. הרכיב הזה משותף לכל הפרקים, ולכן
+ * זהו המקום היחיד שבו השינוי נדרש.
  *
  * layout='card' — הכרטיס הסגור: משטח לבן, מסגרת וצל.
  * layout='open' — פריסה פתוחה: אותו תוכן ואותה התנהגות, בלי מעטפת.
  *   התוכן יושב ישירות על רקע העמוד ומופרד בקווים דקים בלבד.
  */
 export default function IdentityCard({ data, tone = 'navy', layout = 'card' }) {
-  const uid = useId()
-  const [open, setOpen] = useState([])
-
-  const toggle = (i) => setOpen((p) => (p.includes(i) ? p.filter((x) => x !== i) : [...p, i]))
-
   return (
     <div className={`idcard idcard--${tone} idcard--${layout}`}>
       <div className="idcard__head">
@@ -39,31 +38,17 @@ export default function IdentityCard({ data, tone = 'navy', layout = 'card' }) {
 
       <div className="idcard__questions">
         <h4 className="idcard__qTitle">{data.questionsTitle}</h4>
-        <p className="idcard__qHint">{data.questionsHint}</p>
+        {/* המספר הוא סימון סידורי בלבד, והרשימה כבר מוסרת את המניין
+            לקורא מסך — ולכן הוא מוסתר מן הנגישות ואינו נקרא פעמיים */}
         <ul className="idcard__qList">
-          {data.questions.map((q, i) => {
-            const isOpen = open.includes(i)
-            return (
-              <li key={q}>
-                <button
-                  type="button"
-                  className={`idcard__q${isOpen ? ' is-open' : ''}`}
-                  aria-expanded={isOpen}
-                  aria-controls={`${uid}-q${i}`}
-                  onClick={() => toggle(i)}
-                >
-                  <span className="idcard__qNum ltr-num">{i + 1}</span>
-                  <span className="idcard__qLabel">
-                    {isOpen ? 'שאלה לדוגמה' : 'לחשיפת השאלה'}
-                  </span>
-                  <Icon name="chevron" size={18} className="idcard__qChev" />
-                </button>
-                <p className="idcard__qText" id={`${uid}-q${i}`} hidden={!isOpen}>
-                  {q}
-                </p>
-              </li>
-            )
-          })}
+          {data.questions.map((q, i) => (
+            <li className="idcard__q" key={q}>
+              <span className="idcard__qNum ltr-num" aria-hidden="true">
+                {i + 1}
+              </span>
+              <p className="idcard__qText">{q}</p>
+            </li>
+          ))}
         </ul>
       </div>
     </div>

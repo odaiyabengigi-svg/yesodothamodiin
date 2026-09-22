@@ -70,15 +70,10 @@
   color: var(--navy);
 }
 
-.idcard__qHint {
-  margin: 4px 0 14px;
-  font-size: var(--font-body-size);
-  color: var(--muted);
-}
-
 .idcard__qList {
   display: grid;
   gap: 10px;
+  margin-top: 14px;
 }
 
 /* בכרטיס של תחנה 6 שלוש שאלות הדוגמה יושבות בשורה אחת, בשלוש
@@ -96,10 +91,9 @@
   min-width: 0;
 }
 
-/* השאלות הסגורות יוצאות בגובה זהה גם אם כיתוב נשבר לשתי שורות */
+/* שלוש השאלות יוצאות בגובה זהה גם כשאחת מהן נשברת לשתי שורות */
 #ch3-tactical .idcard__q {
   height: 100%;
-  align-items: start;
 }
 
 @media (max-width: 900px) {
@@ -114,26 +108,18 @@
   }
 }
 
+/* שורת שאלה — אינה כפתור עוד, ולכן אין לה מצבי ריחוף או פתיחה.
+   align-items: start מיישר את העיגול לשורה הראשונה של השאלה, שכן
+   נוסח מלא עשוי להישבר לשתי שורות. */
 .idcard__q {
   display: flex;
-  align-items: center;
+  align-items: start;
   gap: 12px;
-  width: 100%;
   padding: 12px 16px;
   background: var(--paper);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   text-align: start;
-  transition: border-color 0.18s ease, background-color 0.18s ease;
-}
-
-.idcard__q:hover {
-  border-color: var(--gold);
-}
-
-.idcard__q.is-open {
-  background: var(--white);
-  border-color: var(--gold);
 }
 
 .idcard__qNum {
@@ -153,30 +139,14 @@
   font-weight: 700;
 }
 
-.idcard__qLabel {
-  flex: 1;
-  font-size: 19px;
-  font-weight: 600;
-  color: var(--muted);
-}
-
-.idcard__q.is-open .idcard__qLabel {
-  color: var(--navy-secondary);
-}
-
-.idcard__qChev {
-  color: var(--muted);
-  transition: transform 0.2s ease;
-}
-
-.idcard__q.is-open .idcard__qChev {
-  transform: rotate(180deg);
-}
-
+/* נוסח השאלה יושב עכשיו בתוך השורה עצמה, לצד המספר, ולא כפסקה
+   שנפתחת מתחתיה — ולכן בלי שוליים וריפוד משלו */
 .idcard__qText {
-  margin: 8px 0 0;
-  padding: 0 16px 6px;
+  flex: 1;
+  margin: 0;
+  padding: 0;
   font-size: var(--font-body-size);
+  line-height: var(--font-body-line-height);
   font-weight: 600;
   color: var(--navy);
 }
@@ -257,14 +227,8 @@
   font-size: var(--font-h4-size);
 }
 
-.idcard--open .idcard__qHint {
-  margin-bottom: 6px;
-  font-size: var(--font-body-size);
-  line-height: var(--font-body-line-height);
-}
-
 /* שלוש השאלות זו לצד זו: שליש מן השורה לכל אחת, מימין לשמאל.
-   align-items: start — פתיחת שאלה מאריכה את הפריט שלה בלבד, ושתי
+   align-items: start — שאלה ארוכה מאריכה את הפריט שלה בלבד, ושתי
    האחרות נשארות במקומן ואינן יורדות לשורה חדשה. */
 .idcard--open .idcard__qList {
   display: grid;
@@ -274,50 +238,22 @@
   direction: rtl;
 }
 
-/* אקורדיון מינימלי: בלי מלבנים סגורים ובלי רקע — רק שורה, חץ פתיחה
-   וקו הפרדה דק מתחתיה */
+/* שורה מינימלית: בלי מלבן ובלי רקע — מספר, נוסח השאלה וקו הפרדה דק
+   מתחתיה */
 .idcard--open .idcard__q {
   gap: 14px;
   padding: 12px 0;
   background: none;
   border: 0;
   border-radius: 0;
-  text-align: right;
-}
-
-.idcard--open .idcard__q:hover,
-.idcard--open .idcard__q.is-open {
-  background: none;
-  border: 0;
-}
-
-/* הקו יושב על פריט הרשימה ולא על הכפתור, ולכן הוא נשאר מתחת לשאלה
-   גם כשהיא פתוחה והתשובה מוצגת */
-.idcard--open .idcard__qList > li {
   border-bottom: 1px solid var(--border);
-}
-
-.idcard--open .idcard__q:hover .idcard__qLabel {
-  color: var(--navy-secondary);
+  text-align: right;
 }
 
 .idcard--open .idcard__qNum {
   width: 26px;
   height: 26px;
   font-size: 19px;
-}
-
-.idcard--open .idcard__qLabel {
-  font-size: 20.5px;
-}
-
-/* השאלה מיישרת לקו ההתחלה של הטקסט שבשורה: מספר (26px) ורווח (14px) */
-.idcard--open .idcard__qText {
-  margin: 0;
-  padding: 0 0 16px;
-  padding-inline-start: 40px;
-  font-size: var(--font-body-size);
-  line-height: var(--font-body-line-height);
 }
 
 /* מסך צר: אין די רוחב לשלוש עמודות, והשאלות חוזרות לעמודה אחת */
@@ -333,9 +269,5 @@
   .idcard--open .idcard__row {
     grid-template-columns: 1fr;
     gap: 6px;
-  }
-
-  .idcard--open .idcard__qText {
-    padding-inline-start: 0;
   }
 }
