@@ -1314,38 +1314,36 @@
   color: var(--ink-soft);
 }
 
-/* ---------- תחנה 9 — עדשות ---------- */
-/* כרטיסים נפתחים — כל אחד בגובה התוכן שלו, בלי מתיחה לגובה השכן */
+/* ---------- תחנה 9 — עדשות ----------
+   שלושה כרטיסים בשורה אחת, כולם בגובה זהה: התוכן גלוי תמיד, ולכן אין
+   סיבה שגובהם ישתנה. stretch על הרשת ו-height: 100% על הכרטיס — כך
+   הגובה נקבע לפי הארוך שבשלושה. */
 .lenses {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 20px;
-  align-items: start;
+  align-items: stretch;
 }
 
+.lenses > li {
+  display: flex;
+}
+
+/* הכרטיס אינו לחיץ עוד, ולכן אין לו מצבי ריחוף, פתיחה או מעבר */
 .lens {
   display: flex;
   flex-direction: column;
   gap: 12px;
   width: 100%;
-  height: auto;
+  height: 100%;
   min-height: 0;
   padding: 26px 24px;
   background: var(--white);
   border: 1px solid var(--border);
   border-radius: var(--radius);
   box-shadow: var(--shadow-card);
-  text-align: start;
-  transition: border-color 0.18s ease, transform 0.18s ease;
-}
-
-.lens:hover {
-  border-color: var(--gold);
-  transform: translateY(-2px);
-}
-
-.lens.is-open {
-  border-color: var(--gold);
+  direction: rtl;
+  text-align: right;
 }
 
 .lens__top {
@@ -1369,37 +1367,40 @@
 }
 
 .lens__title {
+  margin: 0;
   font-size: 25.5px;
   font-weight: 700;
+  line-height: 1.3;
   color: var(--navy);
 }
 
+/* הדוגמה נצמדת לתחתית הכרטיס (margin-top: auto על הגוף אין די בו,
+   כי הגוף עצמו הוא flex): כך הקו המקווקו יושב באותו גובה בשלושת
+   הכרטיסים גם כשההסברים באורך שונה. */
 .lens__body {
   display: flex;
   flex-direction: column;
+  flex: 1;
   color: var(--ink-soft);
   font-size: 22.5px;
 }
 
-.lens__body[hidden] {
-  display: none;
+/* שתי מחלקות: ‏.ch2Page p מגדיר גודל וגובה שורה לכל פסקה בפרק, וכאן
+   הגודל הוא של הכרטיס */
+.lens .lens__text {
+  margin: 0;
+  font-size: 22.5px;
+  line-height: 1.5;
 }
 
-.lens__example {
+.lens .lens__example {
   display: block;
-  margin-top: 10px;
+  margin: auto 0 0;
   padding-top: 10px;
   border-top: 1px dashed var(--border);
   font-size: 19px;
+  line-height: 1.5;
   color: var(--muted);
-}
-
-.lens__more {
-  margin-top: auto;
-  padding-top: 10px;
-  font-size: 19px;
-  font-weight: 700;
-  color: var(--teal-ink);
 }
 
 /* ---------- תחנה 9 — מה בוחנים ---------- */

@@ -1,45 +1,37 @@
-import { useId, useState } from 'react'
 import Icon from '../../components/Icons/Icons'
 import { strategicResearch as sr } from '../../data/chapter2'
 import './chapter2.css'
 
-function Lenses() {
-  const uid = useId()
-  const [open, setOpen] = useState(null)
+/* שלוש העדשות — תוכן קבוע ולא אקורדיון. שם העדשה, ההסבר והדוגמה
+   מוצגים יחד עם טעינת העמוד: אין כאן תשובה שממתינה לחשיפה אלא שלוש
+   נקודות מבט שנועדו להיקרא ברצף.
 
+   הכרטיס הוא article ולא button: אין בו פעולה, ואסור שקורא מסך או
+   מקלדת יציעו אותו כדבר לחיץ. האייקון דקורטיבי — שם העדשה כתוב
+   לצדו — ולכן הוא מוסתר מן הנגישות. */
+function Lenses() {
   return (
     <ul className="lenses">
-      {sr.lenses.map((l) => {
-        const isOpen = open === l.id
-        return (
-          <li key={l.id}>
-            <button
-              type="button"
-              className={`lens${isOpen ? ' is-open' : ''}`}
-              aria-expanded={isOpen}
-              aria-controls={`${uid}-${l.id}`}
-              onClick={() => setOpen(isOpen ? null : l.id)}
-            >
-              <span className="lens__top">
-                <span className="lens__ring">
-                  <Icon name={l.icon} size={26} />
-                </span>
-                <span className="lens__title">{l.title}</span>
+      {sr.lenses.map((l) => (
+        <li key={l.id}>
+          <article className="lens">
+            <span className="lens__top">
+              <span className="lens__ring" aria-hidden="true">
+                <Icon name={l.icon} size={26} />
               </span>
+              <h4 className="lens__title">{l.title}</h4>
+            </span>
 
-              <span className="lens__body" id={`${uid}-${l.id}`} hidden={!isOpen}>
-                <span>{l.text}</span>
-                <span className="lens__example">
-                  <span className="term">{sr.exampleLabel}: </span>
-                  {l.example}
-                </span>
-              </span>
-
-              {!isOpen ? <span className="lens__more">לחשיפת העדשה</span> : null}
-            </button>
-          </li>
-        )
-      })}
+            <div className="lens__body">
+              <p className="lens__text">{l.text}</p>
+              <p className="lens__example">
+                <span className="term">{sr.exampleLabel}: </span>
+                {l.example}
+              </p>
+            </div>
+          </article>
+        </li>
+      ))}
     </ul>
   )
 }
