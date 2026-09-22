@@ -918,7 +918,12 @@
   margin-top: clamp(28px, 3.4vw, 44px);
   direction: rtl;
   text-align: right;
+  /* רוחב האזור הזה — ולא רוחב המסך — הוא שקובע אם ציר שתי הסכנות
+     נכנס בו: בעמוד הפרק הוא חולק את הרוחב עם תפריט הצד ועם שולי
+     ה-5 ס״מ, ולכן במסך 1100 נשארים לו 442 פיקסלים בלבד. */
+  container: deep / inline-size;
 }
+
 
 /* "להעמקה:" — תווית שקטה מעל שני הנושאים, ולא כותרת שמתחרה בהם */
 .of__deepLabel {
@@ -1427,6 +1432,64 @@
 @media (max-width: 1000px) {
   .lenses {
     grid-template-columns: 1fr;
+  }
+}
+
+/* אין רוחב לציר האופקי: אותו סידור אנכי שהיה עד היום רק במסך צר,
+   רק שהוא נקבע עכשיו לפי רוחב האזור. בלי זה הציר גלש עד 121
+   פיקסלים מחוץ לעמודה — וכיוון שהאזור גלוי תמיד, זה נראה בלי לחיצה. */
+@container deep (max-width: 560px) {
+  .of__scale {
+    grid-template-columns: 1fr;
+    max-width: none;
+  }
+
+  .of__end,
+  .of__note,
+  .of__mid {
+    grid-column: 1;
+  }
+
+  .of__end--a {
+    grid-row: 1;
+  }
+
+  .of__note--a {
+    grid-row: 2;
+    padding-inline: 0;
+  }
+
+  .of__mid {
+    grid-row: 3;
+    margin-top: clamp(24px, 5vw, 30px);
+    padding-top: clamp(24px, 5vw, 30px);
+    border-top: 1px solid var(--border);
+    align-self: stretch;
+  }
+
+  .of__end--b {
+    grid-row: 4;
+    margin-top: clamp(24px, 5vw, 30px);
+    flex-direction: row;
+  }
+
+  .of__note--b {
+    grid-row: 5;
+    padding-inline: 0;
+  }
+
+  .of__track,
+  .of__noteDiv {
+    display: none;
+  }
+
+  .of__cases {
+    grid-template-columns: 1fr;
+  }
+
+  .of__case:first-child,
+  .of__case:last-child {
+    padding-inline: 0;
   }
 }
 
