@@ -1,4 +1,5 @@
 import { useId, useState } from 'react'
+import Icon from '../Icons/Icons'
 import { intelligenceCycle } from '../../data/chapter1'
 import './IntelligenceCycle.css'
 
@@ -83,13 +84,25 @@ export default function IntelligenceCycle() {
       </div>
 
       <div className="cycle__panel card card--pad" id={`${uid}-panel`} role="region" aria-live="polite">
-        <h3 className="card-title">{activeStage.title}</h3>
-        <span className="gold-rule gold-rule--sm" aria-hidden="true" />
-        <p>{activeStage.text}</p>
-        <p className="cycle__outputs">
-          <span className="term">{intelligenceCycle.outputsLabel}: </span>
-          {activeStage.outputs}
-        </p>
+        {/* key מאלץ הרכבה מחדש בכל החלפת שלב, ולכן אנימציית ההופעה
+            רצה שוב — האייקון והתוכן מתחלפים יחד באותו מעבר.
+            הערת הסיום על המעגל אינה בפנים: היא אינה משתנה בין שלב
+            לשלב, ואין סיבה שתהבהב. */}
+        <div className="cycle__stage" key={activeStage.id}>
+          {/* האייקון דקורטיבי: הוא חוזר על שם השלב שלצדו */}
+          <div className="cycle__panelHead">
+            <span className="cycle__panelIcon" aria-hidden="true">
+              <Icon name={activeStage.icon} size={24} />
+            </span>
+            <h3 className="card-title">{activeStage.title}</h3>
+          </div>
+          <span className="gold-rule gold-rule--sm" aria-hidden="true" />
+          <p>{activeStage.text}</p>
+          <p className="cycle__outputs">
+            <span className="term">{intelligenceCycle.outputsLabel}: </span>
+            {activeStage.outputs}
+          </p>
+        </div>
         <p className="cycle__loop">{intelligenceCycle.loopNote}</p>
       </div>
     </div>

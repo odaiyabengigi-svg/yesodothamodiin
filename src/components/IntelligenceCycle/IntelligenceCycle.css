@@ -101,6 +101,53 @@
   line-height: 1.35;
 }
 
+/* ---------- ראש הכרטיסייה ----------
+   האייקון מימין לכותרת (ב-RTL הראשון בשורה הוא הימני), בעיגול שמנת
+   שקוטרו 48. האייקון עצמו מאותה ספריית הקו של האתר, ולכן עובי הקו
+   שלו זהה לכל שאר האייקונים — 1.6. */
+.cycle__panelHead {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.cycle__panelIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--cream);
+  color: var(--navy-secondary);
+}
+
+.cycle__panelHead .card-title {
+  margin: 0;
+}
+
+/* המעבר בהחלפת שלב: אטימות בלבד, בלי תזוזה — האייקון והטקסט
+   מתחלפים כיחידה אחת, ולכן שניהם באותו אלמנט מונפש */
+.cycle__stage {
+  animation: cycleStageIn 220ms ease both;
+}
+
+@keyframes cycleStageIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cycle__stage {
+    animation: none;
+  }
+}
+
 .cycle__outputs {
   margin-top: 14px;
   padding-top: 14px;
