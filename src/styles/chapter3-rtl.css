@@ -123,8 +123,11 @@
   scroll-margin-top: 90px;
 }
 
+/* 64 ולא 140: המרווח הזה, יחד עם הריפוד של שני המקטעים ועם הקו
+   שמתחתיו, הצטבר לחלל של מאות פיקסלים בין מקטע למקטע. הקו הדק
+   שבראש המקטע כבר מסמן את ההפרדה, ואין צורך שהרווח יעשה זאת שוב. */
 .chapterPage.ch3 .chLayout__main > section + section {
-  margin-top: 140px;
+  margin-top: 64px;
 }
 
 /* קו הפרדה קצר ועדין בראש כל מקטע שאינו הראשון — זהב בהיר, מיושר
@@ -162,8 +165,10 @@
     padding-block: 24px;
   }
 
+  /* גם במסך צר אותו מרווח: 64 פיקסלים הם כבר מידה צנועה, ורווח גדול
+     ממנה נקרא שם כקפיצה בין מסכים */
   .chapterPage.ch3 .chLayout__main > section + section {
-    margin-top: 80px;
+    margin-top: 64px;
   }
 
   .chapterPage.ch3 .chLayout__main > section + section::before {
