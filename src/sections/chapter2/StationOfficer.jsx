@@ -1,5 +1,4 @@
-import { Fragment, useId, useState } from 'react'
-import Icon from '../../components/Icons/Icons'
+import { Fragment } from 'react'
 import { officerAndLeader as ol } from '../../data/chapter2'
 import './chapter2.css'
 
@@ -184,52 +183,28 @@ function Figure({ side }) {
   )
 }
 
-/* שני אזורי ההעמקה שבתחתית התחנה — סגורים כברירת מחדל. הפותחים הם
-   שורת טקסט אחת עם חץ, בלי כרטיס ובלי מסגרת, כדי שהבמה שמעליהם
-   תישאר המוקד היחיד של המסך. */
+/* שני אזורי ההעמקה שבתחתית התחנה — גלויים תמיד. אין כאן פותחים,
+   טאבים או מצב פתוח/סגור: הכותרת "להעמקה:" ומתחתיה שני הנושאים זה
+   אחרי זה, כל אחד עם כותרת משנה והתוכן שלו.
+
+   שורות ההנחיה שהיו כאן ("לחצו על כל סכנה...", "לחצו על תחנה בציר
+   הזמן...") אינן מוצגות עוד: הן הפנו לפעולה שאינה קיימת יותר. הן
+   נשארו בנתונים ואפשר להחזירן בניסוח אחר. */
 const DEEP = [
-  { id: 'dangers', title: ol.dangersTitle, hint: ol.dangersHint, Panel: Scale },
-  { id: 'cases', title: ol.casesTitle, hint: ol.casesHint, Panel: Cases },
+  { id: 'dangers', title: ol.dangersTitle, Panel: Scale },
+  { id: 'cases', title: ol.casesTitle, Panel: Cases },
 ]
 
 function DeepDives() {
-  const uid = useId()
-  const [open, setOpen] = useState(null)
-
   return (
     <div className="of__deep">
-      <div className="of__deepBar">
-        <span className="of__deepLabel">{ol.deepLabel}</span>
-        {DEEP.map((d, i) => (
-          <Fragment key={d.id}>
-            {i > 0 ? <span className="of__deepDiv" aria-hidden="true" /> : null}
-            <button
-              className={`of__deepBtn${open === d.id ? ' is-open' : ''}`}
-              type="button"
-              id={`${uid}-${d.id}-btn`}
-              aria-expanded={open === d.id}
-              aria-controls={`${uid}-${d.id}-panel`}
-              onClick={() => setOpen((prev) => (prev === d.id ? null : d.id))}
-            >
-              <span className="of__deepName">{d.title}</span>
-              <Icon name="chevron" size={19} className="of__deepChev" />
-            </button>
-          </Fragment>
-        ))}
-      </div>
+      <h3 className="of__deepLabel">{ol.deepLabel}</h3>
 
       {DEEP.map((d) => (
-        <div
-          className="of__deepPanel"
-          key={d.id}
-          id={`${uid}-${d.id}-panel`}
-          role="region"
-          aria-labelledby={`${uid}-${d.id}-btn`}
-          hidden={open !== d.id}
-        >
-          <p className="of__deepHint">{d.hint}</p>
+        <section className="of__deepBlock" key={d.id}>
+          <h4 className="of__deepName">{d.title}</h4>
           <d.Panel />
-        </div>
+        </section>
       ))}
     </div>
   )

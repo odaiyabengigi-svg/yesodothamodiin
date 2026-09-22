@@ -1,5 +1,7 @@
 import { chapter2Meta, intro } from '../../data/chapter2'
-import openerImage from '../../assets/images/פרק 2 פתיח.png'
+/* הקובץ חתוך לאזור החי של האיור — החוקר, המסכים, כדור הארץ, הלוויין
+   והרכס — בלי חצי הקובץ הריק שמימינם, ובגודל שבו הוא באמת מוצג. */
+import openerImage from '../../assets/images/ch2-opener.webp'
 import './chapter2.css'
 
 /* מסך התוכן הראשון של הפרק, מיד אחרי מסך הפתיחה. שני טורים בלבד:
