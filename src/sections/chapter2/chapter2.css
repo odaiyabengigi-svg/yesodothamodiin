@@ -1573,3 +1573,58 @@
     max-width: var(--ch-max);
   }
 }
+
+/* ---------- מודיעין לאומי — תוכן מימין ואיור משמאל ----------
+   ברירת המחדל היא טור אחד: קודם התוכן ואחריו האיור. שני הטורים
+   נפתחים רק כשיש לאזור התוכן רוחב אמיתי לשניהם — הבדיקה היא על רוחב
+   אזור התוכן ולא על רוחב המסך, כי בעמוד הפרק הוא חולק את הרוחב עם
+   תפריט הצד ועם שולי ה-5 ס״מ. */
+/* המכל מוגדר על המקטע ולא על ה-.container עצמו: .natl הוא ה-container
+   div, ואלמנט אינו יכול לשאול על רוחבו שלו — רק צאצאיו יכולים. */
+#ch2-national {
+  container: natl / inline-size;
+}
+
+.natl {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(28px, 4vw, 60px);
+  align-items: center;
+}
+
+.natl__main {
+  min-width: 0;
+}
+
+/* האיור — בלי כרטיסייה, מסגרת, רקע, פס צבעוני או צל. הרקע השקוף של
+   הקובץ נשמר, ולכן הוא יושב ישירות על רקע העמוד. */
+.natl__art {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+}
+
+.natl__img {
+  width: min(100%, 460px);
+  height: auto;
+  object-fit: contain;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+@container natl (min-width: 760px) {
+  .natl {
+    grid-template-columns: minmax(0, 60fr) minmax(0, 40fr);
+    gap: 60px;
+  }
+}
+
+/* מסך צר: התוכן למעלה והאיור מתחתיו, עד 85% מרוחב האזור */
+@container natl (max-width: 759px) {
+  .natl__img {
+    width: min(85%, 460px);
+  }
+}
