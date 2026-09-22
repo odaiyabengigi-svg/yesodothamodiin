@@ -736,140 +736,16 @@
     linear-gradient(to bottom, rgba(248, 245, 238, 0.7) 0, rgba(248, 245, 238, 0) 70px);
 }
 
-/* גובה הקרוסלה הוא גובה השקופית הפעילה בלבד. קודם שלוש השקופיות
-   ישבו זו לצד זו בשורה אחת, ולכן האזור היה תמיד בגובה הגבוהה שבהן —
-   שקופית התרגול — ומתחת לתוכן הקצר של שלבים 1 ו-2 נשאר חלל של מאות
-   פיקסלים. */
-.stages-carousel {
-  position: relative;
-  overflow: hidden;
-  width: 100%;
-  height: auto;
-  min-height: 0;
-  /* המרווח בין תחתית התוכן לשורת המעבר */
-  margin-bottom: 44px;
-}
+/* ---- שלושת החלקים ----
+   זה מתחת לזה, בזרימה אנכית רגילה. אין כאן מסילה, שקופיות, גובה
+   כפוי או מנגנון מעבר — ולכן גם אין overflow, אנימציות כניסה ושורת
+   ניווט. גובה כל חלק הוא גובה התוכן שלו.
 
-.stages-track {
-  display: block;
-  height: auto;
-  min-height: 0;
-  direction: rtl;
-}
-
-/* רק השקופית הפעילה מוצגת. האחרות מוסתרות ב-display: none אך
-   נשארות מורכבות, ולכן מצב התרגול נשמר. */
-.stage-slide {
-  display: none;
-  width: 100%;
-  min-width: 0;
-  height: auto;
-  min-height: 0;
-  padding-block: 0;
-}
-
-.stage-slide.is-on {
+   המרווח אחיד ומוגדר פעם אחת, כ-row-gap: שלושת החלקים הם אחים באותה
+   רשת, ולכן אין צורך בשוליים שמצטברים או מתקפלים. */
+.dsgn__parts {
   display: grid;
-  position: relative;
-  grid-template-rows: auto auto auto;
-  align-content: start;
-  row-gap: 0;
-}
-
-/* המעבר נעשה עכשיו בהופעה והחלקה קצרה של השקופית הנכנסת, ולא
-   בהזזת מסילה בגובה קבוע. קדימה היא נכנסת משמאל, אחורה מימין. */
-@keyframes stageInFwd {
-  from {
-    opacity: 0;
-    transform: translateX(-28px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-@keyframes stageInBack {
-  from {
-    opacity: 0;
-    transform: translateX(28px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-.stages-track.is-fwd .stage-slide.is-on {
-  animation: stageInFwd 400ms ease-in-out both;
-}
-
-.stages-track.is-back .stage-slide.is-on {
-  animation: stageInBack 400ms ease-in-out both;
-}
-
-/* ---- שורת המעבר ----
-   הקודם מימין, הבא משמאל, וחיווי השלבים ביניהם. כפתורי טקסט בלבד:
-   בלי רקע, מסגרת או כרטיס. */
-/* שורת המעבר יושבת מיד מתחת לתוכן — בזרימה הרגילה, בלי מיקום מוחלט
-   ובלי ריווח אוטומטי שדוחף אותה לתחתית המסך. שלוש עמודות: הקודם
-   בעמודה הימנית, החיווי במרכז והבא בשמאלית — ולכן החיווי נשאר
-   ממורכז גם כשאחד הכפתורים אינו מוצג. */
-.dsgn__nav {
-  position: static;
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: center;
-  gap: clamp(16px, 2vw, 32px);
-  width: 100%;
-  margin: 0;
-  padding-top: 0;
-}
-
-.dsgn__navSide {
-  min-width: 0;
-  display: flex;
-}
-
-/* ב-RTL העמודה הראשונה היא הימנית: start הוא ימין ו-end הוא שמאל */
-.dsgn__navSide--prev {
-  justify-self: start;
-}
-
-.dsgn__navSide--next {
-  grid-column: 3;
-  justify-self: end;
-}
-
-.dsgn__navBtn {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 2px;
-  background: none;
-  border: 0;
-  font-family: var(--font-heading);
-  font-size: var(--font-small-size);
-  font-weight: 700;
-  color: var(--navy-secondary);
-  cursor: pointer;
-  transition: color 200ms ease;
-}
-
-.dsgn__navBtn:hover {
-  color: var(--gold-ink);
-}
-
-.dsgn__navBtn:focus-visible {
-  outline: 3px solid var(--teal);
-  outline-offset: 4px;
-  border-radius: 4px;
-}
-
-.dsgn__navArrow {
-  font-size: 1.15em;
-  line-height: 1;
-  color: var(--gold);
+  row-gap: clamp(44px, 4.6vw, 72px);
 }
 
 /* המרווח בין הכותרת הראשית לתוכן השלב */
@@ -920,52 +796,6 @@
   margin: 0;
 }
 
-/* ---- חיווי ההתקדמות ----
-   נקודות ומספר בלבד, במרכז שורת המעבר. קטן ועדין, לא כפתור. */
-.dsgn__progress {
-  grid-column: 2;
-  justify-self: center;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  margin: 0;
-  font-size: var(--font-small-size);
-  color: var(--muted);
-}
-
-.dsgn__dots {
-  display: flex;
-  gap: 7px;
-}
-
-/* הנקודות הן כפתורי מעבר, אבל נשארות נקודות: אזור הלחיצה גדול
-   מהנקודה עצמה דרך הריפוד, והנקודה מצוירת ברקע הכפתור */
-.dsgn__dot {
-  width: 6px;
-  height: 6px;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: var(--border);
-  box-sizing: content-box;
-  background-clip: content-box;
-  cursor: pointer;
-  transition: background-color 200ms ease;
-}
-
-.dsgn__dot:hover {
-  background: var(--gold-soft);
-}
-
-.dsgn__dot.is-on {
-  background: var(--gold);
-}
-
-.dsgn__dot:focus-visible {
-  outline: 3px solid var(--teal);
-  outline-offset: 4px;
-}
 
 /* ---- מסך התרגול ----
    חמש שורות ברוחב אחיד ובגובה אחיד, והכפתור בקצה השמאלי שמתחתן.
@@ -1354,15 +1184,8 @@
 @media (prefers-reduced-motion: reduce) {
   .opstop__text,
   .opstop__num,
-  .opstop__title,
-  .dsgn__navBtn,
-  .dsgn__dot {
+  .opstop__title {
     transition: none;
-  }
-
-  .stages-track.is-fwd .stage-slide.is-on,
-  .stages-track.is-back .stage-slide.is-on {
-    animation: none;
   }
 }
 
@@ -1388,8 +1211,8 @@
     max-width: none;
   }
 
-  /* גם במסך צר אין לשקופית ריפוד משלה: המרווחים נקבעים בכותרת
-     ובקרוסלה, כך שהמרחקים זהים בכל הרוחבים */
+  /* המרווחים נקבעים בכותרת וב-row-gap שבין שלושת החלקים, ולכן
+     המרחקים זהים בכל הרוחבים */
   .dsgn__head {
     margin-bottom: 36px;
   }
