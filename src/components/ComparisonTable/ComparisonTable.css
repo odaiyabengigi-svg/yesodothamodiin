@@ -56,7 +56,3 @@
 .cmp__full tr:first-child td {
   border-top: 3px solid var(--gold);
 }
-
-.cmp__toggle {
-  margin-top: 20px;
-}
