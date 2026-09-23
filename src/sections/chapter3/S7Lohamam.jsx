@@ -1,14 +1,23 @@
 import { lohamam as lm } from '../../data/chapter3'
+import lohamamImage from '../../assets/images/לוחממ פרק 3.png'
 import './chapter3.css'
 
 /* כרטיסיית התהליך שהייתה בראש המסך — שלושת השלבים, העיגולים,
    האייקונים והחצים שביניהם — ירדה. מה שנשאר פותח ישירות ב"כיצד זה
-   עובד?", ומתחתיו הערת "שימו לב" — הערה פתוחה ולא כרטיס לצדו, ולכן
-   הטקסט נפרש על מלוא רוחב אזור התוכן. */
+   עובד?", ומתחתיו הערת "שימו לב" — הערה פתוחה ולא כרטיס לצדו.
+
+   המקטע בנוי בשתי עמודות: כל התוכן הקיים מימין והתצלום משמאל. ב-RTL
+   הטור הראשון בגריד הוא הימני, ולכן סדר המקור בלבד קובע. הכותרת וגוף
+   הטקסט הם שני פריטים נפרדים ברשת — כך התצלום יכול להיכנס ביניהם
+   במסך צר בלי לשנות דבר בתוכן עצמו.
+
+   התצלום דקורטיבי: הוא מראה את מה שכתוב לצדו, ולכן הוא נמסר
+   כ-aria-hidden ובלי alt. אין עליו כיתוב, אין נקודות לחיצה ואין
+   מצב hover. */
 export default function S7Lohamam() {
   return (
     <section className="section section--white" id={lm.id} aria-labelledby="ch3-lm-title">
-      <div className="container">
+      <div className="container lm__wrap">
         <header className="s3head">
           <h2 className="section-title" id="ch3-lm-title">
             {lm.title}
@@ -18,6 +27,10 @@ export default function S7Lohamam() {
             {lm.definition}
           </p>
         </header>
+
+        <div className="lm__art" aria-hidden="true">
+          <img className="lm__img" src={lohamamImage} alt="" />
+        </div>
 
         <div className="s3blocks">
           <article className="lm__how">

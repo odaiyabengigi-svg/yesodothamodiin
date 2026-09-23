@@ -205,6 +205,113 @@
   max-width: 78ch;
 }
 
+/* ---------- לוחמ״מ — התוכן מימין והתצלום משמאל ----------
+   שתי עמודות: 58% לתוכן ו-42% לתצלום, והמרווח ביניהן נגרע מן הרוחב
+   הפנוי ואינו מוסיף עליו. הכותרת וגוף הטקסט הם שני פריטים נפרדים
+   באותה עמודה, והתצלום נפרש על שתי השורות שלהן — כך הוא ממורכז
+   אנכית מול אזור התוכן כולו ולא מול חלק ממנו.
+
+   5 הס״מ מוגדרים פעם אחת על עמודת התוכן (ChapterLayout.css); כאן רק
+   הכיוון והיישור, אחרת הריווח היה נספר פעמיים. */
+.chapterPage .container.lm__wrap {
+  display: grid;
+  grid-template-columns: minmax(0, 58fr) minmax(0, 42fr);
+  grid-template-rows: auto auto;
+  column-gap: clamp(60px, 6vw, 80px);
+  direction: rtl;
+  text-align: right;
+}
+
+.lm__wrap > .s3head {
+  grid-area: 1 / 1;
+}
+
+.lm__wrap > .s3blocks {
+  grid-area: 2 / 1;
+}
+
+/* התצלום — בלי כרטיס, מסגרת, רקע או צל, ובלי שום מצב לחיצה או hover.
+
+   הקובץ (1024×1536) אטום ובנוי עם דעיכה אל לבן בצדו הימני, בראשו
+   ובתחתיתו. גיליון הרקע של הפרק אינו לבן אלא שמנת (‎#f7f3ea), ולכן
+   בלי טיפול הדעיכה הייתה נעצרת כרצועה לבנה־קרירה על השמנת. המסכה
+   מורידה את האטימות בדיוק באזורים שבהם הקובץ כבר לבן ממילא, וכך
+   הדעיכה המובנית ממשיכה מעצמה אל תוך רקע העמוד.
+
+   בצד ימין — הצד שפונה אל הטקסט — היא ארוכה במיוחד: הקובץ מתחיל
+   להלבין כבר ב-55%, והמסכה יורדת משם לאפס. בשלושת הקצוות האחרים
+   היא קצרה, רק כדי שלא ייווצר גבול מלבני. */
+.lm__art {
+  grid-area: 1 / 2 / 3 / 3;
+  align-self: center;
+  justify-self: center;
+  min-width: 0;
+}
+
+.lm__img {
+  display: block;
+  width: 480px;
+  max-width: 100%;
+  height: auto;
+  object-fit: contain;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  pointer-events: none;
+
+  --lm-fade-x: linear-gradient(
+    to right,
+    rgba(0, 0, 0, 0) 0,
+    rgba(0, 0, 0, 0.45) 2%,
+    #000 6%,
+    #000 58%,
+    rgba(0, 0, 0, 0.7) 72%,
+    rgba(0, 0, 0, 0.28) 86%,
+    rgba(0, 0, 0, 0) 97%
+  );
+  --lm-fade-y: linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0) 0,
+    rgba(0, 0, 0, 0.5) 2%,
+    #000 7%,
+    #000 90%,
+    rgba(0, 0, 0, 0.5) 96%,
+    rgba(0, 0, 0, 0) 100%
+  );
+  -webkit-mask-image: var(--lm-fade-x), var(--lm-fade-y);
+  -webkit-mask-composite: source-in;
+  mask-image: var(--lm-fade-x), var(--lm-fade-y);
+  mask-composite: intersect;
+}
+
+/* מסך צר: טור אחד, והתצלום נכנס בין הכותרת לגוף הטקסט */
+@media (max-width: 900px) {
+  .chapterPage .container.lm__wrap {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto auto;
+    row-gap: clamp(22px, 4vw, 34px);
+  }
+
+  .lm__wrap > .s3head {
+    grid-area: 1 / 1;
+    margin-bottom: 0;
+  }
+
+  .lm__art {
+    grid-area: 2 / 1;
+  }
+
+  .lm__wrap > .s3blocks {
+    grid-area: 3 / 1;
+  }
+
+  .lm__img {
+    width: min(90%, 480px);
+    margin-inline: auto;
+  }
+}
+
 /* הרווח בין חלקי המסך נקבע בשוליים של כל חלק ולא ברווח הרשת, ולכן
    המרחק אל "ההישג המרכזי" הוא 64px מדויקים */
 .chapterPage #ch3-lohamam .s3blocks {
