@@ -1959,28 +1959,89 @@
   color: var(--muted);
 }
 
-/* התרשים וההסברים: התרשים מימין בתוך העמודה וההסברים משמאלו, בדיוק
-   כפי שקווי החיבור יוצאים. שני טורים ולא זה מתחת לזה — כך הקו מן
-   הטבעת אל ההסבר קצר וישיר. */
-.srch__figure {
+/* ---- אזור שלוש העדשות ----
+   מעטפת אחת ובתוכה שני טורים: ההסברים משמאל והתרשים מימין, זה מול
+   זה ולא זה מתחת לזה. ‏direction: ltr הוא שקובע את הסדר — הטור
+   הראשון בגריד הוא אז השמאלי — ולכן כל הסבר מחזיר לעצמו rtl ויישור
+   לימין בנפרד.
+
+   ‏680 הם המינימום שהמבנה דורש: 220 להסברים, 16 למרווח ו-420 לתרשים
+   לכל הפחות. בזום 80% על מסך 1440 הטור השמאלי של המקטע מקבל 522
+   פיקסלים בלבד, והמעטפת רחבה ממנו — ולכן היא חורגת שמאלה אל תוך
+   מסגרת ה-5 ס״מ של אזור התוכן, ששם ממילא אין דבר מלבד רקע. הכיוון
+   הזה אינו מקרי: המעטפת יושבת במכל RTL, ולכן שפתה הימנית ננעלת
+   במקומה והעודף יוצא שמאלה — אל השוליים ולא אל עמודת הטקסט. */
+.lenses-visual {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  row-gap: clamp(18px, 2.4vw, 28px);
-  margin-top: clamp(20px, 2.4vw, 30px);
+  grid-template-columns: 220px minmax(420px, 520px);
+  gap: 16px;
+  align-items: center;
+  direction: ltr;
+  width: 100%;
+  min-width: 680px;
+  margin-top: clamp(18px, 2.2vw, 26px);
 }
 
-/* התרשים עצמו — ריבוע, בלי רקע, מסגרת או צל */
-/* גודל התרשים נקבע כאן ולא ב-transform: scale — scale מקטין את
-   הציור אבל משאיר את התיבה בגודלה, ואז נפער סביבו חלל. clamp נותן
-   לו להיות גדול ודומיננטי, ו-max-width עוצר אותו ברוחב הטור שלו כדי
-   שלא יגלוש ממנו. aspect-ratio שומר אותו ריבועי בכל מצב. */
+/* עמודת ההסברים — גובה קבוע כגובה התרשים, ושלושת ההסברים מתחלקים בו
+   שווה בשווה. זה מה שמעמיד כל הסבר מול הטבעת שלו, ומה שמאפשר לקווים
+   לצאת אל שלושה גבהים ידועים מראש. */
+.lenses-labels {
+  height: 520px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
+  direction: rtl;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* ההסבר עצמו — טקסט פתוח על רקע העמוד: בלי כרטיס, רקע, מסגרת או צל */
+.lenses-label {
+  direction: rtl;
+  text-align: right;
+  max-width: 220px;
+}
+
+.lenses-label__head {
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.lenses-label__icon {
+  display: inline-flex;
+  flex: none;
+  color: var(--teal-ink);
+}
+
+.lenses-label__title {
+  font-family: var(--font-heading);
+  font-size: var(--fs-small);
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--navy);
+}
+
+.lenses-label__text {
+  display: block;
+  font-size: var(--fs-small);
+  line-height: 1.45;
+  color: var(--ink-soft);
+}
+
+/* התרשים — בגודלו, בלי transform: scale. הוא הטור השני במעטפת ולכן
+   הוא מימין, והקווים יוצאים משפתו השמאלית אל ההסברים. */
 .lensmap {
   display: block;
-  width: clamp(460px, 32vw, 600px);
-  max-width: 100%;
+  width: 100%;
+  max-width: 520px;
   aspect-ratio: 1 / 1;
   height: auto;
-  margin-inline: auto;
+  /* הקווים המחברים יוצאים אל מחוץ ל-viewBox, ולכן אסור לחתוך */
   overflow: visible;
 }
 
@@ -2022,113 +2083,83 @@
   fill: var(--cream) !important;
 }
 
-/* קווי החיבור ונקודותיהם — זהב עדין, קו דק בלבד.
-   הם מוסתרים כברירת מחדל: בטור צר התרשים יושב מעל המקרא, והקו
-   היה יוצא מן הטבעת אל חלל ריק. הם נדלקים רק כששני הטורים נפתחים
-   (שאילתת המכולה שלמטה), ושם הם באמת מגיעים אל ההסבר שלצדם. */
-.lensmap__link {
-  display: none;
-}
-/* קווי החיבור ונקודותיהם — זהב עדין, קו דק בלבד */
+/* קווי החיבור ונקודותיהם — קו דק בלבד, והצבע מגיע מן הטבעת שלמטה */
 .lensmap__leader {
   fill: none;
-  stroke: var(--gold-soft);
   stroke-width: 1.2;
 }
 
 .lensmap__tap {
-  fill: var(--gold);
   stroke: var(--cream);
   stroke-width: 1.5;
 }
 
-/* שלושת ההסברים — טקסט פתוח לצד התרשים, לא כרטיסיות. המרווח בין
-   שלושתם מתאים לשלוש נקודות החיבור שעל הטבעות. */
-.srch__legend {
-  display: grid;
-  gap: clamp(22px, 3vw, 40px);
-  margin: 0;
-  padding: 0;
-  list-style: none;
+/* צבע הקו לפי הטבעת שממנה הוא יוצא */
+.lensmap__link--outer .lensmap__leader {
+  stroke: var(--gold-soft);
 }
 
-.srch__lens {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: 10px;
-  align-items: start;
+.lensmap__link--outer .lensmap__tap {
+  fill: var(--gold);
 }
 
-/* האייקון — קו בלבד בטורקיז, בלי עיגול, רקע או מסגרת */
-.srch__lensIcon {
-  display: inline-flex;
-  flex: none;
-  margin-top: 2px;
-  color: var(--teal-ink);
+.lensmap__link--mid .lensmap__leader {
+  stroke: rgba(23, 152, 154, 0.5);
 }
 
-.srch__lensBody {
-  display: grid;
-  gap: 4px;
-  min-width: 0;
+.lensmap__link--mid .lensmap__tap {
+  fill: var(--teal);
 }
 
-.srch__lensTitle {
-  font-family: var(--font-heading);
-  font-size: var(--fs-small);
-  font-weight: 700;
-  line-height: 1.3;
-  color: var(--navy);
+.lensmap__link--inner .lensmap__leader {
+  stroke: rgba(211, 180, 92, 0.8);
 }
 
-.srch__lensText,
-.srch__lensExample {
-  font-size: var(--fs-small);
-  line-height: 1.5;
-  color: var(--ink-soft);
+.lensmap__link--inner .lensmap__tap {
+  fill: #d3b45c;
 }
 
-.srch__lensExample {
-  color: var(--muted);
-}
+/* הסף שבו ההסברים יורדים אל מתחת לתרשים.
 
-/* שני המצבים של אזור התרשים.
+   1720 ולא 1100: המעטפת דורשת 680 פיקסלים, והמקום שיש לה הוא הטור
+   השמאלי ועוד מסגרת ה-5 ס״מ שאליה היא חורגת — כלומר
+   0.48 × (אזור התוכן − 40) ועוד 189. מכאן שאזור התוכן חייב להיות
+   1063 לפחות, ואיתו חלון של 1741 (‏1063 ועוד 280 של תפריט הצד ועוד
+   378 של שתי המסגרות); 1760 מוסיפים לכך שוליים של 19 פיקסלים, כי
+   בדיוק על הגבול נמדדה גלישה של 7. מתחת לכך המעטפת חורגת משפת החלון
+   ויוצרת גלילה אופקית — נמדד: 142 פיקסלים ב-1440 בזום 100%.
 
-   המצב המבוקש — ההסברים משמאל לתרשים, מחוברים אליו בקווים — דורש
-   רוחב טור של 460 לתרשים ועוד 215 להסברים ועוד 20 למרווח, כלומר 695.
-   בזום 80% אזור התוכן הוא 1127 והטור מקבל 522: שם שני המצבים אינם
-   יכולים להתקיים יחד, וצריך לבחור. בחרתי בתרשים גדול, כי זו התלונה
-   עצמה — ההסברים יורדים אז אל מתחתיו, צמודים אליו, ולא לעמודה
-   רחוקה. מ-695 ומעלה הם חוזרים אל צדו השמאלי והקווים נדלקים. */
-@container (min-width: 695px) {
-  /* ב-RTL הטור הראשון בגריד הוא הימני: התרשים בטור 1 ולכן הוא
-     מימין, וההסברים בטור 2 ולכן הם משמאלו — בדיוק הצד שאליו יוצאים
-     קווי החיבור מן הטבעות. */
-  /* ב-RTL הטור הראשון בגריד הוא הימני: התרשים בטור 1 ולכן הוא
-     מימין, וההסברים בטור 2 ולכן הם משמאלו — בדיוק הצד שאליו יוצאים
-     קווי החיבור מן הטבעות. רוחב ההסברים קבוע, כדי שהתרשים יקבל את
-     כל השאר. */
-  .srch__figure {
-    grid-template-columns: minmax(0, 1fr) 215px;
-    align-items: center;
-    column-gap: 20px;
-    row-gap: 0;
+   שים לב שזהו רוחב ב-CSS ולא רוחב המסך: בזום 80% מסך 1440 מדווח
+   1800, ולכן הוא נשאר בפריסה של זה-לצד-זה כנדרש.
+
+   הקווים כבים כאן, אחרת הם היו יוצאים מן הטבעת אל חלל ריק. */
+@media (max-width: 1760px) {
+  .lenses-visual {
+    grid-template-columns: minmax(0, 1fr);
+    min-width: 0;
+    gap: clamp(16px, 2.4vw, 24px);
+    direction: rtl;
+  }
+
+  .lenses-labels {
+    height: auto;
+    display: grid;
+    gap: clamp(14px, 2vw, 20px);
+    order: 2;
+  }
+
+  .lenses-label {
+    max-width: none;
   }
 
   .lensmap {
-    grid-column: 1;
-    grid-row: 1;
-    max-width: none;
-    margin-inline: 0;
-  }
-
-  .srch__legend {
-    grid-column: 2;
-    grid-row: 1;
+    order: 1;
+    max-width: 520px;
+    margin-inline: auto;
   }
 
   .lensmap__link {
-    display: initial;
+    display: none;
   }
 }
 

@@ -14,6 +14,11 @@ import './chapter2.css'
 
    אין כאן מצב, לחיצה, אקורדיון או אנימציה: כל התוכן גלוי עם טעינת
    העמוד. */
+/* סדר ההסברים מלמעלה למטה הוא סדר הטבעות מבחוץ פנימה: המערכת
+   הבינלאומית, המרחב המזרח־תיכוני, ואז המדינה או הארגון. בנתונים הם
+   שמורים מבפנים החוצה, ולכן הסדר נהפך כאן ולא שם. */
+const LENS_ORDER = [2, 1, 0]
+
 export default function StationResearch() {
   return (
     <section className="section section--cream" id={sr.id} aria-labelledby="ch2-research-title">
@@ -50,26 +55,28 @@ export default function StationResearch() {
           <span className="gold-rule gold-rule--sm" aria-hidden="true" />
           <p className="srch__lensesHint">{sr.lensesHint}</p>
 
-          <div className="srch__figure">
-            <LensDiagram />
-
-            <ul className="srch__legend">
-              {sr.lenses.map((l) => (
-                <li className="srch__lens" key={l.id}>
-                  <span className="srch__lensIcon" aria-hidden="true">
-                    <Icon name={l.icon} size={22} />
-                  </span>
-                  <span className="srch__lensBody">
-                    <span className="srch__lensTitle">{l.title}</span>
-                    <span className="srch__lensText">{l.text}</span>
-                    <span className="srch__lensExample">
-                      <span className="term">{sr.exampleLabel}: </span>
-                      {l.example}
+          {/* מעטפת אחת לשני הטורים הפנימיים: ההסברים משמאל והתרשים
+              מימין. ‏direction: ltr על המעטפת הוא שקובע את הסדר הזה,
+              ולכן כל הסבר מחזיר לעצמו rtr ויישור לימין בנפרד. */}
+          <div className="lenses-visual">
+            <ul className="lenses-labels">
+              {LENS_ORDER.map((idx) => {
+                const l = sr.lenses[idx]
+                return (
+                  <li className="lenses-label" key={l.id}>
+                    <span className="lenses-label__head">
+                      <span className="lenses-label__icon" aria-hidden="true">
+                        <Icon name={l.icon} size={20} />
+                      </span>
+                      <span className="lenses-label__title">{l.title}</span>
                     </span>
-                  </span>
-                </li>
-              ))}
+                    <span className="lenses-label__text">{l.text}</span>
+                  </li>
+                )
+              })}
             </ul>
+
+            <LensDiagram />
           </div>
         </div>
       </div>

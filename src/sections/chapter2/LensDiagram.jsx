@@ -29,15 +29,20 @@ const onRing = (r, deg) => {
 /* שלוש נקודות החיבור פרושות על הצד השמאלי — העליונה על הטבעת
    הפנימית והתחתונה על החיצונית — ולכן שלושת הקווים אינם מצטלבים */
 const TAPS = [
-  { r: R_INNER, deg: 214 },
-  { r: R_MID, deg: 180 },
-  { r: R_OUTER, deg: 146 },
+  { r: R_OUTER, deg: 205, tone: "outer" },
+  { r: R_MID, deg: 180, tone: "mid" },
+  { r: R_INNER, deg: 150, tone: "inner" },
 ]
 
-/* קצה הקו: עמודה אנכית אחת משמאל, בשלושה גבהים שמתאימים לשלושת
-   ההסברים שיושבים שם */
-const RAIL_X = 6
-const RAIL_Y = [104, 200, 296]
+/* קצה הקו יושב מחוץ ל-viewBox, בעמודת ההסברים שמשמאל לתרשים.
+
+   ‏236 הם רוחב עמודת ההסברים (220) ועוד המרווח (16), והתרשים מצויר
+   ב-520 פיקסלים — ולכן יחידת viewBox אחת היא 1.3 פיקסלים, ו-236
+   פיקסלים הם 181.5 יחידות שמאלה מן האפס. שלושת הגבהים הם מרכזי
+   שלושת ההסברים בעמודה בת 520 פיקסלים שמתחלקת בהם שווה בשווה
+   (‏87, 260 ו-433 פיקסלים), מתורגמים לאותן יחידות. */
+const RAIL_X = -181.5
+const RAIL_Y = [67, 200, 333]
 
 export default function LensDiagram() {
   return (
@@ -117,7 +122,7 @@ export default function LensDiagram() {
         const railY = RAIL_Y[i]
         const midX = (p.x + RAIL_X) / 2
         return (
-          <g key={tap.r} className="lensmap__link">
+          <g key={tap.r} className={`lensmap__link lensmap__link--${tap.tone}`}>
             <path
               className="lensmap__leader"
               d={`M${p.x.toFixed(1)} ${p.y.toFixed(1)} C ${midX.toFixed(1)} ${p.y.toFixed(1)}, ${midX.toFixed(1)} ${railY}, ${RAIL_X} ${railY}`}
