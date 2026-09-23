@@ -1855,3 +1855,307 @@
 #ch2-compare {
   padding-bottom: min(70px, var(--section-y));
 }
+
+/* ---------- תחנה 9 — המחקר האסטרטגי ----------
+   שתי עמודות: התוכן הקורא מימין והמחשת שלוש העדשות משמאל. ב-RTL
+   הטור הראשון בגריד הוא הימני, ולכן סדר המקור בלבד קובע.
+
+   55/45 ביחס ולא באחוזים מוחלטים: המרווח בין הטורים נגרע מן הרוחב
+   הפנוי ואינו מוסיף עליו, אחרת שני הטורים היו גולשים.
+
+   כל הכללים כאן ממוקדים ל-‎.srch ולמחלקות שנולדו איתו. המחלקות
+   המשותפות של הפרק — ‎.st__head, ‎.openGrid, ‎.openBlock__title —
+   ירדו מן המקטע הזה ולא שונו, כי הן משמשות מקטעים אחרים. */
+.srch {
+  display: grid;
+  grid-template-columns: minmax(0, 55fr) minmax(0, 45fr);
+  column-gap: clamp(60px, 6vw, 80px);
+  align-items: start;
+  direction: rtl;
+  text-align: right;
+}
+
+/* ---- העמודה הימנית: רצף אנכי נקי ---- */
+.srch__main {
+  min-width: 0;
+}
+
+.srch__opener {
+  margin: clamp(16px, 2vw, 24px) 0 0;
+  font-size: var(--fs-lead);
+  line-height: 1.5;
+  color: var(--navy-secondary);
+}
+
+/* הקו האופקי הדק הוא המפריד היחיד בין שלושת החלקים — בלי כרטיס,
+   מסגרת, רקע או צל. הוא נתלה על החלק שאחרי הגבול, ולכן אין קו פותח
+   מעל הראשון ואין קו סוגר בתחתית. */
+.srch__row {
+  margin-top: clamp(26px, 3vw, 38px);
+  padding-top: clamp(26px, 3vw, 38px);
+  border-top: 1px solid var(--gold-soft);
+}
+
+.srch__rowTitle {
+  margin: 0 0 10px;
+  font-family: var(--font-heading);
+  font-size: var(--fs-h4);
+  font-weight: 700;
+  color: var(--navy);
+}
+
+.srch__rowText {
+  margin: 0;
+  color: var(--ink-soft);
+}
+
+/* שתי הנקודות של "מה בוחנים?" — סימון זהב קטן במקום תבליט ברירת
+   המחדל, שב-RTL היה נופל בצד הלא נכון */
+.srch__examine {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 10px;
+}
+
+.srch__examine li {
+  position: relative;
+  padding-inline-start: 18px;
+  color: var(--ink-soft);
+}
+
+.srch__examine li::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: 0;
+  top: 0.62em;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--gold);
+}
+
+/* ---- העמודה השמאלית: שלוש עדשות ---- */
+/* מכולה: הפריסה של התרשים והמקרא נקבעת לפי רוחב הטור הזה ולא לפי
+   רוחב החלון. אזור התוכן בעמוד הפרק צר — 767 פיקסלים ב-1440 — והטור
+   הזה מקבל ממנו כ-310 בלבד; מה שקובע הוא הרוחב שבאמת יש כאן. */
+.srch__lenses {
+  min-width: 0;
+  container-type: inline-size;
+}
+
+.srch__lensesTitle {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: var(--fs-h3);
+  font-weight: 700;
+  color: var(--navy);
+}
+
+.srch__lensesHint {
+  margin: 10px 0 0;
+  font-size: var(--fs-small);
+  color: var(--muted);
+}
+
+/* התרשים וההסברים: התרשים מימין בתוך העמודה וההסברים משמאלו, בדיוק
+   כפי שקווי החיבור יוצאים. שני טורים ולא זה מתחת לזה — כך הקו מן
+   הטבעת אל ההסבר קצר וישיר. */
+.srch__figure {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: clamp(18px, 2.4vw, 28px);
+  margin-top: clamp(20px, 2.4vw, 30px);
+}
+
+/* התרשים עצמו — ריבוע, בלי רקע, מסגרת או צל */
+.lensmap {
+  display: block;
+  width: 100%;
+  max-width: 340px;
+  height: auto;
+  margin-inline: auto;
+  overflow: visible;
+}
+
+/* שלוש הטבעות. החיצונית בזהב עדין, האמצעית בטורקיז, הפנימית בזהב
+   בהיר — כל אחת קו בלבד, בלי מילוי. */
+.lensmap__ring {
+  fill: none;
+  stroke-width: 1.6;
+}
+
+.lensmap__ring--outer {
+  stroke: var(--gold-soft);
+}
+
+.lensmap__ring--mid {
+  stroke: rgba(23, 152, 154, 0.45);
+}
+
+.lensmap__ring--inner {
+  stroke: rgba(211, 180, 92, 0.85);
+  stroke-width: 2;
+}
+
+/* שלוש המפות — בהירות ושקופות, כדי שלא יתחרו בטקסט שלצדן */
+.lensmap__world path {
+  fill: rgba(59, 71, 87, 0.1);
+}
+
+.lensmap__region path {
+  fill: rgba(23, 152, 154, 0.16);
+}
+
+.lensmap__home path {
+  fill: rgba(124, 100, 38, 0.3);
+}
+
+/* גופי המים נחתכים מתוך גוש היבשת ולכן הם צבועים בגוון הרקע */
+.lensmap__water {
+  fill: var(--cream) !important;
+}
+
+/* קווי החיבור ונקודותיהם — זהב עדין, קו דק בלבד.
+   הם מוסתרים כברירת מחדל: בטור צר התרשים יושב מעל המקרא, והקו
+   היה יוצא מן הטבעת אל חלל ריק. הם נדלקים רק כששני הטורים נפתחים
+   (שאילתת המכולה שלמטה), ושם הם באמת מגיעים אל ההסבר שלצדם. */
+.lensmap__link {
+  display: none;
+}
+/* קווי החיבור ונקודותיהם — זהב עדין, קו דק בלבד */
+.lensmap__leader {
+  fill: none;
+  stroke: var(--gold-soft);
+  stroke-width: 1.2;
+}
+
+.lensmap__tap {
+  fill: var(--gold);
+  stroke: var(--cream);
+  stroke-width: 1.5;
+}
+
+/* שלושת ההסברים — טקסט פתוח לצד התרשים, לא כרטיסיות. המרווח בין
+   שלושתם מתאים לשלוש נקודות החיבור שעל הטבעות. */
+.srch__legend {
+  display: grid;
+  gap: clamp(22px, 3vw, 40px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.srch__lens {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 10px;
+  align-items: start;
+}
+
+/* האייקון — קו בלבד בטורקיז, בלי עיגול, רקע או מסגרת */
+.srch__lensIcon {
+  display: inline-flex;
+  flex: none;
+  margin-top: 2px;
+  color: var(--teal-ink);
+}
+
+.srch__lensBody {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.srch__lensTitle {
+  font-family: var(--font-heading);
+  font-size: var(--fs-small);
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--navy);
+}
+
+.srch__lensText,
+.srch__lensExample {
+  font-size: var(--fs-small);
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+
+.srch__lensExample {
+  color: var(--muted);
+}
+
+/* כשלטור העדשות יש רוחב אמיתי — 400 פיקסלים ומעלה — המקרא עובר אל
+   צדו השמאלי של התרשים, וקווי החיבור נדלקים ומגיעים מכל טבעת אל
+   ההסבר שלה. מתחת לרוחב הזה אין מקום לשניהם זה לצד זה: התרשים היה
+   יורד לכ-150 פיקסלים וההסברים היו נשברים לשתי מילים בשורה. */
+@container (min-width: 400px) {
+  /* ב-RTL הטור הראשון בגריד הוא הימני: התרשים בטור 1 ולכן הוא
+     מימין, וההסברים בטור 2 ולכן הם משמאלו — בדיוק הצד שאליו יוצאים
+     קווי החיבור מן הטבעות. */
+  .srch__figure {
+    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1fr);
+    align-items: center;
+    column-gap: clamp(8px, 1.2vw, 16px);
+    row-gap: 0;
+  }
+
+  .lensmap {
+    grid-column: 1;
+    grid-row: 1;
+    max-width: none;
+    margin-inline: 0;
+  }
+
+  .srch__legend {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .lensmap__link {
+    display: initial;
+  }
+}
+
+/* מסך צר: טור אחד — קודם כל התוכן ואחריו התרשים, בגלילה אנכית
+   רגילה. סדר המקור כבר נכון, ולכן די בביטול הטורים. */
+@media (max-width: 900px) {
+  .srch {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: clamp(34px, 5vw, 52px);
+  }
+
+  /* התרשים אינו משתלט על המסך הצר: רוחב מוגבל וממורכז */
+  .srch__figure {
+    max-width: 520px;
+  }
+}
+
+@media (max-width: 620px) {
+  /* בעמודה צרה מאוד התרשים וההסברים נערמים: התרשים למעלה,
+     וההסברים מתחתיו — הקווים קצרים ממילא ואינם נקראים כחיבור. */
+  .srch__figure {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: clamp(18px, 4vw, 26px);
+  }
+
+  .lensmap {
+    grid-column: 1;
+    max-width: 320px;
+    margin-inline: auto;
+  }
+
+  .srch__legend {
+    grid-column: 1;
+    grid-row: auto;
+  }
+
+  /* כאן התרשים שוב מעל המקרא, ולכן הקווים חוזרים ונכבים: בטור אחד
+     הם היו יוצאים מן הטבעת אל חלל ריק. שאילתת המכולה שלמעלה מדליקה
+     אותם לפי רוחב טור העדשות, והיא אינה יודעת שהפריסה כאן נערמה. */
+  .lensmap__link {
+    display: none;
+  }
+}
