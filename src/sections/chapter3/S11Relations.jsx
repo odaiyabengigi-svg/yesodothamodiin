@@ -11,10 +11,12 @@ export default function S11Relations() {
             {rel.title}
           </h2>
           <span className="gold-rule" aria-hidden="true" />
-          <p className="s3hint">{rel.hint}</p>
         </header>
 
-        <ExpandCards items={rel.items} columns={2} />
+        {/* ארבעת ההיבטים פתוחים תמיד: האייקון, הכותרת וההסבר המלא
+            מוצגים יחד, בלי כפתור, חץ, מצב פתיחה או פאנל משותף מתחת
+            לרשת. ההנחיה ללחוץ ירדה איתם. */}
+        <ExpandCards items={rel.items} columns={2} alwaysOpen />
 
         {/* מקטע פתוח ולא כרטיס: התוכן יושב ישירות על רקע העמוד, ומה
             שמפריד אותו מן האקורדיונים שמעליו הוא קו דק ומרווח בלבד */}

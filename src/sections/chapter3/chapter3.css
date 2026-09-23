@@ -205,6 +205,54 @@
   max-width: 78ch;
 }
 
+/* ---------- יחסי קמ״ן-מפקד — ארבעה היבטים פתוחים ----------
+   ארבעת ההיבטים אינם כרטיסים נפתחים אלא ארבעה אזורי תוכן פתוחים
+   ברשת של שתיים על שתיים. הכללים כאן מוגבלים למקטע הזה: אותו רכיב
+   ‏ExpandCards משמש גם במקומות אחרים באתר, ושם הוא נשאר כרטיס.
+
+   מה שמפריד בין הארבעה הוא קו זהב דק בלבד — אנכי בין שני הטורים
+   ואופקי בין שתי השורות — ולא מסגרת, רקע או צל. הקו נתלה על הפריט
+   שאחרי הגבול: ב-RTL ה-inline-start הוא הצד הימני, ולכן הפריטים
+   שבטור השמאלי (הזוגיים) נושאים את הקו האנכי שבין הטורים. */
+.chapterPage #ch3-relations .xcards__grid {
+  column-gap: clamp(28px, 3.2vw, 52px);
+  row-gap: clamp(26px, 3vw, 42px);
+}
+
+.chapterPage #ch3-relations .xcard--open {
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.chapterPage #ch3-relations .xcards__grid > li:nth-child(even) .xcard--open {
+  padding-inline-start: clamp(20px, 2.4vw, 38px);
+  border-inline-start: 1px solid rgba(196, 163, 71, 0.32);
+}
+
+.chapterPage #ch3-relations .xcards__grid > li:nth-child(n + 3) .xcard--open {
+  padding-block-start: clamp(22px, 2.6vw, 36px);
+  border-block-start: 1px solid rgba(196, 163, 71, 0.32);
+}
+
+/* מסך צר: הרשת הופכת לטור אחד (‏ExpandCards.css, 700px), ולכן הקו
+   האנכי יורד והמפריד היחיד הוא האופקי — על כל היבט מן השני ואילך.
+   אותה מידה בדיוק, אחרת היה נוצר רוחב שבו יש שני טורים בלי קו
+   ביניהם. */
+@media (max-width: 700px) {
+  .chapterPage #ch3-relations .xcards__grid > li:nth-child(even) .xcard--open {
+    padding-inline-start: 0;
+    border-inline-start: 0;
+  }
+
+  .chapterPage #ch3-relations .xcards__grid > li:nth-child(n + 2) .xcard--open {
+    padding-block-start: clamp(22px, 5vw, 32px);
+    border-block-start: 1px solid rgba(196, 163, 71, 0.32);
+  }
+}
+
 /* ---------- לוחמ״מ — התוכן מימין והתצלום משמאל ----------
    שתי עמודות: 58% לתוכן ו-42% לתצלום, והמרווח ביניהן נגרע מן הרוחב
    הפנוי ואינו מוסיף עליו. הכותרת וגוף הטקסט הם שני פריטים נפרדים
