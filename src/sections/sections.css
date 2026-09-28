@@ -1376,3 +1376,231 @@
     gap: clamp(30px, 6vw, 46px);
   }
 }
+
+/* ---------- גורמים נוספים — ציר אנכי ----------
+   כל הבוררים כאן נשענים על ‎.adjx, מחלקה שאינה קיימת בשום מקום אחר
+   באתר, ולכן שום מקטע אחר אינו מושפע. אין כאן צבע חדש: כחול כהה,
+   זהב, זהב בהיר ואפור הטקסט — כולם טוקנים קיימים.
+
+   השוליים הצדדיים (5 ס״מ) מגיעים מעמודת התוכן עצמה ולא מכאן. */
+.adjx {
+  position: relative;
+  margin-block-start: 90px;
+}
+
+/* גיליון הרקע מניח בין כל שני מקטעים רצועת קישוט עם נקודה במרכזה
+   (‏.hasMotif .section + .section::before). כאן היא מכובה: המפריד
+   המבוקש בא במקומה, ושתיהן יחד נקראו כשני קווים כמעט זהים במרחק
+   ‏45 פיקסלים זה מזה. הכיבוי נעשה בדיוק כמו התקדים שכבר קיים בגיליון
+   הכללי למקטע כהה, ונוגע במקטע הזה בלבד. */
+.hasMotif .section + .section.adjx::before {
+  content: none;
+}
+
+/* המפריד יושב באמצע מרווח ה-90 שמעל המקטע, כלומר בשטח ריק שאין בו
+   כרטיס, תוכן או אלמנט מן המקטע הקודם. קו שיער בזהב בהיר לרוחב אזור
+   התוכן כולו, ובמרכזו מעוין קטן. הוא מפריד בלבד ואינו נוגע בציר
+   האנכי שבתוך המקטע. */
+/* ‏.section.adjx > ולא ‎.adjx__sep לבדו: בגיליון הכללי יש
+   ‏.hasMotif .section > * { position: relative } שמרים כל ילד ישיר
+   של מקטע מעל גיליון הרקע, והוא גובר על מחלקה אחת. בלעדיו המפריד
+   נשאר relative ונופל 59 פיקסלים אל תוך המקטע במקום לשבת במרווח
+   שמעליו. */
+.section.adjx > .adjx__sep {
+  position: absolute;
+  top: -45px;
+  inset-inline: 0;
+  height: 1px;
+  background: var(--gold-soft);
+  pointer-events: none;
+}
+
+.adjx__sepGem {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 9px;
+  height: 9px;
+  transform: translate(-50%, -50%) rotate(45deg);
+  background: var(--gold);
+}
+
+/* ‏48 בין סוף פסקאות הפתיחה לתחילת הציר — הפסקה האחרונה מוותרת על
+   השוליים שלה, כדי שהמידה תהיה אחת ולא סכום של שתיים. */
+.adjx__lead:last-of-type {
+  margin-bottom: 0;
+}
+
+.adjx__track {
+  --adjx-node: 56px;
+  --adjx-cap: 9px;
+  --adjx-arm: clamp(18px, 2vw, 28px);
+  position: relative;
+  margin-block-start: 48px;
+  /* הריפוד הוא המרחק שבין נקודת ההתחלה לעיגול הראשון, וכך גם בסוף */
+  padding-block: 30px;
+}
+
+/* הציר — מקצה נקודת ההתחלה ועד קצה נקודת הסיום ולא מעבר להן. שתי
+   הנקודות בגודל קבוע, ולכן חצי מגובהן הוא מידה ידועה והקו נעצר בהן
+   בדיוק. הוא מתחיל מתחת לכותרת ולפסקאות, ואין לו המשך כלפי מעלה. */
+.adjx__track::before {
+  content: '';
+  position: absolute;
+  top: calc(var(--adjx-cap) / 2);
+  bottom: calc(var(--adjx-cap) / 2);
+  left: 50%;
+  width: 2px;
+  margin-left: -1px;
+  border-radius: 999px;
+  background: var(--gold);
+  opacity: 0.45;
+}
+
+.adjx__cap {
+  position: absolute;
+  left: 50%;
+  width: var(--adjx-cap);
+  height: var(--adjx-cap);
+  margin-left: calc(var(--adjx-cap) / -2);
+  border-radius: 50%;
+  background: var(--gold);
+}
+
+.adjx__cap--start {
+  top: 0;
+}
+
+.adjx__cap--end {
+  bottom: 0;
+}
+
+.adjx__items {
+  display: grid;
+  row-gap: clamp(34px, 3.6vw, 52px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* שלושה טורים: תוכן, הציר, תוכן. העיגול תמיד בטור האמצעי, ולכן
+   חמשת העיגולים יושבים על ציר אחד בלי תלות באורך הטקסט שלצדם. */
+.adjx__item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--adjx-node) minmax(0, 1fr);
+  column-gap: var(--adjx-arm);
+  align-items: center;
+}
+
+/* ‏grid-row: 1 במפורש על שניהם. בלי זה המיקום האוטומטי מציב קודם את
+   העיגול בטור 2, ואז סמן המיקום כבר עבר את טור 1 — ולכן תוכן שאמור
+   לשבת מימין (טור 1) היה נדחף אל שורה שנייה מתחתיו. נמדד: פריט
+   שגובהו 150 תפס 206. */
+.adjx__node {
+  grid-column: 2;
+  grid-row: 1;
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--adjx-node);
+  height: var(--adjx-node);
+  border-radius: 50%;
+  border: 1px solid var(--gold);
+  background: var(--white);
+  color: var(--navy);
+}
+
+/* הזרוע הקצרה שמחברת את העיגול לתוכן שלו. רוחבה הוא בדיוק המרווח
+   שבין הטורים, ולכן היא נוגעת בשני קצותיה ואינה נקטעת באמצע. */
+.adjx__node::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  width: var(--adjx-arm);
+  height: 1px;
+  background: var(--gold-soft);
+}
+
+.adjx__body {
+  grid-row: 1;
+  min-width: 0;
+}
+
+.adjx__title {
+  margin: 0 0 6px;
+  font-family: var(--font-heading);
+  font-size: var(--fs-h4);
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--navy);
+}
+
+.adjx__text {
+  margin: 0;
+  color: var(--ink-soft);
+}
+
+/* כל הטקסט מיושר לימין בשני צדי הציר, כמו בשאר האתר */
+.adjx :is(.adjx__title, .adjx__text) {
+  text-align: right;
+}
+
+/* לסירוגין: הראשון מימין, השני משמאל וכן הלאה. ב-RTL הטור הראשון
+   בגריד הוא הימני, ולכן די במספר הטור ואין צורך בכלל היפוך. */
+.adjx__item:nth-child(odd) .adjx__body {
+  grid-column: 1;
+}
+
+.adjx__item:nth-child(even) .adjx__body {
+  grid-column: 3;
+}
+
+.adjx__item:nth-child(odd) .adjx__node::after {
+  left: 100%;
+}
+
+.adjx__item:nth-child(even) .adjx__node::after {
+  right: 100%;
+}
+
+/* מסך צר: כל הגורמים לצד אחד של הציר. הציר עובר אל הקצה הימני
+   והתוכן יושב משמאלו — אותה פריסה שבה משתמשים שאר הצירים באתר —
+   והיישור לימין נשמר.
+
+   ‏1340: אזור התוכן בעמוד הפרק צר מן החלון ב-673 פיקסלים, ומכאן
+   ‏667 — ‏56 לעיגול, שני מרווחים ועוד כ-280 לכל צד, המידה שבה עמודת
+   טקסט בת שתי שורות עדיין נקראת. */
+@media (max-width: 1340px) {
+  .adjx__item {
+    grid-template-columns: var(--adjx-node) minmax(0, 1fr);
+  }
+
+  .adjx__node {
+    grid-column: 1;
+  }
+
+  .adjx__item:nth-child(odd) .adjx__body,
+  .adjx__item:nth-child(even) .adjx__body {
+    grid-column: 2;
+  }
+
+  .adjx__item:nth-child(odd) .adjx__node::after,
+  .adjx__item:nth-child(even) .adjx__node::after {
+    left: auto;
+    right: 100%;
+  }
+
+  .adjx__track::before {
+    left: auto;
+    right: calc(var(--adjx-node) / 2 - 1px);
+    margin-left: 0;
+  }
+
+  .adjx__cap {
+    left: auto;
+    right: calc(var(--adjx-node) / 2 - var(--adjx-cap) / 2);
+    margin-left: 0;
+  }
+}
