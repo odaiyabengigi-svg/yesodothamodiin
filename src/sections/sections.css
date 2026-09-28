@@ -1260,89 +1260,69 @@
 }
 
 /* ---- מסלול הלמידה ---- */
+/* הרווח שבין מקטע ההקדמה לכותרת "סרטון – מהו מודיעין?". הריפוד
+   העליון של מקטע הסרטון נותן 60, וה-50 האלה משלימים ל-110.
+
+   ‏margin ולא padding ולא min-height: הוא יושב בין שני המקטעים
+   ואינו נספר בגובהו של אף אחד מהם, ולכן אזור ההקדמה עצמו אינו גדל.
+   הבורר נושא את ה-id של המקטע ולכן הוא חל על הגבול הזה בלבד. */
+.ch1 #chapter-intro {
+  margin-block-end: 50px;
+}
+
 .lpath {
   position: relative;
   min-width: 0;
-  padding-block: clamp(10px, 1.6vw, 22px);
 }
 
 /* האיור יושב מאחורי המסלול ונחתך לגבולותיו. אין לו רקע, מסגרת או
    צל, והוא אינו מקבל לחיצה. */
-.lpath__art {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  overflow: visible;
-}
-
-.lpath__contour {
-  fill: none;
-  stroke: var(--teal-smoke);
-  stroke-width: 1;
-  opacity: 0.3;
-}
-
-.lpath__ridge {
-  fill: var(--teal-smoke);
-  opacity: 0.14;
-}
-
-.lpath__ink {
-  fill: none;
-  stroke: var(--navy-secondary);
-  stroke-width: 1.2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  opacity: 0.22;
-}
-
-.lpath__mark {
-  fill: none;
-  stroke: var(--gold);
-  stroke-width: 1.1;
-  stroke-linecap: round;
-  opacity: 0.34;
-}
-
-.lpath__dot {
-  fill: var(--navy-secondary);
-  opacity: 0.2;
-}
-
 .lpath__list {
+  /* מידה אחת לשני שימושים: המרווח שבין הפריטים ואורך הקו שמחבר
+     ביניהם. אילו היו שני ערכים נפרדים הקו היה מפספס את מרכז
+     האייקון הבא בכל שינוי רוחב. */
+  --lpath-gap: clamp(24px, 3.2vw, 42px);
   position: relative;
   z-index: 1;
   display: grid;
-  gap: clamp(24px, 3.2vw, 42px);
+  gap: var(--lpath-gap);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-/* הקו הזהוב שמחבר בין שלוש הנקודות. הוא נעצר במרכז הנקודה הראשונה
-   ובמרכז האחרונה, ולכן אינו בולט מעליהן או מתחתיהן. ב-RTL
-   ‏inset-inline-start הוא הצד הימני — שם יושבות הנקודות. */
-.lpath__list::before {
-  content: "";
-  position: absolute;
-  top: 23px;
-  bottom: 23px;
-  inset-inline-start: 22px;
-  width: 2px;
-  border-radius: 999px;
-  /* הזהב של האתר, מעומעם בשקיפות ולא בגוון חדש: ב---gold-soft לבדו
-     הקו כמעט לא נקרא, ובאטימות מלאה הוא מתחרה בכותרות. */
-  background: var(--gold);
-  opacity: 0.42;
-}
-
 .lpath__item {
+  position: relative;
   display: flex;
   align-items: flex-start;
   gap: 16px;
   min-width: 0;
+}
+
+/* הקו הזהוב מצויר על כל פריט מלבד האחרון, ולא כקו אחד על הרשימה
+   כולה. קו אחד כזה נמתח מקצה הרשימה ועד קצהּ, וכיוון שהפריט האחרון
+   גבוה מן האייקון שבראשו הוא בלט 39 פיקסלים מתחת למרכזו.
+
+   כאן כל קטע יוצא ממרכז האייקון שלו — 23, מחצית מ-46 — ואורכו גובה
+   הפריט ועוד המרווח שאחריו, כלומר בדיוק עד מרכז האייקון הבא. זה
+   נכון לכל גובה פריט ולכל רוחב מסך, ולפריט האחרון אין קטע כלל.
+
+   ב-RTL ‏inset-inline-start הוא הצד הימני — שם יושבים האייקונים —
+   ו-22 עם רוחב 2 מעמידים את אמצע הקו על 23 בדיוק, מרכזו של האייקון.
+   האייקון עצמו נשאר מעליו: יש לו z-index ורקע בצבע הגיליון.
+
+   הזהב של האתר, מעומעם בשקיפות ולא בגוון חדש: ב---gold-soft לבדו
+   הקו כמעט לא נקרא, ובאטימות מלאה הוא מתחרה בכותרות. */
+.lpath__item:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  top: 23px;
+  height: calc(100% + var(--lpath-gap));
+  inset-inline-start: 22px;
+  width: 2px;
+  border-radius: 999px;
+  background: var(--gold);
+  opacity: 0.42;
 }
 
 /* הנקודה. רקע בצבע גיליון הרקע ולא לבן: היא אינה כרטיס אלא עיגול
@@ -1362,7 +1342,11 @@
   color: var(--teal);
 }
 
+/* ‏flex: 1 1 auto ולא רוחב לפי תוכן: בלעדיו כל גוף היה ברוחב
+   הטקסט שלו — נמדדו 314, 364 ו-288 — ולכן אותו משפט היה נשבר
+   אחרת בכל פריט. עכשיו לשלושתם אותו רוחב, והשבירה אחידה. */
 .lpath__body {
+  flex: 1 1 auto;
   min-width: 0;
   padding-top: 4px;
 }
