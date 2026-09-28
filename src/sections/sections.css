@@ -1206,3 +1206,188 @@
 .ch1 .kl__note {
   max-width: none;
 }
+
+/* ---------- מסך "הקדמה" (שקופיות 2 ו-3) ----------
+   שני חלקים מאוזנים: מימין הכותרת והטקסט, ומשמאל מסלול למידה אנכי
+   המשולב באיור. ב-RTL הטור הראשון בגריד הוא הימני, ולכן סדר המקור
+   בלבד קובע ואין צורך בכלל היפוך.
+
+   אין כאן כרטיסייה, מסגרת, רקע נפרד, כפתור, צל או נקודת לחיצה. */
+.ch1intro {
+  direction: rtl;
+  text-align: right;
+  display: grid;
+  /* הטקסט מקבל את החלק הגדול: הוא מכוון לרוחב קריאה של עד 680
+     פיקסלים, והמסלול צר ממנו מטבעו. */
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+  gap: clamp(30px, 3.4vw, 64px);
+  align-items: center;
+}
+
+.ch1intro :is(h2, h3, p) {
+  text-align: right;
+}
+
+/* ללא רווח מיותר מעל הכותרת: המקטע אינו נכפה לגובה מסך מלא ואינו
+   ממרכז אנכית. מוגבל למקטע הזה — הבורר נושא את ה-id. */
+.section#chapter-intro {
+  justify-content: flex-start;
+  min-height: 0;
+  height: auto;
+  padding-top: 44px;
+  /* מכל שאילתה לפריסה שבתוכו. הבדיקה היא על רוחב אזור התוכן בפועל
+     ולא על רוחב החלון — תפריט הצד גורע ממנו 280 פיקסלים — ולכן היא
+     נכונה גם כשהוא נפתח או נסגר. */
+  container: ch1intro / inline-size;
+}
+
+.ch1intro__text {
+  min-width: 0;
+}
+
+/* רוחב הקריאה המבוקש לטקסט ההקדמה. שתי מחלקות בבורר כדי לגבור על
+   ‏".ch1 p" שהוא מחלקה ותג. */
+.ch1 .ch1intro__p {
+  max-width: 680px;
+  margin: 0 0 clamp(14px, 1.4vw, 20px);
+  font-size: var(--font-body-size);
+  line-height: var(--font-body-line-height);
+  color: var(--ink-soft);
+}
+
+.ch1 .ch1intro__p:last-child {
+  margin-bottom: 0;
+}
+
+/* ---- מסלול הלמידה ---- */
+.lpath {
+  position: relative;
+  min-width: 0;
+  padding-block: clamp(10px, 1.6vw, 22px);
+}
+
+/* האיור יושב מאחורי המסלול ונחתך לגבולותיו. אין לו רקע, מסגרת או
+   צל, והוא אינו מקבל לחיצה. */
+.lpath__art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.lpath__contour {
+  fill: none;
+  stroke: var(--teal-smoke);
+  stroke-width: 1;
+  opacity: 0.3;
+}
+
+.lpath__ridge {
+  fill: var(--teal-smoke);
+  opacity: 0.14;
+}
+
+.lpath__ink {
+  fill: none;
+  stroke: var(--navy-secondary);
+  stroke-width: 1.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.22;
+}
+
+.lpath__mark {
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 1.1;
+  stroke-linecap: round;
+  opacity: 0.34;
+}
+
+.lpath__dot {
+  fill: var(--navy-secondary);
+  opacity: 0.2;
+}
+
+.lpath__list {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: clamp(24px, 3.2vw, 42px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* הקו הזהוב שמחבר בין שלוש הנקודות. הוא נעצר במרכז הנקודה הראשונה
+   ובמרכז האחרונה, ולכן אינו בולט מעליהן או מתחתיהן. ב-RTL
+   ‏inset-inline-start הוא הצד הימני — שם יושבות הנקודות. */
+.lpath__list::before {
+  content: "";
+  position: absolute;
+  top: 23px;
+  bottom: 23px;
+  inset-inline-start: 22px;
+  width: 2px;
+  border-radius: 999px;
+  /* הזהב של האתר, מעומעם בשקיפות ולא בגוון חדש: ב---gold-soft לבדו
+     הקו כמעט לא נקרא, ובאטימות מלאה הוא מתחרה בכותרות. */
+  background: var(--gold);
+  opacity: 0.42;
+}
+
+.lpath__item {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  min-width: 0;
+}
+
+/* הנקודה. רקע בצבע גיליון הרקע ולא לבן: היא אינה כרטיס אלא עיגול
+   שמכסה את הקו שעובר מתחתיו. */
+.lpath__node {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  flex: none;
+  border-radius: 50%;
+  border: 1px solid var(--gold-soft);
+  background: var(--paper);
+  color: var(--teal);
+}
+
+.lpath__body {
+  min-width: 0;
+  padding-top: 4px;
+}
+
+.lpath__title {
+  margin: 0 0 4px;
+  font-size: var(--font-h3-size);
+  line-height: var(--font-h3-line-height);
+  color: var(--navy);
+}
+
+.ch1 .lpath__note {
+  max-width: 44ch;
+  margin: 0;
+  font-size: var(--font-body-size);
+  line-height: var(--font-body-line-height);
+  color: var(--ink-soft);
+}
+
+/* המסלול עובר אל מתחת להקדמה כשאזור התוכן צר מ-880: מתחת לכך הטור
+   של הטקסט יורד אל מתחת ל-460 פיקסלים והפסקאות נשברות לשורות קצרות.
+   הסדר, היישור לימין וכיוון ה-RTL נשמרים, וכך גם המרווחים. */
+@container ch1intro (max-width: 880px) {
+  .ch1intro {
+    grid-template-columns: 1fr;
+    gap: clamp(30px, 6vw, 46px);
+  }
+}
