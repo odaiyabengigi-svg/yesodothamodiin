@@ -17,35 +17,39 @@ import './LearningMap.css'
 export default function LearningMap({ image, alt, title, titleId, rows }) {
   return (
     <div className="lmap">
-      {/* שלושה ילדים ישירים לרשת ולא שניים: הכותרת יושבת בשורה משלה,
-          והרשימה והאיור חולקים את השורה שמתחתיה. כך מרכז האיור מיושר
-          למרכז הרשימה ולא למרכז הטור כולו — הכותרת אינה נספרת.
+      {/* שני ילדים ישירים לרשת: עמודת הטקסט כולה — הכותרת, קו הזהב
+          וההסברים — כיחידה אחת, ולצדה האיור. כך שתיהן מתמרכזות אנכית
+          זו מול זו; בשלושה ילדים נפרדים האיור היה מתמרכז ועמודת
+          הטקסט נשארת נעוצה בראש, ומרכזיהן היו נבדלים ב-66 עד 141
+          פיקסלים.
 
           הטקסט ראשון בסדר המקור: ב-RTL הטור הראשון הוא הימני, וכך גם
           בעמודה אחת במסך צר הכותרת והרשימה מקדימות את האיור. */}
-      <header className="lmap__head">
-        <h2 className="lmap__title" id={titleId}>
-          {title}
-        </h2>
-        <span className="lmap__rule" aria-hidden="true" />
-      </header>
+      <div className="lmap__col">
+        <header className="lmap__head">
+          <h2 className="lmap__title" id={titleId}>
+            {title}
+          </h2>
+          <span className="lmap__rule" aria-hidden="true" />
+        </header>
 
-      <ul className="lmap__list">
-        {rows.map((row) => (
-          <li className="lmap__row" key={row.key}>
-            <p className="lmap__text">
+        <ul className="lmap__list">
+          {rows.map((row) => (
+            <li className="lmap__row" key={row.key}>
+              <p className="lmap__text">
               {/* שורה בלי מונח היא פסקה רגילה: שקופית 5 נפתחת בשתי פסקאות
                   שאין להן כותרת־מונח, ולפניהן אין מקף */}
-              {row.term ? (
-                <>
-                  <span className="lmap__term">{row.term}</span> —{' '}
-                </>
-              ) : null}
-              {row.text}
-            </p>
-          </li>
-        ))}
-      </ul>
+                {row.term ? (
+                  <>
+                    <span className="lmap__term">{row.term}</span> —{' '}
+                  </>
+                ) : null}
+                {row.text}
+              </p>
+            </li>
+          ))}
+        </ul>
+      </div>
 
       <div className="lmap__art">
         <img className="lmap__img" src={image} alt={alt} />
