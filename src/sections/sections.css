@@ -1626,3 +1626,160 @@
     margin-left: 0;
   }
 }
+
+/* ---------- המודיעין השלם — מפת קשרים ----------
+   כל הבוררים נשענים על ‎.wint, מחלקה שאינה קיימת בשום מקום אחר
+   באתר, ולכן שום מקטע אחר אינו מושפע. גם הצבעים נתונים כאן כמשתנים
+   מקומיים: הם חלים בתוך התרשים בלבד ואינם נוגעים בטוקנים של האתר.
+
+   הרקע, ההדר, תפריט הצד והטיפוגרפיה הגלובלית לא נגעו. */
+.wint {
+  /* גודל העיגול הקטן — מידה אחת לשני שימושים: העיגול עצמו, וההיסט
+     האנכי שמעמיד את מרכזו על נקודת החמישון */
+  --wint-dot: clamp(44px, 4.6vw, 58px);
+  --wint-ink: #304c89;
+  --wint-line: #cdc392;
+  --wint-blue: #648de5;
+  --wint-blue-soft: #9eb7e5;
+  --wint-fill: #e8e5da;
+}
+
+/* מימין הכותרת והפסקה, ומשמאל התרשים. ב-RTL הטור הראשון בגריד הוא
+   הימני, ולכן סדר המקור בלבד קובע. ‏63% לתרשים ו-37% לטקסט: התרשים
+   יושב אז משמאל למרכז, והכותרת מקבלת את הפינה הימנית העליונה. */
+.wint__inner {
+  display: grid;
+  grid-template-columns: minmax(0, 34fr) minmax(0, 66fr);
+  column-gap: clamp(32px, 4vw, 72px);
+  align-items: center;
+  direction: rtl;
+}
+
+/* הטקסט נעוץ בראש המסך ואינו יורד עם התרשים אל מרכזו */
+.wint__text {
+  align-self: start;
+  min-width: 0;
+}
+
+/* במה ריבועית: ה-viewBox הוא 100×100, ולכן יחידה אחת בו היא אחוז
+   אחד ממנה — אותם מספרים בדיוק משמשים את הקווים שב-SVG ואת מיקום
+   העיגולים ב-HTML. */
+/* ‏72vh היא תקרה ולא מידה: היא נכנסת לתוקף רק כשאזור התוכן רחב
+   מאוד, ושם במה ריבועית ברוחב מלא הייתה גבוהה מן המסך ומאריכה את
+   המקטע. במסכים הרגילים הרוחב הוא שקובע, והבמה נשארת 60–63 אחוזים
+   מאזור התוכן כמבוקש. */
+.wint__map {
+  position: relative;
+  width: 100%;
+  max-width: min(100%, 72vh);
+  aspect-ratio: 1 / 1;
+  min-width: 0;
+  margin-inline-start: auto;
+}
+
+.wint__web {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+/* הטבעות — שכבות המידע סביב המרכז. דקות מאוד ושקופות, ולכן הן
+   נקראות כעומק ולא כמסגרת. */
+.wint__ring {
+  fill: none;
+  stroke: var(--wint-blue-soft);
+  stroke-width: 0.16;
+  opacity: 0.55;
+}
+
+.wint__ring--far {
+  stroke: var(--wint-line);
+  opacity: 0.7;
+}
+
+.wint__spoke {
+  stroke: var(--wint-line);
+  stroke-width: 0.22;
+}
+
+/* העיגול המרכזי — גדול ועדין, בלי צל ובלי מסגרת כבדה */
+.wint__core {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: 27%;
+  aspect-ratio: 1 / 1;
+  transform: translate(-50%, -50%);
+  border: 1px solid var(--wint-line);
+  border-radius: 50%;
+  background: var(--wint-fill);
+}
+
+.wint__coreText {
+  font-family: var(--font-heading);
+  font-size: clamp(17px, 1.5vw, 23px);
+  font-weight: 700;
+  color: var(--wint-ink);
+}
+
+.wint__nodes {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* כל פן על נקודתו בחמישון. אופקית הפריט כולו ממורכז על הנקודה, כי
+   הכיתוב רחב מן העיגול; אנכית מוסט רק חצי מגובה העיגול — ולא חצי
+   מגובה הפריט — שאחרת הכיתוב שמתחתיו היה מושך את העיגול כלפי מעלה
+   והחמישון היה יוצא עקום. נמדד לפני התיקון: היסט של 17 פיקסלים
+   בכל חמשת הפנים. */
+.wint__node {
+  position: absolute;
+  top: var(--ny);
+  left: var(--nx);
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  width: 26%;
+  transform: translate(-50%, calc(var(--wint-dot) / -2));
+}
+
+/* רקע אטום — הוא שעוצר את הקו הדק בשפת העיגול */
+.wint__dot {
+  display: grid;
+  place-items: center;
+  width: var(--wint-dot);
+  aspect-ratio: 1 / 1;
+  border: 1px solid var(--wint-line);
+  border-radius: 50%;
+  background: var(--wint-fill);
+  color: var(--wint-blue);
+}
+
+.wint__label {
+  font-family: var(--font-heading);
+  font-size: clamp(14px, 1.05vw, 17px);
+  font-weight: 700;
+  line-height: 1.35;
+  text-align: center;
+  color: var(--wint-ink);
+}
+
+/* אזור תוכן צר: התרשים יורד אל מתחת לטקסט ומתמרכז. הוא מוגבל ברוחב
+   כדי שלא יבלע את המסך, והמבנה שבתוכו נשאר כשהוא. */
+@media (max-width: 1200px) {
+  .wint__inner {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: clamp(26px, 4vw, 44px);
+  }
+
+  .wint__map {
+    width: min(100%, 420px);
+    margin-inline: auto;
+  }
+}
