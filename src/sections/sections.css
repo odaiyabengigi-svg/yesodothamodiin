@@ -1671,10 +1671,15 @@
 /* הבמה תופסת את מלוא רוחב אזור התוכן — יותר מן ה-75% שנדרשו —
    וגובהה 560. המיקומים שבתוכה נתונים באחוזים, ולכן הם נשמרים בכל
    רוחב. */
+/* הבמה קטנה ב-15% מקודמתה (‏520–580 היו) ועולה 50 פיקסלים: המרווח
+   שמעליה הוא 36, ולכן השוליים השליליים מקרבים אותה אל הפסקה עד
+   ‏14 פיקסלים — והשוליים הריקים שבראש הבמה עצמה הם שמונעים נגיעה
+   בטקסט. */
 .wint__map {
   position: relative;
   width: 100%;
-  height: clamp(520px, 31vw, 580px);
+  height: clamp(470px, 27.5vw, 500px);
+  margin-block-start: -50px;
   min-width: 0;
 }
 
@@ -1706,9 +1711,9 @@
   place-items: center;
   align-content: center;
   gap: 6px;
-  width: clamp(196px, 20%, 248px);
+  width: clamp(166px, 17%, 200px);
   aspect-ratio: 1 / 1;
-  padding: 18px;
+  padding: 15px;
   transform: translate(-50%, -50%);
   border: 1px solid var(--gold);
   border-radius: 50%;
@@ -1724,7 +1729,7 @@
 
 .wint__coreText {
   font-family: var(--font-heading);
-  font-size: clamp(18px, 1.5vw, 23px);
+  font-size: clamp(16px, 1.3vw, 20px);
   font-weight: 700;
   line-height: 1.25;
   color: var(--navy);
@@ -1740,14 +1745,17 @@
    ולא חצי מגובה הפריט — שאחרת הכיתוב שמתחתיו היה מושך את העיגול
    כלפי מעלה והפריסה הייתה יוצאת עקומה. */
 .wint__node {
-  --wint-dot: clamp(56px, 4.4vw, 68px);
+  --wint-dot: clamp(48px, 3.7vw, 58px);
   position: absolute;
   top: var(--ny);
   left: var(--nx);
   display: grid;
   justify-items: center;
-  gap: 10px;
-  width: clamp(168px, 19%, 236px);
+  /* ‏6 ולא 10: אחרי הצמצום שתי תיבות הפנים נגעו זו בזו בפיקסל אחד
+     ב-1600×900, והקטנת המרווח שבין העיגול לכיתוב היא שפתחה ביניהן
+     מרווח בלי להזיז אף עיגול מן החמישון */
+  gap: 6px;
+  width: clamp(150px, 17%, 210px);
   transform: translate(-50%, calc(var(--wint-dot) / -2));
 }
 
@@ -1797,8 +1805,10 @@
   color: var(--navy);
 }
 
+/* הטקסט הקטן גדל ואינו מצטמצם עם התרשים: הוא היה בגבול הקריאוּת
+   כבר בגודל הקודם */
 .wint__facets {
-  font-size: clamp(12.5px, 0.85vw, 14px);
+  font-size: clamp(13.5px, 0.95vw, 15.5px);
   line-height: 1.5;
   color: var(--ink-soft);
 }
@@ -1806,8 +1816,13 @@
 /* אזור תוכן צר: אין די רוחב לפרוש חמישה פנים סביב המרכז בלי
    שיתנגשו זה בזה, ולכן המפה הופכת לרשת — המרכז בראשה וחמשת הפנים
    מתחתיו, כל אחד עם האייקון, הכותרת וההסבר שלו. היישור לימין
-   וכיוון ה-RTL נשמרים. */
-@media (max-width: 1500px) {
+   וכיוון ה-RTL נשמרים.
+
+   ‏1750 ולא 1500: ככל שהבמה צרה יותר, שורת ההסבר של כל פן נשברת
+   לשורות נוספות והתיבה שלו מתארכת — ואילו הבמה עצמה דווקא נמוכה
+   שם. נמדד שבין 1550 ל-1700 תיבות הפנים העליונים והתחתונים נגעו
+   זו בזו, ולכן כל התחום הזה עבר אל פריסת הרשת שאין בה התנגשות. */
+@media (max-width: 1750px) {
   .wint__map {
     height: auto;
   }

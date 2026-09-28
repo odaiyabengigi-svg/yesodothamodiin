@@ -20,16 +20,17 @@ import './sections.css'
 const strip = (title) => title.replace(/^מודיעין\s+/, '')
 const facets = (list) => list.map((x) => strip(x.title)).join(' · ')
 
-/* מרכז ב-(50,50) ואליפסה של 38 על 30 ביחידות ה-viewBox, שהן אחוזים
-   מן הבמה. חמש הזוויות: 90 למעלה וכל אחת רחוקה מקודמתה ב-72 מעלות,
+/* מרכז ב-(50,50) ואליפסה של 34 על 27 ביחידות ה-viewBox, שהן אחוזים
+   מן הבמה — צרה מקודמתה (38 על 30), ולכן חמשת הפנים קרובים יותר
+   אל המעגל המרכזי. חמש הזוויות: 90 למעלה וכל אחת רחוקה מקודמתה ב-72 מעלות,
    ולכן הפנים מתפרשים סביב המרכז במרווחים שווים.
 
    אותם מספרים מזינים גם את הקווים שב-SVG וגם את מיקום הפנים
    ב-HTML, ולכן השניים אינם יכולים להיפרד זה מזה. */
 const CX = 50
 const CY = 50
-const RX = 38
-const RY = 30
+const RX = 34
+const RY = 27
 
 const PLACES = [
   { id: 'd1', deg: 90, icon: 'target', facets: facets(byPurpose.items) },
@@ -104,7 +105,7 @@ export default function WholeIntelligence() {
 
           <span className="wint__core">
             <span className="wint__coreIcon" aria-hidden="true">
-              <Icon name="eye" size={40} />
+              <Icon name="eye" size={34} />
             </span>
             <span className="wint__coreText">{wholeIntelligence.title}</span>
           </span>
@@ -117,7 +118,7 @@ export default function WholeIntelligence() {
                 style={{ '--nx': `${n.p.x}%`, '--ny': `${n.p.y}%` }}
               >
                 <span className="wint__dot" aria-hidden="true">
-                  <Icon name={n.icon} size={28} />
+                  <Icon name={n.icon} size={24} />
                 </span>
                 <span className="wint__body">
                   <span className="wint__label">{n.title}</span>
