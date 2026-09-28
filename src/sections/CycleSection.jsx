@@ -13,9 +13,11 @@ export default function CycleSection() {
         <p className="lead" style={{ maxWidth: '860px' }}>
           {intelligenceCycle.intro}
         </p>
-        <p className="muted small" style={{ marginBottom: '34px' }}>
-          {intelligenceCycle.hint}
-        </p>
+        {intelligenceCycle.hint ? (
+          <p className="muted small" style={{ marginBottom: '34px' }}>
+            {intelligenceCycle.hint}
+          </p>
+        ) : null}
 
         <IntelligenceCycle />
       </div>

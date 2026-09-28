@@ -34,7 +34,14 @@ export default function LearningMap({ image, alt, title, titleId, rows }) {
         {rows.map((row) => (
           <li className="lmap__row" key={row.key}>
             <p className="lmap__text">
-              <span className="lmap__term">{row.term}</span> — {row.text}
+              {/* שורה בלי מונח היא פסקה רגילה: שקופית 5 נפתחת בשתי פסקאות
+                  שאין להן כותרת־מונח, ולפניהן אין מקף */}
+              {row.term ? (
+                <>
+                  <span className="lmap__term">{row.term}</span> —{' '}
+                </>
+              ) : null}
+              {row.text}
             </p>
           </li>
         ))}

@@ -11,7 +11,7 @@ export default function ByDomain() {
           {byDomain.title}
         </h2>
         <span className="gold-rule" aria-hidden="true" />
-        <p className="lead">{byDomain.intro}</p>
+        {byDomain.intro ? <p className="lead">{byDomain.intro}</p> : null}
 
         {/* קטלוג התחומים לצד האיור — כל התחומים גלויים בבת אחת */}
         <div className="domains__layout">

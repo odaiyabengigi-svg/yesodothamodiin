@@ -97,18 +97,6 @@ export default function ByLevel() {
                         <span className="gold-rule gold-rule--sm" aria-hidden="true" />
                         <p>{level.text}</p>
                       </div>
-
-                      {/* ההבחנה המרכזית — טקסט חופשי בתחתית הכרטיס: ללא מסגרת,
-                          רקע, צל או פינות מעוגלות. ההפרדה מההסבר נעשית בקו זהב
-                          קצר בלבד. */}
-                      <div className="ladder__note">
-                        <span
-                          className="gold-rule gold-rule--sm ladder__note-rule"
-                          aria-hidden="true"
-                        />
-                        <span className="ladder__note-label">{byLevel.callout.label}</span>
-                        <p>{byLevel.callout.text}</p>
-                      </div>
                     </div>
                   )
                 })}
