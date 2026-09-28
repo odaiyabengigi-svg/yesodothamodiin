@@ -11,17 +11,32 @@ import './VideoSection.css'
    המסך נשאר כשהיה — הסרטון הוא כל התוכן. */
 
 const PURPOSE_TITLE_ID = 'vstage-purpose-title'
+const HEADING_ID = 'vstage-heading'
 
-export default function VideoSection({ video, title, purpose, background = 'section--cream' }) {
+export default function VideoSection({ video, title, heading, purpose, background = 'section--cream' }) {
   return (
     <section
       className={`section vstage ${background}`}
       id={video.id}
       {...(purpose
         ? { 'aria-labelledby': PURPOSE_TITLE_ID }
-        : { 'aria-label': title || video.title })}
+        : heading
+          ? { 'aria-labelledby': HEADING_ID }
+          : { 'aria-label': title || video.title })}
     >
       <div className="container vstage__inner">
+        {/* כותרת המסך — אותה טיפוגרפיה של כותרות המקטעים באתר, ומתחתיה
+            קו הזהב הקצר. נמסרת רק כשיש לה טקסט, ולכן מסך סרטון בלי
+            כותרת נשאר כשהיה. */}
+        {heading && !purpose ? (
+          <div className="vstage__head">
+            <h2 className="section-title" id={HEADING_ID}>
+              {heading}
+            </h2>
+            <span className="gold-rule gold-rule--sm" aria-hidden="true" />
+          </div>
+        ) : null}
+
         {purpose ? (
           <div className="vstage__purpose">
             <h2 className="vstage__purposeTitle" id={PURPOSE_TITLE_ID}>

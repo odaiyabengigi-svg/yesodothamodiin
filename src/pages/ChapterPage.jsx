@@ -61,7 +61,7 @@ export default function ChapterPage() {
         />
         <ChapterLayout sections={railSections} label="ניווט בין מקטעי פרק 1">
           <ChapterIntro />
-          <VideoSection video={videos.intro} />
+          <VideoSection video={videos.intro} heading="סרטון – מהו מודיעין?" />
           <Gate1 />
           <KnowledgeLayers />
           <ApproachesSection />

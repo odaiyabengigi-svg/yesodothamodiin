@@ -93,7 +93,6 @@ export const chapterCover = {
 
 export const lessonMap = {
   title: 'מה נלמד?',
-  hint: 'לחצו על הנושאים השונים להרחבה',
   doors: [
     { id: 'door-1', title: 'מבוא ויסודות' },
     { id: 'door-2', title: 'התפתחות היסטורית' },
@@ -874,24 +873,23 @@ export const footer = {
 // תחנות הפרק — משמשות את סרגל הניווט (שם התחנה + מיקום + הקודם/הבא)
 export const railSections = [
   { id: 'chapter-intro', label: 'הקדמה', station: 1 },
-  { id: 'lesson-map', label: 'מה נלמד?', station: 2 },
-  { id: 'video-intro', label: 'סרטון — מהו מודיעין?', station: 3 },
-  { id: 'gate-1', label: 'מודיעין כמערכת לומדת', station: 4 },
-  { id: 'knowing-understanding', label: 'בין ידיעה לבין הבנה', station: 5 },
-  { id: 'info-knowledge', label: 'בין מידע לידע', station: 6 },
-  { id: 'approaches', label: 'גישות לבירור המציאות', station: 7 },
-  { id: 'choosing-approach', label: 'איך בוחרים גישה?', station: 8 },
-  { id: 'adjacent-fields', label: 'גורמים נוספים', station: 9 },
-  { id: 'unique-traits', label: 'מאפייני עבודת המודיעין', station: 10 },
-  { id: 'gate-2', label: 'מה היה, מה קיים ומה יבוא?', station: 11 },
-  { id: 'whole-intelligence', label: 'המודיעין השלם', station: 12 },
-  { id: 'by-purpose', label: 'לפי ייעוד', station: 13 },
-  { id: 'by-level', label: 'לפי רמה', station: 14 },
-  { id: 'by-output', label: 'לפי תפוקה', station: 15 },
-  { id: 'by-process', label: 'לפי תהליך', station: 16 },
-  { id: 'by-domain', label: 'לפי תחום', station: 17 },
-  { id: 'quiz', label: 'תרגול מסכם', station: 18 },
-  { id: 'next-lesson', label: 'סיום הפרק', station: 19 },
+  { id: 'video-intro', label: 'סרטון – מהו מודיעין?', station: 2 },
+  { id: 'gate-1', label: 'מודיעין כמערכת לומדת', station: 3 },
+  { id: 'knowing-understanding', label: 'בין ידיעה לבין הבנה', station: 4 },
+  { id: 'info-knowledge', label: 'בין מידע לידע', station: 5 },
+  { id: 'approaches', label: 'גישות לבירור המציאות', station: 6 },
+  { id: 'choosing-approach', label: 'איך בוחרים גישה?', station: 7 },
+  { id: 'adjacent-fields', label: 'גורמים נוספים', station: 8 },
+  { id: 'unique-traits', label: 'מאפייני עבודת המודיעין', station: 9 },
+  { id: 'gate-2', label: 'מה היה, מה קיים ומה יבוא?', station: 10 },
+  { id: 'whole-intelligence', label: 'המודיעין השלם', station: 11 },
+  { id: 'by-purpose', label: 'לפי ייעוד', station: 12 },
+  { id: 'by-level', label: 'לפי רמה', station: 13 },
+  { id: 'by-output', label: 'לפי תפוקה', station: 14 },
+  { id: 'by-process', label: 'לפי תהליך', station: 15 },
+  { id: 'by-domain', label: 'לפי תחום', station: 16 },
+  { id: 'quiz', label: 'תרגול מסכם', station: 17 },
+  { id: 'next-lesson', label: 'סיום הפרק', station: 18 },
 ]
 
 export const chapterNavLabels = {
