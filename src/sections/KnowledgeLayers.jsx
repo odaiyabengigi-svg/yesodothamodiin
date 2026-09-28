@@ -1,5 +1,6 @@
 import Icon from '../components/Icons/Icons'
 import { knowingUnderstanding, infoVsKnowledge } from '../data/chapter1'
+import knowImage from '../assets/images/ידיעה להבנה.png'
 import iknImage from '../assets/images/between-information-and-knowledge.png'
 import './sections.css'
 
@@ -7,12 +8,26 @@ import './sections.css'
    שני המסכים לא היו קודם באתר: מסך "מודיעין כמערכת לומדת" הציג את
    חמש השורות הקצרות בלבד, וכל מלל שתי השקופיות האלה לא הופיע כלל.
 
-   שני מקטעים נפרדים ולא אחד: לכל שקופית כותרת משלה בקובץ המקור, וכל
-   אחת נקראת כיחידה. המחלקות קיימות באתר (.openGrid, .openBlock__icon,
-   .openBlock__title, .section-title, .gold-rule, .lead), ואין כאן CSS
-   חדש. האייקונים נדרשו בהערת המצגת של שקופית 6 ("לעצב אייקונים
-   מתאימים למושגים ידיעה והבנה") ונלקחו מערכת האייקונים הקיימת. */
+   "בין ידיעה לבין הבנה" בנוי כשורה אופקית אחת ולא ככרטיסיות: מימין
+   "ידיעה", במרכז האיור, ומשמאל "הבנה" — וכך כיוון הקריאה ב-RTL הוא
+   גם כיוון התהליך שהאיור מראה, מן הנקודות המפוזרות אל קווי המפה.
+   אין כאן כרטיס, מסגרת, רקע, צל או נקודת לחיצה. */
 export default function KnowledgeLayers() {
+  const [knowing, understanding] = knowingUnderstanding.layers
+
+  const side = (layer) => (
+    <div className="kl__side" key={layer.id}>
+      <h3 className="kl__term">
+        {/* האייקון ראשון בסדר המקור, ולכן ב-RTL הוא מימין לכותרת */}
+        <span className="kl__icon" aria-hidden="true">
+          <Icon name={layer.icon} size={24} />
+        </span>
+        {layer.term}
+      </h3>
+      <p className="kl__text">{layer.text}</p>
+    </div>
+  )
+
   return (
     <>
       <section
@@ -20,30 +35,29 @@ export default function KnowledgeLayers() {
         id="knowing-understanding"
         aria-labelledby="knowing-understanding-title"
       >
-        <div className="container">
-          <h2 className="section-title" id="knowing-understanding-title">
-            {knowingUnderstanding.title}
-          </h2>
-          <span className="gold-rule" aria-hidden="true" />
-          <p className="lead">{knowingUnderstanding.lead}</p>
+        <div className="container kl">
+          <header className="kl__head">
+            <h2 className="section-title" id="knowing-understanding-title">
+              {knowingUnderstanding.title}
+            </h2>
+            <span className="gold-rule" aria-hidden="true" />
+            <p className="kl__lead">{knowingUnderstanding.lead}</p>
+          </header>
 
-          <div className="openGrid openGrid--2">
-            {knowingUnderstanding.layers.map((layer) => (
-              <article key={layer.id}>
-                <span className="openBlock__icon" aria-hidden="true">
-                  <Icon name={layer.icon} size={26} />
-                </span>
-                <h3 className="openBlock__title">{layer.term}</h3>
-                <span className="gold-rule gold-rule--sm" aria-hidden="true" />
-                <p>{layer.text}</p>
-              </article>
-            ))}
+          <div className="kl__row">
+            {side(knowing)}
+
+            <div className="kl__art">
+              <img className="kl__img" src={knowImage} alt={knowingUnderstanding.art.alt} />
+            </div>
+
+            {side(understanding)}
           </div>
 
-          <div className="remember">
-            <h3 className="remember__title">{knowingUnderstanding.callout.label}</h3>
-            <p className="remember__text">{knowingUnderstanding.callout.text}</p>
-          </div>
+          <p className="kl__note">
+            <span className="kl__noteLabel">{knowingUnderstanding.callout.label}</span>
+            <span className="kl__noteText">{knowingUnderstanding.callout.text}</span>
+          </p>
         </div>
       </section>
 

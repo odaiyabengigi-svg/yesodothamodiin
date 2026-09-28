@@ -1041,3 +1041,154 @@
     max-width: 580px;
   }
 }
+
+/* ---------- "בין ידיעה לבין הבנה" (שקופית 6) ----------
+   שורה אופקית אחת ולא כרטיסיות: מימין "ידיעה", במרכז האיור, ומשמאל
+   "הבנה". ב-RTL כיוון הקריאה הוא כיוון התהליך שהאיור מראה — מן
+   הנקודות המפוזרות אל קווי המפה — ולכן סדר המקור הוא גם סדר המסך,
+   בלי כלל היפוך.
+
+   אין כאן כרטיס, מסגרת, רקע, צל או נקודת לחיצה: כל ההפרדה היא
+   מרווח. הצבעים והגדלים הם אלה של האתר — נייבי לכותרות, טורקיז
+   לאייקונים ולפס, וזהב כהה לתווית. */
+.kl {
+  direction: rtl;
+  text-align: right;
+}
+
+.kl :is(h2, h3, p) {
+  text-align: right;
+}
+
+/* ללא רווח מיותר מעל הכותרת: המקטע אינו נכפה עוד לגובה מסך מלא ואינו
+   ממרכז את תוכנו אנכית. מוגבל למקטע הזה — הבורר נושא את ה-id. */
+.section#knowing-understanding {
+  justify-content: flex-start;
+  min-height: 0;
+  height: auto;
+  padding-top: 48px;
+}
+
+.kl__head {
+  margin-bottom: clamp(26px, 3vw, 42px);
+}
+
+.kl__lead {
+  margin: 0;
+  font-size: var(--font-body-size);
+  color: var(--ink-soft);
+}
+
+/* שלושה טורים: הטקסט משני הצדדים והאיור ביניהם. האיור רחב מהם —
+   יחס הקובץ הוא 2.52 — ולכן הטור שלו גדול יותר. */
+.kl__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(18px, 2.6vw, 44px);
+}
+
+.kl__side {
+  min-width: 0;
+}
+
+/* האייקון ראשון בסדר המקור ולכן ב-RTL הוא מימין לכותרת. ‏flex ולא
+   inline: כך הוא מיושר למרכז השורה גם כשהכותרת נשברת. */
+.kl__term {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 10px;
+  font-size: var(--font-h3-size);
+  line-height: var(--font-h3-line-height);
+  color: var(--navy);
+}
+
+.kl__icon {
+  display: inline-flex;
+  flex: none;
+  color: var(--teal);
+}
+
+.kl__text {
+  margin: 0;
+  font-size: var(--font-body-size);
+  line-height: var(--font-body-line-height);
+  color: var(--ink-soft);
+}
+
+/* האיור מונח ישירות על הרקע: בלי כרטיסייה, מסגרת, צל או רקע נוסף.
+   ‏contain וגובה auto שומרים על יחס הממדים המקורי (1991×789), ולכן
+   הוא אינו נחתך ואינו נמתח. */
+.kl__art {
+  min-width: 0;
+}
+
+.kl__img {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+/* השורה התחתונה. התווית בזהב הכהה — הזהב הבהיר נכשל בניגודיות על רקע
+   בהיר — ולימינה פס טורקיז קצר: ב-RTL ‏inline-start הוא הצד הימני. */
+.kl__note {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: clamp(28px, 3.2vw, 46px) 0 0;
+  font-size: var(--font-body-size);
+  line-height: var(--font-body-line-height);
+  color: var(--ink-soft);
+}
+
+.kl__noteLabel {
+  flex: none;
+  padding-inline-start: 12px;
+  border-inline-start: 3px solid var(--teal);
+  font-weight: 700;
+  color: var(--gold-ink);
+}
+
+.kl__noteText {
+  min-width: 0;
+}
+
+/* התווית והמשפט יושבים זה לצד זה, ולכן במסך מחשב השורה התחתונה היא
+   שורה אחת: היא תובעת 762 פיקסלים בגודל הגופן הקיים, ולאזור התוכן יש
+   יותר מכך מ-1440 ומעלה.
+
+   ‏flex-wrap: nowrap ולא white-space: nowrap — זו ההבחנה שמונעת באג:
+   ‏white-space היה כופה שורה אחת גם כשאין לה מקום, ובאזור תוכן של 542
+   פיקסלים (חלון 1200, שבו תפריט הצד גורע 280) הוא פרץ את העמוד לרוחב
+   1231. כך המשפט נשאר בשורה אחת בכל רוחב שבו הוא נכנס, ונשבר מעצמו
+   כשאין מקום — בלי גלילה אופקית באף רוחב. */
+.kl__note {
+  flex-wrap: nowrap;
+}
+
+/* מסך צר: טור אחד. הסדר נשמר — ידיעה, האיור, הבנה — והכול נשאר
+   מיושר לימין ובכיוון RTL. */
+@media (max-width: 860px) {
+  .kl__row {
+    grid-template-columns: 1fr;
+    gap: clamp(22px, 5vw, 32px);
+  }
+  .kl__note {
+    flex-wrap: wrap;
+  }
+}
+
+/* תקרת רוחב הקריאוּת הכללית (68ch) חלה על כל פסקה בפרק דרך ".ch1 p",
+   והיא זו ששברה את השורה התחתונה לשתיים גם כשהיה לה מקום בשפע.
+   הבורר כאן נושא שתי מחלקות כדי לגבור עליה — מחלקה אחת בלבד מפסידה
+   ל-".ch1 p" שהוא מחלקה ותג. השורה הזאת נקראת לרוחב אזור התוכן. */
+.ch1 .kl__note {
+  max-width: none;
+}
