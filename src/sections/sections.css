@@ -455,19 +455,35 @@
   border-top: 1px solid var(--border);
 }
 
+/* שלוש עמודות קבועות ב-RTL: האייקון בימין, אחריו הכותרת ואחריה
+   ההסבר. רוחב קבוע לעמודת הכותרות — ולא max-content — כדי שכל
+   פסקאות ההסבר יתחילו בדיוק באותו מיקום אופקי בכל חמש השורות.
+
+   ‏align-items: start ולא center: זו הייתה סיבת הבעיה. כשההסבר נשבר
+   לשתי שורות, המרכוז הוריד את הכותרת ואת האייקון אל אמצע השורה
+   בעוד ההסבר התחיל בראשה, ולכן השלושה לא התחילו מאותו קו. עכשיו
+   שלושתם נעוצים בראש השורה.
+
+   ‏34 לעמודת האייקון ולא 56: זהו רוחבו בפועל של העיגול, ועמודה
+   רחבה ממנו הייתה מותירה בתוכה חלל ומזיזה את הכותרת — והאייקונים
+   אמורים להישאר כפי שהם. */
 .domain {
   display: grid;
-  /* טור הכותרת נצמד לתוכנו במקום לשמור 210px קבועים: אחרי הגדלת
-     הכתב הוא גזל את רוחב ההסבר, וזה נשבר ל-3–4 מילים בשורה */
-  grid-template-columns: 34px max-content minmax(0, 1fr);
-  align-items: center;
-  gap: clamp(16px, 1.8vw, 26px);
+  grid-template-columns: 34px 220px minmax(0, 1fr);
+  column-gap: 24px;
+  align-items: start;
+  direction: rtl;
   min-height: 84px;
   padding-block: clamp(16px, 1.8vw, 22px);
   border-bottom: 1px solid var(--border);
 }
 
+/* ‏align-self ו-margin מאופסים במפורש: אין לאייקון הזזה אנכית
+   משלו, והוא מתחיל באותו קו של הכותרת ושל ההסבר. המרכוז שבתוכו הוא
+   של הסמל בתוך העיגול בלבד. */
 .domain__icon {
+  align-self: start;
+  margin: 0;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -480,13 +496,19 @@
 }
 
 .domain__title {
+  align-self: start;
+  margin: 0;
   font-size: var(--font-h3-size);
   font-weight: 700;
+  line-height: var(--font-h3-line-height);
+  text-align: right;
   color: var(--navy);
 }
 
 .domain__text {
+  align-self: start;
   margin: 0;
+  text-align: right;
   color: var(--ink-soft);
 }
 
