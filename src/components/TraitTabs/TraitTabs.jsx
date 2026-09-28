@@ -2,15 +2,13 @@ import { useId, useRef, useState } from 'react'
 import Icon from '../Icons/Icons'
 import './TraitTabs.css'
 
-/** מספר דו-ספרתי: 01, 02 ... 07 */
-const pad = (n) => String(n).padStart(2, '0')
-
 /**
  * מאפייני עבודת המודיעין — פס ניווט אחד ואזור תוכן אחד.
  *
- * הפס מציג את כל שבעת המאפיינים מראש: עיגול ממוספר, שם מתחתיו, וקו
- * דק שמחבר בין העיגולים. אין כרטיס לכל מאפיין — הפס הוא רכיב ניווט
- * אחד. בחירה במאפיין מחליפה רק את אזור התוכן שמתחת; הפס נשאר קבוע.
+ * הפס מציג את כל שבעת המאפיינים מראש: עיגול ובתוכו אייקון הנושא,
+ * שם מתחתיו, וקו דק שמחבר בין העיגולים. אין כרטיס לכל מאפיין — הפס
+ * הוא רכיב ניווט אחד. בחירה במאפיין מחליפה רק את אזור התוכן שמתחת;
+ * הפס נשאר קבוע. אין במקטע מספור כלל.
  *
  * נגישות: תבנית tabs — מקש Tab נכנס לפס ויוצא ממנו בעצירה אחת, ומקשי
  * החצים עוברים בין המאפיינים. בעמוד RTL חץ שמאלה מתקדם.
@@ -77,8 +75,8 @@ export default function TraitTabs({ items, completedMessage, label }) {
                 tabIndex={on ? 0 : -1}
                 onClick={() => select(i)}
               >
-                <span className="tsel__num" aria-hidden="true">
-                  {pad(i + 1)}
+                <span className="tsel__dot" aria-hidden="true">
+                  <Icon name={item.icon} size={22} />
                 </span>
                 <span className="tsel__name">{item.title}</span>
               </button>
@@ -109,9 +107,6 @@ export default function TraitTabs({ items, completedMessage, label }) {
                 <h3 className="tsel__title">{item.title2 || item.title}</h3>
                 <p className="tsel__text">{item.text}</p>
               </div>
-              <span className="tsel__bigNum" aria-hidden="true">
-                {pad(i + 1)}
-              </span>
             </div>
           )
         })}

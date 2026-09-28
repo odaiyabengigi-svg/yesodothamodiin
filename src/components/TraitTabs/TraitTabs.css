@@ -1,5 +1,6 @@
 /* ---------- מאפייני עבודת המודיעין ----------
-   פס ניווט אחד של שבעה עיגולים ממוספרים המחוברים בקו דק, ומתחתיו
+   פס ניווט אחד של שבעה עיגולים המחוברים בקו דק, ובכל עיגול האייקון
+   של הנושא, ומתחתיו
    אזור תוכן אחד בלבד למאפיין הפעיל. בלי כרטיס לכל מאפיין, בלי חצים,
    בלי מונה ובלי שורת נקודות. */
 .tsel {
@@ -58,7 +59,10 @@
   cursor: pointer;
 }
 
-.tsel__num {
+/* שבעת העיגולים בגודל אחד ובהם אייקון הנושא — בלי מספר. גודל
+   האייקון ועובי הקו מגיעים מספריית האייקונים המשותפת, ולכן שבעתם
+   באותו סגנון בדיוק. */
+.tsel__dot {
   display: grid;
   place-items: center;
   width: var(--tsel-dot);
@@ -67,13 +71,9 @@
   border: 1px solid var(--tsel-ring);
   border-radius: 50%;
   /* רקע אטום, כדי שהקו המחבר ייעצר בשולי העיגול ולא יחצה אותו */
-  background: var(--paper);
-  font-family: var(--font-heading);
-  font-size: 19px;
-  font-weight: 500;
-  line-height: 1;
-  letter-spacing: 0.02em;
-  color: var(--navy-secondary);
+  background: var(--white);
+  line-height: 0;
+  color: var(--navy);
   transition:
     background-color var(--dur-slow) var(--ease),
     border-color var(--dur-slow) var(--ease),
@@ -89,7 +89,7 @@
   transition: color var(--dur) var(--ease);
 }
 
-.tsel__tab:hover .tsel__num {
+.tsel__tab:hover .tsel__dot {
   border-color: var(--gold);
   color: var(--navy);
 }
@@ -102,17 +102,17 @@
   outline: none;
 }
 
-.tsel__tab:focus-visible .tsel__num {
+.tsel__tab:focus-visible .tsel__dot {
   outline: 3px solid var(--teal);
   outline-offset: 3px;
 }
 
-/* המאפיין הפעיל — עיגול מלא בזהב, מספר ושם כהים ובולטים */
-.tsel__tab.is-active .tsel__num {
+/* המאפיין הפעיל — עיגול מלא בזהב עם הילה זהובה עדינה סביבו,
+   האייקון נשאר בכחול כהה והשם מודגש */
+.tsel__tab.is-active .tsel__dot {
   border-color: var(--gold);
   background: var(--gold);
   color: var(--navy);
-  font-weight: 700;
   box-shadow: 0 0 0 6px rgba(196, 163, 71, 0.16);
 }
 
@@ -133,8 +133,8 @@
 .tsel__panel {
   grid-area: 1 / 1;
   display: grid;
-  /* ב-RTL הטור הראשון בימין: אייקון, תוכן, ומספר גדול בצד השני */
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  /* ב-RTL הטור הראשון בימין: עיגול האייקון, ולצדו הכותרת וההסבר */
+  grid-template-columns: auto minmax(0, 1fr);
   align-items: start;
   /* כל ההסברים חולקים תא אחד בגובה הארוך שבהם; השורות נצמדות לראש
      האזור ואינן נמתחות לגובה הזה */
@@ -204,19 +204,6 @@
   color: var(--ink-soft);
 }
 
-/* המספר הגדול — נוכח אך שקט, בצד השני של האזור */
-.tsel__bigNum {
-  align-self: center;
-  font-family: var(--font-heading);
-  font-size: clamp(64px, 6vw, 96px);
-  font-weight: 700;
-  line-height: 1;
-  letter-spacing: -0.02em;
-  color: var(--gold);
-  opacity: 0.22;
-  user-select: none;
-}
-
 /* ---------- הודעת הסיום ---------- */
 .tsel__done {
   margin: 16px 0 0;
@@ -237,7 +224,7 @@
   .tsel__panel.is-on {
     animation: none;
   }
-  .tsel__num,
+  .tsel__dot,
   .tsel__name,
   .tsel__done {
     transition: none;
@@ -247,28 +234,15 @@
 /* ---------- רוחב מצומצם ----------
    השאילתות נמדדות מול רוחב הרכיב (container) ולא מול המסך. */
 
-/* פס צפוף: עיגולים קטנים מעט, והמספר הגדול יורד כדי לפנות רוחב
-   להסבר עצמו */
+/* פס צפוף: עיגולים קטנים מעט והשם קטן איתם */
 @container (max-width: 880px) {
   .tsel__track {
     --tsel-dot: 48px;
   }
 
-  .tsel__num {
-    font-size: 17px;
-  }
-
   .tsel__name {
     max-width: none;
     font-size: 17px;
-  }
-
-  .tsel__panel {
-    grid-template-columns: auto minmax(0, 1fr);
-  }
-
-  .tsel__bigNum {
-    display: none;
   }
 
   .tsel__icon {
@@ -283,7 +257,7 @@
 }
 
 /* אין די רוחב לשבעה טורים: הפס נגלל לרוחבו. הגלילה מוגבלת לפס
-   עצמו; העמוד אינו נגלל הצידה, וכיוון ה-RTL נשמר — 01 בימין. */
+   עצמו; העמוד אינו נגלל הצידה, וכיוון ה-RTL נשמר — הראשון בימין. */
 @container (max-width: 700px) {
   .tsel__rail {
     overflow-x: auto;
