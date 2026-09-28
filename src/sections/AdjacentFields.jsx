@@ -5,10 +5,12 @@ import './sections.css'
 /* שקופית 12 — הגורמים הנוספים שעוסקים ביצירת ידע לצד המודיעין.
    השקופית כולה לא הייתה באתר.
 
-   ‏ExpandCards ולא alwaysOpen: הערת המצגת מבקשת במפורש שהתוכן ייפתח
-   בלחיצה על הכותרת ("בלחיצה או האבר על גורם יראו את הטקסט"), ולכל
-   גורם יש מלל ארוך. זהו הרכיב הקיים באתר לאותה התנהגות בדיוק, ולכן
-   אין כאן רכיב חדש ואין CSS חדש. */
+   ‏alwaysOpen: חמשת הגורמים נועדו להיקרא ברצף, והלחיצה רק הסתירה
+   אותם. הווריאנט הזה כבר קיים ב-ExpandCards ומשמש בשלושה מקטעים
+   אחרים באתר: הכרטיס הוא article ולא button, ולכן אין בו לחיצה,
+   מצב פתיחה, חץ, סמן יד או מיקוד מקלדת, ואפקט הריחוף מנוטרל בו
+   במפורש. הכותרת, קו הזהב והטקסט המלא מוצגים יחד עם טעינת העמוד,
+   וגובה כל כרטיס נגזר מן הטקסט שבו. אין כאן רכיב חדש ואין CSS חדש. */
 export default function AdjacentFields() {
   return (
     <section
@@ -27,7 +29,7 @@ export default function AdjacentFields() {
           </p>
         ))}
 
-        <ExpandCards items={adjacentFields.items} columns={2} />
+        <ExpandCards items={adjacentFields.items} columns={2} alwaysOpen />
       </div>
     </section>
   )
