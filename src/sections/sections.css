@@ -1629,54 +1629,38 @@
 
 /* ---------- המודיעין השלם — מפת קשרים ----------
    כל הבוררים נשענים על ‎.wint, מחלקה שאינה קיימת בשום מקום אחר
-   באתר, ולכן שום מקטע אחר אינו מושפע. גם הצבעים נתונים כאן כמשתנים
-   מקומיים: הם חלים בתוך התרשים בלבד ואינם נוגעים בטוקנים של האתר.
+   באתר, ולכן שום מקטע אחר אינו מושפע. אין כאן צבע חדש: זהב, זהב
+   בהיר, כחול כהה, טורקיז, לבן ואפור הטקסט הם טוקנים קיימים.
 
-   הרקע, ההדר, תפריט הצד והטיפוגרפיה הגלובלית לא נגעו. */
-.wint {
-  /* גודל העיגול הקטן — מידה אחת לשני שימושים: העיגול עצמו, וההיסט
-     האנכי שמעמיד את מרכזו על נקודת החמישון */
-  --wint-dot: clamp(44px, 4.6vw, 58px);
-  --wint-ink: #304c89;
-  --wint-line: #cdc392;
-  --wint-blue: #648de5;
-  --wint-blue-soft: #9eb7e5;
-  --wint-fill: #e8e5da;
-}
+   השוליים הצדדיים (5 ס״מ) מגיעים מעמודת התוכן עצמה, והרקע, ההדר,
+   סרגל תוכן הפרק והטיפוגרפיה הגלובלית לא נגעו. */
 
-/* מימין הכותרת והפסקה, ומשמאל התרשים. ב-RTL הטור הראשון בגריד הוא
-   הימני, ולכן סדר המקור בלבד קובע. ‏63% לתרשים ו-37% לטקסט: התרשים
-   יושב אז משמאל למרכז, והכותרת מקבלת את הפינה הימנית העליונה. */
+/* טור אחד: הכותרת והפסקה בראש אזור התוכן, והמפה מתחתיהן לכל רוחבו.
+   אין כאן חלוקה לטקסט מימין ותרשים משמאל, ולכן אין שטח ריק באף אחד
+   משני הצדדים. */
 .wint__inner {
   display: grid;
-  grid-template-columns: minmax(0, 34fr) minmax(0, 66fr);
-  column-gap: clamp(32px, 4vw, 72px);
-  align-items: center;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: clamp(22px, 2.6vw, 36px);
   direction: rtl;
 }
 
-/* הטקסט נעוץ בראש המסך ואינו יורד עם התרשים אל מרכזו */
-.wint__text {
-  align-self: start;
+.wint__head {
   min-width: 0;
 }
 
-/* במה ריבועית: ה-viewBox הוא 100×100, ולכן יחידה אחת בו היא אחוז
-   אחד ממנה — אותם מספרים בדיוק משמשים את הקווים שב-SVG ואת מיקום
-   העיגולים ב-HTML. */
-/* ‏72vh היא תקרה ולא מידה: היא נכנסת לתוקף רק כשאזור התוכן רחב
-   מאוד, ושם במה ריבועית ברוחב מלא הייתה גבוהה מן המסך ומאריכה את
-   המקטע. במסכים הרגילים הרוחב הוא שקובע, והבמה נשארת 60–63 אחוזים
-   מאזור התוכן כמבוקש. */
+/* הבמה תופסת את מלוא רוחב אזור התוכן — יותר מן ה-75% שנדרשו —
+   וגובהה 560. המיקומים שבתוכה נתונים באחוזים, ולכן הם נשמרים בכל
+   רוחב. */
 .wint__map {
   position: relative;
   width: 100%;
-  max-width: min(100%, 72vh);
-  aspect-ratio: 1 / 1;
+  height: clamp(520px, 31vw, 580px);
   min-width: 0;
-  margin-inline-start: auto;
 }
 
+/* ‏preserveAspectRatio: none — הבמה רחבה מגובהה, וכך יחידה אחת
+   ב-viewBox היא אחוז אחד מן הצלע המתאימה בדיוק, בשני הצירים */
 .wint__web {
   position: absolute;
   inset: 0;
@@ -1686,45 +1670,45 @@
   pointer-events: none;
 }
 
-/* הטבעות — שכבות המידע סביב המרכז. דקות מאוד ושקופות, ולכן הן
-   נקראות כעומק ולא כמסגרת. */
-.wint__ring {
-  fill: none;
-  stroke: var(--wint-blue-soft);
-  stroke-width: 0.16;
-  opacity: 0.55;
-}
-
-.wint__ring--far {
-  stroke: var(--wint-line);
-  opacity: 0.7;
-}
-
 .wint__spoke {
-  stroke: var(--wint-line);
-  stroke-width: 0.22;
+  stroke: var(--gold);
+  stroke-width: 0.18;
+  opacity: 0.55;
+  vector-effect: non-scaling-stroke;
 }
 
-/* העיגול המרכזי — גדול ועדין, בלי צל ובלי מסגרת כבדה */
+/* העיגול המרכזי — גדול, לבן ובמסגרת זהב עדינה. בלי צל ובלי מסגרת
+   כבדה, ורקעו אטום כדי שקצות הקווים ייעלמו מתחתיו. */
 .wint__core {
   position: absolute;
   top: 50%;
   left: 50%;
   display: grid;
   place-items: center;
-  width: 27%;
+  align-content: center;
+  gap: 6px;
+  width: clamp(196px, 20%, 248px);
   aspect-ratio: 1 / 1;
+  padding: 18px;
   transform: translate(-50%, -50%);
-  border: 1px solid var(--wint-line);
+  border: 1px solid var(--gold);
   border-radius: 50%;
-  background: var(--wint-fill);
+  background: var(--white);
+  text-align: center;
+}
+
+.wint__coreIcon {
+  display: grid;
+  place-items: center;
+  color: var(--teal);
 }
 
 .wint__coreText {
   font-family: var(--font-heading);
-  font-size: clamp(17px, 1.5vw, 23px);
+  font-size: clamp(18px, 1.5vw, 23px);
   font-weight: 700;
-  color: var(--wint-ink);
+  line-height: 1.25;
+  color: var(--navy);
 }
 
 .wint__nodes {
@@ -1733,20 +1717,34 @@
   list-style: none;
 }
 
-/* כל פן על נקודתו בחמישון. אופקית הפריט כולו ממורכז על הנקודה, כי
-   הכיתוב רחב מן העיגול; אנכית מוסט רק חצי מגובה העיגול — ולא חצי
-   מגובה הפריט — שאחרת הכיתוב שמתחתיו היה מושך את העיגול כלפי מעלה
-   והחמישון היה יוצא עקום. נמדד לפני התיקון: היסט של 17 פיקסלים
-   בכל חמשת הפנים. */
+/* כל פן ממורכז אופקית על נקודתו. אנכית מוסט רק חצי מגובה העיגול —
+   ולא חצי מגובה הפריט — שאחרת הכיתוב שמתחתיו היה מושך את העיגול
+   כלפי מעלה והפריסה הייתה יוצאת עקומה. */
 .wint__node {
+  --wint-dot: clamp(56px, 4.4vw, 68px);
   position: absolute;
   top: var(--ny);
   left: var(--nx);
   display: grid;
   justify-items: center;
   gap: 10px;
-  width: 26%;
+  width: clamp(168px, 19%, 236px);
   transform: translate(-50%, calc(var(--wint-dot) / -2));
+}
+
+/* הפן העליון הוא היחיד שכיתובו היה יורד אל תוך העיגול המרכזי,
+   ולכן אצלו הכיתוב מעל האייקון וההיסט האנכי הפוך. */
+.wint__node--top {
+  grid-auto-flow: row;
+  transform: translate(-50%, calc(-100% + var(--wint-dot) / 2));
+}
+
+.wint__node--top .wint__dot {
+  order: 2;
+}
+
+.wint__node--top .wint__body {
+  order: 1;
 }
 
 /* רקע אטום — הוא שעוצר את הקו הדק בשפת העיגול */
@@ -1755,31 +1753,80 @@
   place-items: center;
   width: var(--wint-dot);
   aspect-ratio: 1 / 1;
-  border: 1px solid var(--wint-line);
+  border: 1px solid var(--gold-soft);
   border-radius: 50%;
-  background: var(--wint-fill);
-  color: var(--wint-blue);
+  background: var(--white);
+  color: var(--navy);
+}
+
+.wint__dot svg * {
+  stroke-width: 1.35;
+}
+
+.wint__body {
+  display: grid;
+  gap: 4px;
+  text-align: right;
+  direction: rtl;
 }
 
 .wint__label {
   font-family: var(--font-heading);
-  font-size: clamp(14px, 1.05vw, 17px);
+  font-size: clamp(15px, 1.1vw, 18px);
   font-weight: 700;
-  line-height: 1.35;
-  text-align: center;
-  color: var(--wint-ink);
+  line-height: 1.3;
+  color: var(--navy);
 }
 
-/* אזור תוכן צר: התרשים יורד אל מתחת לטקסט ומתמרכז. הוא מוגבל ברוחב
-   כדי שלא יבלע את המסך, והמבנה שבתוכו נשאר כשהוא. */
-@media (max-width: 1200px) {
-  .wint__inner {
-    grid-template-columns: minmax(0, 1fr);
-    row-gap: clamp(26px, 4vw, 44px);
+.wint__facets {
+  font-size: clamp(12.5px, 0.85vw, 14px);
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+
+/* אזור תוכן צר: אין די רוחב לפרוש חמישה פנים סביב המרכז בלי
+   שיתנגשו זה בזה, ולכן המפה הופכת לרשת — המרכז בראשה וחמשת הפנים
+   מתחתיו, כל אחד עם האייקון, הכותרת וההסבר שלו. היישור לימין
+   וכיוון ה-RTL נשמרים. */
+@media (max-width: 1500px) {
+  .wint__map {
+    height: auto;
   }
 
-  .wint__map {
-    width: min(100%, 420px);
+  .wint__web {
+    display: none;
+  }
+
+  .wint__core {
+    position: static;
+    width: clamp(186px, 30vw, 230px);
     margin-inline: auto;
+    transform: none;
+  }
+
+  .wint__nodes {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: clamp(22px, 3vw, 34px);
+    margin-top: clamp(26px, 3.4vw, 40px);
+  }
+
+  .wint__node {
+    position: static;
+    width: auto;
+    grid-template-columns: auto minmax(0, 1fr);
+    justify-items: start;
+    align-items: start;
+    column-gap: 14px;
+    transform: none;
+  }
+
+  .wint__node--top {
+    transform: none;
+  }
+
+  .wint__node--top .wint__dot,
+  .wint__node--top .wint__body {
+    order: 0;
   }
 }

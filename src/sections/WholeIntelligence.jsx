@@ -1,41 +1,61 @@
 import Icon from '../components/Icons/Icons'
-import { wholeIntelligence } from '../data/chapter1'
+import {
+  byDomain,
+  byLevel,
+  byOutput,
+  byPurpose,
+  intelligenceCycle,
+  wholeIntelligence,
+} from '../data/chapter1'
 import './sections.css'
 
-/* חמש הדרכים לחלוקת עולם המודיעין, כמפת קשרים: "מודיעין" במרכז
-   וחמשת הפנים סביבו בחמישון קבוע, כל אחד מחובר אל המרכז בקו דק.
+/* שורת ההסבר של כל פן היא שמות תת-הסוגים שבתוכו, נקראים מקובצי
+   הנתונים של חמשת המסכים שבאים אחרי המסך הזה בפרק. אין באתר משפט
+   תקציר לכל פן — שדות ה-intel של ארבעה מהם ריקים — ואלה הם המשפטים
+   הקצרים ביותר שהתוכן הקיים מאפשר. הם נקראים מן המקור ולא הועתקו
+   לכאן, ולכן שינוי בקובץ הנתונים יופיע כאן מאליו.
 
-   המיקומים והרדיוסים נתונים כאן ולא בגיליון הסגנון, משום שהם חשבון
-   גאומטרי אחד: מרכז ב-(50,50) ורדיוס 34 ביחידות ה-viewBox, וזווית
-   לכל פן — מלמעלה ובכיוון השעון. שני הקבצים קוראים מאותם מספרים,
-   ולכן הקווים והעיגולים אינם יכולים להיפרד זה מזה.
+   ה-"מודיעין " שבראש כל שם נגרע: הוא כבר נאמר בכותרת הפן שמעליו,
+   ובלעדיו השורה קצרה ונקראת. */
+const strip = (title) => title.replace(/^מודיעין\s+/, '')
+const facets = (list) => list.map((x) => strip(x.title)).join(' · ')
 
-   השמות עצמם מגיעים מקובץ הנתונים ולא נכתבו כאן מחדש. */
-const C = 50
-const R = 34
-/* זווית מתמטית לכל פן: 90 היא למעלה, וכל פן רחוק מקודמו ב-72 מעלות */
+/* מרכז ב-(50,50) ואליפסה של 38 על 30 ביחידות ה-viewBox, שהן אחוזים
+   מן הבמה. חמש הזוויות: 90 למעלה וכל אחת רחוקה מקודמתה ב-72 מעלות,
+   ולכן הפנים מתפרשים סביב המרכז במרווחים שווים.
+
+   אותם מספרים מזינים גם את הקווים שב-SVG וגם את מיקום הפנים
+   ב-HTML, ולכן השניים אינם יכולים להיפרד זה מזה. */
+const CX = 50
+const CY = 50
+const RX = 38
+const RY = 30
+
 const PLACES = [
-  { id: 'd1', deg: 90, icon: 'target' },
-  { id: 'd2', deg: 18, icon: 'ladder' },
-  { id: 'd5', deg: -54, icon: 'globe' },
-  { id: 'd4', deg: -126, icon: 'gear' },
-  { id: 'd3', deg: 162, icon: 'chart' },
+  { id: 'd1', deg: 90, icon: 'target', facets: facets(byPurpose.items) },
+  { id: 'd2', deg: 18, icon: 'ladder', facets: facets(byLevel.levels) },
+  { id: 'd5', deg: -54, icon: 'grid', facets: facets(byDomain.domains) },
+  { id: 'd4', deg: -126, icon: 'cycle', facets: facets(intelligenceCycle.stages) },
+  { id: 'd3', deg: 162, icon: 'report', facets: facets(byOutput.items) },
 ]
 
 /* ציר ה-y של המסך יורד, ולכן הסינוס נגרע ולא נוסף */
-const at = (deg, radius) => {
+const at = (deg, rx, ry) => {
   const rad = (deg * Math.PI) / 180
-  return { x: C + radius * Math.cos(rad), y: C - radius * Math.sin(rad) }
+  return { x: CX + rx * Math.cos(rad), y: CY - ry * Math.sin(rad) }
 }
 
 const NODES = PLACES.map((place) => {
   const item = wholeIntelligence.divisions.find((d) => d.id === place.id)
-  const p = at(place.deg, R)
-  /* הקו יוצא משפת העיגול המרכזי ונעצר לפני העיגול הקטן; שני העיגולים
-     אטומים, ולכן קצותיו נעלמים מתחתיהם ואינם נראים כקו קטוע */
-  const from = at(place.deg, 13.5)
-  const to = at(place.deg, 29)
-  return { ...place, title: item ? item.title : '', p, from, to }
+  return {
+    ...place,
+    title: item ? item.title : '',
+    p: at(place.deg, RX, RY),
+    /* הקו יוצא משפת העיגול המרכזי ונעצר לפני העיגול של הפן; שניהם
+       אטומים, ולכן קצותיו נעלמים מתחתיהם ואינם נראים כקו קטוע */
+    from: at(place.deg, 12, 9.5),
+    to: at(place.deg, RX - 3, RY - 2.4),
+  }
 }).filter((n) => n.title)
 
 export default function WholeIntelligence() {
@@ -46,7 +66,7 @@ export default function WholeIntelligence() {
       aria-labelledby="whole-intelligence-title"
     >
       <div className="container wint__inner">
-        <div className="wint__text">
+        <div className="wint__head">
           <h2 className="section-title" id="whole-intelligence-title">
             {wholeIntelligence.title}
           </h2>
@@ -58,22 +78,18 @@ export default function WholeIntelligence() {
           ))}
         </div>
 
-        {/* התרשים דקורטיבי בחלקו בלבד: שמות חמשת הפנים ומילת המרכז הם
-            טקסט אמיתי וניתן לקריאה, ורק שכבת הקווים והטבעות מוסתרת
-            מקוראי מסך. אין כאן לחיצה, מצב או אנימציה. */}
+        {/* שמות חמשת הפנים, שורות ההסבר ומילות המרכז הם טקסט אמיתי
+            וגלוי; רק שכבת הקווים והטבעות מוסתרת מקוראי מסך. אין כאן
+            לחיצה, מצב, מספור, חץ או אקורדיון. */}
         <div className="wint__map">
           <svg
             className="wint__web"
             viewBox="0 0 100 100"
+            preserveAspectRatio="none"
             role="presentation"
             aria-hidden="true"
             focusable="false"
           >
-            {/* טבעות המידע סביב המרכז — שקופות ודקות מאוד */}
-            <circle className="wint__ring" cx={C} cy={C} r="20" />
-            <circle className="wint__ring" cx={C} cy={C} r="26.5" />
-            <circle className="wint__ring wint__ring--far" cx={C} cy={C} r={R} />
-
             {NODES.map((n) => (
               <line
                 key={n.id}
@@ -87,20 +103,26 @@ export default function WholeIntelligence() {
           </svg>
 
           <span className="wint__core">
-            <span className="wint__coreText">מודיעין</span>
+            <span className="wint__coreIcon" aria-hidden="true">
+              <Icon name="eye" size={40} />
+            </span>
+            <span className="wint__coreText">{wholeIntelligence.title}</span>
           </span>
 
           <ul className="wint__nodes">
             {NODES.map((n) => (
               <li
-                className="wint__node"
+                className={`wint__node wint__node--${n.deg === 90 ? 'top' : 'out'}`}
                 key={n.id}
                 style={{ '--nx': `${n.p.x}%`, '--ny': `${n.p.y}%` }}
               >
                 <span className="wint__dot" aria-hidden="true">
-                  <Icon name={n.icon} size={20} />
+                  <Icon name={n.icon} size={28} />
                 </span>
-                <span className="wint__label">{n.title}</span>
+                <span className="wint__body">
+                  <span className="wint__label">{n.title}</span>
+                  <span className="wint__facets">{n.facets}</span>
+                </span>
               </li>
             ))}
           </ul>
