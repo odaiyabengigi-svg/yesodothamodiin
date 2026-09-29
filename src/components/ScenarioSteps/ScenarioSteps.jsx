@@ -5,9 +5,9 @@ import './ScenarioSteps.css'
 /**
  * רצועת התרחיש והתרגול שנפתח ממנה.
  *
- * אותן חמש השאלות ואותם ההסברים שהיו כאן קודם כרשימת סימון פתוחה,
- * אלא שכאן הן נקראות אחת בכל פעם: לכל שאלה נשאלת אותה הכרעה — האם
- * היא מסייעת לבחון מחדש את ההקשר — ומיד אחריה נחשף ההסבר שלה.
+ * הרצועה מציגה את כותרת התרגול, התרחיש והשאלה; חמש האפשרויות נקראות
+ * אחת בכל פעם: לכל אחת נשאלת אותה הכרעה — האם היא מסייעת לבחון מחדש
+ * את ההקשר — ומיד אחריה נחשף המשוב שלה (והסבר, כשיש כזה בנתונים).
  * כך הידע נפרש בהדרגה במקום להופיע כולו בבת אחת.
  *
  * התשובות נשמרות ב-state, ולכן חזרה אחורה מציגה מה שכבר נבחר.
@@ -40,7 +40,12 @@ export default function ScenarioSteps({ strip, exercise }) {
       <div className="sstrip__bar">
         <div className="sstrip__intro">
           <h3 className="sstrip__title">{strip.title}</h3>
-          <p className="sstrip__text">{strip.text}</p>
+          {/* התרחיש יכול להיות פסקה אחת או כמה פסקאות רצופות */}
+          {[].concat(strip.text).map((text) => (
+            <p className="sstrip__text" key={text}>
+              {text}
+            </p>
+          ))}
         </div>
 
         {!started ? (
@@ -61,7 +66,7 @@ export default function ScenarioSteps({ strip, exercise }) {
           </p>
 
           <p className="sstep__question">{current.text}</p>
-          <p className="sstep__prompt">{exercise.stepPrompt}</p>
+          {exercise.stepPrompt ? <p className="sstep__prompt">{exercise.stepPrompt}</p> : null}
 
           <div className="sstep__choices">
             <button
@@ -88,7 +93,7 @@ export default function ScenarioSteps({ strip, exercise }) {
                 <Icon name={picked === current.correct ? 'check' : 'close'} size={17} />
                 {picked === current.correct ? 'נכון' : 'לא מדויק'}
               </span>
-              <p className="sstep__whyText">{current.why}</p>
+              {current.why ? <p className="sstep__whyText">{current.why}</p> : null}
             </div>
           ) : null}
 

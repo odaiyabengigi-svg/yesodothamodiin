@@ -25,7 +25,14 @@ export default function FillBlanks({ bank, sentences, hint, onResult }) {
 
   return (
     <div className="fill">
-      {hint ? <p className="fill__hint muted">{hint}</p> : null}
+      {/* ההנחיה יכולה להיות שורה אחת או כמה שורות רצופות */}
+      {[]
+        .concat(hint || [])
+        .map((line) => (
+          <p className="fill__hint muted" key={line}>
+            {line}
+          </p>
+        ))}
 
       <ol className="fill__list">
         {sentences.map((s, i) => {

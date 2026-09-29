@@ -2,7 +2,7 @@ import FillBlanks from '../../components/FillBlanks/FillBlanks'
 import { design } from '../../data/chapter3'
 import './chapter3.css'
 
-/* תחנה 5 — תפקיד המודיעין האופרטיבי בעיצוב המערכה.
+/* עמודים 10–11 — תפקיד המודיעין האופרטיבי בעיצוב המערכה.
 
    שלושת חלקי התחנה יושבים זה מתחת לזה ונקראים בגלילה אנכית רגילה,
    כמו בשאר האתר: שתי יחידות ידע, שתי יחידות נוספות, ואחריהן התרגול.
@@ -10,24 +10,34 @@ import './chapter3.css'
    "הקודם" ו"הבא" או החלקה — ולכן גם אין state, refs ומאזיני מקלדת
    ומגע. כל התוכן מוצג מיד.
 
-   סדר היחידות בכל חלק נקבע כאן ולא בנתונים: ב-RTL העמודה הראשונה
-   היא הימנית. סדר התוכן עצמו לא השתנה. */
+   ב-RTL העמודה הראשונה היא הימנית, ולכן סדר הקריאה — שורה אחר שורה,
+   מימין לשמאל — הוא סדר המשפטים בקובץ. לעמוד אין כותרות משנה, ולכן
+   יחידה בלי כותרת אינה מרנדרת כותרת ריקה או קו זהב. */
 const PARTS = [
-  ['d1', 'd3'],
-  ['d2', 'd4'],
+  ['d1', 'd2'],
+  ['d3', 'd4'],
 ]
 
 const blockOf = (id) => design.blocks.find((b) => b.id === id)
 
-/* יחידת ידע — כותרת, קו זהב קצר ומלל. בלי כרטיס, מסגרת, רקע או צל. */
+/* יחידת ידע — כותרת וקו זהב קצר כשיש כותרת, ומלל. בלי כרטיס, מסגרת,
+   רקע או צל. */
 function Unit({ id }) {
   const block = blockOf(id)
   if (!block) return null
   return (
     <article className="dsgn__unit">
-      <h3 className="dsgn__unitTitle">{block.title}</h3>
-      <span className="gold-rule gold-rule--sm" aria-hidden="true" />
-      <p className="dsgn__text">{block.text}</p>
+      {block.title ? (
+        <>
+          <h3 className="dsgn__unitTitle">{block.title}</h3>
+          <span className="gold-rule gold-rule--sm" aria-hidden="true" />
+        </>
+      ) : null}
+      {block.paragraphs.map((text) => (
+        <p className="dsgn__text" key={text}>
+          {text}
+        </p>
+      ))}
     </article>
   )
 }

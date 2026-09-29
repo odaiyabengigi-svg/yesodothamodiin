@@ -139,7 +139,8 @@ export default function ExpandCards({
                 <div className="xcard__body">
                   <h3 className="xcard__title">{item.title2 || item.title}</h3>
                   <span className="xcard__rule" aria-hidden="true" />
-                  <p className="xcards__panelText xcard__openText">{item.text}</p>
+                  {/* פריט שכל תוכנו הוא הכותרת אינו מרנדר פסקה ריקה */}
+                  {item.text ? <p className="xcards__panelText xcard__openText">{item.text}</p> : null}
                 </div>
               </article>
             </li>

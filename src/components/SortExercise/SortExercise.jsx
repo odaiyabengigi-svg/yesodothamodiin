@@ -48,7 +48,7 @@ export default function SortExercise({ terms, categories, hint, explanation, onR
 
   return (
     <div className="sortx">
-      <p className="sortx__hint muted">{hint}</p>
+      {hint ? <p className="sortx__hint muted">{hint}</p> : null}
 
       <div className="sortx__pool" aria-label="מושגים למיון">
         {pool.length ? (
@@ -145,7 +145,7 @@ export default function SortExercise({ terms, categories, hint, explanation, onR
               מוינו נכון <span className="ltr-num">{correctCount}</span> מתוך{' '}
               <span className="ltr-num">{terms.length}</span> מושגים.
             </p>
-            <p className="sortx__explain">{explanation}</p>
+            {explanation ? <p className="sortx__explain">{explanation}</p> : null}
           </div>
         ) : null}
       </div>

@@ -2,14 +2,16 @@ import { lohamam as lm } from '../../data/chapter3'
 import lohamamImage from '../../assets/images/לוחממ פרק 3.png'
 import './chapter3.css'
 
-/* כרטיסיית התהליך שהייתה בראש המסך — שלושת השלבים, העיגולים,
-   האייקונים והחצים שביניהם — ירדה. מה שנשאר פותח ישירות ב"כיצד זה
-   עובד?", ומתחתיו הערת "שימו לב" — הערה פתוחה ולא כרטיס לצדו.
+/* עמוד 14 — לוחמ"מ.
 
-   המקטע בנוי בשתי עמודות: כל התוכן הקיים מימין והתצלום משמאל. ב-RTL
-   הטור הראשון בגריד הוא הימני, ולכן סדר המקור בלבד קובע. הכותרת וגוף
+   המקטע בנוי בשתי עמודות: כל התוכן מימין והתצלום משמאל. ב-RTL הטור
+   הראשון בגריד הוא הימני, ולכן סדר המקור בלבד קובע. הכותרת וגוף
    הטקסט הם שני פריטים נפרדים ברשת — כך התצלום יכול להיכנס ביניהם
    במסך צר בלי לשנות דבר בתוכן עצמו.
+
+   שלושת משפטי העמוד — ההגדרה, הדרישה מאמ"ן וההישג המרכזי — יושבים
+   בשלושת המקומות הקיימים: הפסקה שמתחת לכותרת, גוף התוכן, והמקטע
+   הפתוח שמתחתיו. כותרות המשנה ושורת "שימו לב" אינן בקובץ, ולכן ירדו.
 
    התצלום דקורטיבי: הוא מראה את מה שכתוב לצדו, ולכן הוא נמסר
    כ-aria-hidden ובלי alt. אין עליו כיתוב, אין נקודות לחיצה ואין
@@ -34,21 +36,12 @@ export default function S7Lohamam() {
 
         <div className="s3blocks">
           <article className="lm__how">
-            <h3 className="openBlock__title">כיצד זה עובד?</h3>
-            <span className="gold-rule gold-rule--sm" aria-hidden="true" />
             <p>{lm.body}</p>
-
-            <aside className="lm__note">
-              <span className="lm__noteLabel">{lm.routineCallout.label}</span>
-              <p className="lm__noteText">{lm.routineCallout.text}</p>
-            </aside>
           </article>
 
           {/* ההישג המרכזי — מקטע פתוח על רקע העמוד: בלי כרטיס, מסגרת,
               רקע או צל. ההפרדה ממה שמעליו היא קו אופקי דק ומרווח. */}
           <section className="lm__achieve">
-            <h3 className="lm__achieveTitle">{lm.achievementTitle}</h3>
-            <span className="gold-rule gold-rule--sm" aria-hidden="true" />
             <p className="lm__achieveText">{lm.achievement}</p>
           </section>
         </div>

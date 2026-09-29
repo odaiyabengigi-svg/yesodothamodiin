@@ -74,7 +74,7 @@ export default function ExamStepper({ exam }) {
           <h3 className="exam__doneTitle">{exam.done.title}</h3>
           <span className="gold-rule gold-rule--sm" aria-hidden="true" />
           <p className="exam__score">{exam.done.scoreText(score, questions.length)}</p>
-          <p>{exam.done.text}</p>
+          {exam.done.text ? <p>{exam.done.text}</p> : null}
           <div className="exam__doneActions">
             <button className="btn btn--ghost btn--sm" type="button" onClick={restart}>
               {exam.done.restart}
@@ -245,7 +245,7 @@ export default function ExamStepper({ exam }) {
                         </label>
                       ))}
                     </div>
-                    {checked && !ok ? <p className="exam__matchWhy">{s.explanation}</p> : null}
+                    {checked && !ok && s.explanation ? <p className="exam__matchWhy">{s.explanation}</p> : null}
                   </div>
                 )
               })}
@@ -257,7 +257,9 @@ export default function ExamStepper({ exam }) {
         {q.type === 'multi' ? (
           <>
             <p className="exam__question">{q.question}</p>
-            <p className="small muted">{L.selectAll}</p>
+            {/* ההנחיה לסמן את כל התשובות הנכונות מגיעה משורת החלק שבראש
+                השאלה, כשיש כזו בנתונים; אחרת — מן התווית הכללית */}
+            {L.selectAll ? <p className="small muted">{L.selectAll}</p> : null}
             <fieldset className="exam__options">
               <legend className="sr-only">{q.question}</legend>
               {q.options.map((o) => {

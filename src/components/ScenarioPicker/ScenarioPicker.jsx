@@ -1,10 +1,14 @@
-import { useId, useState } from 'react'
+import { Fragment, useId, useState } from 'react'
 import Icon from '../Icons/Icons'
 import './ScenarioPicker.css'
 
 /**
- * תרגול תרחישים: בכל תרחיש בוחרים דרג אחד.
- * המשוב וההסבר נפתחים רק אחרי הבחירה.
+ * תרגול תרחישים: בכל תרחיש עונים על שאלה אחת או יותר.
+ * המשוב של כל שאלה נפתח רק אחרי הבחירה בה.
+ *
+ * scenario.questions — השאלות של התרחיש, כל אחת עם נוסח (prompt),
+ * אפשרויות ותשובה נכונה. תרחיש בלי רשימה כזו הוא שאלה אחת: בחירה
+ * מתוך options, כפי שהרכיב עבד עד כה.
  */
 export default function ScenarioPicker({ scenarios, options, hint }) {
   const uid = useId()
@@ -12,12 +16,11 @@ export default function ScenarioPicker({ scenarios, options, hint }) {
 
   return (
     <div className="scen">
-      <p className="scen__hint muted">{hint}</p>
+      {hint ? <p className="scen__hint muted">{hint}</p> : null}
 
       <ol className="scen__list">
         {scenarios.map((s, i) => {
-          const picked = answers[s.id]
-          const isCorrect = picked === s.correct
+          const questions = s.questions || [{ id: 'q', options, correct: s.correct, why: s.why }]
           return (
             <li className="scen__item" key={s.id}>
               <div className="scen__head">
@@ -25,40 +28,53 @@ export default function ScenarioPicker({ scenarios, options, hint }) {
                 <p className="scen__text">{s.text}</p>
               </div>
 
-              <fieldset className="scen__options">
-                <legend className="sr-only">בחרו דרג לתרחיש מספר {i + 1}</legend>
-                {options.map((o) => {
-                  const state = picked
-                    ? o === s.correct
-                      ? ' is-correct'
-                      : o === picked
-                        ? ' is-wrong'
-                        : ''
-                    : ''
-                  return (
-                    <label className={`scen__opt${picked === o ? ' is-picked' : ''}${state}`} key={o}>
-                      <input
-                        type="radio"
-                        name={`${uid}-${s.id}`}
-                        checked={picked === o}
-                        disabled={Boolean(picked)}
-                        onChange={() => setAnswers((a) => ({ ...a, [s.id]: o }))}
-                      />
-                      <span>{o}</span>
-                    </label>
-                  )
-                })}
-              </fieldset>
+              {questions.map((q) => {
+                const key = `${s.id}:${q.id}`
+                const picked = answers[key]
+                const isCorrect = picked === q.correct
+                return (
+                  <Fragment key={q.id}>
+                    <fieldset className="scen__options">
+                      {/* נוסח השאלה הוא ה-legend של קבוצת האפשרויות שלה.
+                          בלי נוסח — הקבוצה מתוארת לקורא המסך בלבד. */}
+                      <legend className={q.prompt ? 'term' : 'sr-only'}>
+                        {q.prompt || `בחרו דרג לתרחיש מספר ${i + 1}`}
+                      </legend>
+                      {q.options.map((o) => {
+                        const state = picked
+                          ? o === q.correct
+                            ? ' is-correct'
+                            : o === picked
+                              ? ' is-wrong'
+                              : ''
+                          : ''
+                        return (
+                          <label className={`scen__opt${picked === o ? ' is-picked' : ''}${state}`} key={o}>
+                            <input
+                              type="radio"
+                              name={`${uid}-${key}`}
+                              checked={picked === o}
+                              disabled={Boolean(picked)}
+                              onChange={() => setAnswers((a) => ({ ...a, [key]: o }))}
+                            />
+                            <span>{o}</span>
+                          </label>
+                        )
+                      })}
+                    </fieldset>
 
-              {picked ? (
-                <div className={`scen__feedback${isCorrect ? ' is-correct' : ' is-wrong'}`}>
-                  <span className="scen__feedbackTitle">
-                    <Icon name={isCorrect ? 'check' : 'close'} size={16} />
-                    {isCorrect ? 'תשובה נכונה' : `התשובה הנכונה: ${s.correct}`}
-                  </span>
-                  <p>{s.why}</p>
-                </div>
-              ) : null}
+                    {picked ? (
+                      <div className={`scen__feedback${isCorrect ? ' is-correct' : ' is-wrong'}`}>
+                        <span className="scen__feedbackTitle">
+                          <Icon name={isCorrect ? 'check' : 'close'} size={16} />
+                          {isCorrect ? 'תשובה נכונה' : `התשובה הנכונה: ${q.correct}`}
+                        </span>
+                        {q.why ? <p>{q.why}</p> : null}
+                      </div>
+                    ) : null}
+                  </Fragment>
+                )
+              })}
             </li>
           )
         })}

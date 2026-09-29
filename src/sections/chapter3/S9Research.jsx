@@ -2,9 +2,9 @@ import Icon from '../../components/Icons/Icons'
 import { research as rs } from '../../data/chapter3'
 import './chapter3.css'
 
-/* תחנה 9 — המחקר האופרטיבי.
-   ארבעת התוצרים כארבעה כרטיסים קבועים. אין כאן לחיצה, מצב פתוח וסגור,
-   חץ או אנימציה: ההגדרה המלאה של כל תוצר מוצגת תמיד מתחת לראשי התיבות
+/* עמוד 16 — המחקר האופרטיבי.
+   ארבעת המישורים כארבעה כרטיסים קבועים. אין כאן לחיצה, מצב פתוח וסגור,
+   חץ או אנימציה: ההגדרה המלאה של כל מישור מוצגת תמיד מתחת לראשי התיבות
    ולשמו המלא. לכן הכרטיס הוא div ולא button — הוא תוכן לקריאה ולא
    פקד — ואין לו aria-expanded, aria-controls או כיתוב הזמנה ללחוץ. */
 export default function S9Research() {
@@ -16,9 +16,11 @@ export default function S9Research() {
             {rs.title}
           </h2>
           <span className="gold-rule" aria-hidden="true" />
-          <p className="lead" style={{ maxWidth: '880px' }}>
-            {rs.intro}
-          </p>
+          {rs.intro.map((text) => (
+            <p className="lead" style={{ maxWidth: '880px' }} key={text}>
+              {text}
+            </p>
+          ))}
           <p className="s3hint">{rs.hint}</p>
         </header>
 

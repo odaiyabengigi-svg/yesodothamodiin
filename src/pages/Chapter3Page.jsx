@@ -7,6 +7,7 @@ import { motifStyle } from '../data/backgrounds'
 import '../styles/chapter3-rtl.css'
 
 import S1Opener from '../sections/chapter3/S1Opener'
+import S2Levels from '../sections/chapter3/S2Levels'
 import S3Operational from '../sections/chapter3/S3Operational'
 import S4Context from '../sections/chapter3/S4Context'
 import S5Design from '../sections/chapter3/S5Design'
@@ -21,7 +22,24 @@ import S13Exam from '../sections/chapter3/S13Exam'
 
 import { chapter3Meta, chapterCover, nextChapter, opener, stations } from '../data/chapter3'
 
-// עמוד פרק 3 — "מודיעין אופרטיבי וטקטי" — שתים עשרה תחנות.
+/* עמוד פרק 3 — "מודיעין אופרטיבי וטקטי".
+   סדר המקטעים הוא סדר 26 העמודים שבקובץ המקור
+   (תמלול_רמות_ותכליות_מודיעין_אופרטיבי_טקטי.pdf):
+
+     1–2    כותרת הלומדה                              ChapterCover
+     3–4    הקדמה · מה נלמד?                           S1Opener
+     5      רמות המודיעין                              S2Levels
+     6–7    מודיעין אופרטיבי                           S3Operational
+     8–9    המערכה וההקשר הייחודי · תרגול              S4Context
+     10–11  תפקיד המודיעין האופרטיבי בעיצוב המערכה    S5Design
+     12–13  מודיעין מבצעי / טקטי                       S6Tactical
+     14     לוחמ"מ                                     S7Lohamam
+     15     בין סביבה אופרטיבית למבצעית- תרגול גרירה   S8Environments
+     16     המחקר האופרטיבי                            S9Research
+     17–18  מודיעין למטרות · תרגול                     S10Targets
+     19     יחסי קמ"ן-מפקד באזורים המבצעיים            S11Relations
+     20–24  מבחן סיכום                                 S13Exam
+     25–26  סיכום · הטבלה המסכמת                       S12Summary */
 export default function Chapter3Page() {
   useDocumentTitle('יסודות המודיעין — פרק 3: מודיעין אופרטיבי וטקטי')
 
@@ -41,6 +59,7 @@ export default function Chapter3Page() {
         />
         <ChapterLayout sections={stations} label="ניווט בין תחנות פרק 3">
           <S1Opener />
+          <S2Levels />
           <S3Operational />
           <S4Context />
           <S5Design />
@@ -50,8 +69,8 @@ export default function Chapter3Page() {
           <S9Research />
           <S10Targets />
           <S11Relations />
-          <S12Summary />
           <S13Exam />
+          <S12Summary />
           <NextChapter {...nextChapter} />
         </ChapterLayout>
       </main>

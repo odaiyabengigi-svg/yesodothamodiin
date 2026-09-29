@@ -3,6 +3,10 @@ import ScenarioPicker from '../../components/ScenarioPicker/ScenarioPicker'
 import { targets as tg } from '../../data/chapter3'
 import './chapter3.css'
 
+/* עמודים 17–18 — מודיעין למטרות: הסרטון, ואחריו התרגול. בכל תרחיש
+   שתי שאלות, כמו בקובץ — האם ניתן לפעול נגד המטרה, ומי הדרג שיטפל
+   בה — ברכיב התרחישים הקיים. בלוק העיקרון וסולם הדרגים שהיו בין הנגן
+   לתרגול אינם בקובץ, ולכן ירדו. */
 export default function S10Targets() {
   return (
     <section className="section section--paper" id={tg.id} aria-labelledby="ch3-tg-title">
@@ -20,36 +24,13 @@ export default function S10Targets() {
           </div>
 
           <div>
-            <div className="principle">
-              <span className="principle__formula">
-                <span>גודל המטרה</span>
-                <span className="principle__eq">=</span>
-                <span>גודל הדרג</span>
-              </span>
-              <p className="principle__text">{tg.principle}</p>
-            </div>
-
-            <ol className="rungs" aria-label="סולם הדרגים">
-              {tg.ladder.map((r, i) => (
-                <li className={`rung rung--${i}`} key={r}>
-                  {r}
-                </li>
-              ))}
-            </ol>
-          </div>
-
-          <div>
             <h3 className="s3sub">{tg.exercise.title}</h3>
             <span className="gold-rule gold-rule--sm" aria-hidden="true" />
             <p className="lead" style={{ maxWidth: '880px' }}>
               {tg.exercise.intro}
             </p>
             <div style={{ marginTop: '18px' }}>
-              <ScenarioPicker
-                scenarios={tg.exercise.scenarios}
-                options={tg.exercise.options}
-                hint={tg.exercise.hint}
-              />
+              <ScenarioPicker scenarios={tg.exercise.scenarios} />
             </div>
           </div>
         </div>

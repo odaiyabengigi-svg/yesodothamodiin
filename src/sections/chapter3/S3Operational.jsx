@@ -1,12 +1,17 @@
-import { useState } from 'react'
 import Icon from '../../components/Icons/Icons'
 import { operational as op } from '../../data/chapter3'
 import opImage from '../../assets/images/תמונה מודיעין אופרטיבי.png'
 import './chapter3.css'
 
-/* חמש התחנות לפי סדר המסלול המבוקש. הניסוחים הם אלה שבקובץ הנתונים;
-   כאן נקבע רק הסדר שבו הן מופיעות על הנתיב. */
-const PATH_ORDER = ['h1', 'h4', 'h5', 'h2', 'h3']
+/* עמודים 6–7 — מודיעין אופרטיבי.
+
+   שני מסכי גלילה, כמו קודם: במסך הראשון מטרתו והצרכנים, ובשני הדרך
+   שבה הוא ממלא את מטרתו, התוצרים והשאלות שהוא מנסה לענות עליהן.
+
+   חמשת רכיבי הניתוח יושבים על הנתיב הקיים, לפי סדרם במשפט שבקובץ.
+   בקובץ אין לרכיבים הסבר משלהם, ולכן הנתיב מוצג כמות שהוא — מספר ושם
+   לכל תחנה — בלי אזור ההסבר שנפתח בלחיצה ובלי שורת ההנחיה שמעליו.
+   השאלות יושבות ברשימת "שאלות מרכזיות" של הפרק (‎.qlist). */
 
 /* פסקת הצרכנים נפתחת בצמד המילים הזה, וזה החלק היחיד בה שמודגש.
    הפיצול נעשה מן הטקסט שבנתונים ולא מנוסח מחדש: אם הפתיח ישתנה שם,
@@ -17,9 +22,6 @@ const noteRest = op.consumersNote.startsWith(NOTE_LEAD)
   : null
 
 export default function S3Operational() {
-  const stations = PATH_ORDER.map((id) => op.how.find((h) => h.id === id)).filter(Boolean)
-  const [open, setOpen] = useState(stations[0]?.id ?? null)
-
   return (
     <section className="section section--white opsec" id={op.id} aria-labelledby="ch3-op-title">
       <div className="container opsec__wrap">
@@ -38,7 +40,7 @@ export default function S3Operational() {
           <h3 className="opsec__sub opconsumers__title">{op.consumersTitle}</h3>
           <span className="gold-rule gold-rule--sm" aria-hidden="true" />
 
-          {/* ארבעת הצרכנים בשורה אחת, מימין לשמאל, מופרדים בקו זהב דק.
+          {/* הצרכנים בשורה אחת, מימין לשמאל, מופרדים בקו זהב דק.
               האייקון יושב מימין לשם — ב-RTL זהו הצד הפותח — והוא
               דקורטיבי בלבד: aria-hidden, בלי title, בלי לחיצה. */}
           <ul className="opconsumers">
@@ -78,63 +80,45 @@ export default function S3Operational() {
         <div className="opscreen">
           <h3 className="opsec__sub opsec__sub--lead">{op.howTitle}</h3>
           <span className="gold-rule gold-rule--sm" aria-hidden="true" />
-          <p className="opsec__hint">{op.howHint}</p>
+          <p className="opsec__purpose">{op.howLead}</p>
 
-          {/* הנתיב בנוי משלוש שורות בגובה קבוע — התחנות, קו הזהב ואזור
-              ההסבר — ולכן גובהו אינו משתנה בין תחנה לתחנה.
-
-              ההסבר אינו יושב עוד בתוך התחנה שנבחרה אלא באזור משותף
-              אחד מתחת לכולן: חמשת ההסברים נמצאים שם כל הזמן זה על גבי
-              זה, והמעבר ביניהם הוא בשקיפות בלבד. כך שום דבר שמתחת
-              לנתיב אינו זז בלחיצה.
-
-              aria-pressed ולא aria-expanded: הכפתורים אינם פותחים
-              וסוגרים חמישה אזורים נפרדים אלא בוחרים איזה מהם מוצג
-              באזור האחד והקבוע. */}
-          <div className="oppath">
+          {/* הנתיב — שורת התחנות בלבד. שתי השורות שמתחתיה בגריד (קו הזהב
+              ואזור ההסבר) נשארות ריקות כשאין הסברים, ולכן הגריד מצטמצם
+              לשורה אחת. התחנות אינן כפתורים: אין בהן מה לפתוח. */}
+          <div className="oppath" style={{ gridTemplateRows: 'auto' }}>
             <ol className="oppath__stops">
-              {stations.map((item, i) => {
-                const isOpen = item.id === open
-                return (
-                  <li className={`opstop${isOpen ? ' is-open' : ''}`} key={item.id}>
-                    <button
-                      type="button"
-                      className="opstop__btn"
-                      aria-pressed={isOpen}
-                      aria-controls="opstop-desc"
-                      onClick={() => setOpen(item.id)}
-                    >
-                      <span className="opstop__num ltr-num" aria-hidden="true">
-                        {i + 1}
-                      </span>
-                      <span className="opstop__title">{item.title}</span>
-                    </button>
-                  </li>
-                )
-              })}
-            </ol>
-
-            <span className="oppath__rule" aria-hidden="true" />
-
-            <div className="oppath__desc" id="opstop-desc" aria-live="polite">
-              {stations.map((item) => (
-                <p
-                  className={`opstop__text${item.id === open ? ' is-on' : ''}`}
-                  key={item.id}
-                  aria-hidden={item.id !== open}
-                >
-                  {item.text}
-                </p>
+              {op.how.map((item, i) => (
+                <li className="opstop" key={item.id}>
+                  <span className="opstop__btn" style={{ cursor: 'default' }}>
+                    <span className="opstop__num ltr-num" aria-hidden="true">
+                      {i + 1}
+                    </span>
+                    <span className="opstop__title">{item.title}</span>
+                  </span>
+                </li>
               ))}
-            </div>
+            </ol>
           </div>
 
           {/* סוף הנתיב — התוצר, כטקסט על הרקע */}
           <p className="opnote opnote--end">
             <span className="opnote__dot opnote__dot--gold" aria-hidden="true" />
-            <span className="opnote__label">מן הניתוח לבסיס המודיעיני</span>
+            <span className="opnote__label">{op.outcomeLabel}</span>
             {op.outcome}
           </p>
+
+          <h3 className="opsec__sub">{op.questionsTitle}</h3>
+          <span className="gold-rule gold-rule--sm" aria-hidden="true" />
+          <ol className="qlist">
+            {op.questions.map((q, i) => (
+              <li key={q}>
+                <span className="qlist__mark ltr-num" aria-hidden="true">
+                  {i + 1}
+                </span>
+                {q}
+              </li>
+            ))}
+          </ol>
         </div>
       </div>
     </section>
