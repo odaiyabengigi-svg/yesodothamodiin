@@ -3,20 +3,22 @@ import LensDiagram from './LensDiagram'
 import { strategicResearch as sr } from '../../data/chapter2'
 import './chapter2.css'
 
-/* תחנה 9 — המחקר האסטרטגי.
+/* שקופית 11 — המחקר האסטרטגי.
 
-   שתי עמודות: מימין כל התוכן הקורא — הגדרה, מטרה ומה בוחנים —
-   כרצף אנכי נקי בלי כרטיסים ובלי מסגרות, ומשמאל המחשת שלוש העדשות.
-   ב-RTL הטור הראשון בגריד הוא הימני, ולכן סדר המקור בלבד קובע.
+   שתי עמודות: מימין כל התוכן הקורא — שתי שורות הפתיחה, מטרתו, למי הוא
+   מיועד, כיצד הוא ממלא את מטרתו ומה הניתוח בוחן — כרצף אנכי נקי בלי
+   כרטיסים ובלי מסגרות, ומשמאל שלוש הזוויות שמהן מתבצע הניתוח, לצד
+   התרשים. ב-RTL הטור הראשון בגריד הוא הימני, ולכן סדר המקור בלבד קובע.
 
-   מה שמפריד בין שלושת חלקי הטקסט הוא קו אופקי דק ומרווח, ולא כרטיס:
-   זה רצף אחד שנקרא מלמעלה למטה ולא שלושה פריטים נפרדים.
+   מה שמפריד בין חלקי הטקסט הוא קו אופקי דק ומרווח, ולא כרטיס: זה רצף
+   אחד שנקרא מלמעלה למטה ולא פריטים נפרדים.
 
    אין כאן מצב, לחיצה, אקורדיון או אנימציה: כל התוכן גלוי עם טעינת
    העמוד. */
 /* סדר ההסברים מלמעלה למטה הוא סדר הטבעות מבחוץ פנימה: המערכת
-   הבינלאומית, המרחב המזרח־תיכוני, ואז המדינה או הארגון. בנתונים הם
-   שמורים מבפנים החוצה, ולכן הסדר נהפך כאן ולא שם. */
+   הבינלאומית, המרחב המזרח־תיכוני, ואז המדינה או הארגון — כך כל הסבר
+   יושב מול הטבעת שקו החיבור שלו מגיע אליה (LensDiagram.jsx). בנתונים
+   הם שמורים בסדר הקובץ, מבפנים החוצה, ולכן הסדר נהפך כאן ולא שם. */
 const LENS_ORDER = [2, 1, 0]
 
 export default function StationResearch() {
@@ -28,7 +30,11 @@ export default function StationResearch() {
             {sr.title}
           </h2>
           <span className="gold-rule" aria-hidden="true" />
-          <p className="srch__opener">{sr.opener}</p>
+          {sr.openers.map((text) => (
+            <p className="srch__opener" key={text}>
+              {text}
+            </p>
+          ))}
 
           {sr.rows.map((r) => (
             <div className="srch__row" key={r.id}>
@@ -47,17 +53,16 @@ export default function StationResearch() {
           </div>
         </div>
 
-        {/* עמודת שלוש העדשות: כותרת, קו זהב, משפט ההסבר, ומתחתיהם
-            התרשים ושלושת ההסברים שלצדו. ההסברים הם HTML אמיתי ולא
-            טקסט בתוך ה-SVG — כדי שייבחרו, יתקרבו ויוקראו כרגיל. */}
+        {/* עמודת שלוש הזוויות: כותרת, קו זהב, ומתחתיהם התרשים ושלושת
+            ההסברים שלצדו. ההסברים הם HTML אמיתי ולא טקסט בתוך ה-SVG —
+            כדי שייבחרו, יתקרבו ויוקראו כרגיל. */}
         <div className="srch__lenses">
           <h3 className="srch__lensesTitle">{sr.lensesTitle}</h3>
           <span className="gold-rule gold-rule--sm" aria-hidden="true" />
-          <p className="srch__lensesHint">{sr.lensesHint}</p>
 
           {/* מעטפת אחת לשני הטורים הפנימיים: ההסברים משמאל והתרשים
               מימין. ‏direction: ltr על המעטפת הוא שקובע את הסדר הזה,
-              ולכן כל הסבר מחזיר לעצמו rtr ויישור לימין בנפרד. */}
+              ולכן כל הסבר מחזיר לעצמו rtl ויישור לימין בנפרד. */}
           <div className="lenses-visual">
             <ul className="lenses-labels">
               {LENS_ORDER.map((idx) => {
@@ -71,6 +76,7 @@ export default function StationResearch() {
                       <span className="lenses-label__title">{l.title}</span>
                     </span>
                     <span className="lenses-label__text">{l.text}</span>
+                    <span className="lenses-label__text">{l.example}</span>
                   </li>
                 )
               })}

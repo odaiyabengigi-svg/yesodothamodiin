@@ -1,4 +1,5 @@
 import { useId, useState } from 'react'
+import IdentityCard from '../../components/IdentityCard/IdentityCard'
 import { strategic } from '../../data/chapter2'
 import './chapter2.css'
 
@@ -71,10 +72,13 @@ function Rings({ angle }) {
   )
 }
 
-/* תחנה 6 — מודיעין אסטרטגי.
+/* שקופיות 8–9 — מודיעין אסטרטגי.
    מקטע פתוח, בלי כרטיס, מסגרת, צל או רקע משלו: שתי עמודות על רקע
-   העמוד — התרשים המעגלי מימין ומקרי הבוחן משמאל, מופרדים בקו זהב
-   אנכי דק. במסך צר הכול נערם: כותרת, תרשים, ומקרי הבוחן. */
+   העמוד — התרשים המעגלי מימין ושכבת הידע משמאל, מופרדים בקו זהב
+   אנכי דק. ארבעת הנושאים שעל המעגל הם ארבעת חלקי השקופית, ומתחת
+   לשתי העמודות — השאלות שהמודיעין האסטרטגי מנסה לענות עליהן, באזור
+   השאלות של כרטיס הזהות (אותו אזור שבתחנת "מודיעין לאומי"). במסך צר
+   הכול נערם: כותרת, תרשים, שכבת הידע והשאלות. */
 export default function StationStrategic() {
   const uid = useId()
   const [open, setOpen] = useState(board.nodes[0].id)
@@ -87,8 +91,8 @@ export default function StationStrategic() {
   const active = board.nodes.find((n) => n.id === open) || board.nodes[0]
 
   /* המרחק מן הזווית הנוכחית אל הנושא שנבחר, תמיד עם כיוון השעון.
-     הנושאים יושבים על 270°, 0°, 90° ו-180°, כלומר למי? ← מטרה ←
-     איך? ← במלחמה ← וחזרה ללמי?, והשארית ב-360 מחזירה תמיד ערך
+     הנושאים יושבים על 270°, 0°, 90° ו-180°, כלומר מטרה ← צרכנים ←
+     דרך ← תוצרים ← וחזרה למטרה, והשארית ב-360 מחזירה תמיד ערך
      בתחום [0,360) — גם כשהמסלול הקצר נראה כמו סיבוב לאחור.
 
      setTurn בצורתו הפונקציונלית הוא שמחזיק גם רצף לחיצות מהיר: כל
@@ -110,7 +114,7 @@ export default function StationStrategic() {
               {board.title}
             </h2>
             <span className="gold-rule" aria-hidden="true" />
-            <p className="sboard__intro">{board.intro}</p>
+            {board.intro ? <p className="sboard__intro">{board.intro}</p> : null}
           </header>
 
           {/* התרשים: העיגול המרכזי, שתי הטבעות וארבעת הנושאים סביבן.
@@ -136,7 +140,7 @@ export default function StationStrategic() {
                   onClick={() => select(n)}
                 >
                   <span className="sboard__nodeTitle">{n.title}</span>
-                  <span className="sboard__nodeSub">{n.sub}</span>
+                  {n.sub ? <span className="sboard__nodeSub">{n.sub}</span> : null}
                 </button>
               )
             })}
@@ -156,22 +160,37 @@ export default function StationStrategic() {
             >
               <h3 className="sboard__panelTitle">
                 {active.title}
-                <span className="sboard__panelSub"> — {active.sub}</span>
+                {active.sub ? <span className="sboard__panelSub"> — {active.sub}</span> : null}
               </h3>
-              <p className="sboard__panelLead">{active.lead}</p>
+              {active.lead ? <p className="sboard__panelLead">{active.lead}</p> : null}
 
-              <ul className="sboard__points">
-                {active.points.map((p) => (
-                  <li key={p}>{p}</li>
-                ))}
-              </ul>
+              {active.points?.length ? (
+                <ul className="sboard__points">
+                  {active.points.map((p) => (
+                    <li key={p}>{p}</li>
+                  ))}
+                </ul>
+              ) : null}
 
-              <p className="sboard__panelQ">
-                <span className="sboard__panelQLabel">{board.questionLabel}: </span>
-                {active.question}
-              </p>
+              {active.after ? <p className="sboard__panelLead">{active.after}</p> : null}
+
+              {/* הדוגמה יושבת בשורה המופרדת בקו דק שבתחתית שכבת הידע */}
+              {active.note ? (
+                <p className="sboard__panelQ">
+                  <span className="sboard__panelQLabel">{active.note.label} </span>
+                  {active.note.text}
+                </p>
+              ) : null}
             </div>
 
+          </div>
+
+          {/* השאלות — ברוחב שתי העמודות, מתחתיהן */}
+          <div style={{ gridColumn: '1 / -1' }}>
+            <IdentityCard
+              data={{ questionsTitle: strategic.questionsTitle, questions: strategic.questions }}
+              layout="open"
+            />
           </div>
         </div>
       </div>

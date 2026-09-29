@@ -1,48 +1,18 @@
-import { Fragment } from 'react'
-import { officerAndLeader as ol } from '../../data/chapter2'
+import MiniCheck from '../../components/MiniCheck/MiniCheck'
+import { officerAndLeader as ol, quickCheck } from '../../data/chapter2'
 import './chapter2.css'
 
-/* כל התחנה עוסקת במשתנה אחד — המרחק בין הקמ״ן לקברניט.
-   הגליף מצייר אותו: עיגול טורקיז (הקמ״ן) ועיגול כחול (הקברניט),
-   וכל מה שמשתנה בין המצבים הוא המרחק ביניהם. */
-const GLYPH = {
-  far: { a: 9, b: 63, link: { x1: 21, x2: 51, cls: 'dglyph__link--broken' } },
-  right: { a: 24, b: 48, link: { x1: 32, x2: 40, cls: 'dglyph__link--good' } },
-  close: { a: 32, b: 40, link: null },
-}
+/* שקופית 7 — "בין מודיעין לקברניט- תרגול".
 
-/** רוחב הגליף על הציר; במקומות משניים מועבר size קטן יותר. */
-const GLYPH_W = 68
-
-function DistanceGlyph({ state, size = GLYPH_W }) {
-  const g = GLYPH[state] || GLYPH.far
-  return (
-    <svg
-      className="dglyph"
-      width={size}
-      height={(size * 22) / 72}
-      viewBox="0 0 72 22"
-      aria-hidden="true"
-      focusable="false"
-    >
-      {g.link ? (
-        <line className={`dglyph__link ${g.link.cls}`} x1={g.link.x1} y1="11" x2={g.link.x2} y2="11" />
-      ) : null}
-      <circle className="dglyph__dot dglyph__dot--b" cx={g.b} cy="11" r="7" />
-      <circle className="dglyph__dot dglyph__dot--a" cx={g.a} cy="11" r="7" />
-    </svg>
-  )
-}
-
-/** מצב הגליף לפי מזהה הסכנה, עם נפילה בטוחה אם המזהים בנתונים ישתנו. */
-const stateOf = (id) => (id in GLYPH ? id : 'far')
-
-/** מקרה בוחן מצביע על אחת משתי הסכנות — הקישור נעשה לפי הכותרת בנתונים. */
-const dangerState = (label) => stateOf(ol.dangers.find((d) => d.title === label)?.id)
+   בקובץ המקור הנושא הזה הוא התרגול בלבד, ולכן זה תוכן התחנה: הבמה
+   שבראשה — שתי הדמויות פונות אל אותו מסמך — נשארה כאיור של שני הצדדים,
+   ומתחתיה שתי שאלות התרגול, ברכיב התרגול הקיים של הפרק (MiniCheck).
+   משפטי ההסבר שהיו על הבמה ושני אזורי ההעמקה שמתחתיה אינם בקובץ, ולכן
+   ירדו; שמות שתי הדמויות נשארו. */
 
 /* דיוקן קו — פרופיל אחד משמש את שתי הדמויות: הוא מצויר פונה שמאלה,
    והדמות שבצד השני מתהפכת ב-CSS. מה שמבדיל ביניהן הוא הלבוש בלבד:
-   כתפייה עם דרגות לקמ״ן, דש חליפה ועניבה לקברניט.
+   כתפייה עם דרגות לקמ"ן, דש חליפה ועניבה לקברניט.
    הגולגולת היא קשת של מעגל אחד (מרכז 108,82 · רדיוס 46), והפנים,
    הלסת והסנטר נתלים עליה — כך הפרופורציות נשמרות בכל גודל תצוגה. */
 function ProfileArt({ variant }) {
@@ -108,64 +78,7 @@ function DocArt() {
   )
 }
 
-/* שתי הסכנות כציר מסומן אחד: שם הסכנה יושב על כל קצה, באמצע סימון
-   המרחק הנכון, ומתחת לכל קצה ההסבר שלו. הכול בגריד אחד, כדי שבמסך
-   צר אפשר יהיה לפרוש את אותם חלקים לסדר אנכי קריא. */
-function Scale() {
-  const side = (i) => (i === 0 ? 'a' : 'b')
-
-  return (
-    <div className="of__scale">
-      {ol.dangers.map((d, i) => (
-        <Fragment key={d.id}>
-          {i > 0 ? (
-            <>
-              <span className="of__track of__track--b" aria-hidden="true" />
-              <span className="of__mid" aria-hidden="true">
-                <DistanceGlyph state="right" />
-              </span>
-              <span className="of__track of__track--a" aria-hidden="true" />
-            </>
-          ) : null}
-          <h4 className={`of__end of__end--${side(i)}`}>
-            <DistanceGlyph state={stateOf(d.id)} />
-            <span className="of__endName">{d.title}</span>
-          </h4>
-        </Fragment>
-      ))}
-
-      {ol.dangers.map((d, i) => (
-        <p className={`of__note of__note--${side(i)}`} key={d.id}>
-          {d.text}
-        </p>
-      ))}
-      <span className="of__noteDiv" aria-hidden="true" />
-    </div>
-  )
-}
-
-/** מקרי בוחן — שני מקרים זה לצד זה, כל אחד נושא את הסכנה שהוא מדגים. */
-function Cases() {
-  return (
-    <ol className="of__cases">
-      {ol.cases.map((c) => (
-        <li className="of__case" key={c.id}>
-          <span className="of__caseKicker">
-            <DistanceGlyph state={dangerState(c.danger)} size={34} />
-            {c.danger}
-          </span>
-          <h4 className="of__caseTitle">
-            {c.when ? <span className="of__caseWhen ltr-num">{c.when}</span> : null}
-            {c.title}
-          </h4>
-          <p className="of__caseText">{c.text}</p>
-        </li>
-      ))}
-    </ol>
-  )
-}
-
-/** דמות אחת על הבמה: הדיוקן, קו החיבור אל המסמך, השם והמשפט הקצר. */
+/** דמות אחת על הבמה: הדיוקן, קו החיבור אל המסמך והשם. */
 function Figure({ side }) {
   return (
     <figure className={`of__fig of__fig--${side.id}`}>
@@ -177,46 +90,13 @@ function Figure({ side }) {
       </div>
       <figcaption className="of__cap">
         <h3 className="of__figName">{side.title}</h3>
-        <p className="of__figText">{side.caption}</p>
       </figcaption>
     </figure>
   )
 }
 
-/* שני אזורי ההעמקה שבתחתית התחנה — גלויים תמיד. אין כאן פותחים,
-   טאבים או מצב פתוח/סגור: הכותרת "להעמקה:" ומתחתיה שני הנושאים זה
-   אחרי זה, כל אחד עם כותרת משנה והתוכן שלו.
-
-   שורות ההנחיה שהיו כאן ("לחצו על כל סכנה...", "לחצו על תחנה בציר
-   הזמן...") אינן מוצגות עוד: הן הפנו לפעולה שאינה קיימת יותר. הן
-   נשארו בנתונים ואפשר להחזירן בניסוח אחר. */
-const DEEP = [
-  { id: 'dangers', title: ol.dangersTitle, Panel: Scale },
-  { id: 'cases', title: ol.casesTitle, Panel: Cases },
-]
-
-function DeepDives() {
-  return (
-    <div className="of__deep">
-      <h3 className="of__deepLabel">{ol.deepLabel}</h3>
-
-      {DEEP.map((d) => (
-        <section className="of__deepBlock" key={d.id}>
-          <h4 className="of__deepName">{d.title}</h4>
-          <d.Panel />
-        </section>
-      ))}
-    </div>
-  )
-}
-
 export default function StationOfficer() {
   const [kaman, kabarnit] = ol.sides
-
-  /* אין כאן עוד מדידה בזמן ריצה ואין היסטים: שתי עמודות הדמויות
-     זהות ברוחבן והדיוקנים ממורכזים בהן, ולכן עמודת המרכז — המסמך
-     והמשפט — היא ציר האמצע בפועל, ואזור התוכן התחתון ממורכז עליו
-     בשוליים אוטומטיים (chapter2.css). */
 
   return (
     <section className="section section--paper" id={ol.id} aria-labelledby="ch2-officer-title">
@@ -225,22 +105,18 @@ export default function StationOfficer() {
           <h2 className="section-title" id="ch2-officer-title">
             {ol.title}
           </h2>
-          <p className="lead of__lead">{ol.lead}</p>
         </header>
 
-        {/* הבמה: שתי הדמויות פונות אל אותו מסמך. במרכז — המסמך והמשפט
-            בלבד, בלי עיגול, מסגרת, רקע או צל סביבם. */}
+        {/* הבמה: שתי הדמויות פונות אל אותו מסמך. במרכז — המסמך בלבד,
+            בלי עיגול, מסגרת, רקע או צל סביבו. */}
         <div className="of__stage">
           <Figure side={kaman} />
 
-          {/* המסמך והמשפט כיחידה אחת, ממורכזת בחלל שבין שתי הדמויות:
-              אנכית דרך גובה הרצועה שב-CSS, ואופקית דרך ההיסט הנמדד */}
           <div className="of__core">
             <span className="of__axis of__axis--top" aria-hidden="true">
               <span className="of__axisDot" />
             </span>
             <DocArt />
-            <p className="of__pivot">{ol.pivot}</p>
             <span className="of__axis of__axis--bottom" aria-hidden="true">
               <span className="of__axisDot" />
             </span>
@@ -249,15 +125,7 @@ export default function StationOfficer() {
           <Figure side={kabarnit} />
         </div>
 
-        {/* אזור התוכן התחתון — יחידה אחת: הקו, המשפט ושורת ההעמקה.
-            הוא יושב מתחת לבמה אבל מחוצה לה, ישירות במכל התחנה, ולכן
-            קצהו הימני נופל בדיוק על הקצה הימני של הכותרת. */}
-        <div className="of__bottom">
-          <span className="of__tick" aria-hidden="true" />
-          <p className="of__summary">{ol.summary}</p>
-
-          <DeepDives />
-        </div>
+        <MiniCheck data={quickCheck} />
       </div>
     </section>
   )

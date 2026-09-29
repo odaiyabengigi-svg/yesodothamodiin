@@ -3,17 +3,17 @@ import Icon from '../Icons/Icons'
 import { quickCheck } from '../../data/chapter2'
 import './MiniCheck.css'
 
-const L = quickCheck.labels
-
-/** בדיקת הבנה קצרה — שאלה אחת בכל פעם, משוב מיידי, ללא תחושת מבחן. */
-export default function MiniCheck() {
+/** תרגול קצר — שאלה אחת בכל פעם, משוב מיידי, ללא תחושת מבחן.
+    data — התוויות והשאלות של התרגול; בפרק 2 יש שניים כאלה. */
+export default function MiniCheck({ data = quickCheck }) {
+  const L = data.labels
   const [index, setIndex] = useState(0)
   const [choice, setChoice] = useState(null)
   const [checked, setChecked] = useState(false)
   const [done, setDone] = useState(false)
   const feedbackRef = useRef(null)
 
-  const questions = quickCheck.questions
+  const questions = data.questions
   const q = questions[index]
   const isCorrect = checked && choice === q.correct
 
@@ -96,7 +96,7 @@ export default function MiniCheck() {
                 <Icon name={isCorrect ? 'check' : 'close'} size={18} />
                 {isCorrect ? L.correct : L.incorrect}
               </span>
-              <p>{q.explanation}</p>
+              {q.explanation ? <p>{q.explanation}</p> : null}
             </div>
           ) : null}
         </div>

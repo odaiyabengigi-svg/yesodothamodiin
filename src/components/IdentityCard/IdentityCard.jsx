@@ -17,24 +17,31 @@ import './IdentityCard.css'
 export default function IdentityCard({ data, tone = 'navy', layout = 'card' }) {
   return (
     <div className={`idcard idcard--${tone} idcard--${layout}`}>
-      <div className="idcard__head">
-        <h3 className="idcard__title">{data.cardTitle}</h3>
-        <span className="gold-rule gold-rule--sm" aria-hidden="true" />
-      </div>
+      {/* כותרת הכרטיס והשורות מותנות בנתונים, כמו אזור השאלות: כרטיס
+          בלי כותרת אינו מרנדר כותרת ריקה עם קו זהב מתחתיה, וכרטיס שכל
+          תוכנו הוא שאלות אינו מרנדר רשימת שורות ריקה */}
+      {data.cardTitle ? (
+        <div className="idcard__head">
+          <h3 className="idcard__title">{data.cardTitle}</h3>
+          <span className="gold-rule gold-rule--sm" aria-hidden="true" />
+        </div>
+      ) : null}
 
-      <dl className="idcard__rows">
-        {data.rows.map((row) => (
-          <div className="idcard__row" key={row.id}>
-            <dt className="idcard__label">
-              <span className="idcard__icon">
-                <Icon name={row.icon} size={20} />
-              </span>
-              {row.label}
-            </dt>
-            <dd className="idcard__text">{row.text}</dd>
-          </div>
-        ))}
-      </dl>
+      {data.rows?.length ? (
+        <dl className="idcard__rows">
+          {data.rows.map((row) => (
+            <div className="idcard__row" key={row.id}>
+              <dt className="idcard__label">
+                <span className="idcard__icon">
+                  <Icon name={row.icon} size={20} />
+                </span>
+                {row.label}
+              </dt>
+              <dd className="idcard__text">{row.text}</dd>
+            </div>
+          ))}
+        </dl>
+      ) : null}
 
       {/* אזור השאלות מותנה בנתונים: כרטיס שאין לו שאלות אינו מרנדר
           אותו כלל — לא כותרת, לא רשימה ולא המעטפת עם המרווח שלה.
