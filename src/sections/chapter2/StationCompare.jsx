@@ -1,15 +1,16 @@
-import ComparisonTable from '../../components/ComparisonTable/ComparisonTable'
+import Icon from '../../components/Icons/Icons'
 import { comparison } from '../../data/chapter2'
 import './chapter2.css'
 
 /* שקופיות 17–18 — סיכום.
 
-   בקובץ המקור הסיכום בנוי משש לחיצות, ואחת מהן — "טבלה" — פותחת את
-   הטבלה המסכמת. תוכן חמש הלחיצות האחרות אינו בקובץ, ולכן כל אחת מהן
-   היא קישור אל המקטע של הנושא שלה בפרק, ו"טבלה" מובילה אל הטבלה
-   שמתחתיהן. הקישורים בנויים ברכיב הקיים של "רענון מהיר" שבסיכום
-   המבחן, והטבלה היא טבלת ההשוואה הקיימת של הפרק. */
+   תוכן הטבלה המסכמת מוצג כרשימה פתוחה על רקע העמוד: בלי כרטיסיות,
+   בלי מסגרות ובלי לחיצות. כל שורה בטבלה היא נושא — כותרת מודגשת עם
+   אייקון קו, ומתחתיה ההסבר לכל אחת משתי הרמות. קו זהב דק מפריד בין
+   נושא לנושא. */
 export default function StationCompare() {
+  const [nationalLabel, strategicLabel] = comparison.columns
+
   return (
     <section className="section section--white" id={comparison.id} aria-labelledby="ch2-compare-title">
       <div className="container">
@@ -20,22 +21,28 @@ export default function StationCompare() {
           <span className="gold-rule" aria-hidden="true" />
         </header>
 
-        <ul className="quiz__refreshList">
-          {comparison.links.map((l) => (
-            <li key={l.id}>
-              <a className="quiz__refreshItem" href={l.to}>
-                <span className="quiz__refreshName">{l.label}</span>
-              </a>
+        <ul className="sumlist">
+          {comparison.rows.map((r) => (
+            <li className="sumlist__item" key={r.label}>
+              <h3 className="sumlist__title">
+                <span className="sumlist__icon" aria-hidden="true">
+                  <Icon name={r.icon} size={24} />
+                </span>
+                {r.label}
+              </h3>
+              <dl className="sumlist__body">
+                <div className="sumlist__row">
+                  <dt>{nationalLabel}</dt>
+                  <dd>{r.national}</dd>
+                </div>
+                <div className="sumlist__row">
+                  <dt>{strategicLabel}</dt>
+                  <dd>{r.strategic}</dd>
+                </div>
+              </dl>
             </li>
           ))}
         </ul>
-
-        {/* זרימת בלוקים רגילה ולא גריד: כך הטבלה נגללת בתוך המסגרת שלה
-            במסך צר ואינה מרחיבה את העמוד. המרווח הוא המרווח שבין
-            בלוקים בתחנות הפרק (‎.st__blocks). */}
-        <div id={comparison.tableId} style={{ marginTop: 'clamp(22px, 3vw, 34px)' }}>
-          <ComparisonTable />
-        </div>
       </div>
     </section>
   )
