@@ -1,33 +1,33 @@
 import { levels } from '../../data/chapter2'
+import levelsImage from '../../assets/images/ch2-levels.webp'
 import './chapter2.css'
 
 /* שקופית 4 — רמות המודיעין.
 
-   ארבע הרמות מלמעלה למטה, כסדר הפירמידה שבשקופית, במסלול השלבים
-   שכבר קיים בפרק (‎.fsteps — המסלול של "מודיעין לבניין כוח"): מספר
-   בעיגול, שם הרמה, וקו דק אחד שמחבר ביניהן. אין כאן שכבת הסבר: בשקופית
-   יש לכל רמה שם בלבד. */
+   כותרת, קו זהב ומשפט משנה מימין, ומתחתם איור אחד שלם של ארבע
+   הרמות — מהגלובוס של המודיעין הלאומי ועד סמן המיקום של המודיעין
+   המבצעי. האיור הוא הקובץ "רמות המודיעין_ מהתמונה לזירה" כשהכותרת
+   שהייתה צרובה בראשו נחתכה ממנו (היא מוצגת כאן כטקסט), ולכן אין
+   לשחזר את הרמות ב-HTML ואין לעטוף אותן בכרטיסים. */
+const alt = `ארבע רמות המודיעין, מהרחבה אל הממוקדת: ${levels.items
+  .map((item, i) => `${i + 1}. ${item.title}`)
+  .join(', ')}`
+
 export default function StationLevels() {
   return (
     <section className="section section--white" id={levels.id} aria-labelledby="ch2-levels-title">
       <div className="container">
-        <header className="st__head">
+        <header className="st__head lvls__head">
           <h2 className="section-title" id="ch2-levels-title">
             {levels.title}
           </h2>
           <span className="gold-rule" aria-hidden="true" />
+          <p className="lead st__intro">{levels.subtitle}</p>
         </header>
 
-        <ol className="fsteps">
-          {levels.items.map((item, i) => (
-            <li className="fstep" key={item.id}>
-              <span className="fstep__num ltr-num">{i + 1}</span>
-              <div className="fstep__body">
-                <h3 className="fstep__head">{item.title}</h3>
-              </div>
-            </li>
-          ))}
-        </ol>
+        <figure className="lvls__figure">
+          <img className="lvls__img" src={levelsImage} alt={alt} width="1672" height="564" decoding="async" />
+        </figure>
       </div>
     </section>
   )
