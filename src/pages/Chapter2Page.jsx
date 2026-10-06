@@ -4,6 +4,7 @@ import coverImage from '../assets/images/תמונה פרק 2.png'
 import NextChapter from '../components/NextChapter/NextChapter'
 import useDocumentTitle from '../hooks/useDocumentTitle'
 import { motifStyle } from '../data/backgrounds'
+import VideoSection from '../sections/VideoSection'
 
 import StationIntro from '../sections/chapter2/StationIntro'
 import StationLevels from '../sections/chapter2/StationLevels'
@@ -15,16 +16,18 @@ import StationResearch from '../sections/chapter2/StationResearch'
 import StationExam from '../sections/chapter2/StationExam'
 import StationCompare from '../sections/chapter2/StationCompare'
 
-import { chapter2Meta, chapterCover, intro, nextChapter, stations } from '../data/chapter2'
+import { chapter2Meta, chapterCover, intro, nextChapter, stations, video } from '../data/chapter2'
 
 /* עמוד פרק 2 — "המודיעין הלאומי והמודיעין האסטרטגי".
    סדר המקטעים הוא סדר 18 השקופיות שבקובץ המקור
-   (תמלול_רמות_ותכליות_המודיעין.pdf):
+   (תמלול_רמות_ותכליות_המודיעין.pdf), ובתוכו מסך סרטון אחד שאינו
+   שקופית בקובץ:
 
      1      כותרת הלומדה                       ChapterCover
      2–3    הקדמה · מה נלמד?                    StationIntro
      4      רמות המודיעין                       StationLevels
      5–6    מודיעין לאומי                       StationNational
+     —      סרטון                              VideoSection
      7      בין מודיעין לקברניט- תרגול           StationOfficer
      8–9    מודיעין אסטרטגי                     StationStrategic
      10     מודיעין לבניין כוח- תרגול            StationForce
@@ -51,6 +54,7 @@ export default function Chapter2Page() {
           <StationIntro />
           <StationLevels />
           <StationNational />
+          <VideoSection video={video} heading={video.title} />
           <StationOfficer />
           <StationStrategic />
           <StationForce />

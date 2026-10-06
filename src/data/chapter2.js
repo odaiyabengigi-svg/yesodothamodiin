@@ -114,6 +114,18 @@ export const national = {
   ],
 }
 
+/* ---------------- סרטון — בין "מודיעין לאומי" ל"בין מודיעין לקברניט" ----------------
+   אינו שקופית בקובץ המקור. הסרטון עצמו עדיין לא נמסר, ולכן המסך מציג
+   את מסגרת הנגן הקיימת של האתר (VideoSection) כמקום שמור. title ו-note
+   נמסרים לקורא המסך בלבד ואינם מוצגים. */
+
+export const video = {
+  id: 'ch2-video',
+  navLabel: 'סרטון',
+  title: 'סרטון',
+  note: 'הסרטון יתווסף בהמשך',
+}
+
 /* ---------------- שקופית 7 — בין מודיעין לקברניט - תרגול ---------------- */
 
 /* תוויות הממשק של שני התרגולים בפרק (שקופיות 7 ו-10) — אינן תוכן */
@@ -607,12 +619,13 @@ export const stations = [
   { id: intro.id, label: intro.navLabel, station: 1 },
   { id: levels.id, label: levels.navLabel, station: 2 },
   { id: national.id, label: national.navLabel, station: 3 },
-  { id: officerAndLeader.id, label: officerAndLeader.navLabel, station: 4 },
-  { id: strategic.id, label: strategic.navLabel, station: 5 },
-  { id: forceBuilding.id, label: forceBuilding.navLabel, station: 6 },
-  { id: strategicResearch.id, label: strategicResearch.navLabel, station: 7 },
-  { id: exam.id, label: exam.navLabel, station: 8 },
-  { id: comparison.id, label: comparison.navLabel, station: 9 },
+  { id: video.id, label: video.navLabel, station: 4 },
+  { id: officerAndLeader.id, label: officerAndLeader.navLabel, station: 5 },
+  { id: strategic.id, label: strategic.navLabel, station: 6 },
+  { id: forceBuilding.id, label: forceBuilding.navLabel, station: 7 },
+  { id: strategicResearch.id, label: strategicResearch.navLabel, station: 8 },
+  { id: exam.id, label: exam.navLabel, station: 9 },
+  { id: comparison.id, label: comparison.navLabel, station: 10 },
 ]
 
 export const nav = {
