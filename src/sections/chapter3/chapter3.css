@@ -146,6 +146,52 @@
   }
 }
 
+/* ---- הכותרת "מה התפוקות?" והמפה — יחידה אחת ----
+   הבלוק ברוחב המפה עצמה (‎--om-w) וממורכז באזור התוכן, ולכן הכותרת —
+   שמיושרת לימין כמו כל כותרת בפרק — יושבת מעל המפה, על הקו הימני שלה,
+   ולא בשפת אזור התוכן הרחוקה. כל המידות של המפה מוגדרות כאן, ביחידות
+   של רוחב אזור התוכן (cqw של ‎.s3blocks), ולכן הבלוק והמפה שבתוכו
+   נמדדים באותה מידה בדיוק.
+
+   ‏30 פיקסלים בתחתית, ועוד 40 של ריפוד המקטע: 70 בין הטקסט הנמוך
+   ביותר במפה לבין סוף המקטע. */
+.chapterPage #ch3-tactical .s3blocks {
+  container: tacblocks / inline-size;
+}
+
+.tac__outputs {
+  --om-hub: clamp(150px, 17cqw, 215px);
+  --om-dot: clamp(48px, 4.6cqw, 58px);
+  --om-air: clamp(26px, 3.2cqw, 40px);
+  /* רוחב הכותרת וההסבר של כל תפוקה — זהה לכל החמש */
+  --om-text: clamp(180px, 26cqw, 240px);
+  --om-side: calc(var(--om-dot) + 14px + var(--om-text));
+  --om-w: calc(2 * var(--om-side) + var(--om-hub) + 2 * var(--om-air));
+  /* מחצית גובה הכותרת של תפוקה (שתי שורות) — מרכז העיגול שלצידה */
+  --om-head: calc(var(--font-h4-size) * var(--lh-heading));
+  /* המרווח האנכי בין שורת התפוקות העליונה (והתחתונה) לבין המעגל —
+     אותו מרווח מעל ומתחת, ולכן המפה סימטרית. הוא הגדול מבין שניים:
+     - הזווית: העיגולים של ארבע התפוקות האלכסוניות יושבים 38 מעלות
+       מעל האופק ומתחתיו (tan 38° = 0.781), ולכן הקווים קצרים והמפה
+       נמוכה וקומפקטית.
+     - הפינוי: ההסבר של "מודיעין בזמן אמת" (שתי שורות) יורד מן התפוקה
+       האמצעית אל שורת התפוקות התחתונה, ו-12 פיקסלים לפחות מפרידים
+       בינו לבין הכותרת של "מודיעין עצמאי של הדרגים". */
+  --om-gap: max(
+    calc(
+      (var(--om-hub) / 2 + var(--om-air) + var(--om-dot) / 2) * 0.781 - var(--om-head) -
+        var(--om-hub) / 2
+    ),
+    calc(var(--om-dot) / 2 + 2px + 2 * var(--font-small-size) * 1.6 + 12px - var(--om-hub) / 2)
+  );
+  /* ‏width: 100% — פריט ברשת עם שוליים אוטומטיים אינו נמתח אלא מתכווץ
+     לתוכן, ובמפה הצרה התוכן הוא טור אחד בלבד */
+  width: 100%;
+  max-width: var(--om-w);
+  margin-inline: auto;
+  padding-bottom: 30px;
+}
+
 /* ---- מפת התפוקות (OutputsMap.jsx) ----
    מעגל במרכז וחמש תפוקות סביבו, בלי כרטיסים, בלי רקע ובלי צל. אין
    כאן צבע או גודל כתב חדשים: זהב, זהב בהיר, טורקיז, כחול כהה ואפור
@@ -162,16 +208,10 @@
                  ממורכזת, ולכן המעגל יושב באמצע אזור התוכן וטביעת הרגל
                  של המפה סימטרית סביבו. */
 .outmap {
-  --om-hub: clamp(176px, 20cqw, 250px);
-  --om-dot: clamp(52px, 5.2cqw, 66px);
-  --om-air: clamp(36px, 4.8cqw, 64px);
-  --om-side: 380px;
-  --om-gap: clamp(24px, 3.8cqw, 48px);
-  /* מחצית גובה הכותרת של תפוקה (שתי שורות) — מרכז העיגול שלצידה */
-  --om-head: calc(var(--font-h4-size) * var(--lh-heading));
-  container: outmap / inline-size;
   position: relative;
-  margin-top: clamp(16px, 2vw, 24px);
+  /* 40 פיקסלים מקו הזהב שמתחת לכותרת ועד ראש המפה (השוליים קורסים
+     אל 16 הפיקסלים של קו הזהב) */
+  margin-top: 40px;
   direction: rtl;
 }
 
@@ -219,9 +259,9 @@
 .outmap__grid {
   display: grid;
   grid-template-columns:
-    minmax(0, var(--om-side))
+    var(--om-side)
     calc(var(--om-hub) + 2 * var(--om-air))
-    minmax(0, var(--om-side));
+    var(--om-side);
   grid-template-areas:
     'tr .   tl'
     '.  hub ml'
@@ -308,29 +348,29 @@
    החוצה בדיוק כך שהקו שלה ארוך כמו ארבעת הקווים האלכסוניים — חמש
    התפוקות יושבות על מעגל אחד סביב המרכז.
 
-   הדחיקה אינה עולה על השטח הפנוי בטור: מה שנשאר אחריה צריך להכיל את
-   העיגול ואת הכותרת "מודיעין בזמן אמת" בשורה אחת (כ-170 פיקסלים).
-   במפה רחבה הדחיקה מלאה; במפה צרה היא מתקצרת, והכותרת אינה נשברת.
-   השורה הראשונה היא גיבוי לדפדפן שאינו מכיר את hypot(). */
+   הרדיוס הזה קטן משהיה (המעגל והקווים התקצרו), ולכן התפוקה קרובה
+   יותר אל המרכז. השורה הראשונה של ‎--om-push היא גיבוי לדפדפן שאינו
+   מכיר את hypot(). */
 .outmap__item--ml {
   grid-area: ml;
-  align-self: start;
-  margin-top: calc((var(--om-hub) - var(--om-dot)) / 2);
-  margin-inline-start: 24px;
-  margin-inline-start: clamp(
-    0px,
-    calc(
-      hypot(
-          var(--om-hub) / 2 + var(--om-air) + var(--om-dot) / 2,
-          var(--om-hub) / 2 + var(--om-gap) + var(--om-head)
-        ) -
-        (var(--om-hub) / 2 + var(--om-air) + var(--om-dot) / 2)
-    ),
-    calc(
-      min(var(--om-side), (100cqw - var(--om-hub) - 2 * var(--om-air)) / 2) -
-        (var(--om-dot) + 14px + 170px)
-    )
+  /* ‏center: שורת הראש (העיגול והכותרת) ממורכזת בשורה האמצעית, כלומר
+     העיגול בגובה מרכז המעגל והקו אופקי. ההסבר יוצא מן הזרימה (ראו
+     ‎.outmap__item--ml .outmap__text), ולכן אינו מגביה את השורה
+     האמצעית ואינו דוחף את השורה התחתונה מטה. */
+  align-self: center;
+  position: relative;
+  --om-push: 24px;
+  --om-push: calc(
+    hypot(
+        var(--om-hub) / 2 + var(--om-air) + var(--om-dot) / 2,
+        var(--om-hub) / 2 + var(--om-gap) + var(--om-head)
+      ) -
+      (var(--om-hub) / 2 + var(--om-air) + var(--om-dot) / 2)
   );
+  /* הדחיקה אינה מצרה את הפריט: השוליים השליליים בצד הנגדי מחזירים לו
+     את הרוחב, והוא בולט החוצה מן הטור — כך גם ההסבר שלו ברוחב של
+     שאר התפוקות */
+  margin-inline: var(--om-push) calc(-1 * var(--om-push));
 }
 
 .outmap__head {
@@ -362,6 +402,7 @@
 }
 
 .outmap__title {
+  max-width: var(--om-text);
   margin: 0;
   font-size: var(--font-h4-size);
   font-weight: 700;
@@ -379,7 +420,7 @@
 /* ההסבר מתחיל בקו הכותרת ולא מתחת לעיגול: בצד שמאל העיגול בתחילת
    השורה (ימין), ובצד ימין בסופה (שמאל) */
 .outmap__text {
-  max-width: none;
+  max-width: var(--om-text);
   margin: 2px 0 0;
   margin-inline-start: calc(var(--om-dot) + 14px);
   font-size: var(--font-small-size);
@@ -394,10 +435,24 @@
   margin-inline: 0 calc(var(--om-dot) + 14px);
 }
 
+/* ההסבר של התפוקה האמצעית — מתחת לכותרת שלה, באותו קו ובאותו רוחב
+   כמו בשאר התפוקות, אבל מחוץ לזרימה: המרווח ‎--om-gap שומר שלא ייגע
+   בתפוקה שמתחתיו. */
+.outmap__item--ml .outmap__text {
+  position: absolute;
+  top: 100%;
+  inset-inline-start: 0;
+  width: var(--om-text);
+}
+
 /* מפה צרה: אין די רוחב לפרוש את התפוקות משני צדי המרכז, ולכן המפה
    הופכת לרשימה — המעגל בראשה והתפוקות מתחתיו, כל אחת עם העיגול שלה
    מימין. הקווים והטבעות יורדים, כמו בפריסה הצרה של "המודיעין השלם". */
-@container outmap (max-width: 720px) {
+@container tacblocks (max-width: 759px) {
+  .tac__outputs {
+    max-width: none;
+  }
+
   .outmap__wires {
     display: none;
   }
@@ -429,6 +484,11 @@
   .outmap__item--tr .outmap__text,
   .outmap__item--br .outmap__text {
     margin-inline: calc(var(--om-dot) + 14px) 0;
+  }
+
+  .outmap__item--ml .outmap__text {
+    position: static;
+    width: auto;
   }
 }
 

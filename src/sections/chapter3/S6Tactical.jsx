@@ -21,7 +21,8 @@ export default function S6Tactical() {
         <div className="s3blocks">
           <IdentityCard data={tac} tone="teal" />
 
-          <div>
+          {/* הכותרת והמפה כיחידה אחת ברוחב המפה, ממורכזת באזור התוכן */}
+          <div className="tac__outputs">
             <h3 className="s3sub">{tac.outputsTitle}</h3>
             <span className="gold-rule gold-rule--sm" aria-hidden="true" />
             <OutputsMap items={tac.outputs} core={tac.outputsCore} />
