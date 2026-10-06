@@ -149,21 +149,29 @@
 /* ---- מפת התפוקות (OutputsMap.jsx) ----
    מעגל במרכז וחמש תפוקות סביבו, בלי כרטיסים, בלי רקע ובלי צל. אין
    כאן צבע או גודל כתב חדשים: זהב, זהב בהיר, טורקיז, כחול כהה ואפור
-   הטקסט הם טוקנים קיימים, והכתב הוא תפקידי הפסקה והטקסט המשני.
-
-   הרשת — שלושה טורים: התפוקות שמימין, טור המרכז, התפוקות שמשמאל.
-   ב-RTL הטור הראשון הוא הימני, ולכן סדר האזורים בשורה הוא ימין, מרכז,
-   שמאל. טור המרכז רחב מן המעגל עצמו, וכך לקווים יש אורך ושיפוע.
+   הטקסט הם טוקנים קיימים, והכתב הוא תפקידי הכותרת הקטנה והטקסט המשני.
 
    המידות נגזרות מרוחב המפה עצמה (cqw) ולא מרוחב החלון, כי אזור התוכן
-   חולק את הרוחב עם תפריט הצד ועם שולי ה-5 ס״מ. */
+   חולק את הרוחב עם תפריט הצד ועם שולי ה-5 ס״מ:
+
+     ‎--om-hub   קוטר המעגל המרכזי
+     ‎--om-dot   קוטר עיגול האייקון של כל תפוקה — זהה לכל החמש
+     ‎--om-air   המרחק האופקי בין שפת המעגל לשפת עיגולי התפוקות — הוא
+                 שקובע את אורך הקווים
+     ‎--om-side  התקרה של כל אחד משני טורי הצד. שני הטורים שווים והרשת
+                 ממורכזת, ולכן המעגל יושב באמצע אזור התוכן וטביעת הרגל
+                 של המפה סימטרית סביבו. */
 .outmap {
-  --om-hub: clamp(132px, 14cqw, 168px);
-  --om-col: calc(var(--om-hub) + 2 * clamp(44px, 7cqw, 104px));
-  --om-dot: 46px;
+  --om-hub: clamp(176px, 20cqw, 250px);
+  --om-dot: clamp(52px, 5.2cqw, 66px);
+  --om-air: clamp(36px, 4.8cqw, 64px);
+  --om-side: 380px;
+  --om-gap: clamp(24px, 3.8cqw, 48px);
+  /* מחצית גובה הכותרת של תפוקה (שתי שורות) — מרכז העיגול שלצידה */
+  --om-head: calc(var(--font-h4-size) * var(--lh-heading));
   container: outmap / inline-size;
   position: relative;
-  margin-top: clamp(34px, 4vw, 52px);
+  margin-top: clamp(16px, 2vw, 24px);
   direction: rtl;
 }
 
@@ -198,21 +206,48 @@
   opacity: 0.22;
 }
 
-/* המעגל המרכזי — ממורכז במפה כולה, בטור האמצעי שנשמר לו ריק ברשת.
-   מסגרת זהב דקה כמו המעגל המרכזי ב"המודיעין השלם", ומילוי שקוף למחצה
-   שמשאיר את הטופוגרפיה נראית מבעדו. */
+/* הרשת — שלושה טורים ושלוש שורות. ב-RTL הטור הראשון הוא הימני.
+
+   הסימטריה נשענת על שלושה כללים, ולא על גובה הטקסט:
+   - המעגל יושב בראש השורה האמצעית, והשורה גבוהה לפחות כמוהו.
+   - שתי התפוקות העליונות נצמדות לתחתית השורה שלהן, ושתי התחתונות
+     לראש השורה שלהן. העיגול של כל תפוקה ממורכז על הכותרת שלה, ולכן
+     ארבעת העיגולים יושבים במרחק אנכי שווה מן המעגל — מעליו ומתחתיו —
+     גם כשלתפוקה התחתונה יש הסבר ארוך.
+   - התפוקה האמצעית יורדת בדיוק עד גובה מרכז המעגל, ולכן הקו שלה
+     אופקי. */
+.outmap__grid {
+  display: grid;
+  grid-template-columns:
+    minmax(0, var(--om-side))
+    calc(var(--om-hub) + 2 * var(--om-air))
+    minmax(0, var(--om-side));
+  grid-template-areas:
+    'tr .   tl'
+    '.  hub ml'
+    'br .   bl';
+  justify-content: center;
+  row-gap: var(--om-gap);
+}
+
+/* הרשימה שקופה לפריסה: התפוקות הן תאים ברשת עצמה, לצד המעגל */
+.outmap__items {
+  display: contents;
+}
+
+/* המעגל המרכזי — העוגן של המפה. מסגרת זהב דקה כמו המעגל המרכזי
+   ב"המודיעין השלם", ומילוי שקוף למחצה שמשאיר את הטופוגרפיה נראית
+   מבעדו. */
 .outmap__core {
-  position: absolute;
-  z-index: 1;
-  top: 50%;
-  left: 50%;
+  grid-area: hub;
+  align-self: start;
+  justify-self: center;
   display: grid;
   place-items: center;
   align-content: center;
-  gap: 6px;
+  gap: 8px;
   width: var(--om-hub);
   aspect-ratio: 1 / 1;
-  transform: translate(-50%, -50%);
   border: 1px solid var(--gold);
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.55);
@@ -225,92 +260,110 @@
   color: var(--teal);
 }
 
+/* האייקון גדל עם המעגל */
+.outmap__coreIcon svg {
+  width: calc(var(--om-hub) * 0.18);
+  height: auto;
+}
+
 .outmap__coreText {
   display: grid;
   font-family: var(--font-heading);
-  font-size: var(--font-small-size);
+  font-size: var(--font-h4-size);
   font-weight: 700;
-  line-height: 1.25;
+  line-height: 1.22;
   color: var(--navy);
 }
 
-.outmap__items {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) var(--om-col) minmax(0, 1fr);
-  grid-template-areas:
-    'tr . tl'
-    '.  . ml'
-    'br . bl';
-  align-items: center;
-  row-gap: clamp(56px, 9cqw, 80px);
-  /* די גובה למעגל ולטבעת הפנימית גם כשהטקסט קצר */
-  min-height: calc(var(--om-hub) * 2.2);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-/* כל תפוקה: עיגול האייקון בצד הפונה אל המרכז, והכותרת וההסבר בצד
-   החיצוני. בצד שמאל העיגול מימין לטקסט (סדר ה-RTL הרגיל); בצד ימין
-   הסדר מתהפך, כך שגם שם העיגול פונה אל המרכז. שני הצדדים נצמדים אל
-   טור המרכז, והטקסט מיושר לימין. */
+/* כל תפוקה: שורת ראש — עיגול האייקון והכותרת, ממורכזים זה מול זה —
+   ומתחתיה ההסבר, כשיש כזה. בצד שמאל העיגול מימין לכותרת (סדר ה-RTL
+   הרגיל); בצד ימין הסדר מתהפך, כך שגם שם העיגול פונה אל המרכז. שני
+   הצדדים נצמדים אל טור המרכז, והטקסט מיושר לימין. */
 .outmap__item {
-  display: flex;
-  align-items: flex-start;
-  gap: 14px;
   min-width: 0;
+  text-align: right;
 }
 
 .outmap__item--tr {
   grid-area: tr;
-}
-
-.outmap__item--br {
-  grid-area: br;
+  align-self: end;
 }
 
 .outmap__item--tl {
   grid-area: tl;
+  align-self: end;
+}
+
+.outmap__item--br {
+  grid-area: br;
+  align-self: start;
 }
 
 .outmap__item--bl {
   grid-area: bl;
+  align-self: start;
 }
 
-/* התפוקה האמצעית יושבת רחוק יותר מן המרכז משתי שכנותיה, ולכן שלוש
-   התפוקות שבצד שמאל נפרשות על קשת ולא על קו ישר */
+/* התפוקה האמצעית: יורדת עד שהעיגול שלה בגובה מרכז המעגל, ונדחקת
+   החוצה בדיוק כך שהקו שלה ארוך כמו ארבעת הקווים האלכסוניים — חמש
+   התפוקות יושבות על מעגל אחד סביב המרכז.
+
+   הדחיקה אינה עולה על השטח הפנוי בטור: מה שנשאר אחריה צריך להכיל את
+   העיגול ואת הכותרת "מודיעין בזמן אמת" בשורה אחת (כ-170 פיקסלים).
+   במפה רחבה הדחיקה מלאה; במפה צרה היא מתקצרת, והכותרת אינה נשברת.
+   השורה הראשונה היא גיבוי לדפדפן שאינו מכיר את hypot(). */
 .outmap__item--ml {
   grid-area: ml;
-  margin-inline-start: clamp(20px, 4cqw, 52px);
+  align-self: start;
+  margin-top: calc((var(--om-hub) - var(--om-dot)) / 2);
+  margin-inline-start: 24px;
+  margin-inline-start: clamp(
+    0px,
+    calc(
+      hypot(
+          var(--om-hub) / 2 + var(--om-air) + var(--om-dot) / 2,
+          var(--om-hub) / 2 + var(--om-gap) + var(--om-head)
+        ) -
+        (var(--om-hub) / 2 + var(--om-air) + var(--om-dot) / 2)
+    ),
+    calc(
+      min(var(--om-side), (100cqw - var(--om-hub) - 2 * var(--om-air)) / 2) -
+        (var(--om-dot) + 14px + 170px)
+    )
+  );
 }
 
-.outmap__item--tr,
-.outmap__item--br {
+.outmap__head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.outmap__item--tr .outmap__head,
+.outmap__item--br .outmap__head {
   flex-direction: row-reverse;
 }
 
-/* עיגול האייקון — קו דק ושקוף, בלי מילוי. הקו של התפוקה נעצר בשפתו.
-   הוא ממורכז על השורה הראשונה של הכותרת. */
+/* עיגול האייקון — קו דק ושקוף, בלי מילוי. הקו של התפוקה נעצר בשפתו. */
 .outmap__dot {
   display: grid;
   place-items: center;
   flex: none;
   width: var(--om-dot);
   aspect-ratio: 1 / 1;
-  margin-top: calc((var(--font-body-size) * var(--lh-heading) - var(--om-dot)) / 2);
   border: 1px solid rgba(196, 163, 71, 0.55);
   border-radius: 50%;
   color: var(--teal);
 }
 
-.outmap__body {
-  min-width: 0;
-  text-align: right;
+.outmap__dot svg {
+  width: 50%;
+  height: auto;
 }
 
 .outmap__title {
   margin: 0;
-  font-size: var(--font-body-size);
+  font-size: var(--font-h4-size);
   font-weight: 700;
   line-height: var(--lh-heading);
   color: var(--navy);
@@ -323,43 +376,59 @@
   display: block;
 }
 
+/* ההסבר מתחיל בקו הכותרת ולא מתחת לעיגול: בצד שמאל העיגול בתחילת
+   השורה (ימין), ובצד ימין בסופה (שמאל) */
 .outmap__text {
   max-width: none;
-  margin: 6px 0 0;
+  margin: 2px 0 0;
+  margin-inline-start: calc(var(--om-dot) + 14px);
   font-size: var(--font-small-size);
   line-height: 1.6;
   color: var(--ink-soft);
+  /* שורות מאוזנות — בלי מילה בודדת בשורה האחרונה */
+  text-wrap: balance;
+}
+
+.outmap__item--tr .outmap__text,
+.outmap__item--br .outmap__text {
+  margin-inline: 0 calc(var(--om-dot) + 14px);
 }
 
 /* מפה צרה: אין די רוחב לפרוש את התפוקות משני צדי המרכז, ולכן המפה
    הופכת לרשימה — המעגל בראשה והתפוקות מתחתיו, כל אחת עם העיגול שלה
    מימין. הקווים והטבעות יורדים, כמו בפריסה הצרה של "המודיעין השלם". */
-@container outmap (max-width: 680px) {
+@container outmap (max-width: 720px) {
   .outmap__wires {
     display: none;
   }
 
-  .outmap__core {
-    position: static;
-    margin-inline: auto;
-    transform: none;
+  .outmap__grid {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'hub' 'tr' 'tl' 'ml' 'br' 'bl';
+    row-gap: 22px;
   }
 
-  .outmap__items {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: 'tr' 'tl' 'ml' 'br' 'bl';
-    row-gap: 22px;
-    min-height: 0;
-    margin-top: 26px;
+  .outmap__core {
+    margin-bottom: 4px;
   }
 
   .outmap__item--tr,
-  .outmap__item--br {
+  .outmap__item--tl,
+  .outmap__item--ml,
+  .outmap__item--br,
+  .outmap__item--bl {
+    align-self: auto;
+    margin: 0;
+  }
+
+  .outmap__item--tr .outmap__head,
+  .outmap__item--br .outmap__head {
     flex-direction: row;
   }
 
-  .outmap__item--ml {
-    margin-inline-start: 0;
+  .outmap__item--tr .outmap__text,
+  .outmap__item--br .outmap__text {
+    margin-inline: calc(var(--om-dot) + 14px) 0;
   }
 }
 

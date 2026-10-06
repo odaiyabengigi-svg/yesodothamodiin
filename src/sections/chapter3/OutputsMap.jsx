@@ -4,13 +4,13 @@ import Icon from '../../components/Icons/Icons'
 /* מפת התפוקות — מסך "מודיעין מבצעי / טקטי".
 
    מעגל במרכז ("תפוקות המודיעין") וחמש התפוקות סביבו, כל אחת צומת:
-   עיגול אייקון דק, כותרת, ומתחתיה פסוקית ההמשך כשיש כזו. אין כרטיסים,
-   רקעים או צללים — הרקע הטופוגרפי של העמוד נראה דרך המפה.
+   עיגול אייקון דק וכותרת לצידו, ומתחתיהם פסוקית ההמשך כשיש כזו. אין
+   כרטיסים, רקעים או צללים — הרקע הטופוגרפי של העמוד נראה דרך המפה.
 
-   הפריסה היא רשת בשלושה טורים (ראו ‎.outmap ב-chapter3.css): המרכז
-   בטור האמצעי, ושני הטורים שבצדדים נושאים את התפוקות לפי מקומן — מימין
-   למעלה ולמטה, משמאל למעלה, באמצע ולמטה. הרשת היא שקובעת את מקום
-   הטקסט, ולכן שבירת שורות שונה בכל רוחב מסך אינה גורמת להתנגשות.
+   הפריסה היא רשת בשלושה טורים ושלוש שורות (ראו ‎.outmap ב-chapter3.css):
+   המעגל בטור האמצעי של השורה האמצעית, והתפוקות סביבו לפי מקומן — מימין
+   ומשמאל למעלה, משמאל באמצע, מימין ומשמאל למטה. הרשת היא שקובעת את
+   מקום הטקסט, ולכן שבירת שורות שונה בכל רוחב מסך אינה גורמת להתנגשות.
 
    הקווים והטבעות נמדדים ולא מחושבים מראש: הם נמתחים משפת המעגל
    המרכזי אל שפת עיגול האייקון של כל תפוקה, במקום שבו הרשת הניחה אותו
@@ -109,45 +109,49 @@ export default function OutputsMap({ items, core }) {
         </svg>
       ) : null}
 
-      <div className="outmap__core" ref={coreRef}>
-        <span className="outmap__coreIcon" aria-hidden="true">
-          <Icon name="radar" size={30} />
-        </span>
-        <span className="outmap__coreText">
-          {core.map((line) => (
-            <span className="outmap__coreLine" key={line}>
-              {line}
-            </span>
-          ))}
-        </span>
-      </div>
+      {/* הרשת — המעגל והתפוקות הם ילדיה הישירים (הרשימה שקופה לפריסה,
+          display: contents), ולכן המעגל תופס תא משלו בשורה האמצעית */}
+      <div className="outmap__grid">
+        <div className="outmap__core" ref={coreRef}>
+          <span className="outmap__coreIcon" aria-hidden="true">
+            <Icon name="radar" size={38} />
+          </span>
+          <span className="outmap__coreText">
+            {core.map((line) => (
+              <span className="outmap__coreLine" key={line}>
+                {line}
+              </span>
+            ))}
+          </span>
+        </div>
 
-      <ul className="outmap__items">
-        {items.map((item, i) => (
-          <li className={`outmap__item outmap__item--${PLACE[item.id] || 'ml'}`} key={item.id}>
-            <span
-              className="outmap__dot"
-              aria-hidden="true"
-              ref={(el) => {
-                dotRefs.current[i] = el
-              }}
-            >
-              <Icon name={item.icon} size={22} />
-            </span>
-            <div className="outmap__body">
-              <h4 className="outmap__title">
-                {titleLines(item.title).map((line, j) => (
-                  <span className="outmap__titleLine" key={j}>
-                    {j > 0 ? ' ' : null}
-                    {line}
-                  </span>
-                ))}
-              </h4>
+        <ul className="outmap__items">
+          {items.map((item, i) => (
+            <li className={`outmap__item outmap__item--${PLACE[item.id] || 'ml'}`} key={item.id}>
+              <div className="outmap__head">
+                <span
+                  className="outmap__dot"
+                  aria-hidden="true"
+                  ref={(el) => {
+                    dotRefs.current[i] = el
+                  }}
+                >
+                  <Icon name={item.icon} size={28} />
+                </span>
+                <h4 className="outmap__title">
+                  {titleLines(item.title).map((line, j) => (
+                    <span className="outmap__titleLine" key={j}>
+                      {j > 0 ? ' ' : null}
+                      {line}
+                    </span>
+                  ))}
+                </h4>
+              </div>
               {item.text ? <p className="outmap__text">{item.text}</p> : null}
-            </div>
-          </li>
-        ))}
-      </ul>
+            </li>
+          ))}
+        </ul>
+      </div>
     </div>
   )
 }
