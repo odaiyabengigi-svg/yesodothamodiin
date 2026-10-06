@@ -92,25 +92,36 @@ export const chapterCover = {
 /* ---------------- שקופית 3 — שלושת נושאי הלמידה ----------------
    הכותרת "מה נלמד?" ירדה מן המסך לפי הנחיה מפורשת, ואיתה ירד גם
    השדה שהחזיק אותה. שלושת הנושאים הם שמות השערים שבקובץ המקור;
-   שורות המשנה נמסרו בהנחיה ואינן מן התמלול. */
+   שורות המשנה נמסרו בהנחיה ואינן מן התמלול.
+
+   image — התמונה העגולה שלצד הנושא. שלושתן חתוכות מן הקובץ "מפת
+   אסטרטגיה, תצפית ורשת מודיעין.png", שבו הן מופיעות זו לצד זו: מפה,
+   תצפית היסטורית ורשת של אנשים. */
+import introTopicMap from '../assets/images/intro-topic-map.webp'
+import introTopicHistory from '../assets/images/intro-topic-history.webp'
+import introTopicNetwork from '../assets/images/intro-topic-network.webp'
+
 export const lessonMap = {
   doors: [
     {
       id: 'door-1',
       title: 'מבוא ויסודות',
       icon: 'map',
+      image: introTopicMap,
       note: 'היכרות עם מושגי היסוד בעולם המודיעין',
     },
     {
       id: 'door-2',
       title: 'התפתחות היסטורית',
       icon: 'clock',
+      image: introTopicHistory,
       note: 'תהליכים מרכזיים ואבני דרך בהתפתחות התחום',
     },
     {
       id: 'door-3',
       title: 'מבנה ופעילות המודיעין',
       icon: 'share',
+      image: introTopicNetwork,
       note: 'היכרות עם גופי המודיעין ותפקידיהם',
     },
   ],
