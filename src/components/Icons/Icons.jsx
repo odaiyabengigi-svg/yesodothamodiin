@@ -28,6 +28,15 @@ const paths = {
       <path {...P} d="M12 4.5v-2M12 21.5v-2M4.5 12h-2M21.5 12h-2" />
     </>
   ),
+  radar: (
+    <>
+      <circle {...P} cx="12" cy="12" r="8.5" />
+      <path {...P} d="M12 7.5a4.5 4.5 0 1 0 4.5 4.5" />
+      <path {...P} d="M12 12l6-6" />
+      <circle cx="12" cy="12" r="1.1" fill="currentColor" stroke="none" />
+      <circle cx="8.6" cy="9.2" r="0.95" fill="currentColor" stroke="none" />
+    </>
+  ),
   people: (
     <>
       <circle {...P} cx="9.5" cy="9" r="2.8" />

@@ -1,11 +1,11 @@
 import IdentityCard from '../../components/IdentityCard/IdentityCard'
-import ExpandCards from '../../components/ExpandCards/ExpandCards'
+import OutputsMap from './OutputsMap'
 import { tactical as tac } from '../../data/chapter3'
 import './chapter3.css'
 
 /* עמודים 12–13 — מודיעין מבצעי / טקטי.
    כרטיס הזהות נושא את מטרתו, למי הוא מיועד, כיצד הוא ממלא את מטרתו,
-   התוצרים והשאלות; חמש התפוקות יושבות מתחתיו באזור התפוקות הקיים.
+   התוצרים והשאלות; חמש התפוקות יושבות מתחתיו במפת התפוקות.
    לכרטיס אין כותרת משלו בקובץ, ולכן הוא נפתח ישירות בשורות. */
 export default function S6Tactical() {
   return (
@@ -24,14 +24,7 @@ export default function S6Tactical() {
           <div>
             <h3 className="s3sub">{tac.outputsTitle}</h3>
             <span className="gold-rule gold-rule--sm" aria-hidden="true" />
-            {/* alwaysOpen: חמש התפוקות נקראות ברצף, והלחיצה רק הסתירה
-                אותן. אין כפתור, חץ, מצב פתיחה ולא פאנל משותף מתחת —
-                האייקון והתפוקה יושבים יחד בכל כרטיס.
-                ‏columns={3} ועוד חמישה פריטים — שלושה בשורה העליונה
-                ושניים בתחתונה. */}
-            <div style={{ marginTop: '18px' }}>
-              <ExpandCards items={tac.outputs} columns={3} alwaysOpen />
-            </div>
+            <OutputsMap items={tac.outputs} core={tac.outputsCore} />
           </div>
         </div>
       </div>
