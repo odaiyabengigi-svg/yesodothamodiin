@@ -16,12 +16,20 @@ import StationResearch from '../sections/chapter2/StationResearch'
 import StationExam from '../sections/chapter2/StationExam'
 import StationCompare from '../sections/chapter2/StationCompare'
 
-import { chapter2Meta, chapterCover, intro, nextChapter, stations, video } from '../data/chapter2'
+import {
+  chapter2Meta,
+  chapterCover,
+  forceVideo,
+  intro,
+  nextChapter,
+  stations,
+  video,
+} from '../data/chapter2'
 
 /* עמוד פרק 2 — "המודיעין הלאומי והמודיעין האסטרטגי".
    סדר המקטעים הוא סדר 18 השקופיות שבקובץ המקור
-   (תמלול_רמות_ותכליות_המודיעין.pdf), ובתוכו מסך סרטון אחד שאינו
-   שקופית בקובץ:
+   (תמלול_רמות_ותכליות_המודיעין.pdf), ובתוכו שני מסכי סרטון שאינם
+   שקופיות בקובץ:
 
      1      כותרת הלומדה                       ChapterCover
      2–3    הקדמה · מה נלמד?                    StationIntro
@@ -30,6 +38,7 @@ import { chapter2Meta, chapterCover, intro, nextChapter, stations, video } from 
      —      סרטון                              VideoSection
      7      בין מודיעין לקברניט- תרגול           StationOfficer
      8–9    מודיעין אסטרטגי                     StationStrategic
+     —      מודיעין לבניין כוח – סרטון           VideoSection
      10     מודיעין לבניין כוח- תרגול            StationForce
      11     המחקר האסטרטגי                      StationResearch
      12–16  מבחן סיכום                          StationExam
@@ -57,6 +66,7 @@ export default function Chapter2Page() {
           <VideoSection video={video} heading={video.title} />
           <StationOfficer />
           <StationStrategic />
+          <VideoSection video={forceVideo} heading={forceVideo.title} />
           <StationForce />
           <StationResearch />
           <StationExam />

@@ -252,6 +252,19 @@ export const strategic = {
   ],
 }
 
+/* ---------------- סרטון — בין "מודיעין אסטרטגי" ל"מודיעין לבניין כוח - תרגול" ----------------
+   אינו שקופית בקובץ המקור. כמו מסך הסרטון הראשון בפרק (video): מסגרת
+   הנגן הקיימת של האתר (VideoSection) כמקום שמור עד שהסרטון יגיע. title
+   היא כותרת המסך; navLabel הוא השם בתפריט הצד; note נמסר לקורא המסך
+   בלבד. */
+
+export const forceVideo = {
+  id: 'ch2-video-force',
+  navLabel: 'מודיעין לבניין כוח – סרטון',
+  title: 'מודיעין לבניין כוח – סרטון',
+  note: 'הסרטון יתווסף בהמשך',
+}
+
 /* ---------------- שקופית 10 — מודיעין לבניין כוח - תרגול ---------------- */
 
 export const forceBuilding = {
@@ -631,10 +644,11 @@ export const stations = [
   { id: video.id, label: video.navLabel, station: 4 },
   { id: officerAndLeader.id, label: officerAndLeader.navLabel, station: 5 },
   { id: strategic.id, label: strategic.navLabel, station: 6 },
-  { id: forceBuilding.id, label: forceBuilding.navLabel, station: 7 },
-  { id: strategicResearch.id, label: strategicResearch.navLabel, station: 8 },
-  { id: exam.id, label: exam.navLabel, station: 9 },
-  { id: comparison.id, label: comparison.navLabel, station: 10 },
+  { id: forceVideo.id, label: forceVideo.navLabel, station: 7 },
+  { id: forceBuilding.id, label: forceBuilding.navLabel, station: 8 },
+  { id: strategicResearch.id, label: strategicResearch.navLabel, station: 9 },
+  { id: exam.id, label: exam.navLabel, station: 10 },
+  { id: comparison.id, label: comparison.navLabel, station: 11 },
 ]
 
 export const nav = {

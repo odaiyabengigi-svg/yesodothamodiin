@@ -10,18 +10,20 @@ import './VideoSection.css'
    עמודה בדיוק, כך שהשניים נקראים כיחידה אחת ולא כשני אזורים. בלעדיו
    המסך נשאר כשהיה — הסרטון הוא כל התוכן. */
 
-const PURPOSE_TITLE_ID = 'vstage-purpose-title'
-const HEADING_ID = 'vstage-heading'
-
 export default function VideoSection({ video, title, heading, purpose, background = 'section--cream' }) {
+  /* המזהים נגזרים ממזהה המסך: בעמוד אחד יכולים לשבת כמה מסכי סרטון
+     (בפרק 2 — שניים), ומזהה קבוע היה חוזר בכולם */
+  const purposeTitleId = `${video.id}-purpose-title`
+  const headingId = `${video.id}-heading`
+
   return (
     <section
       className={`section vstage ${background}`}
       id={video.id}
       {...(purpose
-        ? { 'aria-labelledby': PURPOSE_TITLE_ID }
+        ? { 'aria-labelledby': purposeTitleId }
         : heading
-          ? { 'aria-labelledby': HEADING_ID }
+          ? { 'aria-labelledby': headingId }
           : { 'aria-label': title || video.title })}
     >
       <div className="container vstage__inner">
@@ -30,7 +32,7 @@ export default function VideoSection({ video, title, heading, purpose, backgroun
             כותרת נשאר כשהיה. */}
         {heading && !purpose ? (
           <div className="vstage__head">
-            <h2 className="section-title" id={HEADING_ID}>
+            <h2 className="section-title" id={headingId}>
               {heading}
             </h2>
             <span className="gold-rule gold-rule--sm" aria-hidden="true" />
@@ -39,7 +41,7 @@ export default function VideoSection({ video, title, heading, purpose, backgroun
 
         {purpose ? (
           <div className="vstage__purpose">
-            <h2 className="vstage__purposeTitle" id={PURPOSE_TITLE_ID}>
+            <h2 className="vstage__purposeTitle" id={purposeTitleId}>
               {purpose.title}
             </h2>
             <span className="gold-rule" aria-hidden="true" />

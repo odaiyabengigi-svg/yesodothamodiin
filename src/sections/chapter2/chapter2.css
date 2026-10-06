@@ -2010,44 +2010,45 @@
   margin-top: calc((var(--font-body-size) * var(--font-body-line-height) - 26px) / 2);
 }
 
-/* ---------- סרטון — בין "מודיעין לאומי" ל"בין מודיעין לקברניט" ----------
-   המסך הוא VideoSection — אותו רכיב, אותה מסגרת נגן, אותה כותרת
-   ואותו רקע של מסך הסרטון בפרק 1. הבורר נושא את המזהה של המסך, ולכן
-   מה שנקבע כאן חל עליו בלבד:
+/* ---------- מסכי הסרטון של הפרק ----------
+   שניים: אחרי "מודיעין לאומי" (#ch2-video) ואחרי "מודיעין אסטרטגי"
+   (#ch2-video-force). שניהם VideoSection — אותו רכיב, אותה מסגרת נגן,
+   אותה כותרת ואותו רקע של מסך הסרטון בפרק 1. הבורר נושא את המזהים של
+   שני המסכים, ולכן מה שנקבע כאן חל עליהם בלבד:
 
    - מסך מלא: ‏.vstage ויתר על גובה המסך כדי לשבת בראש העמודה; כאן הוא
-     חוזר לגובה מסך כמו שאר התחנות, ולכן במסך "מודיעין לאומי" לא רואים
-     את תחילתו. הריפוד האנכי הוא הריפוד של כל תחנות הפרק (--section-y),
+     חוזר לגובה מסך כמו שאר התחנות, ולכן במסך שלפניו לא רואים את
+     תחילתו. הריפוד האנכי הוא הריפוד של כל תחנות הפרק (--section-y),
      והכותרת יושבת באותו גובה שבו יושבות כותרות התחנות.
    - הכותרת נשארת בראש המסך ובצדו הימני, והנגן ממורכז מתחתיה — לרוחב,
      ולגובה בשטח שנשאר — כך שיש סביבו אוויר ואינו צמוד לכותרת.
    - רוחב הנגן 70% מאזור התוכן, עם תקרת הרוחב המשותפת לכל הסרטונים
      באתר (--video-max). במסך צר הוא חוזר למלוא הרוחב.
    - קו הזהב שמתחת לכותרת בעובי של קווי הזהב בכותרות הפרק (3px). */
-#ch2-video.section.vstage {
+:is(#ch2-video, #ch2-video-force).section.vstage {
   min-height: calc(100vh - var(--header-h));
   min-height: calc(100svh - var(--header-h));
   padding-block: var(--section-y);
 }
 
-#ch2-video .vstage__inner {
+:is(#ch2-video, #ch2-video-force) .vstage__inner {
   flex: 1;
   grid-template-rows: auto 1fr;
 }
 
-#ch2-video .vstage__head .gold-rule--sm {
+:is(#ch2-video, #ch2-video-force) .vstage__head .gold-rule--sm {
   height: 3px;
   margin-top: var(--s-4);
 }
 
-#ch2-video .vstage__video {
+:is(#ch2-video, #ch2-video-force) .vstage__video {
   width: min(70%, var(--video-max));
   justify-self: center;
   align-self: center;
 }
 
 @media (max-width: 900px) {
-  #ch2-video .vstage__video {
+  :is(#ch2-video, #ch2-video-force) .vstage__video {
     width: 100%;
   }
 }
