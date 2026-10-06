@@ -224,6 +224,32 @@ const paths = {
       <circle cx="12" cy="6.6" r="0.95" fill="var(--icon-accent, currentColor)" stroke="none" />
     </>
   ),
+  /* מצפן — תכנון וכיוון */
+  compass: (
+    <>
+      <circle {...P} cx="12" cy="12" r="8.5" />
+      <path {...P} d="m15.4 8.6-2.1 4.7-4.7 2.1 2.1-4.7z" />
+      <path {...P} d="M12 3.5v1.6M12 18.9v1.6M3.5 12h1.6M18.9 12h1.6" />
+    </>
+  ),
+  /* גבולות — פינות של מסגרת מפה סביב שטח מוגדר */
+  bounds: (
+    <>
+      <path {...P} d="M4 8.5V4h4.5M15.5 4H20v4.5M20 15.5V20h-4.5M8.5 20H4v-4.5" />
+      <path {...P} d="M8 14.5 10.6 9l2.6 3.4 1.6-1.9L16 14.5z" />
+    </>
+  ),
+  /* רשת — צמתים מחוברים, ניתוח של מערכת */
+  network: (
+    <>
+      <circle {...P} cx="12" cy="12" r="2.2" />
+      <circle {...P} cx="5.5" cy="6" r="1.8" />
+      <circle {...P} cx="18.5" cy="6" r="1.8" />
+      <circle {...P} cx="5.5" cy="18" r="1.8" />
+      <circle {...P} cx="18.5" cy="18" r="1.8" />
+      <path {...P} d="m7 7.4 3.4 3.1M17 7.4l-3.4 3.1M7 16.6l3.4-3.1M17 16.6l-3.4-3.1M7.3 6h9.4" />
+    </>
+  ),
 }
 
 export default function Icon({ name, size = 24, className, title }) {

@@ -1258,64 +1258,285 @@
     linear-gradient(to bottom, rgba(248, 245, 238, 0.7) 0, rgba(248, 245, 238, 0) 70px);
 }
 
-/* ---- שלושת החלקים ----
-   זה מתחת לזה, בזרימה אנכית רגילה. אין כאן מסילה, שקופיות, גובה
-   כפוי או מנגנון מעבר — ולכן גם אין overflow, אנימציות כניסה ושורת
-   ניווט. גובה כל חלק הוא גובה התוכן שלו.
-
-   המרווח אחיד ומוגדר פעם אחת, כ-row-gap: שלושת החלקים הם אחים באותה
-   רשת, ולכן אין צורך בשוליים שמצטברים או מתקפלים. */
+/* ---- שני החלקים ----
+   המפה ואחריה התרגול, זה מתחת לזה בזרימה אנכית רגילה. אין כאן
+   מסילה, שקופיות, גובה כפוי או מנגנון מעבר. המרווח ביניהם מוגדר פעם
+   אחת, כ-row-gap, ומהודק כדי שלא ייפתח חלל ריק לפני התרגול. */
 .dsgn__parts {
   display: grid;
-  row-gap: clamp(44px, 4.6vw, 72px);
+  row-gap: clamp(36px, 3.6vw, 52px);
 }
 
-/* המרווח בין הכותרת הראשית לתוכן השלב */
+/* המרווח בין הכותרת הראשית למפה */
 .dsgn__head {
   margin: 0 0 44px;
 }
 
-/* שתי עמודות שוות, עם קו אנכי דק בדיוק באמצע המרווח שביניהן */
-.knowledge-grid {
+/* ---- מפת עיצוב המערכה ----
+   אחות של מפת התפוקות (‎.outmap) ובאותה שפה: מעגל זהב דק במרכז,
+   טבעות מכ"ם שקופות מאוד בטורקיז, קווי חיבור ונקודות בזהב, ואייקונים
+   בטורקיז בתוך עיגול זהב דק. כאן הקווים הם מסלולים מקווקווים ומעט
+   מעוגלים, ועל המעגל יש סימוני כוונת — מפת תכנון ולא תרשים. אין
+   כרטיסים, רקעים או צללים, ואין צבע או גודל כתב חדשים.
+
+   הרשת — שלושה טורים: היחידות שמימין, טור המרכז, היחידות שמשמאל.
+   טור המרכז רחב מן המעגל ומן הטבעות שסביבו, וכך לקווים יש אורך.
+   המידות נגזרות מרוחב המפה (cqw) ולא מרוחב החלון, כי אזור התוכן חולק
+   את הרוחב עם תפריט הצד ועם שולי ה-5 ס״מ. */
+.cmap {
+  --cm-hub: clamp(140px, 14cqw, 176px);
+  --cm-col: calc(var(--cm-hub) + 2 * clamp(64px, 9.5cqw, 130px));
+  --cm-icon: 38px;
+  container: cmap / inline-size;
   position: relative;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(70px, 8vw, 140px);
   direction: rtl;
-  align-items: start;
 }
 
-.knowledge-grid::before {
-  content: '';
+/* שכבת הקווים — מתחת לכל השאר, ואינה תופסת לחיצות */
+.cmap__wires {
   position: absolute;
-  inset-block: 0;
-  inset-inline-start: 50%;
-  width: 1px;
-  background: var(--border);
+  inset: 0;
+  overflow: visible;
+  pointer-events: none;
 }
 
-.dsgn__unit {
-  min-width: 0;
+/* מסלול מנוקד: מקף באורך אפס עם קצה עגול הוא נקודה */
+.cmap__route {
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-dasharray: 0 6.5;
+  opacity: 0.85;
 }
 
-/* קו הזהב (2px) יושב בין כותרת המשנה לפסקה, וסך המרווח ביניהן 20px */
-.dsgn__unit .gold-rule--sm {
-  margin-block: 9px;
+.cmap__hubJoint {
+  fill: var(--gold);
 }
 
-.dsgn__unitTitle {
+.cmap__ring {
+  fill: none;
+  stroke: var(--teal);
+  stroke-width: 1;
+  opacity: 0.16;
+}
+
+.cmap__ring--far {
+  stroke-dasharray: 2 7;
+  opacity: 0.22;
+}
+
+/* ארבעה סימונים קצרים שחוצים את שפת המעגל — כוונת */
+.cmap__tick {
+  stroke: var(--gold);
+  stroke-width: 1.2;
+  stroke-linecap: round;
+  opacity: 0.8;
+}
+
+/* המעגל המרכזי — ממורכז ברוחב המפה, בטור האמצעי שנשמר לו ריק. הגובה
+   נקבע במדידה (CampaignMap.jsx); 50% הוא רק המצב שלפניה. */
+.cmap__hub {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: var(--cm-hub);
+  aspect-ratio: 1 / 1;
+  transform: translate(-50%, -50%);
+  border: 1px solid var(--gold);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.55);
+}
+
+.cmap__hubText {
+  display: grid;
+  max-width: none;
   margin: 0;
   font-family: var(--font-heading);
   font-size: var(--font-h3-size);
   font-weight: 700;
-  line-height: 1.3;
+  line-height: 1.2;
+  color: var(--navy);
+  text-align: center;
+}
+
+.cmap__items {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--cm-col) minmax(0, 1fr);
+  grid-template-areas:
+    'tr . tl'
+    'br . bl';
+  /* המרחק בין הקווים של השורה העליונה לאלה של התחתונה — המעגל יושב
+     באמצעו, והקווים יוצאים ממנו בשיפוע */
+  row-gap: clamp(84px, 9cqw, 116px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* כל יחידה היא טור: הקו עם נקודת החיבור, הכותרת והמלל. היחידות
+   נמתחות לגובה השורה, והגוף ממלא את מה שנשאר — כך בשורה העליונה הקו
+   יושב תמיד על תחתית השורה, באותו גובה בשתי היחידות, ושתיהן מתחילות
+   באותו גובה גם כשאחת ארוכה מחברתה. */
+.cmap__item {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.cmap__item--tr {
+  grid-area: tr;
+}
+
+.cmap__item--tl {
+  grid-area: tl;
+}
+
+.cmap__item--br {
+  grid-area: br;
+}
+
+.cmap__item--bl {
+  grid-area: bl;
+}
+
+.cmap__body {
+  flex: 1 1 auto;
+  text-align: right;
+}
+
+/* הקו של היחידה — מעל המלל בשורה התחתונה, ומתחתיו בשורה העליונה */
+.cmap__rule {
+  position: relative;
+  display: block;
+  flex: none;
+  height: 1px;
+  margin-bottom: 18px;
+  background: rgba(196, 163, 71, 0.45);
+}
+
+.cmap__item--tr .cmap__rule,
+.cmap__item--tl .cmap__rule {
+  order: 1;
+  margin-top: 18px;
+  margin-bottom: 0;
+}
+
+/* נקודת החיבור בקצה הקו שפונה אל המרכז: בטור הימני זה הקצה השמאלי,
+   ובטור השמאלי — הימני */
+.cmap__joint {
+  position: absolute;
+  top: 50%;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--gold);
+}
+
+.cmap__item--tr .cmap__joint,
+.cmap__item--br .cmap__joint {
+  left: 0;
+  transform: translate(-50%, -50%);
+}
+
+.cmap__item--tl .cmap__joint,
+.cmap__item--bl .cmap__joint {
+  right: 0;
+  transform: translate(50%, -50%);
+}
+
+.cmap__title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: var(--font-h4-size);
+  font-weight: 700;
+  line-height: var(--lh-heading);
   color: var(--navy);
 }
 
-/* רוחב קריאה: בלי התקרה הזאת השורות נמתחות על כל העמודה */
-.dsgn__text {
-  max-width: 46ch;
-  margin: 0;
+/* עיגול האייקון — קו זהב דק ושקוף, בלי מילוי, כמו במפת התפוקות */
+.cmap__icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--cm-icon);
+  aspect-ratio: 1 / 1;
+  border: 1px solid rgba(196, 163, 71, 0.55);
+  border-radius: 50%;
+  color: var(--teal);
+}
+
+.cmap__text {
+  max-width: none;
+  margin: 10px 0 0;
+}
+
+.cmap__text + .cmap__text {
+  margin-top: 6px;
+}
+
+/* מפה צרה: אין די רוחב לפרוש את היחידות משני צדי המרכז. המעגל עולה
+   לראש המפה ויושב בזרימה הרגילה, היחידות מתחתיו בשתי עמודות, והקו של
+   כל יחידה מעליה. נקודות החיבור נשארות בקצה הפונה אל המרכז — כאן, אל
+   הרווח שבין העמודות — והמסלולים יורדים אליהן מן המעגל כעמוד שדרה.
+   הטבעת הרחוקה יורדת: היא הייתה חוצה את קווי השורה העליונה. */
+@container cmap (max-width: 860px) {
+  .cmap__ring--far {
+    display: none;
+  }
+
+  .cmap__hub {
+    position: static;
+    margin-inline: auto;
+    transform: none;
+  }
+
+  .cmap__items {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas:
+      'tr tl'
+      'br bl';
+    column-gap: clamp(36px, 7cqw, 60px);
+    row-gap: 40px;
+    margin-top: 48px;
+  }
+
+  .cmap__item--tr .cmap__rule,
+  .cmap__item--tl .cmap__rule {
+    order: 0;
+    margin-top: 0;
+    margin-bottom: 18px;
+  }
+}
+
+/* מפה צרה עוד יותר — טור אחד. אין רווח בין עמודות שבו יעבור עמוד
+   השדרה, ולכן המסלולים והטבעות יורדים, כמו בפריסה הצרה של מפת
+   התפוקות, והנקודה עוברת לקצה הימני של הקו. */
+@container cmap (max-width: 560px) {
+  .cmap__wires {
+    display: none;
+  }
+
+  .cmap__items {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'tr' 'tl' 'br' 'bl';
+    margin-top: 28px;
+  }
+
+  .cmap__item--tr .cmap__joint,
+  .cmap__item--br .cmap__joint,
+  .cmap__item--tl .cmap__joint,
+  .cmap__item--bl .cmap__joint {
+    right: 0;
+    left: auto;
+    transform: translate(0, -50%);
+  }
 }
 
 
@@ -1711,28 +1932,8 @@
 
 /* ---------- מסך צר ---------- */
 @media (max-width: 900px) {
-  /* יחידות הידע נערמות אחת מתחת לשנייה, והקו האנכי שביניהן הופך
-     לקו אופקי דק */
-  .knowledge-grid {
-    grid-template-columns: minmax(0, 1fr);
-    gap: clamp(32px, 8vw, 56px);
-  }
-
-  .knowledge-grid::before {
-    content: none;
-  }
-
-  .knowledge-grid > * + * {
-    border-top: 1px solid var(--border);
-    padding-top: clamp(28px, 7vw, 48px);
-  }
-
-  .dsgn__text {
-    max-width: none;
-  }
-
-  /* המרווחים נקבעים בכותרת וב-row-gap שבין שלושת החלקים, ולכן
-     המרחקים זהים בכל הרוחבים */
+  /* המרווחים נקבעים בכותרת וב-row-gap שבין שני החלקים, ולכן המרחקים
+     זהים בכל הרוחבים */
   .dsgn__head {
     margin-bottom: 36px;
   }

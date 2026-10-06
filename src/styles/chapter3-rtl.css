@@ -81,6 +81,11 @@
   text-align: center;
 }
 
+/* "עיצוב המערכה" — המלל שבתוך המעגל המרכזי של המפה */
+.ch3 .cmap__hubText {
+  text-align: center;
+}
+
 /* כיתובי התרשימים מיושרים לימין כמו כל טקסט אחר בפרק */
 .ch3 .opstop__title,
 .ch3 .opstop__text {
