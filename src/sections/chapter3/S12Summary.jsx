@@ -1,14 +1,7 @@
 import { summary as sm } from '../../data/chapter3'
-import '../../components/Quiz/Quiz.css'
 import './chapter3.css'
 
-/* עמודים 25–26 — סיכום.
-
-   בקובץ המקור הסיכום בנוי מלחיצות, ואחת מהן — "טבלה" — פותחת את
-   הטבלה המסכמת. תוכן הלחיצות האחרות אינו בקובץ, ולכן כל אחת מהן היא
-   קישור אל המקטע של הנושא שלה בפרק, ו"טבלה" מובילה אל הטבלה שמתחתיהן.
-   הקישורים בנויים ברכיב הקיים של "רענון מהיר" (Quiz.css) — אותם
-   קישורים שבסיכום של פרק 2 — והטבלה היא טבלת הסיכום הקיימת של הפרק. */
+/* עמודים 25–26 — סיכום: הכותרת ומיד אחריה הטבלה המסכמת של הפרק. */
 export default function S12Summary() {
   const t = sm.table
 
@@ -22,20 +15,10 @@ export default function S12Summary() {
           <span className="gold-rule" aria-hidden="true" />
         </header>
 
-        <ul className="quiz__refreshList">
-          {sm.links.map((l) => (
-            <li key={l.id}>
-              <a className="quiz__refreshItem" href={l.to}>
-                <span className="quiz__refreshName">{l.label}</span>
-              </a>
-            </li>
-          ))}
-        </ul>
-
         {/* זרימת בלוקים רגילה ולא גריד: כך הטבלה נגללת בתוך המסגרת שלה
-            במסך צר ואינה מרחיבה את העמוד. המרווח הוא המרווח שבין
-            בלוקים בתחנות הפרק (‎.s3blocks). */}
-        <div id={sm.tableId} style={{ marginTop: 'clamp(22px, 3vw, 34px)' }}>
+            במסך צר ואינה מרחיבה את העמוד. המרווח מעליה הוא המרווח של
+            כותרת המקטע (‎.s3head), כמו בשאר תחנות הפרק. */}
+        <div id={sm.tableId}>
           <div className="t3wrap">
             <table className="t3">
               <caption className="sr-only">{sm.title}</caption>
