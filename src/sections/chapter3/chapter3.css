@@ -1628,13 +1628,13 @@
   gap: clamp(32px, 4.4vw, 76px);
 }
 
-/* עמודת הטקסט — RTL מלא ויישור לימין. הקו האנכי הדק יושב מימין
-   לאזור המלל: ב-RTL זהו inline-start, ולכן הוא נכתב כך ולא כ-right
-   ונשאר נכון גם אם הכיוון יתהפך. */
+/* עמודת הטקסט — RTL מלא ויישור לימין. הקו האנכי הדק שישב מימין
+   לאזור המלל הוסר. הריפוד שהפריד בינו לבין המלל נשאר, ועוד 1px
+   במקום רוחב הקו עצמו — כך הכותרת, הפסקאות והרשימה נשארות בדיוק
+   באותו מקום ובאותו רוחב כשהיו. */
 .ch3op__text {
   max-width: 62ch;
-  padding-inline-start: clamp(18px, 2vw, 30px);
-  border-inline-start: 1px solid var(--gold);
+  padding-inline-start: calc(clamp(18px, 2vw, 30px) + 1px);
   direction: rtl;
   text-align: right;
 }
