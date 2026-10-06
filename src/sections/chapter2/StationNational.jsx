@@ -26,7 +26,7 @@ export default function StationNational() {
             <span className="gold-rule" aria-hidden="true" />
           </header>
 
-          <IdentityCard data={national} tone="navy" layout="open" />
+          <IdentityCard data={national} tone="navy" layout="open" padNumbers />
         </div>
 
         <div className="natl__art" aria-hidden="true">

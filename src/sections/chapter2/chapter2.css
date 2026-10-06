@@ -1897,12 +1897,13 @@
        הטורים: גם בגבול התחתון שלהם — אזור תוכן של 760 — נשארים
        לטקסט יותר מ-470 פיקסלים. */
     grid-template-columns: minmax(0, 1fr) 30%;
-    /* שתי שורות: הכותרת בראשונה, וכרטיס הזהות והתצלום חולקים את
-       השנייה — כך התצלום מתחיל בדיוק בגובה השורה הראשונה של הכרטיס
-       ("מה מטרתו?") ולא בגובה הכותרת או מתחתיה. אין מרווח בין השורות:
-       המרווח שבין הכותרת לכרטיס הוא שוליה התחתונים של הכותרת, כפי
-       שהיה. */
-    grid-template-rows: auto auto;
+    /* שלוש שורות: הכותרת בראשונה; ארבעת סעיפי הכרטיס והתצלום חולקים
+       את השנייה — כך התצלום מתחיל בדיוק בגובה הסעיף הראשון ("מה
+       מטרתו?") ולא בגובה הכותרת או מתחתיה; ושלוש השאלות בשלישית, על
+       פני שני הטורים. אין מרווח בין השורות: המרווח שבין הכותרת לכרטיס
+       הוא שוליה התחתונים של הכותרת, כפי שהיה, והמרווח שמעל השאלות הוא
+       שוליהן העליונים. */
+    grid-template-rows: auto auto auto;
     column-gap: 60px;
     row-gap: 0;
     align-items: start;
@@ -1927,8 +1928,19 @@
     margin-bottom: 0;
   }
 
+  /* גם הכרטיס עצמו (‎.idcard--open — בלי ריפוד, רקע או מסגרת) נעשה
+     שקוף לרשת, כדי ששני חלקיו יישבו בשורות נפרדות: הסעיפים לצד
+     התצלום, והשאלות מתחת לשניהם, כמעט לרוחב אזור התוכן כולו. */
   .natl__main > .idcard {
+    display: contents;
+  }
+
+  .natl__main > .idcard > .idcard__rows {
     grid-area: 2 / 1;
+  }
+
+  .natl__main > .idcard > .idcard__questions {
+    grid-area: 3 / 1 / 4 / 3;
   }
 
   /* מסגרת התצלום — ריבוע ברוחב 38% מאזור התוכן (‏cqi נמדד מול
@@ -1998,6 +2010,21 @@
   }
 }
 
+/* אזור תוכן רחב מאוד (מ-1500, כלומר מסך של כ-2160 ומעלה): התצלום — 38%
+   מן הרוחב — גבוה מארבעת הסעיפים שלצדו, ובשורה משותפת הוא היה דוחף את
+   השאלות מטה ופותח מעליהן חלל (352 פיקסלים ב-2560). כאן הוא נפרש גם
+   על שורת השאלות, והשאלות יושבות מתחת לסעיפים, בטור הטקסט — שרוחבו
+   כאן כבר יותר מאלף פיקסלים. */
+@container natl (min-width: 1500px) {
+  .natl__art {
+    grid-area: 2 / 2 / 4 / 3;
+  }
+
+  .natl__main > .idcard > .idcard__questions {
+    grid-area: 3 / 1;
+  }
+}
+
 /* מסך צר: התצלום עולה אל מעל הטקסט ונפרש על רוחב אזור התוכן.
    ‏order ולא שינוי בסדר המקור: במסך רחב הטקסט חייב להישאר ראשון, כי
    ב-RTL הטור הראשון בגריד הוא הימני. */
@@ -2016,22 +2043,129 @@
   }
 }
 
-/* "מודיעין זה עונה על שאלות כמו:" — שלוש השאלות בגובה אחיד.
-   ברכיב המשותף (IdentityCard.css) הפריטים נעוצים לראש השורה
-   (align-items: start), ולכן כל אחד נגמר בגובה הנוסח שלו והקווים
-   התחתונים נפלו בשלושה גבהים שונים. כאן כל פריט נמתח לגובה השורה
-   כולה, והקו התחתון של שלושתם נופל על אותו קו. ראש הפריט, העיגול
-   ותחילת הנוסח נשארים נעוצים למעלה, ולכן שאלה ארוכה מאריכה את השורה
-   כלפי מטה בלבד.
+/* "מודיעין זה עונה על שאלות כמו:" — שלוש שאלות באותה שורה.
+   הכותרת ממורכזת וקו זהב קצר מתחתיה; מתחתיה שלושה אזורים שווים —
+   הראשון מימין והשלישי משמאל (סדר המקור ב-RTL). בכל אזור, ממורכזים:
+   מספר גדול בזהב (01, 02, 03), קו זהב קצר, ונוסח השאלה בכחול כהה
+   ומודגש. בין האזורים שני קווים אנכיים דקים ובהירים.
 
-   העיגול (26px) ממורכז על השורה הראשונה של הנוסח ולא נעוץ לראש תיבת
-   השורה, שגבוהה ממנו. */
+   בלי כרטיסים, רקע, מסגרת, צל או אייקונים: הכללים כאן מבטלים את
+   הקו התחתון ואת העיגול של הרכיב המשותף (IdentityCard.css), והם חלים
+   על המסך הזה בלבד — הבורר נושא את המזהה שלו. */
+#ch2-national .idcard__questions {
+  margin-top: clamp(56px, 6vw, 88px);
+  text-align: center;
+}
+
+#ch2-national .idcard__qTitle {
+  margin: 0;
+  text-align: center;
+}
+
+#ch2-national .idcard__qTitle::after {
+  content: '';
+  display: block;
+  width: 48px;
+  height: 2px;
+  margin: 14px auto 0;
+  border-radius: 2px;
+  background: var(--gold);
+}
+
 #ch2-national .idcard__qList {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0;
+  margin-top: clamp(36px, 3.6vw, 52px);
   align-items: stretch;
 }
 
+/* ריפוד זהה לשלושת האזורים, ולכן גם המרווח שבין כל שניים זהה */
+#ch2-national .idcard__q {
+  position: relative;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  padding: 0 clamp(14px, 1.8vw, 48px);
+  border: 0;
+  text-align: center;
+}
+
+/* הקו האנכי שבין שני אזורים — על האזור שאחרי הגבול, בצד ההתחלה שלו
+   (הימין ב-RTL). קו שיער בזהב בהיר, ולא גבול: border היה גורע פיקסל
+   מרוחב התוכן של שני האזורים האחרונים. */
+#ch2-national .idcard__q + .idcard__q::before {
+  content: '';
+  position: absolute;
+  inset-block: 6px;
+  inset-inline-start: 0;
+  width: 1px;
+  background: rgba(196, 163, 71, 0.3);
+}
+
+/* המספר — לא עוד עיגול: ספרות גדולות בזהב בגופן הכותרות, ומתחתן קו
+   זהב קצר. המספר דקורטיבי (aria-hidden), והרשימה מוסרת ממילא את
+   המניין לקורא מסך. */
 #ch2-national .idcard__qNum {
-  margin-top: calc((var(--font-body-size) * var(--font-body-line-height) - 26px) / 2);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: auto;
+  height: auto;
+  margin: 0;
+  border-radius: 0;
+  background: none;
+  font-family: var(--font-heading);
+  font-size: clamp(40px, 3.4vw, 52px);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  color: var(--gold);
+}
+
+#ch2-national .idcard__qNum::after {
+  content: '';
+  width: 36px;
+  height: 2px;
+  margin-top: 16px;
+  border-radius: 2px;
+  background: var(--gold);
+}
+
+/* נוסח השאלה — כחול כהה, מודגש וממורכז. ‏balance מחלק שאלה של שתיים
+   או שלוש שורות לשורות באורך דומה. */
+#ch2-national .idcard__qText {
+  flex: none;
+  max-width: 22em;
+  margin-top: 18px;
+  font-weight: 700;
+  line-height: 1.6;
+  color: var(--navy);
+  text-align: center;
+  text-wrap: balance;
+}
+
+/* אזור תוכן צר: אין רוחב לשלושה אזורים, והשאלות נערמות זו מתחת לזו.
+   הקו שבין שתיים הופך אופקי, קצר וממורכז. */
+@container natl (max-width: 759px) {
+  #ch2-national .idcard__qList {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  #ch2-national .idcard__q {
+    padding: 0;
+  }
+
+  #ch2-national .idcard__q + .idcard__q {
+    margin-top: 32px;
+    padding-top: 32px;
+  }
+
+  #ch2-national .idcard__q + .idcard__q::before {
+    inset-block: 0 auto;
+    inset-inline: 30%;
+    width: auto;
+    height: 1px;
+  }
 }
 
 /* ---------- מסכי הסרטון של הפרק ----------

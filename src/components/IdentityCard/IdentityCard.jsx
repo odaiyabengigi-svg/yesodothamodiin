@@ -13,8 +13,11 @@ import './IdentityCard.css'
  * layout='card' — הכרטיס הסגור: משטח לבן, מסגרת וצל.
  * layout='open' — פריסה פתוחה: אותו תוכן ואותה התנהגות, בלי מעטפת.
  *   התוכן יושב ישירות על רקע העמוד ומופרד בקווים דקים בלבד.
+ *
+ * padNumbers — מספור השאלות בשתי ספרות (01, 02, 03) במקום 1, 2, 3.
+ *   כבוי כברירת מחדל, ולכן שאר הכרטיסים באתר אינם מושפעים.
  */
-export default function IdentityCard({ data, tone = 'navy', layout = 'card' }) {
+export default function IdentityCard({ data, tone = 'navy', layout = 'card', padNumbers = false }) {
   return (
     <div className={`idcard idcard--${tone} idcard--${layout}`}>
       {/* כותרת הכרטיס והשורות מותנות בנתונים, כמו אזור השאלות: כרטיס
@@ -55,7 +58,7 @@ export default function IdentityCard({ data, tone = 'navy', layout = 'card' }) {
             {data.questions.map((q, i) => (
               <li className="idcard__q" key={q}>
                 <span className="idcard__qNum ltr-num" aria-hidden="true">
-                  {i + 1}
+                  {padNumbers ? String(i + 1).padStart(2, '0') : i + 1}
                 </span>
                 <p className="idcard__qText">{q}</p>
               </li>
