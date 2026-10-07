@@ -4,10 +4,12 @@ import './chapter2.css'
 
 /* שקופיות 17–18 — סיכום.
 
-   תוכן הטבלה המסכמת מוצג כרשימה פתוחה על רקע העמוד: בלי כרטיסיות,
-   בלי מסגרות ובלי לחיצות. כל שורה בטבלה היא נושא — כותרת מודגשת עם
-   אייקון קו, ומתחתיה ההסבר לכל אחת משתי הרמות. קו זהב דק מפריד בין
-   נושא לנושא. */
+   טבלת השוואה אחת: עמודת הנושאים מימין, ולצדה מודיעין לאומי ומודיעין
+   אסטרטגי — כך שכל שורה משווה את שתי הרמות זו מול זו. קווים דקים בזהב
+   בהיר בלבד, בלי רשת כהה; כל התוכן גלוי ובלי לחיצות.
+
+   המעטפת היא שגוללת לרוחב במסך צר, ולא העמוד: הטבלה אינה מתכווצת אל
+   מתחת לרוחב שבו המשפטים נקראים בנוחות. */
 export default function StationCompare() {
   const [nationalLabel, strategicLabel] = comparison.columns
 
@@ -21,28 +23,40 @@ export default function StationCompare() {
           <span className="gold-rule" aria-hidden="true" />
         </header>
 
-        <ul className="sumlist">
-          {comparison.rows.map((r) => (
-            <li className="sumlist__item" key={r.label}>
-              <h3 className="sumlist__title">
-                <span className="sumlist__icon" aria-hidden="true">
-                  <Icon name={r.icon} size={24} />
-                </span>
-                {r.label}
-              </h3>
-              <dl className="sumlist__body">
-                <div className="sumlist__row">
-                  <dt>{nationalLabel}</dt>
-                  <dd>{r.national}</dd>
-                </div>
-                <div className="sumlist__row">
-                  <dt>{strategicLabel}</dt>
-                  <dd>{r.strategic}</dd>
-                </div>
-              </dl>
-            </li>
-          ))}
-        </ul>
+        {/* ‏tabIndex: המעטפת נגללת במסך צר, ולכן היא צריכה להיות נגישה
+            למקלדת; role ו-aria-label נותנים לה שם כשהיא מקבלת פוקוס */}
+        <div className="cmpx" role="region" aria-labelledby="ch2-compare-title" tabIndex={0}>
+          <table className="cmpx__table">
+            <colgroup>
+              <col className="cmpx__colTopic" />
+              <col className="cmpx__colLevel" />
+              <col className="cmpx__colLevel" />
+            </colgroup>
+            <thead>
+              <tr>
+                <th scope="col">{comparison.topicLabel}</th>
+                <th scope="col">{nationalLabel}</th>
+                <th scope="col">{strategicLabel}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {comparison.rows.map((r) => (
+                <tr key={r.label}>
+                  <th scope="row">
+                    <span className="cmpx__topic">
+                      <span className="cmpx__icon" aria-hidden="true">
+                        <Icon name={r.icon} size={22} />
+                      </span>
+                      {r.label}
+                    </span>
+                  </th>
+                  <td>{r.national}</td>
+                  <td>{r.strategic}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </div>
     </section>
   )
