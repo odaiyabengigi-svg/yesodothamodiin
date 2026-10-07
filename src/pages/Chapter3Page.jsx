@@ -48,7 +48,6 @@ export default function Chapter3Page() {
       <main id="main" dir="rtl" className="chapterPage hasMotif ch3" style={motifStyle('ch3')}>
         <ChapterCover
           image={coverImage}
-          eyebrow={chapterCover.eyebrow}
           title={chapter3Meta.title}
           tagline={chapter3Meta.subtitle}
           step={chapterCover.step}

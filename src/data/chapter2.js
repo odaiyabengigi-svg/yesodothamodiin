@@ -22,10 +22,9 @@ export const chapter2Meta = {
   tagline: 'לומדת רמות ותכליות המודיעין',
 }
 
-/* מסך הפתיחה של הפרק — מספר הפרק, סימון ההתקדמות וכיתוב הגלילה הם
+/* מסך הפתיחה של הפרק — סימון ההתקדמות וכיתוב הגלילה הם
    מסגור של המסך ואינם מן הקובץ */
 export const chapterCover = {
-  eyebrow: chapter2Meta.number,
   step: { current: '02', total: '03' },
   scrollLabel: 'גללו להמשך',
 }

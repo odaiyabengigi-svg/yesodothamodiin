@@ -51,7 +51,6 @@ export default function Chapter2Page() {
       <main id="main" className="chapterPage hasMotif ch2Page" style={motifStyle('ch2')}>
         <ChapterCover
           image={coverImage}
-          eyebrow={chapterCover.eyebrow}
           title={chapter2Meta.title}
           tagline={chapter2Meta.tagline}
           step={chapterCover.step}
