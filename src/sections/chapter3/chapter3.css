@@ -1262,11 +1262,11 @@
    ומאפס שם רוחב ושוליים; בלעדיו החריגה הייתה מתבטלת. */
 @media (min-width: 1500px) {
   .chapterPage #ch3-operational .container.opsec__wrap {
-    --op-edge: clamp(24px, 2.4vw, 56px);
+    --op-edge: clamp(20px, 1.8vw, 48px);
     --op-ext: calc(var(--ch-frame) - var(--op-edge));
     display: grid;
     grid-template-columns: minmax(656px, 64fr) minmax(0, 36fr);
-    column-gap: clamp(40px, 3.4vw, 72px);
+    column-gap: clamp(36px, 2.8vw, 64px);
     width: calc(100% + var(--op-ext));
     margin-inline-end: calc(-1 * var(--op-ext));
   }
