@@ -252,11 +252,16 @@
   gap: 12px;
 }
 
+/* שלושה טורים ברוחב קבוע בכל השורות: שם הנושא (מימין, ב-RTL הטור
+   הראשון), הפס, וטקסט הסטטוס. הטור השלישי היה auto — רוחב הטקסט שבו —
+   ולכן "מומלץ ללמוד שוב" הרחב דחק את הפס בשורה שלו לעומת "שליטה טובה",
+   והפסים לא עמדו זה מתחת לזה. ברוחב קבוע, כל הפסים מתחילים ונגמרים
+   על אותם קווים אנכיים. */
 .quiz__topic {
   display: grid;
-  grid-template-columns: 1fr 140px auto;
+  grid-template-columns: minmax(0, 1fr) 160px 150px;
   align-items: center;
-  gap: 16px;
+  gap: 24px;
   padding: 12px 0;
   border-bottom: 1px solid var(--border);
 }
@@ -291,8 +296,8 @@
 .quiz__topicLevel {
   font-size: 19px;
   color: var(--muted);
-  min-width: 100px;
-  text-align: start;
+  text-align: right;
+  white-space: nowrap;
 }
 
 .quiz__restart {
