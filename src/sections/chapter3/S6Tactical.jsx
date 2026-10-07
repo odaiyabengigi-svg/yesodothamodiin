@@ -21,7 +21,7 @@ export default function S6Tactical() {
         <div className="s3blocks">
           <IdentityCard data={tac} tone="teal" />
 
-          {/* הכותרת והמפה כיחידה אחת ברוחב המפה, ממורכזת באזור התוכן */}
+          {/* הכותרת מיושרת לימין כמו כל כותרת בפרק, והמפה ממורכזת מתחתיה */}
           <div className="tac__outputs">
             <h3 className="s3sub">{tac.outputsTitle}</h3>
             <span className="gold-rule gold-rule--sm" aria-hidden="true" />
