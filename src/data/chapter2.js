@@ -126,7 +126,7 @@ export const national = {
 export const video = {
   id: 'ch2-video',
   navLabel: 'סרטון',
-  title: 'בין מודיעין לקברניט - בעיות',
+  title: 'בין מודיעין לקברניט – סרטון',
   note: 'הסרטון יתווסף בהמשך',
 }
 
