@@ -193,7 +193,10 @@
   padding-top: 10px;
 }
 
-.quiz__feedbackWrap:focus {
+/* יעדי פוקוס של הקוד בלבד (tabIndex=-1) — אינם פקדים, ולכן בלי טבעת */
+.quiz__feedbackWrap:focus,
+.quiz__count:focus,
+.quiz__summaryTitle:focus {
   outline: none;
 }
 

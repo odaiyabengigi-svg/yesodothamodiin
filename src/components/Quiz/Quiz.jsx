@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import Icon from '../Icons/Icons'
 import { quiz as chapter1Quiz } from '../../data/chapter1'
 import './Quiz.css'
@@ -38,6 +38,9 @@ export default function Quiz({ data = chapter1Quiz }) {
   const [results, setResults] = useState({})
   const [done, setDone] = useState(false)
   const feedbackRef = useRef(null)
+  const quizContainerRef = useRef(null)
+  const startRef = useRef(null)
+  const moved = useRef(false)
 
   const q = questions[index]
   const evaluation = useMemo(() => evaluate(q, answer), [q, answer])
@@ -45,7 +48,27 @@ export default function Quiz({ data = chapter1Quiz }) {
   const revealed = checked && !evaluation.allCorrect
   const resolved = checked
 
+  /* מעבר לשאלה הבאה, לסיכום או חזרה להתחלה מחליף את תוכן הכרטיס אבל
+     לא את מקום הגלילה — ומי שלחץ בתחתית כרטיס ארוך היה נשאר מתחת
+     לשאלה החדשה, קרוב ל"הפרק הבא". לכן אחרי שהתוכן החדש כבר רונדר
+     (useEffect רץ אחרי ה-commit), הכרטיס גולל לראשו: "שאלה X מתוך Y",
+     או כותרת הסיכום. לא לראש העמוד ולא הלאה ממנו.
+
+     scrollIntoView בלי behavior נשען על html: הוא עוצר מתחת ל-Header
+     לפי scroll-padding-top, וגולל בהחלקה — או מיד, כשהמשתמש ביקש
+     פחות תנועה. הפוקוס עובר לאותה נקודה (בלי גלילה משלו), כדי שגם
+     קורא מסך ומקלדת ימשיכו משם ולא מכפתור שנעשה מושבת.
+
+     moved מבדיל מעבר של המשתמש מטעינת העמוד: בטעינה אין גלילה. */
+  useEffect(() => {
+    if (!moved.current) return
+    moved.current = false
+    startRef.current?.focus({ preventScroll: true })
+    quizContainerRef.current?.scrollIntoView({ block: 'start' })
+  }, [index, done])
+
   const goNext = () => {
+    moved.current = true
     setResults((prev) => ({
       ...prev,
       [q.id]: { topic: q.topic, score: evaluation.score, revealed },
@@ -66,6 +89,7 @@ export default function Quiz({ data = chapter1Quiz }) {
   }
 
   const restart = () => {
+    moved.current = true
     setIndex(0)
     setAnswer(emptyAnswer(questions[0]))
     setChecked(false)
@@ -73,14 +97,26 @@ export default function Quiz({ data = chapter1Quiz }) {
     setDone(false)
   }
 
-  if (done) return <Summary quiz={quiz} results={results} onRestart={restart} />
+  if (done) {
+    return (
+      <Summary
+        quiz={quiz}
+        results={results}
+        onRestart={restart}
+        containerRef={quizContainerRef}
+        titleRef={startRef}
+      />
+    )
+  }
 
   const canCheck = evaluation.answered && !checked
 
   return (
-    <div className="quiz card">
+    <div className="quiz card" ref={quizContainerRef}>
       <div className="quiz__head">
-        <span className="quiz__count">{L.progress(index + 1, questions.length)}</span>
+        <span className="quiz__count" tabIndex={-1} ref={startRef}>
+          {L.progress(index + 1, questions.length)}
+        </span>
         <div className="quiz__bar" aria-hidden="true">
           <span className="quiz__barFill" style={{ width: `${((index + (resolved ? 1 : 0)) / questions.length) * 100}%` }} />
         </div>
@@ -229,7 +265,7 @@ export default function Quiz({ data = chapter1Quiz }) {
   )
 }
 
-function Summary({ quiz, results, onRestart }) {
+function Summary({ quiz, results, onRestart, containerRef, titleRef }) {
   const byTopic = {}
   Object.values(results).forEach((r) => {
     if (!byTopic[r.topic]) byTopic[r.topic] = { total: 0, sum: 0 }
@@ -240,10 +276,12 @@ function Summary({ quiz, results, onRestart }) {
   const level = (avg) => (avg >= 0.8 ? 'strong' : avg >= 0.5 ? 'partial' : 'weak')
 
   return (
-    <div className="quiz card quiz--summary">
+    <div className="quiz card quiz--summary" ref={containerRef}>
       <div className="quiz__body">
         <span className="kicker">{quiz.summary.byTopicTitle}</span>
-        <h3 className="quiz__summaryTitle">{quiz.summary.title}</h3>
+        <h3 className="quiz__summaryTitle" tabIndex={-1} ref={titleRef}>
+          {quiz.summary.title}
+        </h3>
         <span className="gold-rule gold-rule--sm" aria-hidden="true" />
         <p>{quiz.summary.text}</p>
 
