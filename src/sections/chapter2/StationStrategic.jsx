@@ -119,31 +119,43 @@ export default function StationStrategic() {
 
           {/* התרשים: העיגול המרכזי, שתי הטבעות וארבעת הנושאים סביבן.
               הנושאים הם הבורר עצמו — לחיצה על נושא מחליפה את הפאנל
-              שבעמודה השמאלית, וקשת ההדגשה נעה אליו. */}
-          <div className="sboard__diagram" role="tablist" aria-label={board.title}>
-            <div className="sboard__circle">
-              <Rings angle={turn} />
-              <p className="sboard__center">{board.centerLabel}</p>
-            </div>
+              שבעמודה השמאלית, וקשת ההדגשה נעה אליו. מעליו הנחיית
+              השימוש, ושניהם יחד הם תא אחד ברשת — כך העמודה השמאלית
+              נשארת לצדם. */}
+          <div className="sboard__visual">
+            <p className="sboard__hint" id={`${uid}-hint`}>
+              {board.hint}
+            </p>
+            <div
+              className="sboard__diagram"
+              role="tablist"
+              aria-label={board.title}
+              aria-describedby={`${uid}-hint`}
+            >
+              <div className="sboard__circle">
+                <Rings angle={turn} />
+                <p className="sboard__center">{board.centerLabel}</p>
+              </div>
 
-            {board.nodes.map((n) => {
-              const isOpen = n.id === open
-              return (
-                <button
-                  type="button"
-                  role="tab"
-                  id={`${uid}-${n.id}-tab`}
-                  aria-selected={isOpen}
-                  aria-controls={`${uid}-panel`}
-                  className={`sboard__node sboard__node--${n.pos}${isOpen ? ' is-on' : ''}`}
-                  key={n.id}
-                  onClick={() => select(n)}
-                >
-                  <span className="sboard__nodeTitle">{n.title}</span>
-                  {n.sub ? <span className="sboard__nodeSub">{n.sub}</span> : null}
-                </button>
-              )
-            })}
+              {board.nodes.map((n) => {
+                const isOpen = n.id === open
+                return (
+                  <button
+                    type="button"
+                    role="tab"
+                    id={`${uid}-${n.id}-tab`}
+                    aria-selected={isOpen}
+                    aria-controls={`${uid}-panel`}
+                    className={`sboard__node sboard__node--${n.pos}${isOpen ? ' is-on' : ''}`}
+                    key={n.id}
+                    onClick={() => select(n)}
+                  >
+                    <span className="sboard__nodeTitle">{n.title}</span>
+                    {n.sub ? <span className="sboard__nodeSub">{n.sub}</span> : null}
+                  </button>
+                )
+              })}
+            </div>
           </div>
 
           <div className="sboard__side">
