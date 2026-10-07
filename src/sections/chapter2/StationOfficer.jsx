@@ -101,12 +101,6 @@ export default function StationOfficer() {
   return (
     <section className="section section--paper" id={ol.id} aria-labelledby="ch2-officer-title">
       <div className="container">
-        <header className="of__head">
-          <h2 className="section-title" id="ch2-officer-title">
-            {ol.title}
-          </h2>
-        </header>
-
         {/* הבמה: שתי הדמויות פונות אל אותו מסמך. במרכז — המסמך בלבד,
             בלי עיגול, מסגרת, רקע או צל סביבו. */}
         <div className="of__stage">
@@ -124,6 +118,14 @@ export default function StationOfficer() {
 
           <Figure side={kabarnit} />
         </div>
+
+        {/* הכותרת יושבת בין הבמה לתרגול, ממורכזת מתחת לבמה: היא כותרת
+            התרגול שמתחתיה */}
+        <header className="of__head">
+          <h2 className="section-title" id="ch2-officer-title">
+            {ol.title}
+          </h2>
+        </header>
 
         <MiniCheck data={quickCheck} />
       </div>
