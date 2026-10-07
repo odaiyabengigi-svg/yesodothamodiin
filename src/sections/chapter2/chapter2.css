@@ -1573,10 +1573,9 @@
 }
 
 /* ---------- תחנה 9 — המחקר האסטרטגי ----------
-   שני שלבים זה מתחת לזה. למעלה: התוכן הקורא מימין והאיור העגול
-   משמאל, ממורכז מולו. למטה, אחרי מרווח נדיב: שלוש הזוויות בשלוש
-   עמודות שוות. ב-RTL הטור הראשון בגריד הוא הימני, ולכן סדר המקור
-   בלבד קובע.
+   שני שלבים זה מתחת לזה. למעלה: התוכן הקורא, על מלוא הרוחב ובלי
+   איור. למטה, אחרי מרווח של 40 עד 60: שלוש הזוויות בשלושה עיגולים.
+   ב-RTL הטור הראשון בגריד הוא הימני, ולכן סדר המקור בלבד קובע.
 
    כל הכללים כאן ממוקדים ל-‎.srch ולמחלקות שנולדו איתו. המחלקות
    המשותפות של הפרק — ‎.st__head, ‎.openGrid, ‎.openBlock__title —
@@ -1598,15 +1597,11 @@
   --srch-lh: 1.8;
 }
 
-/* ---- שלב 1: הטקסט מימין והאיור משמאל ----
-   58/42 ביחס ולא באחוזים מוחלטים: המרווח בין הטורים נגרע מן הרוחב
-   הפנוי ואינו מוסיף עליו. ‏align-items: center ממרכז את האיור מול
-   הטור הימני כולו — מן הכותרת ועד סוף הרשימה. */
+/* ---- שלב 1: הטקסט, על מלוא הרוחב ----
+   בלי איור לצידו: החלק העליון טקסטואלי ונקי, והאלמנט החזותי של המסך
+   הוא שלושת העיגולים שבשלב 2. */
 .srch__top {
-  display: grid;
-  grid-template-columns: minmax(0, 58fr) minmax(0, 42fr);
-  column-gap: clamp(32px, 4vw, 64px);
-  align-items: center;
+  display: block;
 }
 
 .srch__main {
@@ -1629,20 +1624,16 @@
   border-top: 1px solid var(--gold-soft);
 }
 
-.srch__rowTitle,
-.srch__colTitle {
+.srch__rowTitle {
   display: flex;
   align-items: center;
   gap: 10px;
+  margin: 0 0 10px;
   font-family: var(--font-heading);
   font-size: var(--fs-h4);
   font-weight: 700;
   line-height: 1.35;
   color: var(--navy);
-}
-
-.srch__rowTitle {
-  margin: 0 0 10px;
 }
 
 /* אייקון קו קטן לצד כותרת הסעיף — אותו סגנון של הסעיפים ב"מודיעין
@@ -1657,6 +1648,8 @@
   margin: 0;
   line-height: var(--srch-lh);
   color: var(--ink-soft);
+  /* בלי מילה בודדת בשורה האחרונה */
+  text-wrap: pretty;
 }
 
 /* שתי הנקודות של "הניתוח בוחן בין היתר" — סימון זהב קטן במקום תבליט
@@ -1687,18 +1680,10 @@
   background: var(--gold);
 }
 
-/* ---- האיור ----
-   ממורכז אופקית בטור שלו. העיצוב שלו לא נגע (ראו ‎.lensmap) — רק
-   הרוחב ירד. */
-.srch__art {
-  min-width: 0;
-  display: flex;
-  justify-content: center;
-}
-
-/* ---- שלב 2: שלוש הזוויות ---- */
+/* ---- שלב 2: שלוש הזוויות ----
+   הפרדה ברורה מן השלב העליון, בלי חלל גדול: 40 עד 60 פיקסלים. */
 .srch__lenses {
-  margin-top: clamp(64px, 7vw, 112px);
+  margin-top: clamp(40px, 4vw, 60px);
 }
 
 .srch__lensesTitle {
@@ -1709,177 +1694,235 @@
   color: var(--navy);
 }
 
-/* ברירת המחדל — באזור תוכן צר — היא שלוש שורות זו מתחת לזו, עם אותו
-   קו אופקי דק שבין הסעיפים שלמעלה: בשלוש עמודות היו נשארים לכל
-   אחת פחות מ-260 פיקסלים, וזו הדחיסה שהקריאה נפגעת ממנה. */
-.srch__cols {
-  --srch-col-pad: clamp(20px, 2.2vw, 36px);
+/* מסלול העיגולים. המידות:
+
+     ‎--srch-d      קוטר העיגול — זהה לשלושה
+     ‎--srch-badge  קוטר עיגול האייקון שיושב על הקו העליון של כל עיגול
+     ‎--srch-pad    טבעת האוויר שבין קו העיגול לטקסט שבתוכו
+     ‎--srch-gap    הרווח בין עיגול לעיגול
+
+   הטקסט זורם בתוך העיגול לאורך הקו המעוגל (ראו ‎.srch__wrap), ולכן
+   400 פיקסלים מספיקים לכל אחת משלוש הזוויות בגודל הטקסט המשני של
+   האתר. אין כאן גודל כתב חדש.
+
+   ברירת המחדל — באזור תוכן שאין בו מקום לשלושה עיגולים בשורה — היא
+   שלושה עיגולים זה מתחת לזה, ממורכזים, וקו זהב דק מחבר כל אחד לבא
+   אחריו. */
+.srch__orbit {
+  --srch-d: 400px;
+  --srch-badge: 50px;
+  --srch-pad: 22px;
+  --srch-gap: 72px;
+  position: relative;
+  margin-top: calc(var(--srch-badge) / 2 + 32px);
+}
+
+/* הנתיב שבין האייקונים — נמדד ב-StationResearch.jsx, ומוצג רק כשהעיגולים
+   באותה שורה */
+.srch__route {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  pointer-events: none;
+  display: none;
+}
+
+.srch__routeLine {
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 1;
+  opacity: 0.55;
+}
+
+.srch__routeDot {
+  fill: var(--gold);
+}
+
+.srch__circles {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  margin: clamp(22px, 2.6vw, 32px) 0 0;
+  grid-template-columns: var(--srch-d);
+  justify-content: center;
+  row-gap: var(--srch-gap);
+  margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.srch__col {
+/* העיגול — קו מתאר דק בלבד: בלי מילוי, בלי צל, והרקע של העמוד נראה
+   דרכו. הגוון מתחלף: טורקיז מימין, זהב באמצע, כחול משמאל. */
+.srch__circle {
+  --srch-ring: rgba(23, 152, 154, 0.5);
+  --srch-ink: var(--teal);
   position: relative;
-  min-width: 0;
+  width: var(--srch-d);
+  aspect-ratio: 1 / 1;
+  border: 1px solid var(--srch-ring);
+  border-radius: 50%;
 }
 
-.srch__col + .srch__col {
-  margin-top: clamp(26px, 3vw, 38px);
-  padding-top: clamp(26px, 3vw, 38px);
-  border-top: 1px solid var(--gold-soft);
+.srch__circle--2 {
+  --srch-ring: rgba(196, 163, 71, 0.7);
+  --srch-ink: var(--gold-ink);
 }
 
-.srch__colTitle {
-  margin: 0 0 12px;
+.srch__circle--3 {
+  --srch-ring: rgba(18, 57, 85, 0.4);
+  --srch-ink: var(--navy-secondary);
 }
 
-.srch__colText {
-  margin: 0;
-  line-height: var(--srch-lh);
-  color: var(--ink-soft);
-}
-
-.srch__colText + .srch__colText {
-  margin-top: 12px;
-}
-
-/* מ-900 פיקסלים של אזור תוכן: שלוש עמודות שוות באותה שורה. לכל
-   עמודה אותו ריפוד משני צדיה, וביניהן קו אנכי דק בגוון הזהב.
-
-   הקו הוא ::before ולא border: גבול היה גורע פיקסל מרוחב התוכן של
-   שתי העמודות שאחרי הראשונה, והשלוש לא היו שוות עוד. הוא נמתח לכל
-   גובה העמודה, ושלוש העמודות נמתחות לגובה השורה — ולכן שני הקווים
-   באותו אורך, והראש של שלושתן על אותו קו.
-
-   השוליים השליליים מוציאים את הריפוד החיצוני של שתי העמודות
-   הקיצוניות אל מחוץ לאזור הטקסט: המלל בעמודה הימנית מתחיל על הקו
-   הימני של הכותרת שמעליו, ובשמאלית הוא נגמר על הקו השמאלי של אזור
-   התוכן — בלי שהעמודות יאבדו את השוויון ביניהן. */
-@container srch (min-width: 900px) {
-  .srch__cols {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    margin-inline: calc(-1 * var(--srch-col-pad));
-  }
-
-  .srch__col {
-    padding-inline: var(--srch-col-pad);
-  }
-
-  .srch__col + .srch__col {
-    margin-top: 0;
-    padding-top: 0;
-    border-top: 0;
-  }
-
-  .srch__col + .srch__col::before {
-    content: '';
-    position: absolute;
-    inset-block: 0;
-    inset-inline-start: 0;
-    width: 1px;
-    background: var(--gold-soft);
-  }
-}
-
-/* אזור תוכן צר מאוד: גם השלב העליון בטור אחד — קודם כל הטקסט ואחריו
-   האיור. סדר המקור כבר נכון, ולכן די בביטול הטורים. */
-@container srch (max-width: 640px) {
-  .srch__top {
-    grid-template-columns: minmax(0, 1fr);
-    row-gap: clamp(34px, 5vw, 52px);
-  }
-}
-
-/* ---- תרשים שלוש העדשות (LensDiagram) ----
-   הרוחב הוא 400 — 13% פחות מן ה-460 שהיו — ובטור צר יותר הוא נסוג
-   איתו (max-width: 100%) ושומר על יחס הצלעות בגובה אוטומטי. מעבר
-   לרוחב, שום דבר בתרשים לא השתנה.
-
-   position: relative הוא מה שמחזיק את שכבת הקווים בדיוק מעל התמונה. */
-.lensmap {
-  position: relative;
-  display: block;
-  width: 400px;
-  max-width: 100%;
-  margin: 0;
-  overflow: visible;
-}
-
-/* התמונה מונחת על גיליון הרקע כמות שהיא: בלי מסגרת, כרטיס, רקע לבן,
-   פינות מעוגלות או צל, ועם ערוץ השקיפות של הקובץ. אין עליה קישור,
-   לחיצה או hover, והיא גם אינה נגררת. */
-.lensmap__img {
-  display: block;
-  width: 100%;
-  height: auto;
-  object-fit: contain;
-  background: none;
-  border: 0;
-  border-radius: 0;
-  box-shadow: none;
-  pointer-events: none;
-  -webkit-user-drag: none;
-  user-select: none;
-}
-
-/* שכבת הקווים — פרושה בדיוק על התמונה. ה-viewBox שלה הוא מידותיו
-   הטבעיות של הקובץ, ושתיהן ריבועיות, ולכן פיקסל בשכבה הוא פיקסל
-   בתמונה. הקווים חורגים ממנה שמאלה ולכן אסור לחתוך. */
-.lensmap__links {
+/* קו החיבור בין עיגול לבא אחריו כשהם זה מתחת לזה — מן הקצה התחתון של
+   העיגול שמעל ועד עיגול האייקון של זה */
+.srch__circle + .srch__circle::before {
+  content: '';
   position: absolute;
-  inset: 0;
-  width: 100%;
+  bottom: calc(100% + var(--srch-badge) / 2);
+  left: 50%;
+  width: 1px;
+  height: calc(var(--srch-gap) - var(--srch-badge) / 2);
+  background: var(--gold-soft);
+}
+
+/* עיגול האייקון — יושב על הקו העליון של העיגול הגדול, באמצעו. המילוי
+   הוא גוון הבסיס של העמוד, כדי שהקו של העיגול והנתיב ייעלמו מאחוריו. */
+.srch__badge {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: var(--srch-badge);
+  aspect-ratio: 1 / 1;
+  transform: translate(-50%, -50%);
+  border: 1px solid var(--srch-ring);
+  border-radius: 50%;
+  background: #f7f3ea;
+  color: var(--srch-ink);
+}
+
+/* התוכן שבתוך העיגול. flow-root שומר על השוליים העליונים של הכותרת
+   בתוך הגוף ולא מעבירם אל העיגול — אחרת שני הצפים היו זזים איתם. */
+.srch__circleBody {
+  display: flow-root;
   height: 100%;
-  overflow: visible;
-  pointer-events: none;
 }
 
-/* קווי החיבור ונקודותיהם — קו דק בלבד, והצבע כצבע הטבעת שאליה הוא
-   מגיע. רוחב הקו נתון בצירי הקובץ ולכן 3.3 הם 1.2 פיקסלים על המסך,
-   ורדיוס 11 הוא ארבעה. */
-.lensmap__leader {
-  fill: none;
-  stroke-width: 3.3;
+/* שני צפים, חצי עיגול כל אחד: הצורה שלהם (shape-outside) היא כל מה
+   שמחוץ לעיגול, פחות טבעת האוויר, ולכן כל שורת טקסט מתקצרת בדיוק לרוחב
+   העיגול בגובה שלה. */
+.srch__wrap {
+  width: 50%;
+  height: 100%;
 }
 
-.lensmap__tap {
-  stroke: var(--cream);
-  stroke-width: 4;
+.srch__wrap--l {
+  float: left;
+  shape-outside: radial-gradient(farthest-side at right, transparent calc(100% - var(--srch-pad)), #000 0);
 }
 
-/* צבע הקו לפי הטבעת שאליה הוא מגיע */
-.lensmap__link--outer .lensmap__leader {
-  stroke: var(--gold-soft);
+.srch__wrap--r {
+  float: right;
+  shape-outside: radial-gradient(farthest-side at left, transparent calc(100% - var(--srch-pad)), #000 0);
 }
 
-.lensmap__link--outer .lensmap__tap {
-  fill: var(--gold);
+/* הכותרת ממורכזת; גוף הטקסט מיושר לימין. הכותרת יורדת 16% מקוטר
+   העיגול — שם העיגול רחב דיו כדי שכל אחת משלוש הכותרות תיכנס בשורה
+   אחת, בלי שבירה (גם לא במקף של "המזרח־תיכוני"). */
+.srch__circleTitle {
+  margin: calc(var(--srch-d) * 0.16) 0 8px;
+  font-family: var(--font-heading);
+  font-size: var(--font-body-size);
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--navy);
+  text-align: center;
 }
 
-.lensmap__link--mid .lensmap__leader {
-  stroke: rgba(23, 152, 154, 0.5);
+.srch__circleText {
+  max-width: none;
+  margin: 0;
+  font-size: var(--font-small-size);
+  line-height: 1.5;
+  color: var(--ink-soft);
+  text-align: right;
 }
 
-.lensmap__link--mid .lensmap__tap {
-  fill: var(--teal);
+.srch__circleExample {
+  margin-top: 6px;
 }
 
-.lensmap__link--inner .lensmap__leader {
-  stroke: rgba(211, 180, 92, 0.8);
+.srch__exampleLead {
+  display: block;
+  font-weight: 700;
+  color: var(--navy);
 }
 
-.lensmap__link--inner .lensmap__tap {
-  fill: #d3b45c;
+/* אזור תוכן שבו נכנסים שלושה עיגולים של 400 לפחות: שלושתם בשורה אחת,
+   באותו גודל, באותו גובה ובמרווחים שווים. הקוטר גדל עם הרוחב עד 440,
+   והמרווח מ-24 ועד 64. הנתיב המעוגל מחבר את שלושת האייקונים, וקווי
+   החיבור האנכיים של הפריסה הצרה יורדים. */
+@container srch (min-width: 1230px) {
+  .srch__orbit {
+    --srch-gap: clamp(24px, 3cqw - 14px, 64px);
+    --srch-d: min(440px, (100cqw - 2 * var(--srch-gap)) / 3);
+    margin-top: calc(var(--srch-badge) / 2 + 48px);
+  }
+
+  .srch__route {
+    display: block;
+  }
+
+  .srch__circles {
+    grid-template-columns: repeat(3, var(--srch-d));
+    column-gap: var(--srch-gap);
+  }
+
+  .srch__circle + .srch__circle::before {
+    display: none;
+  }
 }
 
-/* קווי החיבור שבתרשים יצאו בעבר אל ההסברים שלצד התמונה. ההסברים יושבים
-   עכשיו בשלוש העמודות שמתחת לאיור, ולכן הקווים כבויים — אחרת הם היו
-   יוצאים מן הטבעת אל חלל ריק. */
-.lensmap__link {
-  display: none;
+/* אזור תוכן צר מעיגול של 400: בלי העיגולים הגדולים — כל זווית היא
+   האייקון, הכותרת והטקסט, זה מתחת לזה ומיושרים לימין. */
+@container srch (max-width: 459px) {
+  .srch__orbit {
+    margin-top: 24px;
+  }
+
+  .srch__circles {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 28px;
+  }
+
+  .srch__circle {
+    width: auto;
+    aspect-ratio: auto;
+    border: 0;
+    border-radius: 0;
+  }
+
+  .srch__circle + .srch__circle::before {
+    display: none;
+  }
+
+  .srch__badge {
+    position: static;
+    margin-bottom: 10px;
+    transform: none;
+  }
+
+  .srch__circleBody {
+    height: auto;
+  }
+
+  .srch__wrap {
+    display: none;
+  }
+
+  .srch__circleTitle {
+    margin-top: 0;
+    text-align: right;
+  }
 }
 
 /* ---------- תחנה 9 — סיכום ----------
