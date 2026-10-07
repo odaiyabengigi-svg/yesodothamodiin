@@ -5,7 +5,7 @@ import './chapter3.css'
 
 /* עמודים 12–13 — מודיעין מבצעי / טקטי.
    כרטיס הזהות נושא את מטרתו, למי הוא מיועד, כיצד הוא ממלא את מטרתו,
-   התוצרים והשאלות; חמש התפוקות יושבות מתחתיו במפת התפוקות.
+   התוצרים והשאלות; חמש התפוקות יושבות מתחתיו כמסלול מחובר.
    לכרטיס אין כותרת משלו בקובץ, ולכן הוא נפתח ישירות בשורות. */
 export default function S6Tactical() {
   return (
@@ -21,11 +21,11 @@ export default function S6Tactical() {
         <div className="s3blocks">
           <IdentityCard data={tac} tone="teal" />
 
-          {/* הכותרת מיושרת לימין כמו כל כותרת בפרק, והמפה ממורכזת מתחתיה */}
+          {/* הכותרת מיושרת לימין כמו כל כותרת בפרק, והמסלול ממורכז מתחתיה */}
           <div className="tac__outputs">
             <h3 className="s3sub">{tac.outputsTitle}</h3>
             <span className="gold-rule gold-rule--sm" aria-hidden="true" />
-            <OutputsMap items={tac.outputs} core={tac.outputsCore} />
+            <OutputsMap items={tac.outputs} />
           </div>
         </div>
       </div>

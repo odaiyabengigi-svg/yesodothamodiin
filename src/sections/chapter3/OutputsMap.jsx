@@ -1,70 +1,94 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import Icon from '../../components/Icons/Icons'
 
-/* מפת התפוקות — מסך "מודיעין מבצעי / טקטי".
+/* מסלול התפוקות — "מה התפוקות?" במסך "מודיעין מבצעי / טקטי".
 
-   מעגל במרכז ("תפוקות המודיעין") ותפוקות סביבו, כל אחת צומת: עיגול
-   אייקון דק וכותרת לצידו, ומתחתיהם פסוקית ההמשך כשיש כזו. אין כרטיסים,
-   רקעים או צללים — הרקע הטופוגרפי של העמוד נראה דרך המפה.
+   חמש התפוקות כמסלול מחובר אחד, בלי מעגל מרכזי ובלי כרטיסים: שלוש
+   בשורה העליונה ושתיים מתחתן, ממורכזות ביניהן. כל תפוקה היא עיגול גדול
+   עם האייקון שלה וקשת מקווקוות עדינה סביב ראשו, ומתחתיו הכותרת וההסבר
+   (כשיש). ב-RTL הטור הראשון ברשת הוא הימני, ולכן סדר ה-DOM — סדר
+   התפוקות במשפט שבקובץ — הוא סדר הקריאה: o1 מימין למעלה, o2 באמצע,
+   o3 משמאל; o4 מימין למטה ו-o5 משמאל.
 
-   הפריסה היא רשת בשלושה טורים ושלוש שורות (ראו ‎.outmap ב-chapter3.css):
-   המעגל בטור האמצעי של השורה האמצעית, וארבע תפוקות בארבע הפינות —
-   מימין ומשמאל, למעלה ולמטה — בסימטריה מלאה סביבו. החמישית יושבת
-   מתחת למעגל, בטור האמצעי, והעיגול שלה על הציר האנכי שלו. הרשת היא
-   שקובעת את מקום הטקסט, ולכן שבירת שורות שונה בכל רוחב מסך אינה
-   גורמת להתנגשות.
+   הקווים נמדדים ולא מחושבים מראש: הם נמתחים בין העיגולים במקום שבו
+   הרשת הניחה אותם בפועל. בשורה העליונה קו אופקי בין שלושת העיגולים;
+   מן הקו הזה, ליד העיגול הימני והשמאלי, יורד קו מעוגל אל כל אחד משני
+   העיגולים התחתונים — הוא עובר במרווח שבין הטורים ולכן אינו חוצה
+   טקסט — ושני התחתונים מחוברים זה לזה. בטאבלט (2+2+1) הקווים עוברים
+   בציר האמצעי שבין שני הטורים. בטלפון — טור אחד — הקשרים הם קווים
+   אנכיים קצרים בין התפוקות, ב-CSS בלבד. */
 
-   הקווים והטבעות נמדדים ולא מחושבים מראש: הם נמתחים משפת המעגל
-   המרכזי אל שפת עיגול האייקון של כל תפוקה, במקום שבו הרשת הניחה אותו
-   בפועל — אותה מדידה שהרכיב ExpandCards עושה לגובה הכרטיסים. */
+const PLACE = { o1: 'tr', o2: 'tm', o3: 'tl', o4: 'br', o5: 'bl' }
 
-const PLACE = { o1: 'tr', o2: 'tl', o3: 'bl', o4: 'br', o5: 'bot' }
+/* הקשת שמעל כל עיגול: 130 מעלות סביב הראש, ברדיוס שגדול מן העיגול
+   בכמה פיקסלים. viewBox של 138 = קוטר העיגול (120) ועוד 9 מכל צד. */
+const ARC = 'M9.2 41.1 A66 66 0 0 1 128.8 41.1'
 
-/* כותרת ארוכה נשברת לשתי שורות במקום שבו הן יוצאות שוות ככל האפשר,
-   ותמיד בין מילים; כותרת קצרה נשארת שורה אחת. השבירה נעשית כאן ולא
-   בדפדפן — כמו בכיתובים של "המודיעין השלם" — כדי שרוחב הכותרת יהיה
-   רוחב השורה הארוכה שבה: כך היא נצמדת אל עיגול האייקון שלה גם בצד
-   ימין של המפה, שבו העיגול יושב משמאל לטקסט המיושר לימין. */
-const titleLines = (title) => {
-  const words = title.split(' ')
-  if (title.length <= 20 || words.length < 3) return [title]
-  const part = (a, b) => words.slice(a, b).join(' ')
-  let cut = 1
-  for (let k = 2; k < words.length; k += 1) {
-    const diff = (i) => Math.abs(part(0, i).length - part(i).length)
-    if (diff(k) < diff(cut)) cut = k
+/* המרחק מן העיגול שבו נעצר קו שנכנס מלמעלה — על הקשת ולא בתוכה */
+const ARC_GAP = 6
+/* רדיוס הפינה המעוגלת של קו שיורד מן השורה העליונה */
+const BEND = 36
+
+function buildWires(points) {
+  const rows = []
+  points.forEach((p) => {
+    const row = rows.find((r) => Math.abs(r[0].y - p.y) < 2)
+    if (row) row.push(p)
+    else rows.push([p])
+  })
+
+  const paths = []
+  const joints = []
+  /* קו אופקי בין שפות שני עיגולים באותה שורה, עם נקודה בכל קצה */
+  const link = (a, b) => {
+    const [left, right] = a.x < b.x ? [a, b] : [b, a]
+    paths.push(`M${left.x + left.r} ${left.y} H${right.x - right.r}`)
+    joints.push([left.x + left.r, left.y], [right.x - right.r, right.y])
   }
-  return [part(0, cut), part(cut)]
+
+  const [o1, o2, o3, o4, o5] = points
+  if (rows[0]?.length === 3 && o5) {
+    link(o1, o2)
+    link(o2, o3)
+    link(o4, o5)
+    /* קו שיוצא מן הקו העליון, מצד העיגול החיצוני, ופונה בפינה מעוגלת
+       אל ראש העיגול התחתון שמתחתיו */
+    const drop = (from, to) => {
+      const side = Math.sign(to.x - from.x)
+      const k = Math.max(0, Math.min(BEND, Math.abs(to.x - from.x) - from.r, to.y - to.r - from.y))
+      const jx = to.x - side * k
+      const end = to.y - to.r - ARC_GAP
+      paths.push(`M${jx} ${from.y} Q${to.x} ${from.y} ${to.x} ${from.y + k} V${end}`)
+      joints.push([jx, from.y], [to.x, end])
+    }
+    drop(o1, o4)
+    drop(o3, o5)
+  } else if (rows[0]?.length === 2 && o5) {
+    link(o1, o2)
+    link(o3, o4)
+    const m1 = (o1.x + o2.x) / 2
+    const m2 = (o3.x + o4.x) / 2
+    const end = o5.y - o5.r - ARC_GAP
+    paths.push(`M${m1} ${o1.y} V${o3.y}`, `M${m2} ${o3.y} V${end}`)
+    joints.push([m1, o1.y], [m2, o3.y], [o5.x, end])
+  }
+  return { paths, joints }
 }
 
-export default function OutputsMap({ items, core }) {
+export default function OutputsMap({ items }) {
   const mapRef = useRef(null)
-  const coreRef = useRef(null)
   const dotRefs = useRef([])
   const [wires, setWires] = useState(null)
 
   const measure = useCallback(() => {
     const map = mapRef.current
-    const hub = coreRef.current
-    if (!map || !hub) return
+    if (!map) return
     const box = map.getBoundingClientRect()
-    const h = hub.getBoundingClientRect()
-    const cx = h.left + h.width / 2 - box.left
-    const cy = h.top + h.height / 2 - box.top
-    const hr = h.width / 2
-
-    const segs = dotRefs.current.filter(Boolean).map((dot) => {
+    const points = dotRefs.current.filter(Boolean).map((dot) => {
       const d = dot.getBoundingClientRect()
-      const x = d.left + d.width / 2 - box.left
-      const y = d.top + d.height / 2 - box.top
-      const len = Math.hypot(x - cx, y - cy) || 1
-      const ux = (x - cx) / len
-      const uy = (y - cy) / len
-      const dr = d.width / 2
-      return { x1: cx + ux * hr, y1: cy + uy * hr, x2: x - ux * dr, y2: y - uy * dr }
+      return { x: d.left + d.width / 2 - box.left, y: d.top + d.height / 2 - box.top, r: d.width / 2 }
     })
-
-    setWires({ w: box.width, h: box.height, cx, cy, hr, segs })
+    setWires({ w: box.width, h: box.height, ...buildWires(points) })
   }, [])
 
   useLayoutEffect(() => {
@@ -90,7 +114,7 @@ export default function OutputsMap({ items, core }) {
 
   return (
     <div className="outmap" ref={mapRef}>
-      {/* הקווים, הטבעות ונקודות החיבור — קישוט בלבד */}
+      {/* הקווים ונקודות החיבור — קישוט בלבד */}
       {wires ? (
         <svg
           className="outmap__wires"
@@ -100,60 +124,36 @@ export default function OutputsMap({ items, core }) {
           aria-hidden="true"
           focusable="false"
         >
-          <circle className="outmap__ring" cx={wires.cx} cy={wires.cy} r={wires.hr * 1.32} />
-          <circle className="outmap__ring outmap__ring--far" cx={wires.cx} cy={wires.cy} r={wires.hr * 1.78} />
-          {wires.segs.map((s, i) => (
-            <g key={i}>
-              <line className="outmap__wire" x1={s.x1} y1={s.y1} x2={s.x2} y2={s.y2} />
-              <circle className="outmap__joint" cx={s.x1} cy={s.y1} r="2.6" />
-            </g>
+          {wires.paths.map((d) => (
+            <path className="outmap__wire" d={d} key={d} />
+          ))}
+          {wires.joints.map(([x, y]) => (
+            <circle className="outmap__joint" cx={x} cy={y} r="2.6" key={`${x},${y}`} />
           ))}
         </svg>
       ) : null}
 
-      {/* הרשת — המעגל והתפוקות הם ילדיה הישירים (הרשימה שקופה לפריסה,
-          display: contents), ולכן המעגל תופס תא משלו בשורה האמצעית */}
-      <div className="outmap__grid">
-        <div className="outmap__core" ref={coreRef}>
-          <span className="outmap__coreIcon" aria-hidden="true">
-            <Icon name="radar" size={38} />
-          </span>
-          <span className="outmap__coreText">
-            {core.map((line) => (
-              <span className="outmap__coreLine" key={line}>
-                {line}
+      <ul className="outmap__items">
+        {items.map((item, i) => (
+          <li className={`outmap__item outmap__item--${PLACE[item.id] || 'tm'}`} key={item.id}>
+            <span className="outmap__node" aria-hidden="true">
+              <svg className="outmap__arc" viewBox="0 0 138 138" focusable="false">
+                <path d={ARC} />
+              </svg>
+              <span
+                className="outmap__dot"
+                ref={(el) => {
+                  dotRefs.current[i] = el
+                }}
+              >
+                <Icon name={item.icon} size={36} />
               </span>
-            ))}
-          </span>
-        </div>
-
-        <ul className="outmap__items">
-          {items.map((item, i) => (
-            <li className={`outmap__item outmap__item--${PLACE[item.id] || 'bot'}`} key={item.id}>
-              <div className="outmap__head">
-                <span
-                  className="outmap__dot"
-                  aria-hidden="true"
-                  ref={(el) => {
-                    dotRefs.current[i] = el
-                  }}
-                >
-                  <Icon name={item.icon} size={28} />
-                </span>
-                <h4 className="outmap__title">
-                  {titleLines(item.title).map((line, j) => (
-                    <span className="outmap__titleLine" key={j}>
-                      {j > 0 ? ' ' : null}
-                      {line}
-                    </span>
-                  ))}
-                </h4>
-              </div>
-              {item.text ? <p className="outmap__text">{item.text}</p> : null}
-            </li>
-          ))}
-        </ul>
-      </div>
+            </span>
+            <h4 className="outmap__title">{item.title}</h4>
+            {item.text ? <p className="outmap__text">{item.text}</p> : null}
+          </li>
+        ))}
+      </ul>
     </div>
   )
 }

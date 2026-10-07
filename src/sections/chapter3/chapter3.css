@@ -160,57 +160,43 @@
   }
 }
 
-/* ---- הכותרת "מה התפוקות?" והמפה ----
-   הכותרת מיושרת לימין, בשפת אזור התוכן, כמו כל כותרת בפרק; המפה
-   ממורכזת מתחתיה. כל המידות של המפה מוגדרות כאן, ביחידות של רוחב
-   אזור התוכן (cqw של ‎.s3blocks):
+/* ---- הכותרת "מה התפוקות?" ומסלול התפוקות (OutputsMap.jsx) ----
+   הכותרת מיושרת לימין, בשפת אזור התוכן, כמו כל כותרת בפרק; המסלול
+   ממורכז מתחתיה. בלי כרטיסים, בלי מעגל מרכזי, בלי רקע ובלי צל, ובלי
+   צבע או גודל כתב חדשים: זהב, טורקיז, כחול כהה ואפור הטקסט הם טוקנים
+   קיימים, והכתב הוא תפקידי הפסקה והטקסט המשני. המידות:
 
-     ‎--om-hub   קוטר המעגל המרכזי
-     ‎--om-dot   קוטר עיגול האייקון של כל תפוקה — זהה לכל החמש
-     ‎--om-air   המרחק האופקי בין שפת המעגל לשפת עיגולי התפוקות — הוא
-                 שקובע את אורך הקווים
-     ‎--om-text  רוחב הכותרת וההסבר של כל תפוקה — זהה לכל החמש
-     ‎--om-gap   המרווח האנכי בין שורת התפוקות העליונה (והתחתונה) לבין
-                 המעגל — אותו מרווח מעל ומתחת
+     ‎--om-item  רוחב קבוע לכל תפוקה — העיגול, הכותרת וההסבר
+     ‎--om-gap   המרווח בין טורי התפוקות; הקווים היורדים עוברים באמצעו
+     ‎--om-dot   קוטר העיגול — זהה לכל החמש
 
-   ‏30 פיקסלים בתחתית, ועוד 40 של ריפוד המקטע: 70 בין הטקסט הנמוך
-   ביותר במפה לבין סוף המקטע. */
+   הרשת בנויה מחצאי תפוקה: כל תפוקה תופסת שני טורים, והתפוקה שבשורה
+   שמתחת מתחילה טור אחד פנימה — ולכן היא יושבת בדיוק באמצע המרווח
+   שבין שתי התפוקות שמעליה, והקו שיורד אליה עובר במרווח ולא בטקסט.
+
+   אזור התוכן כולו הוא ה-container ‏tacblocks, ולכן הפריסה נקבעת לפי
+   רוחבו ולא לפי רוחב החלון: מ-820 פיקסלים 3+2, מ-540 ‏2+2+1, ומתחתם
+   טור אחד. */
 .chapterPage #ch3-tactical .s3blocks {
   container: tacblocks / inline-size;
 }
 
 .tac__outputs {
-  --om-hub: clamp(170px, 21.5cqw, 272px);
-  --om-dot: clamp(50px, 4.8cqw, 62px);
-  --om-air: clamp(24px, 3.2cqw, 40px);
-  --om-text: clamp(170px, 24cqw, 300px);
-  --om-gap: clamp(18px, 2.2cqw, 30px);
-  --om-side: calc(var(--om-dot) + 14px + var(--om-text));
-  /* מחצית גובה הכותרת של תפוקה (שתי שורות) — מרכז העיגול שלצידה */
-  --om-head: calc(var(--font-h4-size) * var(--lh-heading));
-  /* המרחק ממרכז המעגל אל מרכז עיגול של תפוקה בפינה, לרוחב ולגובה —
-     ואורך הקו שבין השפות. התפוקה שמתחת למעגל יושבת באותו מרחק בדיוק,
-     ולכן חמשת הקווים באורך אחד. השורה הראשונה של ‎--om-len היא גיבוי
-     לדפדפן שאינו מכיר את hypot(). */
-  --om-dx: calc(var(--om-hub) / 2 + var(--om-air) + var(--om-dot) / 2);
-  --om-dy: calc(var(--om-hub) / 2 + var(--om-gap) + var(--om-head));
-  --om-len: calc(var(--om-air) * 2);
-  --om-len: calc(hypot(var(--om-dx), var(--om-dy)) - var(--om-hub) / 2 - var(--om-dot) / 2);
+  --om-item: 240px;
+  --om-gap: clamp(40px, 6cqw, 96px);
+  --om-dot: 120px;
+  --om-half: calc((var(--om-item) - var(--om-gap)) / 2);
   padding-bottom: 30px;
 }
 
-/* ---- מפת התפוקות (OutputsMap.jsx) ----
-   מעגל במרכז ותפוקות סביבו, בלי כרטיסים, בלי רקע ובלי צל. אין כאן
-   צבע או גודל כתב חדשים: זהב, זהב בהיר, טורקיז, כחול כהה ואפור הטקסט
-   הם טוקנים קיימים, והכתב הוא תפקידי הכותרות והטקסט המשני. */
 .outmap {
   position: relative;
-  /* 32 פיקסלים מקו הזהב שמתחת לכותרת ועד ראש המפה */
-  margin-top: 32px;
+  /* עם קו הזהב ושוליו — כ-38 פיקסלים מן הכותרת ועד ראש העיגולים */
+  margin-top: 24px;
   direction: rtl;
 }
 
-/* שכבת הקווים — מתחת לכל השאר, ואינה תופסת לחיצות */
+/* שכבת הקווים — מתחת לתפוקות, ואינה תופסת לחיצות */
 .outmap__wires {
   position: absolute;
   inset: 0;
@@ -219,269 +205,192 @@
 }
 
 .outmap__wire {
+  fill: none;
   stroke: var(--gold);
   stroke-width: 1;
-  opacity: 0.6;
+  stroke-linecap: round;
+  opacity: 0.55;
 }
 
 .outmap__joint {
   fill: var(--gold);
 }
 
-/* טבעות מכ"ם — שקופות מאוד, כדי שיורגשו ולא ייקראו */
-.outmap__ring {
-  fill: none;
-  stroke: var(--teal);
-  stroke-width: 1;
-  opacity: 0.16;
-}
-
-.outmap__ring--far {
-  stroke-dasharray: 2 7;
-  opacity: 0.22;
-}
-
-/* הרשת — שלושה טורים ושלוש שורות. ב-RTL הטור הראשון הוא הימני.
-
-   הסימטריה נשענת על שלושה כללים, ולא על גובה הטקסט:
-   - המעגל יושב בשורה האמצעית, והשורה גבוהה כמוהו בדיוק.
-   - שתי התפוקות העליונות נצמדות לתחתית השורה שלהן, ושתי התחתונות
-     לראש השורה שלהן. העיגול של כל תפוקה ממורכז על הכותרת שלה, ולכן
-     ארבעת העיגולים יושבים במרחק אנכי שווה מן המעגל — מעליו ומתחתיו —
-     גם כשלתפוקה התחתונה יש הסבר.
-   - שני טורי הצד שווים והרשת ממורכזת, ולכן המעגל יושב באמצע אזור
-     התוכן והמפה סימטרית סביבו. */
-.outmap__grid {
-  display: grid;
-  grid-template-columns:
-    var(--om-side)
-    calc(var(--om-hub) + 2 * var(--om-air))
-    var(--om-side);
-  grid-template-rows: auto var(--om-hub) auto;
-  grid-template-areas:
-    'tr .   tl'
-    '.  hub .'
-    'br bot bl';
-  justify-content: center;
-  row-gap: var(--om-gap);
-}
-
-/* הרשימה שקופה לפריסה: התפוקות הן תאים ברשת עצמה, לצד המעגל */
 .outmap__items {
-  display: contents;
-}
-
-/* המעגל המרכזי — העוגן של המפה. מסגרת זהב דקה כמו המעגל המרכזי
-   ב"המודיעין השלם", ומילוי שקוף למחצה שמשאיר את הטופוגרפיה נראית
-   מבעדו. */
-.outmap__core {
-  grid-area: hub;
-  align-self: center;
-  justify-self: center;
+  position: relative;
   display: grid;
-  place-items: center;
-  align-content: center;
-  gap: 10px;
-  width: var(--om-hub);
-  aspect-ratio: 1 / 1;
-  border: 1px solid var(--gold);
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.55);
-  text-align: center;
+  grid-template-columns: repeat(6, var(--om-half));
+  column-gap: var(--om-gap);
+  row-gap: 60px;
+  justify-content: center;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-.outmap__coreIcon {
-  display: grid;
-  place-items: center;
-  color: var(--teal);
-}
-
-/* האייקון גדל עם המעגל */
-.outmap__coreIcon svg {
-  width: calc(var(--om-hub) * 0.17);
-  height: auto;
-}
-
-.outmap__coreText {
-  display: grid;
-  font-family: var(--font-heading);
-  font-size: var(--fs-h3);
-  font-weight: 700;
-  line-height: 1.2;
-  color: var(--navy);
-}
-
-/* כל תפוקה: שורת ראש — עיגול האייקון והכותרת, ממורכזים זה מול זה —
-   ומתחתיה ההסבר, כשיש כזה. בצד שמאל העיגול מימין לכותרת (סדר ה-RTL
-   הרגיל); בצד ימין הסדר מתהפך, כך שגם שם העיגול פונה אל המרכז. שני
-   הצדדים נצמדים אל טור המרכז, והטקסט מיושר לימין. */
-.outmap__item {
-  min-width: 0;
-  text-align: right;
-}
-
+/* ב-RTL הטור הראשון הוא הימני */
 .outmap__item--tr {
-  grid-area: tr;
-  align-self: end;
+  grid-row: 1;
+  grid-column: 1 / span 2;
+}
+
+.outmap__item--tm {
+  grid-row: 1;
+  grid-column: 3 / span 2;
 }
 
 .outmap__item--tl {
-  grid-area: tl;
-  align-self: end;
+  grid-row: 1;
+  grid-column: 5 / span 2;
 }
 
 .outmap__item--br {
-  grid-area: br;
-  align-self: start;
+  grid-row: 2;
+  grid-column: 2 / span 2;
 }
 
 .outmap__item--bl {
-  grid-area: bl;
-  align-self: start;
+  grid-row: 2;
+  grid-column: 4 / span 2;
 }
 
-/* התפוקה שמתחת למעגל: העיגול שלה על הציר האנכי של המעגל, ובמרחק
-   ממנו ששווה לזה של ארבע הפינות (‎--om-len) — חמשת הקווים באורך אחד.
-   הכותרת וההסבר מתחת לעיגול, באותו רוחב של שאר התפוקות, וממורכזים —
-   הם יושבים על ציר הסימטריה של המפה, ומיושרים לימין היו נוטים אל צד
-   אחד של העיגול. */
-.outmap__item--bot {
-  grid-area: bot;
-  align-self: start;
-  justify-self: center;
-  width: var(--om-text);
-  margin-top: calc(var(--om-len) - var(--om-gap));
+/* כל תפוקה: העיגול, ומתחתיו הכותרת וההסבר, ממורכזים על ציר אחד.
+   העיגולים בראש התא, ולכן כל העיגולים שבשורה — וכל הכותרות שמתחתם —
+   יושבים באותו גובה גם כשאורך הטקסט שונה. */
+.outmap__item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
 }
 
 /* ‏‎.chapterPage בבורר: הכלל הכללי של הפרק (chapter3-rtl.css) מיישר לימין
    כל li, ‏h4 ו-p, ובמשקל שגובר על מחלקה אחת */
-.chapterPage .outmap__item--bot,
-.chapterPage .outmap__item--bot :is(.outmap__title, .outmap__text) {
+.chapterPage .outmap__item,
+.chapterPage .outmap__item :is(.outmap__title, .outmap__text) {
+  direction: rtl;
   text-align: center;
 }
 
-/* גובה של שתי שורות כותרת לכל שורת ראש — גם לכותרת של שורה אחת
-   ("מודיעין בזמן אמת") — ולכן מרכז העיגול יושב באותו גובה בכל הפינות */
-.outmap__head {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  min-height: calc(2 * var(--om-head));
-}
-
-.outmap__item--tr .outmap__head,
-.outmap__item--br .outmap__head {
-  flex-direction: row-reverse;
-}
-
-.outmap__item--bot .outmap__head {
-  flex-direction: column;
-  gap: 10px;
-}
-
-/* עיגול האייקון — קו דק ושקוף, בלי מילוי. הקו של התפוקה נעצר בשפתו. */
-.outmap__dot {
+.outmap__node {
+  position: relative;
   display: grid;
   place-items: center;
   flex: none;
   width: var(--om-dot);
   aspect-ratio: 1 / 1;
-  border: 1px solid rgba(196, 163, 71, 0.55);
+}
+
+/* קשת מקווקוות דקה סביב ראש העיגול, 9 פיקסלים מחוצה לו */
+.outmap__arc {
+  position: absolute;
+  top: -9px;
+  left: -9px;
+  width: calc(100% + 18px);
+  height: calc(100% + 18px);
+  overflow: visible;
+  pointer-events: none;
+}
+
+.outmap__arc path {
+  fill: none;
+  stroke: var(--teal);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-dasharray: 2 6;
+  opacity: 0.5;
+}
+
+/* העיגול — קו זהב דק ומילוי שמנת שקוף למחצה, בלי צל */
+.outmap__dot {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border: 1px solid rgba(196, 163, 71, 0.6);
   border-radius: 50%;
+  background: rgba(253, 250, 243, 0.75);
   color: var(--teal);
 }
 
-.outmap__dot svg {
-  width: 46%;
-  height: auto;
-}
-
 .outmap__title {
-  max-width: var(--om-text);
-  margin: 0;
-  font-size: var(--font-h4-size);
+  max-width: 100%;
+  margin: 28px 0 0;
+  font-size: var(--font-body-size);
   font-weight: 700;
   line-height: var(--lh-heading);
   color: var(--navy);
-}
-
-/* כל שורה של הכותרת היא בלוק משלה (השבירה נקבעת ב-OutputsMap.jsx).
-   שורה שאינה נכנסת ברוחב הטור עדיין נשברת — אז הכותרת פשוט ממלאת
-   את הטור. */
-.outmap__titleLine {
-  display: block;
-}
-
-/* ההסבר מתחיל בקו הכותרת ולא מתחת לעיגול: בצד שמאל העיגול בתחילת
-   השורה (ימין), ובצד ימין בסופה (שמאל) */
-.outmap__text {
-  max-width: var(--om-text);
-  margin: 2px 0 0;
-  margin-inline-start: calc(var(--om-dot) + 14px);
-  font-size: var(--font-small-size);
-  line-height: 1.6;
-  color: var(--ink-soft);
-  /* שורות מאוזנות — בלי מילה בודדת בשורה האחרונה */
   text-wrap: balance;
 }
 
-.outmap__item--tr .outmap__text,
-.outmap__item--br .outmap__text {
-  margin-inline: 0 calc(var(--om-dot) + 14px);
+.outmap__text {
+  max-width: 100%;
+  margin: 12px 0 0;
+  font-size: var(--font-small-size);
+  line-height: 1.6;
+  color: var(--ink-soft);
+  text-wrap: balance;
 }
 
-/* מתחת למעגל ההסבר יושב מתחת לכותרת, באותו רוחב */
-.outmap__item--bot .outmap__text {
-  margin: 4px 0 0;
+/* טאבלט — 2+2+1: שתי שורות של שתיים, והחמישית ממורכזת מתחתן. הקווים
+   עוברים בציר שבין שני הטורים. */
+@container tacblocks (max-width: 819px) {
+  .outmap__items {
+    grid-template-columns: repeat(4, var(--om-half));
+    row-gap: 52px;
+  }
+
+  .outmap__item--tr {
+    grid-row: 1;
+    grid-column: 1 / span 2;
+  }
+
+  .outmap__item--tm {
+    grid-row: 1;
+    grid-column: 3 / span 2;
+  }
+
+  .outmap__item--tl {
+    grid-row: 2;
+    grid-column: 1 / span 2;
+  }
+
+  .outmap__item--br {
+    grid-row: 2;
+    grid-column: 3 / span 2;
+  }
+
+  .outmap__item--bl {
+    grid-row: 3;
+    grid-column: 2 / span 2;
+  }
 }
 
-/* מפה צרה: אין די רוחב לפרוש את התפוקות משני צדי המרכז, ולכן המפה
-   הופכת לרשימה — המעגל בראשה והתפוקות מתחתיו לפי סדרן, כל אחת עם
-   העיגול שלה מימין. הקווים והטבעות יורדים, כמו בפריסה הצרה של
-   "המודיעין השלם". */
-@container tacblocks (max-width: 759px) {
+/* טלפון — טור אחד. הקשר בין תפוקה לתפוקה הוא קו זהב אנכי קצר מעל כל
+   עיגול, ברווח שבינו לבין הטקסט של התפוקה הקודמת; קווי ה-SVG יורדים. */
+@container tacblocks (max-width: 539px) {
   .outmap__wires {
     display: none;
   }
 
-  .outmap__grid {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: none;
-    grid-template-areas: 'hub' 'tr' 'tl' 'bl' 'br' 'bot';
-    row-gap: 22px;
+  .outmap__items {
+    grid-template-columns: minmax(0, var(--om-item));
+    row-gap: 0;
   }
 
-  .outmap__core {
-    margin-bottom: 4px;
+  .outmap__items > .outmap__item {
+    grid-row: auto;
+    grid-column: 1;
   }
 
-  .outmap__item--tr,
-  .outmap__item--tl,
-  .outmap__item--br,
-  .outmap__item--bl,
-  .outmap__item--bot {
-    align-self: auto;
-    justify-self: stretch;
-    width: auto;
-    margin: 0;
-  }
-
-  .chapterPage .outmap__item--bot,
-  .chapterPage .outmap__item--bot :is(.outmap__title, .outmap__text) {
-    text-align: right;
-  }
-
-  .outmap__item--tr .outmap__head,
-  .outmap__item--br .outmap__head,
-  .outmap__item--bot .outmap__head {
-    flex-direction: row;
-    gap: 14px;
-  }
-
-  .outmap__item--tr .outmap__text,
-  .outmap__item--br .outmap__text,
-  .outmap__item--bot .outmap__text {
-    margin-inline: calc(var(--om-dot) + 14px) 0;
+  .outmap__item + .outmap__item::before {
+    content: '';
+    display: block;
+    width: 1px;
+    height: 40px;
+    margin: 16px 0 18px;
+    background: rgba(196, 163, 71, 0.6);
   }
 }
 
@@ -1376,9 +1285,9 @@
 }
 
 /* ---- מפת עיצוב המערכה ----
-   אחות של מפת התפוקות (‎.outmap) ובאותה שפה: מעגל זהב דק במרכז,
-   טבעות מכ"ם שקופות מאוד בטורקיז, קווי חיבור ונקודות בזהב, ואייקונים
-   בטורקיז בתוך עיגול זהב דק. כאן הקווים הם מסלולים מקווקווים ומעט
+   באותה שפה של מסלול התפוקות (‎.outmap): קווי חיבור ונקודות בזהב,
+   ואייקונים בטורקיז בתוך עיגול זהב דק — ומעליהם מעגל זהב דק במרכז
+   וטבעות מכ"ם שקופות מאוד בטורקיז. כאן הקווים הם מסלולים מקווקווים ומעט
    מעוגלים, ועל המעגל יש סימוני כוונת — מפת תכנון ולא תרשים. אין
    כרטיסים, רקעים או צללים, ואין צבע או גודל כתב חדשים.
 
@@ -1563,7 +1472,7 @@
   color: var(--navy);
 }
 
-/* עיגול האייקון — קו זהב דק ושקוף, בלי מילוי, כמו במפת התפוקות */
+/* עיגול האייקון — קו זהב דק ושקוף, בלי מילוי */
 .cmap__icon {
   display: grid;
   place-items: center;
