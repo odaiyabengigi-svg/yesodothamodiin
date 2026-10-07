@@ -149,9 +149,10 @@
    אזור התפוקות נפרד מכרטיס הזהות שמעליו במרווח ברור. המרווח יושב על
    הבלוק כולו ולא על הכותרת, ולכן הוא מתחיל אחרי הקצה התחתון של
    הכרטיס — כולל שלוש שאלות הדוגמה שבתוכו — ואינו נוגע בגובה הכרטיס
-   או בפריסת השאלות. הבלוק מזוהה לפי כותרת המשנה שבתוכו. */
+   או בפריסת השאלות. הבלוק מזוהה לפי כותרת המשנה שבתוכו. 140 ולא 120:
+   הכותרת "מה התפוקות?" יורדת אל המסלול שמתחתיה ונקראת כחלק ממנו. */
 .chapterPage #ch3-tactical .s3blocks > div:has(> .s3sub) {
-  margin-top: 120px;
+  margin-top: 140px;
 }
 
 @media (max-width: 900px) {
@@ -186,13 +187,19 @@
   --om-gap: clamp(40px, 6cqw, 96px);
   --om-dot: 120px;
   --om-half: calc((var(--om-item) - var(--om-gap)) / 2);
-  padding-bottom: 30px;
+  padding-bottom: 12px;
 }
 
+/* המסלול כולו — העיגולים, הטקסט והקווים יחד — מוסט עד 50 פיקסלים
+   ימינה, אל הכותרת, ולא יותר ממחצית השטח הפנוי שמשמאלו ומימינו: כך
+   הוא אינו חוצה לעולם את הקצה הימני של אזור התוכן. ‏left על מיקום
+   יחסי אינו משתתף בפריסה, ולכן היחסים הפנימיים אינם משתנים. */
 .outmap {
+  --om-shift: clamp(0px, (100cqw - 3 * var(--om-item) - 2 * var(--om-gap)) / 2, 50px);
   position: relative;
-  /* עם קו הזהב ושוליו — כ-38 פיקסלים מן הכותרת ועד ראש העיגולים */
-  margin-top: 24px;
+  left: var(--om-shift);
+  /* עם קו הזהב ושוליו — כ-30 פיקסלים מן הכותרת ועד ראש העיגולים */
+  margin-top: 16px;
   direction: rtl;
 }
 
@@ -209,11 +216,12 @@
   stroke: var(--gold);
   stroke-width: 1;
   stroke-linecap: round;
-  opacity: 0.55;
+  opacity: 0.38;
 }
 
 .outmap__joint {
   fill: var(--gold);
+  opacity: 0.8;
 }
 
 .outmap__items {
@@ -221,7 +229,7 @@
   display: grid;
   grid-template-columns: repeat(6, var(--om-half));
   column-gap: var(--om-gap);
-  row-gap: 60px;
+  row-gap: 36px;
   justify-content: center;
   margin: 0;
   padding: 0;
@@ -314,8 +322,11 @@
   color: var(--teal);
 }
 
+/* הכותרת וההסבר ברוחב התפוקה כולה — זהה לכל החמש. העיגולים בראש התא,
+   ולכן אורך הטקסט של תפוקה אחת אינו מזיז את העיגול, הכותרת או ההסבר
+   של שכנתה בשורה. */
 .outmap__title {
-  max-width: 100%;
+  width: 100%;
   margin: 28px 0 0;
   font-size: var(--font-body-size);
   font-weight: 700;
@@ -325,7 +336,7 @@
 }
 
 .outmap__text {
-  max-width: 100%;
+  width: 100%;
   margin: 12px 0 0;
   font-size: var(--font-small-size);
   line-height: 1.6;
@@ -336,9 +347,13 @@
 /* טאבלט — 2+2+1: שתי שורות של שתיים, והחמישית ממורכזת מתחתן. הקווים
    עוברים בציר שבין שני הטורים. */
 @container tacblocks (max-width: 819px) {
+  .outmap {
+    left: 0;
+  }
+
   .outmap__items {
     grid-template-columns: repeat(4, var(--om-half));
-    row-gap: 52px;
+    row-gap: 36px;
   }
 
   .outmap__item--tr {
