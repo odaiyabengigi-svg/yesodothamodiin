@@ -135,7 +135,7 @@
   border-radius: 50%;
   background: var(--gold);
   color: var(--navy);
-  font-size: 19px;
+  font-size: 1.1875rem;
   font-weight: 700;
 }
 
@@ -253,7 +253,7 @@
 .idcard--open .idcard__qNum {
   width: 26px;
   height: 26px;
-  font-size: 19px;
+  font-size: 1.1875rem;
 }
 
 /* מסך צר: אין די רוחב לשלוש עמודות, והשאלות חוזרות לעמודה אחת */

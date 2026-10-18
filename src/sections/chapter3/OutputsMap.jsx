@@ -30,8 +30,11 @@ export default function OutputsMap({ items }) {
                 <Icon name={item.icon} size={36} />
               </span>
             </span>
-            <h4 className="outmap__title">{item.title}</h4>
-            {item.text ? <p className="outmap__text">{item.text}</p> : null}
+            {/* הכותרת וההסבר יחד — בטלפון הם טור אחד שיושב לצד העיגול */}
+            <div className="outmap__body">
+              <h4 className="outmap__title">{item.title}</h4>
+              {item.text ? <p className="outmap__text">{item.text}</p> : null}
+            </div>
           </li>
         ))}
       </ul>

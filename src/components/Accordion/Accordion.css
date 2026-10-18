@@ -39,7 +39,7 @@
 
 .acc__title {
   flex: 1;
-  font-size: 22.5px;
+  font-size: 1.40625rem;
   font-weight: 700;
   color: var(--navy);
 }
@@ -66,6 +66,6 @@
 
 .acc__example {
   margin-top: 10px;
-  font-size: 20.5px;
+  font-size: 1.28125rem;
   color: var(--muted);
 }

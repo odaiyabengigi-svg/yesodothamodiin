@@ -51,6 +51,27 @@ export default function SortExercise({ terms, categories, hint, explanation, onR
       {hint ? <p className="sortx__hint muted">{hint}</p> : null}
 
       <div className="sortx__pool" aria-label="מושגים למיון">
+        {/* טלפון בלבד (ראו SortExercise.css): גרירה אינה זמינה במגע,
+            והקטגוריות יושבות הרחק מתחת למאגר. לכן מושג שנבחר מקבל כאן
+            פס שיוך דביק, צמוד אליו — בלי לגלול אל הקטגוריות וחזרה. */}
+        {!checked && pool.length ? (
+          selected ? (
+            <div className="sortx__quick" role="group" aria-label="שיוך המושג שנבחר">
+              <span className="sortx__quickLabel">
+                שיוך „{terms.find((t) => t.id === selected)?.label}” אל:
+              </span>
+              <span className="sortx__quickBtns">
+                {categories.map((c) => (
+                  <button key={c.id} type="button" className="sortx__quickBtn" onClick={() => place(selected, c.id)}>
+                    {c.title}
+                  </button>
+                ))}
+              </span>
+            </div>
+          ) : (
+            <p className="sortx__touchHint">הקישו על מושג, ואז בחרו את הקטגוריה שלו.</p>
+          )
+        ) : null}
         {pool.length ? (
           <ul className="sortx__chips">
             {pool.map((t) => (

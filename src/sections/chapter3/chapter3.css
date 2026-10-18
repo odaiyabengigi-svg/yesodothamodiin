@@ -305,6 +305,10 @@
 /* הכותרת וההסבר ברוחב התפוקה כולה — זהה לכל החמש. העיגולים בראש התא,
    ולכן אורך הטקסט של תפוקה אחת אינו מזיז את העיגול, הכותרת או ההסבר
    של שכנתה בשורה. */
+.outmap__body {
+  width: 100%;
+}
+
 .outmap__title {
   width: 100%;
   margin: 22px 0 0;
@@ -361,16 +365,59 @@
   }
 }
 
-/* טלפון — טור אחד, התפוקות זו מתחת לזו בלי קווים ביניהן */
+/* טלפון — רשימה אחת: העיגול מימין, קטן, והכותרת וההסבר לצדו ומיושרים
+   לימין. חמישה עיגולים של 120 פיקסלים זה מתחת לזה גזלו כ-1,200 פיקסלים
+   של גלילה בשביל חמש כותרות קצרות. */
 @container tacblocks (max-width: 539px) {
-  .outmap__items {
-    grid-template-columns: minmax(0, var(--om-item));
-    row-gap: 48px;
+  .outmap {
+    margin-top: 18px;
   }
 
-  .outmap__items > .outmap__item {
+  .outmap__items {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 22px;
+  }
+
+  .chapterPage .outmap__items > .outmap__item {
     grid-row: auto;
     grid-column: 1;
+    flex-direction: row;
+    align-items: center;
+    gap: 18px;
+    text-align: start;
+  }
+
+  .outmap__node {
+    width: 60px;
+  }
+
+  .outmap__arc {
+    top: -6px;
+    left: -6px;
+    width: calc(100% + 12px);
+    height: calc(100% + 12px);
+  }
+
+  .outmap__dot svg {
+    width: 26px;
+    height: 26px;
+  }
+
+  .outmap__body {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .chapterPage .outmap__item :is(.outmap__title, .outmap__text) {
+    text-align: start;
+  }
+
+  .outmap__title {
+    margin: 0;
+  }
+
+  .outmap__text {
+    margin-top: 4px;
   }
 }
 
@@ -587,6 +634,29 @@
   .lm__img {
     width: min(90%, 480px);
     margin-inline: auto;
+  }
+}
+
+/* טלפון: מחצית הקובץ הימנית היא דעיכה ריקה אל לבן, ובעמודה צרה היא
+   הייתה משאירה את הציור דחוס בפינה שמאלית ולידו חלל. כאן חלון ביחס
+   3/4 מראה את החלק המצויר בלבד — המל"ט, שכבות המפה ומעגל התהליך —
+   מוגדל על מלוא הרוחב. ‏ltr כדי שהקובץ ייפרש מקצהו השמאלי, שם הציור.
+   הדעיכה עוברת מן התמונה אל החלון, כך ששפותיו נמוגות אל הרקע. */
+@media (max-width: 700px) {
+  .lm__art {
+    direction: ltr;
+    aspect-ratio: 3 / 4;
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 10%, #000 88%, transparent 100%);
+    mask-image: linear-gradient(to bottom, transparent 0, #000 10%, #000 88%, transparent 100%);
+  }
+
+  .lm__img {
+    width: 130%;
+    max-width: none;
+    margin: -25% 0 0;
+    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 7%, #000 60%, transparent 76%);
+    mask-image: linear-gradient(to right, transparent 0, #000 7%, #000 60%, transparent 76%);
   }
 }
 
@@ -1016,6 +1086,11 @@
   .tiles--5,
   .abbrs {
     grid-template-columns: 1fr;
+  }
+  /* בטור אחד אין שכנים ליישר אליהם: שתי השורות השמורות לשם המלא
+     רק פערו חלל בין הכותרת להגדרה */
+  .abbr__title {
+    min-height: 0;
   }
   .rungs {
     flex-direction: column;

@@ -48,6 +48,14 @@
   }
 }
 
+/* טלפון: השוליים מתיישרים לקצה המיתוג שב-Header (20px), כך שהכותרת,
+   פס תפריט הפרק והתוכן יושבים כולם על אותו קו ימני */
+@media (max-width: 760px) {
+  .chapterPage .chLayout__main {
+    --ch-frame: 20px;
+  }
+}
+
 @media (min-width: 1080px) {
   .chLayout {
     display: grid;

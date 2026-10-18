@@ -149,7 +149,7 @@
   border-radius: 50%;
   background: var(--cream);
   color: var(--navy);
-  font-size: 19px;
+  font-size: 1.1875rem;
   font-weight: 700;
 }
 
@@ -159,7 +159,7 @@
 
 .ladder__name {
   font-weight: 700;
-  font-size: 21.5px;
+  font-size: 1.34375rem;
 }
 
 .ladder__arrow {
@@ -597,6 +597,26 @@
     grid-template-columns: 1fr;
     gap: 8px;
   }
+
+  /* לפי תחום, בטלפון: כל שורה בגובה תוכנה — הגובה האחיד היה מרחיק
+     את ההסבר הקצר מן הכותרת שלו — והאייקון והכותרת בשורה אחת, עם
+     ההסבר מתחתם על מלוא הרוחב */
+  .domains {
+    grid-auto-rows: auto;
+  }
+
+  .domain {
+    min-height: 0;
+  }
+
+  .domain__icon,
+  .domain__title {
+    align-self: center;
+  }
+
+  .domain__text {
+    grid-column: 1 / -1;
+  }
 }
 
 
@@ -807,7 +827,7 @@
   border: 0;
   background: none;
   font-family: var(--font-heading);
-  font-size: clamp(21px, 1.6vw, 26px);
+  font-size: clamp(1.3125rem, 1.6vw, 1.625rem);
   font-weight: 600;
   line-height: 1.3;
   text-align: center;
@@ -1805,7 +1825,7 @@
 
 .wint__coreText {
   font-family: var(--font-heading);
-  font-size: clamp(18px, 1.15vw, 22px);
+  font-size: clamp(18px, 1.15vw, 1.375rem);
   font-weight: 700;
   line-height: 1.25;
   color: var(--navy);
@@ -1957,7 +1977,7 @@
   }
 
   .wint__coreText {
-    font-size: clamp(16px, 1.3vw, 20px);
+    font-size: clamp(16px, 1.3vw, 1.25rem);
   }
 
   .wint__nodes {

@@ -313,3 +313,10 @@
     font-size: 20.5px;
   }
 }
+
+/* טלפון: הפס יושב על אותו קו ימני של המיתוג שב-Header ושל התוכן */
+@media (max-width: 760px) {
+  .chnav__bar {
+    padding-inline: 20px;
+  }
+}

@@ -50,8 +50,10 @@ export default function StationCompare() {
                       {r.label}
                     </span>
                   </th>
-                  <td>{r.national}</td>
-                  <td>{r.strategic}</td>
+                  {/* data-label — שם העמודה, שמוצג בתוך התא כשהטבלה
+                      נפרשת בטלפון לכרטיס לכל נושא */}
+                  <td data-label={nationalLabel}>{r.national}</td>
+                  <td data-label={strategicLabel}>{r.strategic}</td>
                 </tr>
               ))}
             </tbody>

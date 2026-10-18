@@ -180,3 +180,16 @@
     margin-bottom: 40px;
   }
 }
+
+/* טלפון: הריפוד של המקטע עצמו (globals.css) כבר מפריד בין מקטעים, והקו
+   הקצר מסמן את הגבול. 64 הפיקסלים שמעליו ו-40 שמתחתיו הצטברו איתו
+   לכ-190 פיקסלים ריקים בין מסך למסך. */
+@media (max-width: 760px) {
+  .chapterPage.ch3 .chLayout__main > section + section {
+    margin-top: 0;
+  }
+
+  .chapterPage.ch3 .chLayout__main > section + section::before {
+    margin-bottom: 28px;
+  }
+}
