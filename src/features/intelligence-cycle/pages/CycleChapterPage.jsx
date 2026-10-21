@@ -1,0 +1,91 @@
+import { useEffect } from 'react'
+import { Navigate, useLocation, useParams } from 'react-router-dom'
+import ChapterLayout from '../../../components/ChapterLayout/ChapterLayout'
+import useDocumentTitle from '../../../hooks/useDocumentTitle'
+import { motifs } from '../../../data/backgrounds'
+import CycleHero from '../components/CycleHero'
+import { isolate } from '../components/Bidi'
+import ChapterEnd from '../components/ChapterEnd'
+import ScreenRenderer from '../screens/ScreenRenderer'
+import { chapters, COURSE_TITLE } from '../data/course'
+import { screens as chapter1 } from '../data/chapter-1.js'
+import { screens as chapter2 } from '../data/chapter-2.js'
+import { screens as chapter3 } from '../data/chapter-3.js'
+import { screens as chapter4 } from '../data/chapter-4.js'
+import { markSeen, useProgress } from '../progress/progress'
+import { cycleRoutes } from '../routes'
+import { ui } from '../data/ui'
+import '../styles/cycle.css'
+
+const SCREENS = { 1: chapter1, 2: chapter2, 3: chapter3, 4: chapter4 }
+
+/* גיליון הרקע של כל פרק — מתוך ארבעת גיליונות הרקע של האתר, כל פרק
+   בגיליון אחר */
+const MOTIF = { 1: 2, 2: 0, 3: 3, 4: 1 }
+
+/* מסך נחשב "נצפה" כשלפחות שליש ממנו היה בחלון */
+function useSeenTracking(chapter) {
+  useEffect(() => {
+    if (typeof IntersectionObserver === 'undefined') return undefined
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (e.isIntersecting) markSeen(chapter, e.target.dataset.screen)
+        }
+      },
+      { threshold: 0.33 },
+    )
+    document.querySelectorAll('.icy [data-screen]').forEach((el) => io.observe(el))
+    return () => io.disconnect()
+  }, [chapter])
+}
+
+/* כניסה עם עוגן (‎/intelligence-cycle/1#icy1-s05): הפרק נטען בנפרד, ולכן
+   המקטע עדיין לא היה קיים כשהניתוב טיפל בעוגן — הגלילה נעשית כאן */
+function useInitialHash() {
+  const { hash } = useLocation()
+  useEffect(() => {
+    if (!hash) return
+    const el = document.getElementById(hash.slice(1))
+    if (el) requestAnimationFrame(() => el.scrollIntoView({ block: 'start' }))
+    // רק בכניסה לעמוד
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+}
+
+export default function CycleChapterPage() {
+  const { chapter } = useParams()
+  const n = Number(chapter)
+  const meta = chapters.find((c) => c.n === n)
+  const screens = SCREENS[n] ?? []
+  const progress = useProgress()
+
+  useDocumentTitle(meta ? `${COURSE_TITLE} — ${ui.chapterLabel(n)}: ${meta.title}` : COURSE_TITLE)
+  useSeenTracking(n)
+  useInitialHash()
+
+  if (!meta) return <Navigate to={cycleRoutes.home} replace />
+
+  const [hero, ...body] = screens
+  const nav = body.filter((s) => s.nav).map((s) => ({ id: s.id, label: isolate(s.nav) }))
+  const next = chapters.find((c) => c.n === n + 1)
+  const locked = !next && !progress.exercises['icy4-s86']?.done
+
+  return (
+    <main
+      id="main"
+      key={n}
+      dir="rtl"
+      className="chapterPage hasMotif icy"
+      style={{ '--page-motif': `url("${motifs[MOTIF[n]]}")` }}
+    >
+      <CycleHero chapter={meta} slide={hero.slide} id={hero.id} />
+      <ChapterLayout sections={nav} label={ui.navLabel}>
+        {body.map((s) => (
+          <ScreenRenderer key={s.id} screen={s} />
+        ))}
+        <ChapterEnd next={next} locked={locked} />
+      </ChapterLayout>
+    </main>
+  )
+}

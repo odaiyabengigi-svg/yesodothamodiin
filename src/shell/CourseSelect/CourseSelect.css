@@ -1,0 +1,163 @@
+/* ---------- מסך בחירת הלומדה ----------
+   כל הבוררים נשענים על ‎.csel — מחלקה שקיימת רק במסך הזה. */
+.csel {
+  display: flex;
+  align-items: center;
+  min-height: calc(100vh - var(--header-h));
+  min-height: calc(100svh - var(--header-h));
+  padding-block: clamp(40px, 6vw, 88px);
+}
+
+.csel__inner {
+  width: 100%;
+}
+
+.csel__head {
+  margin-bottom: clamp(24px, 3vw, 40px);
+}
+
+.csel__title {
+  font-size: var(--font-h1-size);
+}
+
+.csel__head .gold-rule {
+  margin-bottom: 0;
+}
+
+.csel__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(20px, 2.4vw, 36px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.csel__card {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 10;
+  min-height: 240px;
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--navy);
+  box-shadow: var(--shadow-card);
+  color: var(--white);
+  isolation: isolate;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.csel__card:hover {
+  transform: scale(1.01);
+  box-shadow: var(--shadow-card-hover);
+  text-decoration: none;
+}
+
+.csel__card:focus-visible {
+  outline-offset: 4px;
+  border-radius: 8px;
+}
+
+.csel__media {
+  position: absolute;
+  inset: 0;
+}
+
+/* "יסודות המודיעין" — שלושת תצלומי הפרקים זה לצד זה */
+.csel__card--foundations .csel__media {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 2px;
+}
+
+.csel__photo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.4s ease;
+}
+
+.csel__card:hover .csel__photo {
+  transform: scale(1.03);
+}
+
+/* "מעגל המודיעין" — התרשים על רקע כחול-נייבי עמוק, בצד שמאל של הכרטיס
+   כדי שלא ייפגש בשם הלומדה שבפינה הימנית-התחתונה */
+.csel__card--cycle .csel__media {
+  display: grid;
+  place-items: center end;
+  padding-inline-end: 7%;
+  background: radial-gradient(120% 130% at 30% 40%, #0e2b45 0%, #071a2d 60%, #04121f 100%);
+}
+
+.csel__cycle {
+  width: min(52%, 340px);
+  transition: transform 0.6s var(--ease);
+}
+
+.csel__card--cycle:hover .csel__cycle {
+  transform: scale(1.03);
+}
+
+.csel__shade {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(to bottom, transparent 45%, rgba(3, 20, 34, 0.25) 62%, rgba(3, 20, 34, 0.88) 100%);
+  pointer-events: none;
+}
+
+.csel__body {
+  position: absolute;
+  inset-inline: clamp(20px, 2.2vw, 30px);
+  bottom: clamp(18px, 2.2vw, 28px);
+  z-index: 2;
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: flex-start;
+  gap: 8px;
+  text-align: right;
+}
+
+.csel__count {
+  font-size: var(--font-label-size);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--gold);
+}
+
+.csel__name {
+  font-family: var(--font-heading);
+  font-size: var(--font-h2-size);
+  font-weight: 800;
+  line-height: 1.15;
+  color: var(--white);
+}
+
+@media (max-width: 760px) {
+  .csel {
+    align-items: flex-start;
+  }
+
+  .csel__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .csel__card {
+    aspect-ratio: 4 / 3;
+    min-height: 0;
+  }
+
+  .csel__cycle {
+    width: min(58%, 260px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .csel__card,
+  .csel__photo,
+  .csel__cycle {
+    transition: none;
+  }
+}

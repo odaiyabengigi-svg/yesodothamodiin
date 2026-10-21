@@ -1,0 +1,106 @@
+/* ---------- תרשים מעגל המודיעין ----------
+   כל הבוררים נשענים על ‎.icy-cycle — מחלקה שקיימת רק ברכיב הזה. */
+.icy-cycle {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.icy-cycle__stage {
+  transition: transform var(--dur-slow) var(--ease);
+}
+
+.icy-cycle__sector {
+  stroke-width: 1.5;
+  transition: fill var(--dur) var(--ease), stroke var(--dur) var(--ease);
+}
+
+.icy-cycle__label {
+  font-family: var(--font-heading);
+  font-size: 21px;
+  font-weight: 700;
+  pointer-events: none;
+}
+
+.icy-cycle__arrow {
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.icy-cycle__head {
+  fill: none;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ---- על רקע בהיר ---- */
+.icy-cycle--light .icy-cycle__sector {
+  fill: var(--white);
+  stroke: rgba(196, 163, 71, 0.55);
+}
+
+.icy-cycle--light .icy-cycle__label {
+  fill: var(--navy);
+}
+
+.icy-cycle--light .icy-cycle__arrow,
+.icy-cycle--light .icy-cycle__head {
+  stroke: rgba(23, 152, 154, 0.55);
+}
+
+/* בתרשים שבו שלב אחד מודגש, שאר השלבים נסוגים מעט */
+.icy-cycle--light.has-highlight .icy-cycle__stage:not(.is-on) .icy-cycle__sector {
+  fill: rgba(255, 255, 255, 0.7);
+}
+
+.icy-cycle--light.has-highlight .icy-cycle__stage:not(.is-on) .icy-cycle__label {
+  fill: var(--ink-soft);
+}
+
+.icy-cycle--light .icy-cycle__stage.is-on .icy-cycle__sector {
+  fill: var(--navy);
+  stroke: var(--navy);
+}
+
+.icy-cycle--light .icy-cycle__stage.is-on .icy-cycle__label {
+  fill: var(--white);
+}
+
+/* ---- על רקע כחול-נייבי ---- */
+.icy-cycle--dark .icy-cycle__sector {
+  fill: rgba(255, 255, 255, 0.035);
+  stroke: rgba(198, 225, 224, 0.32);
+}
+
+.icy-cycle--dark .icy-cycle__label {
+  fill: var(--teal-light);
+}
+
+.icy-cycle--dark .icy-cycle__arrow,
+.icy-cycle--dark .icy-cycle__head {
+  stroke: rgba(196, 163, 71, 0.75);
+}
+
+.icy-cycle--dark.has-highlight .icy-cycle__stage:not(.is-on) .icy-cycle__sector {
+  fill: rgba(255, 255, 255, 0.02);
+  stroke: rgba(198, 225, 224, 0.2);
+}
+
+.icy-cycle--dark .icy-cycle__stage.is-on .icy-cycle__sector {
+  fill: rgba(196, 163, 71, 0.22);
+  stroke: var(--gold);
+}
+
+.icy-cycle--dark .icy-cycle__stage.is-on .icy-cycle__label {
+  fill: var(--white);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .icy-cycle__stage,
+  .icy-cycle__sector {
+    transition: none;
+  }
+}

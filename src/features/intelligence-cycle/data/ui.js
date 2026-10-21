@@ -1,0 +1,33 @@
+/* מילות הממשק של הלומדה — כפתורים, מצבים ותוויות נגישות. אינן תוכן
+   מן המקור, ולכן הן כאן ולא בקובצי הפרקים. הניסוחים זהים לאלה שבתרגולי
+   "יסודות המודיעין", כדי שהאתר ידבר בשפה אחת. */
+export const ui = {
+  check: 'בדיקה',
+  next: 'לשאלה הבאה',
+  prev: 'לשאלה הקודמת',
+  finish: 'סיום התרגול',
+  again: 'לתרגול חוזר',
+  done: 'סיימתם את התרגול.',
+  correct: 'תשובה נכונה',
+  incorrect: 'לא מדויק',
+  continue: 'המשך',
+  reveal: 'הצגת התשובה',
+  reset: 'איפוס',
+  remove: (word) => `${word} — הסרה`,
+  placeHere: 'שיבוץ המילה שנבחרה כאן',
+  emptySlot: 'מקום ריק',
+  slotLabel: (i) => `מקום ${i}`,
+  progressOf: (i, n) => `שאלה ${i} מתוך ${n}`,
+  videoPending: 'הסרטון יתווסף בהמשך',
+  audioPending: 'הקטע הקולי יתווסף בהמשך',
+  audioName: 'קטע קולי',
+  nextChapter: 'הפרק הבא',
+  toChapter: (n) => `מעבר לפרק ${n}`,
+  toCourse: 'חזרה למסך הפרקים',
+  courseEnd: 'סיום הלומדה',
+  backToSelect: 'לבחירת לומדה',
+  chapterLabel: (n) => `פרק ${n}`,
+  navLabel: 'ניווט בין מקטעי הפרק',
+  progressLabel: (done, total) => `התקדמות: ${done} מתוך ${total} מסכים`,
+  imageHidden: 'תמונה שנחשפת בהדרגה',
+}
