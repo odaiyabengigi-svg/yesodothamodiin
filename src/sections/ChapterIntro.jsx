@@ -3,9 +3,9 @@ import { chapterOpening, lessonMap } from '../data/chapter1'
 import './sections.css'
 
 /* שקופיות 2 ו-3 — "הקדמה" ושלושת נושאי הלמידה — במסך אחד.
-   שני חלקים מאוזנים, וקו זהב אנכי דק ביניהם: מימין הכותרת והטקסט,
-   ומשמאל ציר אנכי של שלושת הנושאים. בכל נושא, מימין לשמאל: התמונה
-   העגולה, עיגול האייקון שיושב על הציר, והכותרת ושורת ההסבר. ב-RTL
+   טור אחד: הכותרת, טקסט ההקדמה ברוחב רחב, ומתחתיו ציר אנכי של שלושת
+   הנושאים. בכל נושא, מימין לשמאל: עיגול האייקון שיושב על הציר, הכותרת
+   ושורת ההסבר, והתמונה העגולה. ב-RTL
    הטור הראשון בגריד הוא הימני, ולכן סדר המקור בלבד קובע ואין צורך
    בכלל היפוך.
 
@@ -41,8 +41,6 @@ export default function ChapterIntro() {
           <ol className="lpath__list">
             {lessonMap.doors.map((door) => (
               <li className="lpath__item" key={door.id}>
-                {/* התמונה דקורטיבית: הכותרת שלצדה אומרת את מה שהיא מראה */}
-                <img className="lpath__img" src={door.image} alt="" aria-hidden="true" />
                 <span className="lpath__node" aria-hidden="true">
                   <Icon name={door.icon} size={22} />
                 </span>
@@ -50,6 +48,8 @@ export default function ChapterIntro() {
                   <h3 className="lpath__title">{door.title}</h3>
                   <p className="lpath__note">{door.note}</p>
                 </div>
+                {/* התמונה דקורטיבית: הכותרת שלצדה אומרת את מה שהיא מראה */}
+                <img className="lpath__img" src={door.image} alt="" aria-hidden="true" />
               </li>
             ))}
           </ol>

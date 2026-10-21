@@ -1282,8 +1282,9 @@
   direction: rtl;
   text-align: right;
   display: grid;
-  grid-template-columns: minmax(0, 55fr) minmax(0, 45fr);
-  column-gap: var(--ci-gap);
+  /* טור אחד: הכותרת, טקסט ההקדמה ברוחב מלא, ומתחתיו ציר הנושאים */
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: clamp(36px, 4vw, 52px);
   align-items: start;
 }
 
@@ -1322,7 +1323,7 @@
 /* הקו האנכי בין שני הטורים — באמצע המרווח שביניהם, ב-1 פיקסל ובזהב
    מעומעם. שני קצותיו נמוגים, ולכן הוא נקרא כהפרדה עדינה ולא כגבול. */
 .ch1intro__text::after {
-  content: '';
+  content: none;
   position: absolute;
   inset-block: 0;
   inset-inline-end: calc(-0.5 * var(--ci-gap));
@@ -1340,7 +1341,8 @@
 /* רוחב הקריאה המבוקש לטקסט ההקדמה, ו-30 פיקסלים בין הפסקאות. שתי
    מחלקות בבורר כדי לגבור על ‏".ch1 p" שהוא מחלקה ותג. */
 .ch1 .ch1intro__p {
-  max-width: 680px;
+  /* רחב מספיק לשורות ארוכות, בלי להיצמד לקצה השמאלי של אזור התוכן */
+  max-width: 980px;
   margin: 0 0 30px;
   font-size: var(--font-body-size);
   line-height: var(--font-body-line-height);
@@ -1359,21 +1361,21 @@
 }
 
 /* ---- ציר הנושאים ----
-   שלוש שורות שוות במבנה. בכל שורה, מימין לשמאל: התמונה העגולה, עיגול
-   האייקון — שיושב על הציר — והכותרת ושורת ההסבר. */
+   שלוש שורות שוות במבנה. בכל שורה, מימין לשמאל: עיגול האייקון — שיושב
+   על הציר — הכותרת ושורת ההסבר, והתמונה העגולה. */
 /* ‏640 לכל היותר — הכותרות והתמונות נשארות קרובות זו לזו גם כשהטור
    רחב; בגריד ב-RTL העודף נשאר בצד השמאלי */
 .lpath {
   position: relative;
   min-width: 0;
-  max-width: 640px;
+  max-width: 600px;
 }
 
 .lpath__list {
   /* מידה אחת לכל שימוש: גודל התמונה קובע גם את גובה מרכז האייקון
      וגם את נקודות היציאה של קו הציר, והמרווח שבין השורות הוא גם
      תוספת האורך של הקו — ולכן הקו נוגע תמיד במרכזי העיגולים. */
-  --lp-img: clamp(110px, 10.5cqi, 132px);
+  --lp-img: clamp(84px, 8cqi, 104px);
   --lp-node: 48px;
   --lp-gap: clamp(26px, 2.6vw, 40px);
   /* מרווח אחיד בין התמונה, האייקון והטקסט */
@@ -1385,13 +1387,13 @@
   list-style: none;
 }
 
-/* הטורים, מימין: התמונה, האייקון והטקסט (שארית הרוחב). ‏start: התמונה
+/* הטורים, מימין: האייקון, הטקסט (שארית הרוחב) והתמונה. ‏start: התמונה
    והאייקון נעוצים בראש השורה, ולכן מרכז האייקון נמצא תמיד בגובה
    מחצית התמונה — גם כשהטקסט שלצדם ארוך מן התמונה. */
 .lpath__item {
   position: relative;
   display: grid;
-  grid-template-columns: var(--lp-img) var(--lp-node) minmax(0, 1fr);
+  grid-template-columns: var(--lp-node) minmax(0, 1fr) var(--lp-img);
   column-gap: var(--lp-col);
   align-items: start;
   min-width: 0;
@@ -1400,13 +1402,13 @@
 /* קו הציר — קטע אחד על כל שורה מלבד האחרונה, ממרכז האייקון שלה
    ועד מרכז האייקון שבשורה הבאה: מחצית התמונה מראש השורה, ובאורך
    השורה ועוד המרווח שאחריה. ב-RTL ‏inset-inline-start הוא הימין, ולכן
-   הקו נמדד מן הקצה הימני: רוחב התמונה, המרווח ומחצית העיגול. */
+   הקו נמדד מן הקצה הימני: מחצית עיגול האייקון. */
 .lpath__item:not(:last-child)::before {
   content: '';
   position: absolute;
   top: calc(var(--lp-img) / 2);
   height: calc(100% + var(--lp-gap));
-  inset-inline-start: calc(var(--lp-img) + var(--lp-col) + var(--lp-node) / 2 - 1px);
+  inset-inline-start: calc(var(--lp-node) / 2 - 1px);
   width: 2px;
   border-radius: 999px;
   background: var(--gold);
