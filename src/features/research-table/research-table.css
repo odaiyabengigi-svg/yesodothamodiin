@@ -1,0 +1,1275 @@
+/* ---------- חדר המחקר — "גישות לבירור המציאות במחקר מודיעיני" ----------
+   כל הכללים כאן תחת הקידומת rt- ותחת #approaches: הקובץ אינו נוגע
+   בשום רכיב אחר באתר.
+
+   שלוש שכבות, מלמטה למעלה:
+   1. הקנבס (three.js) — החדר, השולחן והתחנות. ‏drei מצמיד אליו את
+      כפתורי ה-HTML שעל החפצים (rt-hotspot, rt-node, rt-tag…).
+   2. rt-blur — טשטוש החדר מחוץ למוקד (backdrop-filter עם מסכה עגולה).
+      המצלמה מעדכנת בכל פריים את מרכז המוקד (--fx, --fy) ואת רדיוסו.
+   3. rt-panel — הפאנל שמימין: כל ההסבר, ההנחיות והמשוב. */
+
+#approaches.rt-section {
+  min-height: 0;
+  padding-block: 16px;
+  justify-content: flex-start;
+}
+
+/* ---------- הבמה ----------
+   ברוחב אזור התוכן כולו, כולל מסגרת ה-5 ס"מ — כמו מסך מלא שמתחת
+   ל-Header — ובגובה החלון. */
+.rt-stage {
+  --rt-panel-w: clamp(340px, 33%, 450px);
+  --rt-cream: 248, 243, 233;
+  position: relative;
+  height: calc(100vh - var(--header-h) - 32px);
+  height: calc(100svh - var(--header-h) - 32px);
+  min-height: 520px;
+  max-height: 1100px;
+  margin-inline: calc(-1 * var(--ch-frame, 0px));
+  overflow: hidden;
+  background: #2a1f17;
+  color: var(--text);
+  font-family: var(--font-body);
+}
+
+@media (max-width: 1079px) {
+  .rt-stage {
+    height: calc(100svh - var(--header-h) - var(--chnav-bar-h) - 32px);
+  }
+}
+
+.rt-viewport {
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+  background: radial-gradient(120% 90% at 40% 45%, #4a3626 0%, #2a1f17 70%);
+}
+
+/* מעטפת הקנבס היא LTR: drei ממקם את התוויות במיקום אבסולוטי בלי left,
+   וב-RTL הן היו נצמדות לקצה הימני (ובמצלמת ה-CSS ההסטה מוכפלת פי
+   אלף). התוכן שבתוך כל תווית חוזר ל-RTL. */
+.rt-viewport > div:first-child {
+  direction: ltr;
+}
+
+.rt-viewport :is(.rt-hotspot, .rt-node, .rt-tab, .rt-tag, .rt-note, .rt-page, .rt-stamp, .rt-picture-label) {
+  direction: rtl;
+}
+
+/* תווית שמונחת על משטח (SurfaceLabel): המלבן ממופה בהומוגרפיה מן
+   הפינה השמאלית־עליונה שלו אל ארבע הפינות המוטלות על המסך */
+.rt-surface {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+}
+
+.rt-surface > * {
+  box-sizing: border-box;
+}
+
+/* ---------- הטשטוש מחוץ למוקד ----------
+   מעל כפתורי ה-HTML שעל החפצים (הם עד z-index 40), כך שגם תגית של
+   תחנה אחרת מטושטשת יחד עם החדר. pointer-events: none — לחיצה עוברת
+   דרכו אל הכפתורים שבמוקד. */
+.rt-blur,
+.rt-shade {
+  position: absolute;
+  inset: 0;
+  z-index: 100;
+  pointer-events: none;
+  --mask: radial-gradient(circle var(--fr, 600px) at var(--fx, 50%) var(--fy, 50%), transparent 62%, #000 100%);
+  -webkit-mask-image: var(--mask);
+  mask-image: var(--mask);
+}
+
+.rt-blur {
+  -webkit-backdrop-filter: blur(var(--fb, 4px));
+  backdrop-filter: blur(var(--fb, 4px));
+}
+
+/* הצללה חמה קלה מחוץ למוקד — מעמיקה את ההפרדה בין התחנה לחדר */
+.rt-shade {
+  z-index: 101;
+  background: rgba(30, 20, 12, 0.22);
+  transition: opacity 600ms ease;
+  opacity: 0.4;
+}
+
+.rt-stage:is(.rt-stage--systemic, .rt-stage--scientific, .rt-stage--humanistic) .rt-shade {
+  opacity: 1;
+}
+
+/* ---------- טעינה ---------- */
+.rt-loading {
+  position: absolute;
+  inset: 0;
+  z-index: 120;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 16px;
+  padding-inline-start: var(--rt-panel-w);
+  color: #f3e7cf;
+  font-size: var(--font-small-size);
+}
+
+.rt-loading__ring {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 3px solid rgba(243, 231, 207, 0.25);
+  border-top-color: var(--gold);
+  animation: rt-spin 1s linear infinite;
+}
+
+@keyframes rt-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ---------- רמז הסקירה — "לחצו על אחת התחנות" ---------- */
+.rt-hint {
+  position: absolute;
+  z-index: 110;
+  inset-block-end: clamp(16px, 4vh, 40px);
+  inset-inline-start: var(--rt-panel-w);
+  inset-inline-end: 0;
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  margin: 0;
+  color: #fff6e6;
+  text-shadow: 0 1px 8px rgba(20, 12, 6, 0.75);
+  pointer-events: none;
+}
+
+.rt-hint svg {
+  opacity: 0.9;
+}
+
+.rt-hint__text {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  font-size: var(--font-small-size);
+  font-weight: 600;
+}
+
+.rt-hint__text::before,
+.rt-hint__text::after {
+  content: '';
+  width: clamp(28px, 5vw, 64px);
+  height: 1px;
+  background: var(--gold);
+}
+
+.rt-hint__keys {
+  font-size: var(--font-label-size);
+  opacity: 0.8;
+}
+
+/* ---------- הפאנל ----------
+   קרם שקוף שנמוג אל הסצנה בצד שמאל — בלי קו חיתוך. */
+.rt-panel {
+  position: absolute;
+  z-index: 200;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: var(--rt-panel-w);
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(
+    to left,
+    rgba(var(--rt-cream), 0.97) 0%,
+    rgba(var(--rt-cream), 0.95) 72%,
+    rgba(var(--rt-cream), 0.78) 86%,
+    rgba(var(--rt-cream), 0) 100%
+  );
+  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
+}
+
+/* direction: ltr על המכל בלבד — פס הגלילה עובר לקצה החיצוני (ימין)
+   של הפאנל, ולא נחתך באמצע הסצנה. התוכן עצמו נשאר RTL. */
+.rt-panel__body {
+  direction: ltr;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding-block: clamp(24px, 5vh, 56px) 24px;
+  /* המכל LTR: שמאל (צד הדעיכה) רחב, ימין צר */
+  padding-inline: clamp(48px, 5vw, 76px) clamp(24px, 3vw, 44px);
+  scrollbar-width: thin;
+  scrollbar-color: rgba(124, 100, 38, 0.35) transparent;
+}
+
+.rt-panel__body > * {
+  direction: rtl;
+}
+
+.rt-panel__foot {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  padding-block: 14px clamp(18px, 3vh, 30px);
+  padding-inline: clamp(24px, 3vw, 44px) clamp(48px, 5vw, 76px);
+}
+
+.rt-count {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  padding-inline-end: 22px;
+  border-inline-end: 1px solid var(--gold-soft);
+  font-family: var(--font-heading);
+  font-size: 1.15rem;
+  color: var(--navy);
+}
+
+.rt-count b {
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: var(--gold-ink);
+}
+
+.rt-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 0 4px;
+  background: none;
+  border: 0;
+  font: inherit;
+  font-weight: 700;
+  font-size: var(--font-small-size);
+  color: var(--navy);
+  cursor: pointer;
+}
+
+.rt-back svg {
+  transition: transform 200ms ease;
+}
+
+.rt-back:hover svg {
+  transform: translateX(-4px);
+}
+
+/* ---------- טיפוגרפיה בפאנל ---------- */
+.rt-panel :is(h2, h3, h4, p, ul, dl) {
+  margin: 0;
+}
+
+.rt-panel :focus-visible {
+  outline: 3px solid var(--teal);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+.rt-panel [tabindex='-1']:focus {
+  outline: none;
+}
+
+.rt-title {
+  font-family: var(--font-heading);
+  font-size: clamp(1.6rem, 2vw, 2.1rem);
+  font-weight: 800;
+  line-height: var(--lh-tight);
+  color: var(--navy);
+}
+
+/* בתוך תחנה כותרת המקטע הופכת לתווית קטנה מעל שם הגישה */
+.rt-title--small {
+  font-size: var(--font-label-size);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--gold-ink);
+}
+
+.rt-rule {
+  display: block;
+  width: 58px;
+  height: 3px;
+  margin-block: 16px;
+  border-radius: 2px;
+  background: var(--gold);
+}
+
+.rt-rule--top {
+  margin-block: 14px 12px;
+}
+
+.rt-subtitle {
+  font-family: var(--font-heading);
+  font-size: 1.4rem;
+  font-weight: 700;
+  line-height: var(--lh-heading);
+  color: var(--navy-secondary);
+  margin-block-end: 14px !important;
+}
+
+.rt-text {
+  font-size: var(--font-small-size);
+  line-height: 1.62;
+  color: var(--text);
+}
+
+.rt-text + .rt-text {
+  margin-block-start: 10px !important;
+}
+
+.rt-label {
+  margin-block: 18px 10px !important;
+  font-size: var(--font-label-size);
+  font-weight: 700;
+  color: var(--gold-ink);
+}
+
+.rt-small {
+  font-size: var(--font-label-size);
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.rt-station-title {
+  font-family: var(--font-heading);
+  font-size: clamp(1.8rem, 2.3vw, 2.3rem);
+  font-weight: 800;
+  line-height: var(--lh-tight);
+  color: var(--navy);
+}
+
+.rt-tagline {
+  margin-block-start: 6px !important;
+  font-family: var(--font-heading);
+  font-size: 1.2rem;
+  font-weight: 700;
+  line-height: var(--lh-heading);
+  color: var(--navy-secondary);
+}
+
+.rt-instruction {
+  font-size: var(--font-small-size);
+  line-height: 1.55;
+  color: var(--ink-soft);
+}
+
+.rt-subhead {
+  position: relative;
+  margin-block: 26px 14px !important;
+  padding-block-end: 8px;
+  font-family: var(--font-heading);
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--gold-ink);
+}
+
+.rt-subhead::after {
+  content: '';
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline-start: 0;
+  width: 38px;
+  height: 2px;
+  background: var(--gold);
+}
+
+.rt-block {
+  margin-block-start: 22px;
+}
+
+.rt-done {
+  margin-block-start: 18px !important;
+  padding: 12px 16px;
+  border-inline-start: 3px solid var(--teal);
+  border-radius: 0 10px 10px 0;
+  background: var(--teal-soft);
+  font-size: var(--font-small-size);
+  line-height: 1.55;
+  color: var(--navy);
+}
+
+.rt-progress {
+  margin-block-start: 16px !important;
+  font-size: var(--font-label-size);
+  font-weight: 600;
+  color: var(--teal-ink);
+}
+
+.rt-cta {
+  margin-block-start: 22px;
+}
+
+/* ---------- סקירה: שלוש התחנות ---------- */
+.rt-stations {
+  display: grid;
+  gap: 10px;
+  padding: 0;
+  list-style: none;
+}
+
+.rt-station {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 12px 14px;
+  background: rgba(255, 255, 255, 0.55);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  font: inherit;
+  text-align: start;
+  color: var(--text);
+  cursor: pointer;
+  transition: border-color 200ms ease, background 200ms ease, box-shadow 200ms ease, transform 200ms ease;
+}
+
+.rt-station:hover,
+.rt-station.is-hover {
+  background: rgba(255, 255, 255, 0.9);
+  border-color: var(--gold);
+  box-shadow: var(--shadow-card-hover);
+}
+
+.rt-station__icon,
+.rt-changes__icon,
+.rt-result__icon,
+.rt-layer__icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  border: 1.5px solid var(--gold);
+  background: #fffaf0;
+  color: var(--gold-ink);
+}
+
+.rt-station__icon {
+  color: var(--teal-ink);
+}
+
+.rt-station__text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.rt-station__text strong {
+  font-family: var(--font-heading);
+  font-size: 1.2rem;
+  color: var(--navy);
+}
+
+.rt-station__text span {
+  font-size: var(--font-label-size);
+  line-height: 1.4;
+  color: var(--ink-soft);
+}
+
+.rt-station__done {
+  position: absolute;
+  inset-block-start: 8px;
+  inset-inline-end: 10px;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--teal);
+  color: #fff;
+}
+
+/* ---------- על הגישה — הטקסט המלא מן המקור ---------- */
+.rt-about {
+  margin-block-start: 30px;
+  padding-block-start: 22px;
+  border-block-start: 1px solid var(--gold-soft);
+}
+
+.rt-about__title {
+  margin-block-end: 12px !important;
+  font-family: var(--font-heading);
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--navy);
+}
+
+.rt-about dt {
+  margin-block-start: 14px;
+  font-size: var(--font-label-size);
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: var(--gold-ink);
+}
+
+.rt-about dt:first-child {
+  margin-block-start: 0;
+}
+
+.rt-about dd {
+  margin: 4px 0 0;
+  font-size: var(--font-small-size);
+  line-height: 1.62;
+}
+
+/* ---------- הגישה המערכתית ---------- */
+.rt-node-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-block-end: 8px !important;
+  font-family: var(--font-heading);
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--navy);
+}
+
+.rt-node-title svg {
+  color: var(--teal);
+}
+
+.rt-changes,
+.rt-results,
+.rt-picture {
+  display: grid;
+  gap: 12px;
+  padding: 0;
+  list-style: none;
+}
+
+.rt-changes li,
+.rt-result,
+.rt-picture__item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: var(--font-small-size);
+  line-height: 1.45;
+}
+
+.rt-changes small,
+.rt-result small {
+  display: block;
+  font-size: var(--font-label-size);
+  color: var(--muted);
+}
+
+/* ---------- הגישה המדעית ---------- */
+.rt-question {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-block-start: 4px !important;
+  padding: 12px 14px;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid var(--gold-soft);
+  border-radius: 12px;
+  font-weight: 700;
+  font-size: var(--font-small-size);
+  line-height: 1.45;
+  color: var(--navy);
+}
+
+.rt-question svg {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  padding: 8px;
+  border-radius: 50%;
+  background: var(--gold);
+  color: #fff;
+}
+
+.rt-reports {
+  display: grid;
+  gap: 8px;
+  margin-block-start: 10px !important;
+  padding: 0;
+  list-style: none;
+}
+
+.rt-report {
+  display: grid;
+  gap: 2px;
+  width: 100%;
+  padding: 10px 14px;
+  background: #fffdf6;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: var(--shadow-sm);
+  font: inherit;
+  text-align: start;
+  color: var(--text);
+  cursor: pointer;
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.rt-report strong {
+  font-size: var(--font-label-size);
+  color: var(--navy);
+}
+
+.rt-report span {
+  font-size: var(--font-label-size);
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+
+.rt-report em {
+  justify-self: start;
+  margin-block-start: 4px;
+  padding: 1px 10px;
+  border-radius: 999px;
+  background: var(--teal-soft);
+  font-style: normal;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--teal-ink);
+}
+
+.rt-report:hover {
+  border-color: var(--gold);
+}
+
+.rt-report.is-picked {
+  border-color: var(--teal);
+  box-shadow: 0 0 0 2px var(--teal-soft);
+}
+
+.rt-targets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 8px 2px 2px;
+}
+
+.rt-target {
+  min-height: 40px;
+  padding: 4px 14px;
+  background: #fff;
+  border: 1.5px solid var(--teal);
+  border-radius: 999px;
+  font: inherit;
+  font-size: var(--font-label-size);
+  font-weight: 700;
+  color: var(--teal-ink);
+  cursor: pointer;
+}
+
+.rt-target:hover {
+  background: var(--teal-soft);
+}
+
+.rt-feedback {
+  margin-block-start: 14px !important;
+  padding: 10px 14px;
+  border-inline-start: 3px solid var(--gold);
+  border-radius: 0 10px 10px 0;
+  background: rgba(255, 255, 255, 0.7);
+  font-size: var(--font-small-size);
+  line-height: 1.5;
+}
+
+.rt-feedback--refutes {
+  border-color: var(--danger);
+}
+
+.rt-feedback--supports {
+  border-color: var(--teal);
+}
+
+.rt-result__icon {
+  width: 52px;
+  height: 52px;
+}
+
+.rt-result--refuted .rt-result__icon {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.rt-result--supported .rt-result__icon,
+.rt-result--standing .rt-result__icon {
+  border-color: var(--teal);
+  color: var(--teal-ink);
+}
+
+.rt-result--open .rt-result__icon {
+  border-color: var(--border);
+  color: var(--muted);
+}
+
+.rt-result--open {
+  color: var(--muted);
+}
+
+/* ---------- הגישה ההומנית ---------- */
+.rt-layers {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  padding: 0;
+  list-style: none;
+}
+
+.rt-layer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 56px;
+  padding: 6px 8px;
+  background: rgba(255, 255, 255, 0.55);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  font: inherit;
+  font-size: var(--font-label-size);
+  font-weight: 700;
+  text-align: start;
+  color: var(--navy);
+  cursor: pointer;
+  transition: background 160ms ease, border-color 160ms ease;
+}
+
+.rt-layer__icon {
+  width: 40px;
+  height: 40px;
+}
+
+.rt-layer:hover {
+  border-color: var(--gold);
+}
+
+.rt-layer.is-visited .rt-layer__icon {
+  border-color: var(--teal);
+  color: var(--teal-ink);
+}
+
+.rt-layer.is-on {
+  background: var(--teal-soft);
+  border-color: var(--teal);
+}
+
+.rt-read {
+  margin-block-start: 16px;
+  padding: 14px 16px;
+  background: rgba(255, 255, 255, 0.7);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.rt-read__label {
+  font-size: var(--font-label-size);
+  font-weight: 700;
+  color: var(--gold-ink);
+}
+
+.rt-read__label + p {
+  margin-block: 4px 12px !important;
+}
+
+.rt-read__known {
+  font-weight: 700;
+  font-size: var(--font-small-size);
+  color: var(--navy);
+}
+
+.rt-read__text {
+  font-size: var(--font-small-size);
+  line-height: 1.58;
+}
+
+.rt-read__text b {
+  color: var(--teal-ink);
+}
+
+/* ---------- התמונה המודיעינית ---------- */
+.rt-picture {
+  margin-block-start: 16px !important;
+}
+
+.rt-picture__item strong {
+  display: block;
+  font-family: var(--font-heading);
+  font-size: 1.1rem;
+  color: var(--navy);
+}
+
+.rt-picture__item--systemic .rt-station__icon {
+  border-color: var(--teal);
+}
+
+.rt-closing {
+  margin-block-start: 20px !important;
+  padding-block-start: 16px;
+  border-block-start: 1px solid var(--gold-soft);
+  font-family: var(--font-heading);
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.45;
+  color: var(--navy);
+}
+
+/* =====================================================================
+   כפתורים ותוויות על גבי החפצים (drei <Html>)
+   ===================================================================== */
+
+/* ---------- נקודות הכניסה לתחנות ---------- */
+.rt-hotspot {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  padding: 0;
+  background: none;
+  border: 0;
+  font: inherit;
+  cursor: pointer;
+}
+
+.rt-hotspot__ring {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 62px;
+  height: 62px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 35%, #fffdf7, #f3ead8);
+  border: 2px solid var(--gold);
+  color: var(--teal-ink);
+  box-shadow: 0 0 0 5px rgba(243, 222, 168, 0.28), 0 0 24px rgba(255, 214, 140, 0.55), 0 6px 14px rgba(20, 12, 6, 0.35);
+  transition: transform 220ms ease, box-shadow 220ms ease;
+}
+
+.rt-hotspot:hover .rt-hotspot__ring,
+.rt-hotspot.is-hover .rt-hotspot__ring {
+  transform: scale(1.1);
+  box-shadow: 0 0 0 7px rgba(243, 222, 168, 0.4), 0 0 36px rgba(255, 214, 140, 0.85), 0 8px 18px rgba(20, 12, 6, 0.35);
+}
+
+.rt-hotspot:focus-visible {
+  outline: none;
+}
+
+.rt-hotspot:focus-visible .rt-hotspot__ring {
+  outline: 3px solid var(--teal);
+  outline-offset: 4px;
+}
+
+.rt-hotspot__check {
+  position: absolute;
+  inset-block-start: -4px;
+  inset-inline-start: -4px;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--teal);
+  color: #fff;
+  box-shadow: 0 0 0 2px #fffaf0;
+}
+
+/* שם התחנה — מופיע בריחוף ובמיקוד */
+.rt-hotspot__label {
+  position: absolute;
+  inset-block-start: calc(100% + 8px);
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(7, 26, 45, 0.86);
+  color: #fff6e6;
+  font-size: 1rem;
+  font-weight: 700;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateY(-4px);
+  transition: opacity 180ms ease, transform 180ms ease;
+  pointer-events: none;
+}
+
+.rt-hotspot:hover .rt-hotspot__label,
+.rt-hotspot.is-hover .rt-hotspot__label,
+.rt-hotspot:focus-visible .rt-hotspot__label {
+  opacity: 1;
+  transform: none;
+}
+
+/* ---------- רכיבי הרשת שבכדור ----------
+   ‏1 פיקסל = 1 מ"מ: הכפתור בדיוק בקוטר הכדור שמתחתיו (--d) */
+.rt-node {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 2px;
+  width: var(--d, 86px);
+  height: var(--d, 86px);
+  padding: 6px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 30%, rgba(30, 64, 84, 0.35), rgba(7, 22, 34, 0.15) 70%);
+  border: 0;
+  font: inherit;
+  font-family: var(--font-heading);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.12;
+  text-align: center;
+  color: #fbf1da;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
+  cursor: pointer;
+  transition: box-shadow 220ms ease;
+}
+
+.rt-node svg {
+  color: #f0cf78;
+}
+
+.rt-node--center {
+  font-size: 15px;
+}
+
+.rt-node:hover {
+  box-shadow: 0 0 0 2px rgba(240, 207, 120, 0.7), 0 0 18px rgba(240, 207, 120, 0.45);
+}
+
+.rt-node.is-linked {
+  box-shadow: 0 0 0 2px rgba(69, 227, 223, 0.6), 0 0 16px rgba(69, 227, 223, 0.35);
+}
+
+.rt-node.is-on {
+  box-shadow: 0 0 0 3px #45e3df, 0 0 28px rgba(69, 227, 223, 0.8), inset 0 0 18px rgba(69, 227, 223, 0.35);
+}
+
+.rt-node.is-on svg,
+.rt-node.is-linked svg {
+  color: #9ff3ef;
+}
+
+.rt-node:focus-visible {
+  outline: 3px solid #9ff3ef;
+  outline-offset: 3px;
+}
+
+/* ---------- שולחן האור: תגיות ההשערות ----------
+   ‏1 פיקסל = 1 מ"מ על המגש; התגית 130×35 מ"מ */
+.rt-tag {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  align-content: center;
+  padding: 5px 10px 6px;
+  background: #f4e3a9;
+  border-radius: 3px;
+  box-shadow: 0 2px 4px rgba(60, 40, 10, 0.25);
+  font-family: var(--font-heading);
+  text-align: center;
+  color: #2c2312;
+  transition: background 300ms ease, box-shadow 300ms ease, opacity 300ms ease;
+}
+
+.rt-tag strong {
+  font-size: 23px;
+  line-height: 1.15;
+}
+
+.rt-tag span {
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.rt-tag--refuted {
+  background: #ddd5c0;
+  color: #6f6758;
+}
+
+.rt-tag--supported,
+.rt-tag--standing {
+  background: #f7e7a6;
+  box-shadow: 0 0 0 2px #45e3df, 0 0 14px rgba(69, 227, 223, 0.7);
+}
+
+/* חותמת "נחלשה" על כרטיס שהופרך */
+.rt-stamp {
+  display: grid;
+  place-items: center;
+  width: 92px;
+  height: 92px;
+  border-radius: 50%;
+  border: 5px solid rgba(214, 64, 48, 0.85);
+  color: rgba(214, 64, 48, 0.92);
+  transform: rotate(-12deg);
+  animation: rt-stamp 380ms cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+
+.rt-stamp svg {
+  width: 70px;
+  height: 70px;
+  stroke-width: 2.6;
+}
+
+@keyframes rt-stamp {
+  from {
+    transform: rotate(-12deg) scale(1.6);
+    opacity: 0;
+  }
+}
+
+/* ---------- הידיעות — פתקי נייר 150×95 מ"מ ---------- */
+.rt-note {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  width: 140px;
+  height: 86px;
+  padding: 8px 10px;
+  font-family: var(--font-body);
+  color: #2a241a;
+  user-select: none;
+}
+
+.rt-note strong {
+  font-family: var(--font-heading);
+  font-size: 18px;
+  line-height: 1.1;
+}
+
+.rt-note span {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: #4b4436;
+}
+
+.rt-note::after {
+  content: '';
+  position: absolute;
+  inset-inline: 10px;
+  inset-block-end: 12px;
+  height: 14px;
+  background: repeating-linear-gradient(to bottom, rgba(70, 60, 40, 0.22) 0 1px, transparent 1px 5px);
+}
+
+.rt-note.is-picked {
+  outline: 2px solid #17989a;
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+.rt-note__badge {
+  position: absolute;
+  inset-block-start: -10px;
+  inset-inline-end: -10px;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  color: #fff;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.25);
+}
+
+.rt-note--refutes .rt-note__badge {
+  background: #c94a3a;
+}
+
+.rt-note--supports .rt-note__badge {
+  background: #17989a;
+}
+
+.rt-note--neutral .rt-note__badge {
+  background: #c4a347;
+}
+
+/* ---------- תיק המנהיג ---------- */
+.rt-page {
+  width: 300px;
+  padding: 10px 14px;
+  font-family: var(--font-body);
+  color: #2a241a;
+}
+
+.rt-page h4 {
+  margin: 0 0 8px;
+  font-family: var(--font-heading);
+  font-size: 30px;
+  font-weight: 700;
+  color: #4a3a22;
+}
+
+.rt-page p {
+  margin: 0;
+  font-size: 21px;
+  line-height: 1.42;
+}
+
+.rt-page--known p {
+  font-size: 23px;
+  font-weight: 700;
+}
+
+.rt-page--interpret {
+  min-height: 260px;
+  animation: rt-page 420ms ease both;
+}
+
+.rt-page__layer {
+  margin-block-end: 6px !important;
+  font-family: var(--font-heading);
+  font-size: 23px !important;
+  font-weight: 700;
+  color: #0f6f71;
+}
+
+.rt-page__hint {
+  color: #7a6e58;
+}
+
+@keyframes rt-page {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+/* הלשוניות — 75×100 מ"מ */
+.rt-tab {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 4px;
+  width: 75px;
+  height: 100px;
+  padding: 4px;
+  background: transparent;
+  border: 0;
+  border-radius: 4px;
+  font: inherit;
+  font-family: var(--font-heading);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.12;
+  text-align: center;
+  color: #3a2e1c;
+  cursor: pointer;
+  transition: box-shadow 200ms ease, color 200ms ease;
+}
+
+.rt-tab:hover {
+  box-shadow: 0 0 0 2px rgba(196, 163, 71, 0.8);
+}
+
+.rt-tab.is-on {
+  color: #08353a;
+  box-shadow: 0 0 0 2px #45e3df, 0 0 16px rgba(69, 227, 223, 0.75);
+}
+
+.rt-tab:focus-visible {
+  outline: 3px solid #17989a;
+  outline-offset: 2px;
+}
+
+/* ---------- התמונה המודיעינית ---------- */
+.rt-picture-label {
+  padding: 8px 22px;
+  border-radius: 999px;
+  background: rgba(7, 26, 45, 0.82);
+  border: 1px solid rgba(240, 207, 120, 0.7);
+  box-shadow: 0 0 30px rgba(240, 207, 120, 0.45);
+  font-family: var(--font-heading);
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: #fbf1da;
+  white-space: nowrap;
+  animation: rt-rise 900ms 500ms ease both;
+}
+
+@keyframes rt-rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+/* ---------- גרירה במגע ----------
+   רק בתחנה המדעית הסצנה לוכדת את המגע (כדי לגרור פתקים); בכל שאר
+   המצבים אצבע על הסצנה גוללת את העמוד כרגיל. */
+.rt-stage--scientific .rt-viewport canvas {
+  touch-action: none;
+}
+
+/* =====================================================================
+   מסך צר — הסצנה למעלה, הפאנל מתחתיה ברוחב מלא
+   ===================================================================== */
+@media (max-width: 760px) {
+  .rt-stage {
+    --rt-panel-w: 0px;
+    height: auto;
+    min-height: 0;
+    max-height: none;
+    display: flex;
+    flex-direction: column;
+    overflow: visible;
+    background: none;
+  }
+
+  .rt-viewport {
+    position: relative;
+    inset: auto;
+    height: clamp(340px, 58svh, 560px);
+    overflow: hidden;
+  }
+
+  .rt-panel {
+    position: static;
+    width: auto;
+    background: rgb(var(--rt-cream));
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    border-block-end: 1px solid var(--border);
+  }
+
+  .rt-panel__body {
+    overflow: visible;
+    padding: 22px 20px 8px;
+  }
+
+  .rt-panel__foot {
+    position: sticky;
+    bottom: 0;
+    padding: 10px 20px 14px;
+    background: rgb(var(--rt-cream));
+    border-block-start: 1px solid var(--gold-soft);
+  }
+
+  .rt-hint__keys {
+    display: none;
+  }
+
+  .rt-hotspot__ring {
+    width: 52px;
+    height: 52px;
+  }
+
+  .rt-hotspot__label {
+    opacity: 1;
+    transform: none;
+    font-size: 0.85rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rt-stage *,
+  .rt-stage *::before,
+  .rt-stage *::after {
+    animation-duration: 1ms !important;
+    transition-duration: 1ms !important;
+  }
+}
