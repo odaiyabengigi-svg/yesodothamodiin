@@ -18,10 +18,10 @@ function focusFor(mode, a) {
 /**
  * מעבר מצלמה רציף בין השולחן לתחנות: מסלול קשתי קל בין התנוחה
  * הנוכחית לתנוחת היעד, עם האטה בשני הקצוות. בתנועה מופחתת — קפיצה.
- * בנוסף: הסטת התמונה (filmOffset) כך שהמוקד יושב באמצע השטח שמשמאל
- * לפאנל, ותנועת ריחוף עדינה בעקבות העכבר במצב הסקירה.
+ * בנוסף: תנועת ריחוף עדינה בעקבות העכבר במצב הסקירה — אלא אם ידיעה
+ * נגררת באותו רגע (state.dragging): אז המצלמה אינה מגיבה לסמן כלל.
  */
-export default function CameraRig({ anchors, inset, blurRef, reduced }) {
+export default function CameraRig({ anchors, blurRef, reduced }) {
   const { state } = useResearch()
   const { camera, size, pointer } = useThree()
   const from = useRef({ pos: new Vector3(), tgt: new Vector3(), r: 1.7, fp: new Vector3() })
@@ -31,8 +31,7 @@ export default function CameraRig({ anchors, inset, blurRef, reduced }) {
   const first = useRef(true)
   const tmp = useRef(new Vector3())
 
-  const free = Math.max(size.width - inset, size.width * 0.4)
-  const aspect = free / Math.max(size.height, 1)
+  const aspect = size.width / Math.max(size.height, 1)
 
   useEffect(() => {
     const pose = poseFor(state.mode, anchors, aspect)
@@ -61,22 +60,15 @@ export default function CameraRig({ anchors, inset, blurRef, reduced }) {
     cur.current.blur = from.current.blur + (goal.focus.blur - from.current.blur) * e
 
     /* ריחוף עדין במצב הסקירה, בעקבות העכבר */
-    if (!reduced && (state.mode === 'overview' || state.mode === 'summary') && t.current >= 1) {
+    if (!reduced && !state.dragging && (state.mode === 'overview' || state.mode === 'summary') && t.current >= 1) {
       tmp.current.set(pointer.x * 0.08, pointer.y * 0.04, 0)
       camera.position.add(tmp.current)
     }
     camera.lookAt(cur.current.tgt)
 
-    /* הסטת התמונה שמאלה בחצי רוחב הפאנל */
-    const f = inset / (2 * size.width)
-    const skew = f * camera.aspect * 2 * Math.tan((camera.fov * Math.PI) / 360) * camera.getFilmWidth()
-    if (Math.abs(camera.filmOffset - skew) > 1e-4) {
-      camera.filmOffset = skew
-      camera.updateProjectionMatrix()
-    }
-
-    /* מרכז הטשטוש ורדיוסו בפיקסלים */
-    const el = blurRef.current
+    /* מרכז הטשטוש ורדיוסו בפיקסלים — על המעטפת, כדי ששכבת הטשטוש
+       ושכבת ההצללה (שתיהן יורשות את המשתנים) ישתמשו באותו מוקד */
+    const el = blurRef.current?.parentElement
     if (el) {
       const p = tmp.current.copy(cur.current.fp).project(camera)
       const edge = cur.current.fp.clone().add(new Vector3(cur.current.r, 0, 0)).project(camera)

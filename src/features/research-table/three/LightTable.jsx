@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef } from 'react'
-import { useFrame, useThree } from '@react-three/fiber'
-import { AdditiveBlending, CanvasTexture, Color, Plane, SRGBColorSpace, Vector3 } from 'three'
-import { hypothesisStates, useResearch } from '../state'
+import { useFrame } from '@react-three/fiber'
+import { AdditiveBlending, CanvasTexture, Color, SRGBColorSpace } from 'three'
+import { correctAnswer, hypothesisStates, scenePlacements, useResearch } from '../state'
 import { draft } from '../content'
 import { onSurface, YAW } from './scene'
 import Icon from '../ui/icons'
@@ -37,29 +37,21 @@ function slotOn(card, index, count) {
   return onSurface(card, yaw, dx, -0.075, 0.004 + index * 0.0012)
 }
 
-/** הנקודה במערכת של המגש → הגבלה לשולי המגש */
-function clampToTray(p, center) {
-  const x = p.x - center.x
-  const z = p.z - center.z
-  const lx = x * Math.cos(yaw) - z * Math.sin(yaw)
-  const lz = x * Math.sin(yaw) + z * Math.cos(yaw)
-  const cx = Math.max(-0.34, Math.min(0.34, lx))
-  const cz = Math.max(-0.22, Math.min(0.24, lz))
-  return onSurface(center, yaw, cx, -cz, p.y - center.y)
-}
-
+/**
+ * שולחן האור — התצוגה של הפעילות בגישה המדעית. הסצנה אינה מקבלת כאן
+ * קלט: השיוך עצמו נעשה באזור התוכן שמתחת לסצנה (גרירה או לחיצה), והשולחן
+ * מציג את המצב — הידיעה שנבחרה מסומנת, ואחרי בדיקה כל ידיעה שסווגה
+ * נכון עוברת אל האפשרות שהיא מכריעה לגביה, עם החותמת או הזוהר.
+ */
 export default function LightTable({ gltf, anchors, reduced }) {
-  const { state, dispatch } = useResearch()
-  const { gl } = useThree()
-  const active = state.mode === 'scientific'
-  const { placements } = state.scientific
+  const { state } = useResearch()
+  const placements = useMemo(() => scenePlacements(state.scientific), [state.scientific])
   const hyp = useMemo(() => hypothesisStates(placements), [placements])
   const frameTex = useFrameTexture()
 
   const center = anchors.Scientific
   const cards = useMemo(() => Object.fromEntries(sci.hypotheses.map((h) => [h.id, anchors[`Hyp_${h.id}`]])), [anchors])
   const surfaceY = anchors.Notes.y
-  const plane = useMemo(() => new Plane(new Vector3(0, 1, 0), -(surfaceY + 0.012)), [surfaceY])
 
   /* מקומות המנוחה של ארבעת הפתקים — שורה בחזית המגש */
   const rest = useMemo(
@@ -83,13 +75,11 @@ export default function LightTable({ gltf, anchors, reduced }) {
   const paper = gltf.materials.paper
   const groups = useRef([])
   const goals = useRef(rest.map((p) => p.clone()))
-  const free = useRef({})
-  const drag = useRef(null)
   const frames = useRef({})
   const white = useMemo(() => new Color('#ffffff'), [])
   const dim = useMemo(() => new Color('#6d6d6d'), [])
 
-  /* היעד של כל פתק נגזר מן ההנחות: על כרטיס, במקום שבו שוחרר, או במנוחה */
+  /* היעד של כל פתק נגזר מן המצב: על כרטיס, או במקום המנוחה */
   useEffect(() => {
     const perCard = {}
     sci.reports.forEach((r, i) => {
@@ -102,14 +92,14 @@ export default function LightTable({ gltf, anchors, reduced }) {
     sci.reports.forEach((r, i) => {
       const h = placements[r.id]
       if (h) goals.current[i] = slotOn(cards[h], perCard[h].indexOf(i), perCard[h].length)
-      else goals.current[i] = free.current[r.id] || rest[i].clone()
+      else goals.current[i] = rest[i].clone()
     })
   }, [placements, cards, rest])
 
   useFrame((_, dt) => {
     const k = reduced ? 1 : Math.min(1, dt * 9)
     groups.current.forEach((g, i) => {
-      if (!g || drag.current?.index === i) return
+      if (!g) return
       g.position.lerp(goals.current[i], k)
     })
     for (const h of sci.hypotheses) {
@@ -122,40 +112,6 @@ export default function LightTable({ gltf, anchors, reduced }) {
       }
     }
   })
-
-  const down = (i) => (e) => {
-    if (!active) return
-    e.stopPropagation()
-    e.target.setPointerCapture(e.pointerId)
-    drag.current = { index: i }
-    gl.domElement.style.cursor = 'grabbing'
-  }
-  const move = (i) => (e) => {
-    if (drag.current?.index !== i) return
-    e.stopPropagation()
-    const p = e.ray.intersectPlane(plane, new Vector3())
-    if (p) groups.current[i].position.copy(clampToTray(p, center))
-  }
-  const up = (i) => (e) => {
-    if (drag.current?.index !== i) return
-    e.stopPropagation()
-    drag.current = null
-    gl.domElement.style.cursor = ''
-    const p = groups.current[i].position
-    const report = sci.reports[i].id
-    let best = null
-    let dist = 0.13
-    for (const h of sci.hypotheses) {
-      const c = cards[h.id]
-      const d = Math.hypot(p.x - c.x, p.z - c.z)
-      if (d < dist) {
-        dist = d
-        best = h.id
-      }
-    }
-    if (!best) free.current[report] = new Vector3(p.x, rest[i].y, p.z)
-    dispatch({ type: 'place', report, hyp: best })
-  }
 
   return (
     <group>
@@ -196,10 +152,12 @@ export default function LightTable({ gltf, anchors, reduced }) {
         )
       })}
 
-      {/* הידיעות — פתקי נייר שאפשר לגרור */}
+      {/* הידיעות — פתקי נייר על המגש */}
       {sci.reports.map((r, i) => {
         const h = placements[r.id]
-        const rel = h ? r.relation[h] : null
+        /* ידיעה שסווגה נכון כ"אינה מספיקה להכרעה" נשארת במקומה, עם סימן שאלה */
+        const undecided = state.scientific.checked && correctAnswer(r) === 'neutral' && state.scientific.answers[r.id] === 'neutral'
+        const rel = h ? r.relation[h] : undecided ? 'neutral' : null
         return (
           <group
             key={r.id}
@@ -211,16 +169,7 @@ export default function LightTable({ gltf, anchors, reduced }) {
             }}
           >
             <group rotation-y={yaw + (i - 1.5) * 0.04}>
-              <mesh
-                castShadow
-                receiveShadow
-                onPointerDown={down(i)}
-                onPointerMove={move(i)}
-                onPointerUp={up(i)}
-                onPointerOver={() => active && (gl.domElement.style.cursor = 'grab')}
-                onPointerOut={() => !drag.current && (gl.domElement.style.cursor = '')}
-                material={paper}
-              >
+              <mesh castShadow receiveShadow material={paper}>
                 <boxGeometry args={[NOTE.w, 0.0016, NOTE.d]} />
               </mesh>
               <SurfaceLabel position-y={0.0012} width={NOTE.w * 1000} height={NOTE.d * 1000}>

@@ -80,6 +80,7 @@ const paths = {
     </>
   ),
   arrow: <path {...P} d="M19 12H5M10.5 6.5L5 12l5.5 5.5" />,
+  chevron: <path {...P} d="M6.5 9.5L12 15l5.5-5.5" />,
   mouse: (
     <>
       <rect {...P} x="7" y="3.5" width="10" height="17" rx="5" />

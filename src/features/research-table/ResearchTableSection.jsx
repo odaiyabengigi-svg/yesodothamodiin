@@ -1,9 +1,9 @@
 import { Component, lazy, Suspense, useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react'
 import ResearchApproaches from '../../components/ResearchApproaches/ResearchApproaches'
-import { draft, source } from './content'
+import { draft, source, STATIONS } from './content'
 import { initialState, reducer, ResearchContext, useResearch } from './state'
-import Panel from './ui/Panel'
-import Icon from './ui/icons'
+import Content from './ui/Content'
+import SceneControls from './ui/SceneControls'
 import './research-table.css'
 
 /* הסצנה (three.js) נטענת כחבילה נפרדת, רק כשהמקטע מתקרב לחלון */
@@ -12,11 +12,13 @@ const Experience = lazy(() => import('./three/Experience'))
 /**
  * "גישות לבירור המציאות במחקר מודיעיני" — חדר המחקר.
  *
- * שולחן עגול ועליו שלוש תחנות: כדור הארץ (הגישה המערכתית), שולחן
- * האור (הגישה המדעית) ותיק המנהיג (הגישה ההומנית). הסצנה היא מודל
- * תלת־ממדי (public/models/research-table.glb, נבנה ב-Blender מן
- * הסקריפט שב-tools/research-table), וכל הטקסט הוא HTML חי — בפאנל
- * שמימין ועל גבי החפצים.
+ * שלוש שכבות מלמעלה למטה, כולן ברוחב העמוד:
+ * 1. הכותרת, כותרת המשנה ופסקת הפתיחה — ברוחב התוכן הרגיל.
+ * 2. הסצנה התלת־ממדית ברוחב מלא: שולחן עגול ועליו שלוש תחנות — כדור
+ *    הארץ (הגישה המערכתית), שולחן האור (הגישה המדעית) ותיק המנהיג
+ *    (הגישה ההומנית). בתוכה רק שמות התחנות, סימוני הלחיצה, ההנחיה
+ *    הקצרה וכפתורי הניווט.
+ * 3. אזור התוכן — נפתח מתחת לסצנה אחרי בחירת תחנה.
  *
  * בלי WebGL, או אם הטעינה נכשלה, המקטע חוזר לתצוגת הלשוניות הקודמת
  * עם אותו טקסט בדיוק — התוכן הלימודי אינו תלוי בסצנה.
@@ -32,81 +34,118 @@ export default function ResearchTableSection() {
   if (webgl === false || failed) return <Fallback />
 
   return (
-    <section className="section rt-section" id="approaches" aria-labelledby="approaches-title">
-      <ResearchContext.Provider value={ctx}>
-        <Stage onError={() => setFailed(true)} />
-      </ResearchContext.Provider>
-    </section>
+    <ResearchContext.Provider value={ctx}>
+      <Room onError={() => setFailed(true)} />
+    </ResearchContext.Provider>
   )
 }
 
-function Stage({ onError }) {
+function Room({ onError }) {
+  const section = useRef(null)
   const stage = useRef(null)
-  const panel = useRef(null)
-  const blur = useRef(null)
-  const { near, visible } = useNearViewport(stage)
-  const reduced = useReducedMotion()
-  const inset = usePanelInset(stage, panel)
-  const [ready, setReady] = useState(false)
-  /* יציב — Room מכוונן את החומרים פעם אחת, כשהמודל נטען */
-  const onReady = useCallback(() => setReady(true), [])
+  const head = useRef(null)
   const { state, dispatch } = useResearch()
   const { mode } = state
   const prev = useRef(mode)
 
-  /* Escape — חזרה לשולחן מכל תחנה. מאזינים לחלון ולא לבמה: כפתור
-     שנלחץ עשוי להיעלם (המיקוד נופל אז ל-body), ו-Escape עדיין צריך לעבוד
-     כל עוד המיקוד בבמה או בשום מקום */
+  /* Escape: קודם מבטל בחירה של ידיעה, ואחר כך מחזיר לשולחן. מאזינים
+     לחלון: כפתור שנלחץ עשוי להיעלם, והמיקוד נופל אז ל-body */
   useEffect(() => {
     if (mode === 'overview') return undefined
     const onKey = (e) => {
       if (e.key !== 'Escape' || e.defaultPrevented) return
       const a = document.activeElement
-      if (a && a !== document.body && !stage.current?.contains(a)) return
+      if (a && a !== document.body && !section.current?.contains(a)) return
       e.preventDefault()
-      dispatch({ type: 'back' })
+      if (mode === 'scientific' && state.scientific.picked) dispatch({ type: 'pick', id: null })
+      else dispatch({ type: 'back' })
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [mode, dispatch])
+  }, [mode, state.scientific.picked, dispatch])
 
-  /* חזרה מתחנה לשולחן: המיקוד חוזר לכפתור התחנה שממנה יצאנו. הכפתור
-     נוצר מחדש בסצנה רק אחרי פריים או שניים — מנסים עד שהוא קיים */
+  /* מעבר בין מצבים */
   useEffect(() => {
     const from = prev.current
     prev.current = mode
-    if (mode !== 'overview' || from === 'overview' || from === 'summary') return undefined
+    if (from === mode) return undefined
+
+    /* תחנה או תמונה מודיעינית: הסצנה כולה בתוך החלון (אם הייתה חתוכה),
+       והמיקוד עובר לכותרת שבאזור התוכן — בלי לגלול אליה */
+    if (mode !== 'overview') {
+      const el = stage.current
+      if (el) {
+        const r = el.getBoundingClientRect()
+        const top = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--header-h')) || 0
+        if (r.top < top - 4 || r.bottom > innerHeight + 4) {
+          const smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches
+          el.scrollIntoView({ block: 'start', behavior: smooth ? 'smooth' : 'auto' })
+        }
+      }
+      head.current?.focus({ preventScroll: true })
+      return undefined
+    }
+
+    /* חזרה לשולחן: המיקוד חוזר לכפתור התחנה שממנה יצאנו. הכפתור נוצר
+       מחדש בסצנה רק אחרי פריים או שניים — מנסים עד שהוא קיים */
+    if (!STATIONS.includes(from)) return undefined
     let tries = 0
     const id = setInterval(() => {
-      const el = document.getElementById(`rt-hotspot-${from}`)
-      if (el || ++tries > 20) {
+      const btn = document.getElementById(`rt-hotspot-${from}`)
+      if (btn || ++tries > 20) {
         clearInterval(id)
-        el?.focus({ preventScroll: true })
+        btn?.focus({ preventScroll: true })
       }
     }, 50)
     return () => clearInterval(id)
   }, [mode])
 
   return (
-    <div className={`rt-stage rt-stage--${mode}${ready ? ' is-ready' : ''}`} ref={stage} dir="rtl">
+    <section className="section rt-section" id="approaches" aria-labelledby="approaches-title" ref={section} dir="rtl">
+      <div className="container rt-intro">
+        <h2 className="section-title" id="approaches-title">
+          {source.title}
+        </h2>
+        <span className="gold-rule" aria-hidden="true" />
+        <p className="rt-subtitle">{draft.overview.subtitle}</p>
+        <p className="lead rt-lead">{source.intro}</p>
+        {source.hint ? <p className="rt-hintline">{source.hint}</p> : null}
+      </div>
+
+      <Stage stageRef={stage} onError={onError} />
+
+      <div className="container">
+        <Content headRef={head} />
+      </div>
+    </section>
+  )
+}
+
+function Stage({ stageRef, onError }) {
+  const blur = useRef(null)
+  const { near, visible } = useNearViewport(stageRef)
+  const reduced = useReducedMotion()
+  const [ready, setReady] = useState(false)
+  /* יציב — Room מכוונן את החומרים פעם אחת, כשהמודל נטען */
+  const onReady = useCallback(() => setReady(true), [])
+  const { state } = useResearch()
+
+  return (
+    <div className={`rt-stage rt-stage--${state.mode}${ready ? ' is-ready' : ''}`} ref={stageRef}>
       <div className="rt-viewport">
         {near ? (
           <Boundary onError={onError}>
             <Suspense fallback={null}>
-              <Experience inset={inset} blurRef={blur} active={visible} reduced={reduced} onReady={onReady} />
+              <Experience blurRef={blur} active={visible} reduced={reduced} onReady={onReady} />
             </Suspense>
           </Boundary>
         ) : null}
         <div className="rt-blur" ref={blur} aria-hidden="true" />
         <div className="rt-shade" aria-hidden="true" />
+        {/* מעבר רך מתחתית הסצנה אל הרקע השמנתי של העמוד */}
+        <div className="rt-fade" aria-hidden="true" />
 
-        {mode === 'overview' && ready ? (
-          <p className="rt-hint">
-            <Icon name="mouse" size={30} />
-            <span className="rt-hint__text">{draft.overview.instruction}</span>
-            <span className="rt-hint__keys">{draft.overview.keys}</span>
-          </p>
-        ) : null}
+        {ready ? <SceneControls /> : null}
 
         {!ready ? (
           <div className="rt-loading" role="status">
@@ -115,8 +154,6 @@ function Stage({ onError }) {
           </div>
         ) : null}
       </div>
-
-      <Panel panelRef={panel} />
     </div>
   )
 }
@@ -208,24 +245,4 @@ function useReducedMotion() {
     return () => mq.removeEventListener('change', on)
   }, [])
   return reduced
-}
-
-/** כמה פיקסלים מרוחב הסצנה הפאנל מכסה. במסך צר הפאנל יושב מתחת לסצנה — 0 */
-function usePanelInset(stage, panel) {
-  const [inset, setInset] = useState(0)
-  useEffect(() => {
-    const s = stage.current
-    const p = panel.current
-    if (!s || !p) return undefined
-    const measure = () => {
-      const over = getComputedStyle(p).position === 'absolute'
-      setInset(over ? p.offsetWidth : 0)
-    }
-    measure()
-    const ro = new ResizeObserver(measure)
-    ro.observe(s)
-    ro.observe(p)
-    return () => ro.disconnect()
-  }, [stage, panel])
-  return inset
 }

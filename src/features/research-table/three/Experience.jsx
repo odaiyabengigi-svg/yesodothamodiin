@@ -16,11 +16,9 @@ import Summary from './Summary'
  * הסצנה כולה. נטענת בנפרד (lazy) רק כשהמקטע מתקרב לחלון, ומפסיקה
  * לצייר כשהוא יוצא ממנו (active).
  *
- * inset — רוחב הפאנל שמעל הסצנה, בפיקסלים: המצלמה מסיטה את התמונה כך
- * שהמוקד יושב באמצע השטח שנשאר פנוי.
  * blurRef — שכבת הטשטוש שמעל הקנבס; המצלמה מעדכנת את מרכז המוקד שלה.
  */
-export default function Experience({ inset, blurRef, active, reduced, onReady }) {
+export default function Experience({ blurRef, active, reduced, onReady }) {
   return (
     <Canvas
       shadows
@@ -48,7 +46,7 @@ export default function Experience({ inset, blurRef, active, reduced, onReady })
         <Lightformer form="rect" intensity={0.35} color="#8fd9d6" position={[-5, 1.5, 1]} rotation-y={Math.PI / 2} scale={[4, 2, 1]} />
       </Environment>
       <Suspense fallback={null}>
-        <World inset={inset} blurRef={blurRef} reduced={reduced} onReady={onReady} />
+        <World blurRef={blurRef} reduced={reduced} onReady={onReady} />
       </Suspense>
     </Canvas>
   )
@@ -80,14 +78,14 @@ function Lights() {
   )
 }
 
-function World({ inset, blurRef, reduced, onReady }) {
+function World({ blurRef, reduced, onReady }) {
   const gltf = useGLTF(MODEL_URL, DRACO_PATH)
   const anchors = useMemo(() => readAnchors(gltf.scene), [gltf.scene])
 
   return (
     <>
       <Room gltf={gltf} onReady={onReady} />
-      <CameraRig anchors={anchors} inset={inset} blurRef={blurRef} reduced={reduced} />
+      <CameraRig anchors={anchors} blurRef={blurRef} reduced={reduced} />
       <StationGlow anchors={anchors} reduced={reduced} />
       <Hotspots anchors={anchors} />
       <Globe gltf={gltf} anchors={anchors} reduced={reduced} />
