@@ -23,7 +23,7 @@
   --rt-h: calc(100vh - var(--header-h));
   display: grid;
   grid-template-areas: 'scene panel';
-  grid-template-columns: minmax(0, 68fr) minmax(300px, 32fr);
+  grid-template-columns: minmax(0, 68fr) minmax(340px, 32fr);
   height: var(--rt-h);
   height: calc(100svh - var(--header-h));
   min-height: 560px;
@@ -1006,11 +1006,6 @@
   }
 }
 
-/* אפשרות שנבחרה בסבב הנוכחי */
-.rt-tag--selected {
-  box-shadow: 0 0 0 3px #45e3df, 0 0 16px rgba(69, 227, 223, 0.75);
-}
-
 /* ---------- הידיעות — פתקי נייר 150×95 מ"מ ---------- */
 .rt-note {
   position: relative;
@@ -1278,39 +1273,24 @@
 
 
 /* =====================================================================
-   סבבי הפרכה — הפעילות של הגישה המדעית. הכול בזרימת התוכן הרגילה של
+   בדיקת השערה — הפעילות של הגישה המדעית. הכול בזרימת התוכן הרגילה של
    ה-panel: בלי sticky, בלי fixed ובלי חלון קופץ.
    ===================================================================== */
-.rt-rounds {
+.rt-activity--first {
   margin-block-start: 16px;
+  padding-block-start: 14px;
 }
 
-.rt-rounds__bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 4px 12px;
-  margin-block: 18px 10px;
-}
-
-.rt-rounds__title {
+.rt-check__progress {
+  margin-block-end: 10px;
   font-family: var(--font-heading);
-  font-size: 1.15rem;
+  font-size: 1.1rem;
   font-weight: 700;
-  color: var(--navy);
-}
-
-.rt-rounds__meta {
-  font-size: var(--font-label-size);
-  font-weight: 600;
   color: var(--teal-ink);
 }
 
-/* הידיעה הנוכחית */
-.rt-evidence {
-  margin: 0;
-  padding: 14px 16px;
+.rt-check__block {
+  padding: 12px 16px;
   background: #fffdf6;
   border: 1px solid var(--border);
   border-inline-start: 3px solid var(--gold);
@@ -1318,31 +1298,44 @@
   animation: rt-open 360ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 
-.rt-evidence__label {
-  display: block;
-  margin-block-end: 4px;
-  font-family: var(--font-heading);
+.rt-check__label {
   font-size: var(--font-label-size);
   font-weight: 700;
   color: var(--gold-ink);
 }
 
-.rt-evidence p {
+.rt-check__label + p {
+  margin-block: 2px 10px;
+}
+
+.rt-check__claim {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  font-family: var(--font-heading);
+  font-size: 1.1rem;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--navy);
+}
+
+.rt-check__evidence {
+  margin-block-end: 0 !important;
   font-size: var(--font-small-size);
-  line-height: 1.55;
+  line-height: 1.5;
   color: var(--text);
 }
 
-/* ארבע התשובות — כפתורי טקסט נקיים, לא כרטיסיות */
-.rt-options {
-  margin: 18px 0 0;
+.rt-check__ask {
+  margin: 14px 0 0;
   padding: 0;
   border: 0;
   min-inline-size: 0;
 }
 
-.rt-options__ask {
-  margin-block-end: 10px;
+.rt-check__ask legend {
+  margin-block-end: 8px;
   padding: 0;
   font-family: var(--font-heading);
   font-size: 1.05rem;
@@ -1350,91 +1343,98 @@
   color: var(--navy);
 }
 
-.rt-options ul {
+.rt-check__answers {
   display: grid;
   gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
 }
 
-.rt-option {
+.rt-answer {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 10px;
   width: 100%;
-  min-height: 44px;
+  min-height: 46px;
   padding: 8px 14px;
   background: #fff;
   border: 1px solid var(--border);
   border-radius: 10px;
   font: inherit;
+  font-size: var(--font-small-size);
+  font-weight: 700;
   text-align: start;
   color: var(--navy);
   cursor: pointer;
   transition: border-color 160ms ease, background 160ms ease, box-shadow 160ms ease;
 }
 
-.rt-option__text {
-  display: grid;
-  gap: 1px;
-  min-width: 0;
+.rt-answer svg {
+  flex: none;
+  color: var(--navy-secondary);
 }
 
-.rt-option__text strong {
-  font-size: var(--font-small-size);
-  font-weight: 700;
-}
-
-.rt-option__text span {
-  font-size: var(--font-label-size);
-  color: var(--ink-soft);
-}
-
-.rt-option:hover:not(:disabled) {
+.rt-answer:hover:not(:disabled) {
   border-color: var(--gold);
   background: #fffaf0;
 }
 
-.rt-option:focus-visible {
+.rt-answer:focus-visible {
   outline: 3px solid var(--teal);
   outline-offset: 2px;
 }
 
-/* נבחרה — טורקיז */
-.rt-option.is-pressed {
+.rt-answer.is-pressed {
   border-color: var(--teal);
   background: var(--teal-soft);
   box-shadow: 0 0 0 2px rgba(23, 152, 154, 0.25);
 }
 
-/* נבחרה, אבל התשובה שגויה — סימון עדין בזהב, האפשרות אינה נפסלת */
-.rt-option.is-pressed.is-wrong {
+/* תשובה שגויה — סימון עדין בזהב, ואפשר לבחור שוב */
+.rt-answer.is-pressed.is-wrong {
   border-color: rgba(196, 163, 71, 0.8);
   border-style: dashed;
   background: #fffaf0;
   box-shadow: none;
 }
 
-.rt-option:disabled {
+.rt-answer:disabled {
   cursor: default;
 }
 
-.rt-option:disabled:not(.is-pressed) {
-  opacity: 0.6;
+.rt-answer:disabled:not(.is-pressed) {
+  opacity: 0.55;
 }
 
-/* הופרכה — חלשה, עם חותמת מילולית */
-.rt-option.is-refuted {
-  background: #f1ece2;
-  color: var(--muted);
+/* המשוב — תמיד באותו מקום */
+.rt-check__feedback {
+  min-height: 1.5em;
+  margin-block-start: 12px;
+  font-size: var(--font-small-size);
+  line-height: 1.5;
+  color: var(--navy);
 }
 
-.rt-option.is-refuted .rt-option__text span {
-  text-decoration: line-through;
+.rt-check__feedback.is-right {
+  padding: 10px 14px;
+  border-inline-start: 3px solid var(--teal);
+  border-radius: 0 10px 10px 0;
+  background: var(--teal-soft);
 }
 
+.rt-check__feedback.is-wrong {
+  padding: 10px 14px;
+  border-inline-start: 3px solid var(--gold);
+  border-radius: 0 10px 10px 0;
+  background: #fff6e0;
+}
+
+.rt-check__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-block-start: 12px;
+}
+
+/* חותמת טקסט — "הופרכה" / "טרם הופרכה" */
 .rt-stamp-text {
   flex: none;
   padding: 1px 8px;
@@ -1447,44 +1447,17 @@
   transform: rotate(-4deg);
 }
 
-/* המשוב — תמיד באותו מקום, גם כשהוא ריק */
-.rt-rounds__feedback {
-  min-height: 3.2em;
-  margin-block-start: 14px;
-  font-size: var(--font-small-size);
-  line-height: 1.5;
-  color: var(--ink-soft);
-}
-
-.rt-rounds__feedback.is-correct,
-.rt-rounds__feedback.is-neutral {
-  padding: 10px 14px;
-  border-inline-start: 3px solid var(--teal);
-  border-radius: 0 10px 10px 0;
-  background: var(--teal-soft);
-  color: var(--navy);
-}
-
-.rt-rounds__feedback.is-wrong {
-  padding: 10px 14px;
-  border-inline-start: 3px solid var(--gold);
-  border-radius: 0 10px 10px 0;
-  background: #fff6e0;
-  color: var(--navy);
-}
-
-.rt-rounds__btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  margin-block-start: 12px;
+.rt-stamp-text--open {
+  border-color: var(--teal);
+  color: var(--teal-ink);
+  transform: none;
 }
 
 /* ---- מסך הסיום ---- */
-.rt-rounds__final {
+#approaches .rt-check__final {
   display: grid;
   gap: 8px;
-  margin-block-start: 12px;
+  margin-block-start: 6px;
   padding: 0;
   list-style: none;
 }
@@ -1512,21 +1485,8 @@
   color: var(--navy);
 }
 
-.rt-final--standing svg {
-  color: var(--teal-ink);
-}
-
-.rt-rounds__remains {
+.rt-check__remains {
   margin-block-start: 14px;
-  font-size: var(--font-small-size);
-  line-height: 1.6;
-  color: var(--navy);
-}
-
-.rt-rounds__lesson {
-  margin-block-start: 12px;
-  padding-block-start: 12px;
-  border-block-start: 1px solid var(--gold-soft);
   font-family: var(--font-heading);
   font-size: 1.1rem;
   font-weight: 700;
@@ -1534,18 +1494,29 @@
   color: var(--navy);
 }
 
-.rt-rounds__actions {
+.rt-check__new {
+  margin-block-start: 6px;
+  font-size: var(--font-small-size);
+  color: var(--ink-soft);
+}
+
+.rt-check__actions {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
 }
 
-/* כלל הרשימות הכללי של הפרק מוסיף ריפוד צד — לא ברשימות של המשחק */
-#approaches :is(.rt-options > ul, .rt-rounds__final) {
-  padding: 0;
+/* ---- בסצנה: מצב התיקים ---- */
+.rt-tag--active {
+  box-shadow: 0 0 0 3px #45e3df, 0 0 16px rgba(69, 227, 223, 0.7);
 }
 
-/* ריחוף על אפשרות (באזור התוכן או בסצנה) — מסגרת זהב על התגית שבשולחן */
-.rt-tag--hover {
-  box-shadow: 0 0 0 3px rgba(240, 207, 120, 0.95), 0 0 14px rgba(240, 207, 120, 0.7);
+.rt-tag--waiting {
+  opacity: 0.6;
+}
+
+.rt-stamp--open {
+  border-color: rgba(23, 152, 154, 0.8);
+  color: #0f6f71;
+  transform: rotate(-4deg);
 }

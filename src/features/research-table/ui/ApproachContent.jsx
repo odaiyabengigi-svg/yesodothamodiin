@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { draft, source, STATIONS } from '../content'
 import { isComplete, useResearch } from '../state'
-import RefutationRounds from './RefutationRounds'
+import HypothesisCheck from './HypothesisCheck'
 import Icon, { STATION_ICON } from './icons'
 
 const ui = draft.ui
@@ -103,17 +103,26 @@ function Station({ id, headRef }) {
         <p className="rt-content__tagline">{draft[id].tagline}</p>
       </header>
 
+      {/* בגישה המדעית הפעילות מיד מתחת לכותרת — השאלה ושתי התשובות
+          גלויות בלי לגלול; העיקרון, דרך העבודה והדוגמה מתחתיה */}
+      {id === 'scientific' ? (
+        <section className="rt-activity rt-activity--first" aria-label={draft.scientific.game.title}>
+          <HypothesisCheck />
+        </section>
+      ) : null}
+
       <About id={id} />
 
-      <section className="rt-activity" aria-labelledby="rt-activity-title">
-        <h4 className="rt-activity__title" id="rt-activity-title">
-          {ui.activity}
-        </h4>
-        <p className="rt-activity__lead">{draft[id].instruction}</p>
-        {id === 'systemic' ? <Systemic /> : null}
-        {id === 'scientific' ? <RefutationRounds /> : null}
-        {id === 'humanistic' ? <Humanistic /> : null}
-      </section>
+      {id !== 'scientific' ? (
+        <section className="rt-activity" aria-labelledby="rt-activity-title">
+          <h4 className="rt-activity__title" id="rt-activity-title">
+            {ui.activity}
+          </h4>
+          <p className="rt-activity__lead">{draft[id].instruction}</p>
+          {id === 'systemic' ? <Systemic /> : null}
+          {id === 'humanistic' ? <Humanistic /> : null}
+        </section>
+      ) : null}
     </article>
   )
 }
