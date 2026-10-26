@@ -2,7 +2,7 @@ import { Component, lazy, Suspense, useCallback, useEffect, useMemo, useReducer,
 import ResearchApproaches from '../../components/ResearchApproaches/ResearchApproaches'
 import { draft, source, STATIONS } from './content'
 import { initialState, reducer, ResearchContext, useResearch } from './state'
-import Content from './ui/Content'
+import ApproachContent from './ui/ApproachContent'
 import SceneControls from './ui/SceneControls'
 import './research-table.css'
 
@@ -12,13 +12,13 @@ const Experience = lazy(() => import('./three/Experience'))
 /**
  * "גישות לבירור המציאות במחקר מודיעיני" — חדר המחקר.
  *
- * שלוש שכבות מלמעלה למטה, כולן ברוחב העמוד:
- * 1. הכותרת, כותרת המשנה ופסקת הפתיחה — ברוחב התוכן הרגיל.
- * 2. הסצנה התלת־ממדית ברוחב מלא: שולחן עגול ועליו שלוש תחנות — כדור
- *    הארץ (הגישה המערכתית), שולחן האור (הגישה המדעית) ותיק המנהיג
- *    (הגישה ההומנית). בתוכה רק שמות התחנות, סימוני הלחיצה, ההנחיה
- *    הקצרה וכפתורי הניווט.
- * 3. אזור התוכן — נפתח מתחת לסצנה אחרי בחירת תחנה.
+ * רכיב אחד בגובה החלון, בשני אזורים זה לצד זה:
+ * - משמאל, הסצנה התלת־ממדית: שולחן עגול ועליו שלוש תחנות — כדור הארץ
+ *   (הגישה המערכתית), שולחן האור (הגישה המדעית) ותיק המנהיג (הגישה
+ *   ההומנית). בתוכה רק שמות התחנות, סימוני הלחיצה, ההנחיה הקצרה
+ *   וכפתורי הניווט.
+ * - מימין, רכיב התוכן היחיד (ApproachContent), שמחליף את תוכנו לפי
+ *   המצב. בטלפון (מתחת ל-768px) הוא יורד אל מתחת לסצנה.
  *
  * בלי WebGL, או אם הטעינה נכשלה, המקטע חוזר לתצוגת הלשוניות הקודמת
  * עם אותו טקסט בדיוק — התוכן הלימודי אינו תלוי בסצנה.
@@ -42,7 +42,8 @@ export default function ResearchTableSection() {
 
 function Room({ onError }) {
   const section = useRef(null)
-  const stage = useRef(null)
+  const room = useRef(null)
+  const panel = useRef(null)
   const head = useRef(null)
   const { state, dispatch } = useResearch()
   const { mode } = state
@@ -70,11 +71,13 @@ function Room({ onError }) {
     prev.current = mode
     if (from === mode) return undefined
 
-    /* תחנה או תמונה מודיעינית: הסצנה כולה בתוך החלון (אם הייתה חתוכה),
-       והמיקוד עובר לכותרת שבאזור התוכן — בלי לגלול אליה */
+    /* ה-panel חוזר לראשו, והמיקוד עובר לכותרת החדשה שבו */
+    if (panel.current && getComputedStyle(panel.current).overflowY !== 'visible') panel.current.scrollTop = 0
+
+    /* תחנה או תמונה מודיעינית: הרכיב כולו בתוך החלון (אם היה חתוך) */
     if (mode !== 'overview') {
-      const el = stage.current
-      if (el) {
+      const el = room.current
+      if (el && getComputedStyle(el).overflow === 'hidden') {
         const r = el.getBoundingClientRect()
         const top = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--header-h')) || 0
         if (r.top < top - 4 || r.bottom > innerHeight + 4) {
@@ -102,26 +105,18 @@ function Room({ onError }) {
 
   return (
     <section className="section rt-section" id="approaches" aria-labelledby="approaches-title" ref={section} dir="rtl">
-      <div className="container rt-intro">
-        <h2 className="section-title" id="approaches-title">
-          {source.title}
-        </h2>
-        <span className="gold-rule" aria-hidden="true" />
-        <p className="rt-subtitle">{draft.overview.subtitle}</p>
-        <p className="lead rt-lead">{source.intro}</p>
-        {source.hint ? <p className="rt-hintline">{source.hint}</p> : null}
-      </div>
-
-      <Stage stageRef={stage} onError={onError} />
-
-      <div className="container">
-        <Content headRef={head} />
+      <div className="rt-room" ref={room}>
+        <Stage onError={onError} />
+        <aside className="rt-panel" ref={panel}>
+          <ApproachContent headRef={head} />
+        </aside>
       </div>
     </section>
   )
 }
 
-function Stage({ stageRef, onError }) {
+function Stage({ onError }) {
+  const stageRef = useRef(null)
   const blur = useRef(null)
   const { near, visible } = useNearViewport(stageRef)
   const reduced = useReducedMotion()
@@ -142,7 +137,7 @@ function Stage({ stageRef, onError }) {
         ) : null}
         <div className="rt-blur" ref={blur} aria-hidden="true" />
         <div className="rt-shade" aria-hidden="true" />
-        {/* מעבר רך מתחתית הסצנה אל הרקע השמנתי של העמוד */}
+        {/* פס רך בתחתית הסצנה — עליו יושבים ההנחיה וכפתורי הניווט */}
         <div className="rt-fade" aria-hidden="true" />
 
         {ready ? <SceneControls /> : null}

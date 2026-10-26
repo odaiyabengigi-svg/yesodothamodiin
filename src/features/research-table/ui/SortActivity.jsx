@@ -67,15 +67,19 @@ export default function SortActivity() {
   else if (picked) message = sci.picked(R(picked).label)
   else if (last) message = last.answer ? sci.assigned(R(last.report).label, sci.targets[last.answer]) : sci.returned(R(last.report).label)
 
-  const card = (r) => {
-    const answer = answers[r.id]
-    const verdict = checked && answer ? (answer === correctAnswer(r) ? 'right' : 'wrong') : null
+  const verdictOf = (r) => (checked && answers[r.id] ? (answers[r.id] === correctAnswer(r) ? 'right' : 'wrong') : null)
+
+  /* כרטיס ידיעה. ברשימה — הטקסט המלא; בתוך יעד — "שבב" קצר (התווית
+     והכותרת הקצרה), כדי ששלושת היעדים יישארו גלויים ב-panel הצר. אותו
+     כפתור, אותה גרירה ואותה בחירה בשני המקרים. */
+  const card = (r, compact = false) => {
+    const verdict = verdictOf(r)
     return (
       <li key={r.id}>
         <button
           type="button"
           id={`rt-card-${r.id}`}
-          className={`rt-card${picked === r.id ? ' is-picked' : ''}${verdict ? ` is-${verdict}` : ''}`}
+          className={`rt-card${compact ? ' rt-card--chip' : ''}${picked === r.id ? ' is-picked' : ''}${verdict ? ` is-${verdict}` : ''}`}
           aria-pressed={picked === r.id}
           aria-describedby={FEEDBACK_ID}
           {...bind(r.id)}
@@ -84,19 +88,14 @@ export default function SortActivity() {
             dispatch({ type: 'pick', id: r.id })
           }}
         >
-          <span className="rt-card__label">{r.label}</span>
-          <span className="rt-card__text">{r.text}</span>
           {verdict ? (
-            <span className="rt-card__verdict">
-              <Icon name={verdict === 'right' ? 'check' : 'question'} size={16} />
-              <span>
-                <b>{verdict === 'right' ? sci.correct : sci.review}</b>
-                {verdict === 'wrong' ? ` · ${sci.answerIs(sci.targets[correctAnswer(r)])}` : null}
-                <br />
-                {explanation(r)}
-              </span>
+            <span className="rt-card__mark">
+              <Icon name={verdict === 'right' ? 'check' : 'question'} size={14} />
+              <span className="sr-only">{verdict === 'right' ? sci.correct : sci.review}</span>
             </span>
           ) : null}
+          <span className="rt-card__label">{r.label}</span>
+          <span className="rt-card__text">{compact ? r.short : r.text}</span>
         </button>
       </li>
     )
@@ -128,7 +127,7 @@ export default function SortActivity() {
         onClick={(e) => !e.target.closest('.rt-card') && picked && answers[picked] && choose('tray')}
       >
         <h5 className="rt-minihead">{sci.reportsTitle}</h5>
-        {tray.length ? <ul className="rt-cards">{tray.map(card)}</ul> : <p className="rt-zone__empty">{sci.trayEmpty}</p>}
+        {tray.length ? <ul className="rt-cards">{tray.map((r) => card(r))}</ul> : <p className="rt-zone__empty">{sci.trayEmpty}</p>}
       </div>
 
       <div className="rt-zones">
@@ -145,7 +144,7 @@ export default function SortActivity() {
                 <Icon name={TARGET_ICON[t]} size={18} />
                 {sci.targets[t]}
               </button>
-              {inside.length ? <ul className="rt-cards">{inside.map(card)}</ul> : <p className="rt-zone__empty">{sci.dropHere}</p>}
+              {inside.length ? <ul className="rt-cards">{inside.map((r) => card(r, true))}</ul> : <p className="rt-zone__empty">{sci.dropHere}</p>}
             </div>
           )
         })}
@@ -164,6 +163,25 @@ export default function SortActivity() {
       {checked ? (
         <div className="rt-result-block" aria-live="polite">
           <p className={`rt-score${allCorrect ? ' is-done' : ''}`}>{sci.score(correctCount, sci.reports.length)}</p>
+          {/* הסבר קצר לכל ידיעה: נכון בטורקיז, ולתשובה שגויה — התשובה וההסבר */}
+          <ul className="rt-explains">
+            {sci.reports.map((r) => {
+              const v = verdictOf(r)
+              return (
+                <li key={r.id} className={`rt-explain is-${v}`}>
+                  <Icon name={v === 'right' ? 'check' : 'question'} size={16} />
+                  <span>
+                    <b>
+                      {r.label} · {v === 'right' ? sci.correct : sci.review}
+                    </b>
+                    {v === 'wrong' ? ` — ${sci.answerIs(sci.targets[correctAnswer(r)])}` : null}
+                    <br />
+                    {explanation(r)}
+                  </span>
+                </li>
+              )
+            })}
+          </ul>
           {!allCorrect ? (
             <button type="button" className="btn btn--ghost rt-check" onClick={() => dispatch({ type: 'retry' })}>
               {sci.retry}

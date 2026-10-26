@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { draft, source, STATIONS } from '../content'
-import { useResearch } from '../state'
+import { isComplete, useResearch } from '../state'
 import SortActivity from './SortActivity'
 import Icon, { STATION_ICON } from './icons'
 
@@ -17,25 +17,86 @@ function split(text) {
 }
 
 /**
- * אזור התוכן שמתחת לסצנה. נפתח רק אחרי בחירת תחנה (או בתמונה
- * המודיעינית), ברוחב התוכן הרגיל של העמוד — בלי גלילה פנימית.
- * key לפי המצב: כל תחנה נפתחת מחדש באנימציה עדינה מלמטה.
+ * רכיב התוכן היחיד של המקטע — יושב ב-panel שמימין לסצנה ומחליף את
+ * תוכנו לפי המצב: overview, systemic, scientific, humanistic, summary.
+ * כותרת המקטע (h2) מופיעה בו פעם אחת: גדולה במסך הכניסה, ותווית קטנה
+ * מעל שם הגישה בתוך תחנה. key לפי המצב — כל מצב נכנס בהתפוגגות עדינה.
  */
-export default function Content({ headRef }) {
+export default function ApproachContent({ headRef }) {
   const { state } = useResearch()
   const { mode } = state
-  if (mode === 'overview') return null
+  const station = STATIONS.includes(mode) ? mode : null
   return (
-    <div className="rt-content" key={mode}>
-      {STATIONS.includes(mode) ? <Station id={mode} headRef={headRef} /> : <Summary headRef={headRef} />}
+    <div className="rt-panel__inner" key={mode}>
+      <h2 className={`rt-title${mode === 'overview' ? '' : ' rt-title--small'}`} id="approaches-title">
+        {source.title}
+      </h2>
+      {mode === 'overview' ? <Overview headRef={headRef} /> : null}
+      {station ? <Station id={station} headRef={headRef} /> : null}
+      {mode === 'summary' ? <Summary headRef={headRef} /> : null}
     </div>
   )
 }
 
+/* ---------------- מסך הכניסה ---------------- */
+function Overview({ headRef }) {
+  const { state, dispatch } = useResearch()
+  const all = STATIONS.every((s) => isComplete(state, s))
+  return (
+    <>
+      <span className="rt-rule" aria-hidden="true" />
+      <p className="rt-subtitle" tabIndex={-1} ref={headRef}>
+        {draft.overview.subtitle}
+      </p>
+      <p className="rt-lead">{source.intro}</p>
+      {source.hint ? <p className="rt-hintline">{source.hint}</p> : null}
+      <ul className="rt-stations">
+        {STATIONS.map((s) => {
+          const done = isComplete(state, s)
+          return (
+            <li key={s}>
+              <button
+                type="button"
+                className={`rt-station-btn${state.hovered === s ? ' is-hover' : ''}`}
+                onPointerEnter={() => dispatch({ type: 'hover', station: s })}
+                onPointerLeave={() => dispatch({ type: 'hover', station: null })}
+                onFocus={() => dispatch({ type: 'hover', station: s })}
+                onBlur={() => dispatch({ type: 'hover', station: null })}
+                onClick={() => dispatch({ type: 'open', station: s })}
+              >
+                <span className="rt-station-btn__icon">
+                  <Icon name={STATION_ICON[s]} size={22} />
+                </span>
+                <span className="rt-station-btn__text">
+                  <strong>{source[s].title}</strong>
+                  <span>{draft[s].tagline}</span>
+                </span>
+                {done ? (
+                  <span className="rt-station-btn__done">
+                    <Icon name="check" size={14} />
+                    <span className="sr-only">{ui.done}</span>
+                  </span>
+                ) : null}
+              </button>
+            </li>
+          )
+        })}
+      </ul>
+      {all ? (
+        <button type="button" className="btn rt-cta" onClick={() => dispatch({ type: 'summary' })}>
+          {ui.toSummary}
+        </button>
+      ) : null}
+    </>
+  )
+}
+
+/* ---------------- תחנה ---------------- */
 function Station({ id, headRef }) {
   return (
     <article className="rt-station" aria-labelledby="rt-station-title">
       <header className="rt-content__head">
+        <span className="rt-rule" aria-hidden="true" />
         <h3 className="rt-content__title" id="rt-station-title" tabIndex={-1} ref={headRef}>
           {source[id].title}
         </h3>
@@ -57,8 +118,8 @@ function Station({ id, headRef }) {
   )
 }
 
-/** עיקרון · דרך עבודה · דוגמה — שלושה אזורים לרוחב, מופרדים בקו דק.
-    בהתחלה המשפט הראשון של כל אחד; "הצגת ההסבר המלא" פותח את כולם במקום */
+/** עיקרון · דרך עבודה · דוגמה — זה מתחת לזה, מופרדים בקו דק. בהתחלה
+    המשפט הראשון של כל אחד; "הצגת ההסבר המלא" פותח את כולם במקום */
 function About({ id }) {
   const [open, setOpen] = useState(false)
   const s = source[id]
@@ -189,6 +250,7 @@ function Summary({ headRef }) {
   return (
     <article className="rt-station" aria-labelledby="rt-station-title">
       <header className="rt-content__head">
+        <span className="rt-rule" aria-hidden="true" />
         <h3 className="rt-content__title" id="rt-station-title" tabIndex={-1} ref={headRef}>
           {sm.title}
         </h3>

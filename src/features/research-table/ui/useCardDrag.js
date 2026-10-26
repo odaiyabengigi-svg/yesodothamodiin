@@ -18,6 +18,15 @@ function zoneAt(x, y) {
   return null
 }
 
+/** המכל הגולל הקרוב (ה-panel שבצד ימין), או null — אז גוללים את החלון */
+function scrollParent(el) {
+  for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
+    const oy = getComputedStyle(p).overflowY
+    if ((oy === 'auto' || oy === 'scroll') && p.scrollHeight > p.clientHeight) return p
+  }
+  return null
+}
+
 function headerBottom() {
   const v = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--header-h'))
   return Number.isFinite(v) ? v : 0
@@ -125,15 +134,23 @@ export default function useCardDrag({ onDrop, onDragChange }) {
     d.onBlur = () => finish(d, true)
     window.addEventListener('blur', d.onBlur)
 
-    /* גלילה אוטומטית ליד קצות החלון — ועדכון היעד גם כשהסמן עומד */
-    const top = headerBottom()
+    /* גלילה אוטומטית ליד הקצוות — של ה-panel אם הכרטיס בתוכו, אחרת של
+       החלון — ועדכון היעד גם כשהסמן עומד במקום */
+    const scroller = scrollParent(d.el)
     const loop = () => {
       if (drag.current !== d) return
+      const r = scroller ? scroller.getBoundingClientRect() : null
+      const top = r ? Math.max(r.top, headerBottom()) : headerBottom()
+      const bottom = r ? Math.min(r.bottom, innerHeight) : innerHeight
+      const inside = !r || (d.x >= r.left && d.x <= r.right)
       let v = 0
-      if (d.y < top + EDGE) v = -SPEED * Math.min(1, (top + EDGE - d.y) / EDGE)
-      else if (d.y > innerHeight - EDGE) v = SPEED * Math.min(1, (d.y - innerHeight + EDGE) / EDGE)
+      /* מעל יעד (לא הרשימה) אין גלילה: היעד לא יזוז מתחת לסמן */
+      if (d.over && d.over.dataset.rtDrop !== 'tray') v = 0
+      else if (inside && d.y < top + EDGE) v = -SPEED * Math.min(1, (top + EDGE - d.y) / EDGE)
+      else if (inside && d.y > bottom - EDGE) v = SPEED * Math.min(1, (d.y - bottom + EDGE) / EDGE)
       if (v) {
-        window.scrollBy(0, v)
+        if (scroller) scroller.scrollTop += v
+        else window.scrollBy(0, v)
         setOver(d, zoneAt(d.x, d.y))
       }
       d.raf = requestAnimationFrame(loop)

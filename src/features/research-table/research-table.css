@@ -2,67 +2,57 @@
    כל הכללים כאן תחת הקידומת rt- (או תחת #approaches): הקובץ אינו נוגע
    בשום רכיב אחר באתר.
 
-   המקטע בנוי משלוש שכבות, זו מתחת לזו:
-   1. rt-intro — הכותרת, כותרת המשנה ופסקת הפתיחה, ברוחב התוכן הרגיל.
-   2. rt-stage — הסצנה ברוחב מלא. בתוכה רק שמות התחנות, סימוני הלחיצה,
-      ההנחיה הקצרה וכפתורי הניווט. מלמטה למעלה: הקנבס (drei מצמיד אליו
-      את התוויות שעל החפצים), rt-blur ו-rt-shade (טשטוש והצללה מחוץ
-      למוקד), rt-fade (מעבר רך אל הרקע השמנתי), ו-rt-controls.
-   3. rt-content — אזור התוכן שנפתח מתחת לסצנה אחרי בחירת תחנה. בלי
-      גלילה פנימית: הגלילה היא של העמוד. */
+   רכיב אחד בגובה החלון (פחות ה-Header), בשני אזורים קבועים:
+   - scene (משמאל, כ-68%) — הסצנה התלת־ממדית. בתוכה רק שמות התחנות,
+     סימוני הלחיצה, ההנחיה הקצרה וכפתורי הניווט. מלמטה למעלה: הקנבס
+     (drei מצמיד אליו את התוויות שעל החפצים), rt-blur ו-rt-shade (טשטוש
+     והצללה מחוץ למוקד), rt-fade ו-rt-controls.
+   - panel (מימין, כ-32%) — רכיב התוכן היחיד (ApproachContent). רק הוא
+     גולל, אם התוכן ארוך.
+
+   הצדדים נקבעים ב-grid-template-areas על מעטפת LTR — כך ש-RTL של העמוד
+   אינו הופך אותם. התוכן שבכל אזור חוזר ל-RTL. */
 
 #approaches.rt-section {
   min-height: 0;
+  padding-block: 0;
   justify-content: flex-start;
 }
 
-/* ---------- הכותרת והפתיחה ---------- */
-.rt-intro {
-  margin-block-end: clamp(20px, 3vh, 32px);
-}
-
-.rt-subtitle {
-  margin: 0 0 14px;
-  font-family: var(--font-heading);
-  font-size: var(--fs-h4);
-  font-weight: 700;
-  line-height: var(--lh-heading);
-  color: var(--navy-secondary);
-}
-
-.rt-lead {
-  max-width: 900px;
-  margin-block-end: 0;
-}
-
-.rt-hintline {
-  margin: 18px 0 0;
-  font-size: var(--font-label-size);
-  font-weight: 700;
-  color: var(--gold-ink);
-}
-
-/* ---------- הבמה ----------
-   ברוחב אזור התוכן כולו, כולל מסגרת ה-5 ס"מ, ובגובה כשני שלישים מן
-   החלון — כך שכותרת אזור התוכן מציצה מתחתיה. */
-.rt-stage {
-  position: relative;
-  height: 68vh;
-  height: 68svh;
-  min-height: 420px;
-  max-height: 860px;
+.rt-room {
+  --rt-h: calc(100vh - var(--header-h));
+  display: grid;
+  grid-template-areas: 'scene panel';
+  grid-template-columns: minmax(0, 68fr) minmax(300px, 32fr);
+  height: var(--rt-h);
+  height: calc(100svh - var(--header-h));
+  min-height: 560px;
   margin-inline: calc(-1 * var(--ch-frame, 0px));
+  direction: ltr;
+  overflow: hidden;
+  background: #f8f3e9;
+}
+
+/* מתחת ל-1080px פס תפריט הפרק דביק מתחת ל-Header — הרכיב קצר בהתאם,
+   ועוצר מתחתיו כשגוללים אליו */
+@media (max-width: 1079px) {
+  .rt-room {
+    height: calc(100vh - var(--header-h) - var(--chnav-bar-h));
+    height: calc(100svh - var(--header-h) - var(--chnav-bar-h));
+    scroll-margin-top: var(--chnav-bar-h);
+  }
+}
+
+/* ---------- הסצנה ---------- */
+.rt-stage {
+  grid-area: scene;
+  position: relative;
+  min-width: 0;
   overflow: hidden;
   background: #2a1f17;
   color: var(--text);
   font-family: var(--font-body);
-}
-
-/* מתחת ל-1080px פס תפריט הפרק דביק מתחת ל-Header — הסצנה נעצרת מתחתיו */
-@media (max-width: 1079px) {
-  .rt-stage {
-    scroll-margin-top: var(--chnav-bar-h);
-  }
+  direction: rtl;
 }
 
 .rt-viewport {
@@ -94,6 +84,7 @@
 .rt-surface > * {
   box-sizing: border-box;
 }
+
 
 /* ---------- הטשטוש מחוץ למוקד ----------
    מעל התוויות שעל החפצים (הן עד z-index 40), כך שגם תגית של תחנה אחרת
@@ -293,48 +284,177 @@
   transform: scaleX(-1);
 }
 
-/* =====================================================================
-   אזור התוכן שמתחת לסצנה
-   ===================================================================== */
 
-/* ברוחב הסצנה, ונפתח מלמטה באנימציה עדינה. הרקע ממשיך את פס המעבר
-   השמנתי שבתחתית הסצנה — הקווים של גיליון הרקע אינם עוברים מתחת לטקסט —
-   ונמוג בתחתית אל הגיליון */
-.rt-content {
-  margin-inline: calc(-1 * var(--ch-frame, 0px));
-  padding: clamp(24px, 4vh, 40px) clamp(20px, 4vw, 64px) 64px;
-  background: linear-gradient(to bottom, #f7f3ea calc(100% - 72px), rgba(247, 243, 234, 0));
-  animation: rt-open 520ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+/* =====================================================================
+   אזור התוכן — panel, מימין
+   ===================================================================== */
+.rt-panel {
+  grid-area: panel;
+  min-width: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  direction: rtl;
+  padding: clamp(24px, 4.5vh, 48px) clamp(20px, 2.4vw, 40px) 40px;
+  background: #f8f3e9;
+  border-inline-end: 1px solid var(--border);
+  box-shadow: inset 12px 0 18px -16px rgba(7, 26, 45, 0.35);
+  color: var(--text);
+  font-family: var(--font-body);
+  scrollbar-width: thin;
+  scrollbar-color: rgba(124, 100, 38, 0.35) transparent;
+}
+
+/* כל מצב נכנס בהתפוגגות עדינה (key לפי המצב) */
+.rt-panel__inner {
+  animation: rt-open 420ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 
 @keyframes rt-open {
   from {
     opacity: 0;
-    transform: translateY(28px);
+    transform: translateY(14px);
   }
 }
 
-.rt-content :where(h3, h4, h5, p, ul, dl) {
+.rt-panel :where(h2, h3, h4, h5, p, ul, dl) {
   margin: 0;
 }
 
-.rt-content [tabindex='-1']:focus {
+.rt-panel [tabindex='-1']:focus {
   outline: none;
 }
 
-.rt-content :focus-visible {
+.rt-panel :focus-visible {
   outline: 3px solid var(--teal);
   outline-offset: 3px;
 }
 
-.rt-content__head {
-  padding-block-end: 18px;
-  border-block-end: 1px solid var(--gold-soft);
+/* כותרת המקטע: גדולה במסך הכניסה, תווית קטנה בתוך תחנה */
+.rt-title {
+  font-family: var(--font-heading);
+  font-size: clamp(1.6rem, 2vw, 2.1rem);
+  font-weight: 800;
+  line-height: var(--lh-tight);
+  color: var(--navy);
 }
 
-.rt-content__title {
+.rt-title--small {
+  font-size: var(--font-label-size);
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: var(--gold-ink);
+}
+
+.rt-rule {
+  display: block;
+  width: 56px;
+  height: 3px;
+  margin-block: 16px;
+  border-radius: 2px;
+  background: var(--gold);
+}
+
+.rt-subtitle {
+  margin-block-end: 14px;
   font-family: var(--font-heading);
-  font-size: var(--font-h3-size);
+  font-size: 1.35rem;
+  font-weight: 700;
+  line-height: var(--lh-heading);
+  color: var(--navy-secondary);
+}
+
+.rt-lead {
+  font-size: var(--font-small-size);
+  line-height: 1.65;
+}
+
+.rt-hintline {
+  margin-block: 20px 10px;
+  font-size: var(--font-label-size);
+  font-weight: 700;
+  color: var(--gold-ink);
+}
+
+/* ---------- סקירה קצרה של שלוש הגישות ---------- */
+.rt-stations {
+  display: grid;
+  gap: 10px;
+  padding: 0;
+  list-style: none;
+}
+
+.rt-station-btn {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 12px 14px;
+  background: rgba(255, 255, 255, 0.6);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  font: inherit;
+  text-align: start;
+  color: var(--text);
+  cursor: pointer;
+  transition: border-color 180ms ease, background 180ms ease, box-shadow 180ms ease;
+}
+
+.rt-station-btn:hover,
+.rt-station-btn.is-hover {
+  background: #fff;
+  border-color: var(--gold);
+  box-shadow: var(--shadow-card-hover);
+}
+
+.rt-station-btn__icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1.5px solid var(--gold);
+  background: #fffaf0;
+  color: var(--teal-ink);
+}
+
+.rt-station-btn__text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.rt-station-btn__text strong {
+  font-family: var(--font-heading);
+  font-size: 1.15rem;
+  color: var(--navy);
+}
+
+.rt-station-btn__text span {
+  font-size: var(--font-label-size);
+  line-height: 1.4;
+  color: var(--ink-soft);
+}
+
+.rt-station-btn__done {
+  position: absolute;
+  inset-block-start: 8px;
+  inset-inline-end: 10px;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--teal);
+  color: #fff;
+}
+
+/* ---------- ראש התחנה ---------- */
+.rt-content__title {
+  margin-block-start: 6px;
+  font-family: var(--font-heading);
+  font-size: clamp(1.7rem, 2.2vw, 2.2rem);
   font-weight: 800;
   line-height: var(--lh-tight);
   color: var(--navy);
@@ -343,50 +463,30 @@
 .rt-content__tagline {
   margin-block-start: 6px;
   font-family: var(--font-heading);
-  font-size: 1.3rem;
+  font-size: 1.2rem;
   font-weight: 700;
   line-height: var(--lh-heading);
   color: var(--navy-secondary);
 }
 
 /* ---------- עיקרון · דרך עבודה · דוגמה ---------- */
-.rt-about {
-  padding-block-start: 24px;
-}
-
-.rt-about__grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-
-.rt-about__col {
-  padding-inline: clamp(18px, 2.4vw, 36px);
-}
-
-.rt-about__col:first-child {
-  padding-inline-start: 0;
-}
-
-.rt-about__col:last-child {
-  padding-inline-end: 0;
-}
-
 .rt-about__col + .rt-about__col {
-  border-inline-start: 1px solid var(--border);
+  margin-block-start: 14px;
+  padding-block-start: 14px;
+  border-block-start: 1px solid var(--border);
 }
 
 .rt-about__label {
-  margin-block-end: 8px;
+  margin-block-end: 4px;
   font-family: var(--font-heading);
-  font-size: 1.15rem;
+  font-size: 1.05rem;
   font-weight: 700;
   color: var(--gold-ink);
 }
 
 .rt-about__text {
-  max-width: 52ch;
   font-size: var(--font-small-size);
-  line-height: 1.68;
+  line-height: 1.62;
   color: var(--text);
 }
 
@@ -394,12 +494,12 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  margin-block-start: 14px;
+  margin-block-start: 10px;
   padding: 6px 2px;
   background: none;
   border: 0;
   font: inherit;
-  font-size: var(--font-small-size);
+  font-size: var(--font-label-size);
   font-weight: 700;
   color: var(--teal-ink);
   text-decoration: underline;
@@ -418,25 +518,25 @@
 
 /* ---------- הפעילות שבתחנה ---------- */
 .rt-activity {
-  margin-block-start: 28px;
-  padding-block-start: 24px;
-  border-block-start: 1px solid var(--border);
+  margin-block-start: 22px;
+  padding-block-start: 18px;
+  border-block-start: 1px solid var(--gold-soft);
 }
 
 .rt-activity__title {
   font-family: var(--font-heading);
-  font-size: 1.35rem;
+  font-size: 1.25rem;
   font-weight: 700;
   color: var(--navy);
 }
 
 .rt-activity__lead {
   margin-block-start: 6px;
-  max-width: 72ch;
   font-size: var(--font-small-size);
-  line-height: 1.6;
+  line-height: 1.55;
   color: var(--ink-soft);
 }
+
 
 .rt-block {
   margin-block-start: 18px;
@@ -824,30 +924,6 @@ html.rt-dragging * {
   border-style: dashed;
 }
 
-.rt-card__verdict {
-  display: flex;
-  align-items: flex-start;
-  gap: 6px;
-  margin-block-start: 6px;
-  padding-block-start: 6px;
-  border-block-start: 1px solid var(--border);
-  font-size: 0.95rem;
-  line-height: 1.45;
-  color: var(--ink-soft);
-}
-
-.rt-card__verdict svg {
-  flex: none;
-  margin-block-start: 2px;
-}
-
-.is-right .rt-card__verdict :is(svg, b) {
-  color: var(--teal-ink);
-}
-
-.is-wrong .rt-card__verdict :is(svg, b) {
-  color: var(--gold-ink);
-}
 
 .rt-sort__feedback {
   min-height: 1.6em;
@@ -1402,23 +1478,58 @@ html.rt-dragging * {
   }
 }
 
+
 /* =====================================================================
-   מסך בינוני — שני הטורים של הפעילות עוברים לטור אחד
+   בתוך ה-panel הצר הכול בטור אחד: פרטי הרכיב, שכבות הפרשנות, היעדים
+   של הפעילות המדעית והשכבות של התמונה המודיעינית
    ===================================================================== */
-@media (max-width: 1000px) {
-  .rt-node-detail,
-  .rt-human {
-    grid-template-columns: minmax(0, 1fr);
-  }
+.rt-panel :is(.rt-node-detail, .rt-human, .rt-zones, .rt-picture),
+.rt-panel .rt-tray .rt-cards {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.rt-panel .rt-node-detail .rt-minihead {
+  margin-block-start: 14px;
+}
+
+.rt-panel .rt-hyp {
+  min-width: 0;
+  flex: 1 1 100%;
+}
+
+.rt-panel .rt-zone {
+  min-height: 96px;
+}
+
+.rt-panel :is(.rt-question, .rt-text, .rt-done, .rt-closing) {
+  max-width: none;
 }
 
 /* =====================================================================
-   טלפון — הכול בטור אחד, הסצנה נמוכה יותר
+   מסך צר מ-768px — מבנה אנכי: הסצנה, ומתחתיה אזור התוכן
    ===================================================================== */
-@media (max-width: 760px) {
+@media (max-width: 767px) {
+  #approaches.rt-section {
+    padding-block: 0 !important;
+  }
+
+  .rt-room {
+    grid-template-areas: 'scene' 'panel';
+    grid-template-columns: minmax(0, 1fr);
+    height: auto;
+    min-height: 0;
+    overflow: visible;
+  }
+
   .rt-stage {
     height: clamp(340px, 58svh, 560px);
-    min-height: 0;
+  }
+
+  .rt-panel {
+    overflow: visible;
+    padding: 24px 20px 32px;
+    border-inline-end: 0;
+    box-shadow: none;
   }
 
   .rt-fade {
@@ -1448,48 +1559,131 @@ html.rt-dragging * {
   .rt-hotspot__label {
     font-size: 0.85rem;
   }
-
-  .rt-content {
-    padding-inline: 20px;
-  }
-
-  /* שלושת האזורים אחד מתחת לשני */
-  .rt-about__grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .rt-about__col,
-  .rt-about__col:first-child,
-  .rt-about__col:last-child {
-    padding-inline: 0;
-  }
-
-  .rt-about__col + .rt-about__col {
-    margin-block-start: 16px;
-    padding-block-start: 16px;
-    border-inline-start: 0;
-    border-block-start: 1px solid var(--border);
-  }
-
-  .rt-zones,
-  .rt-tray .rt-cards,
-  .rt-picture {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .rt-zone {
-    min-height: 110px;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .rt-stage *,
   .rt-stage *::before,
   .rt-stage *::after,
-  .rt-content,
-  .rt-content *,
+  .rt-panel *,
   .rt-card {
     animation-duration: 1ms !important;
     transition-duration: 1ms !important;
   }
+}
+
+/* רווח בין ראש התחנה לשלושת האזורים */
+.rt-about {
+  margin-block-start: 16px;
+}
+
+/* =====================================================================
+   הפעילות המדעית ב-panel הצר: היעדים נצמדים לתחתית ה-panel כל עוד
+   רשימת הידיעות גלויה — כך שהם תמיד בהישג יד בגרירה. ידיעה ששויכה
+   מוצגת בתוך היעד כ"שבב" קצר.
+   ===================================================================== */
+.rt-zones {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  gap: 8px;
+  padding-block: 10px 4px;
+  background: #f8f3e9;
+  box-shadow: 0 -12px 14px -12px rgba(7, 26, 45, 0.3);
+}
+
+.rt-panel .rt-zone {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  min-height: 0;
+  padding: 8px 10px;
+}
+
+.rt-zone .rt-cards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.rt-zone .rt-zone__empty {
+  padding: 0 4px;
+  font-size: 0.95rem;
+  text-align: start;
+}
+
+.rt-panel .rt-zone__btn {
+  min-height: 38px;
+  padding: 2px 12px;
+  font-size: var(--font-label-size);
+}
+
+.rt-card--chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: auto;
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+.rt-card--chip .rt-card__label {
+  font-size: 0.95rem;
+}
+
+.rt-card--chip .rt-card__text {
+  font-size: 0.95rem;
+}
+
+.rt-card--chip .rt-card__text::before {
+  content: '· ';
+}
+
+.rt-card {
+  position: relative;
+}
+
+.rt-card__mark {
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--teal);
+  color: #fff;
+}
+
+.rt-card.is-wrong .rt-card__mark {
+  background: var(--gold);
+}
+
+.rt-explains {
+  display: grid;
+  gap: 10px;
+  margin-block: 12px 4px;
+  padding: 0;
+  list-style: none;
+}
+
+.rt-explain {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: var(--font-label-size);
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+
+.rt-explain svg {
+  flex: none;
+  margin-block-start: 3px;
+}
+
+.rt-explain.is-right :is(svg, b) {
+  color: var(--teal-ink);
+}
+
+.rt-explain.is-wrong :is(svg, b) {
+  color: var(--gold-ink);
 }
