@@ -1,4 +1,4 @@
-import { useMemo, useRef } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import { AdditiveBlending, CanvasTexture, SRGBColorSpace } from 'three'
 import { useResearch, isComplete } from '../state'
@@ -40,6 +40,16 @@ export default function StationGlow({ anchors, reduced }) {
   const { gl } = useThree()
   const mats = useRef({})
   const overview = state.mode === 'overview' || state.mode === 'summary'
+
+  /* כשאזורי הלחיצה יורדים מן הסצנה (מעבר לתחנה, גם מן המקלדת) או כשהרכיב
+     מתפרק — הסמן חוזר למצבו הרגיל ואינו נשאר pointer */
+  useEffect(() => {
+    const el = gl.domElement
+    if (!overview) el.style.cursor = ''
+    return () => {
+      el.style.cursor = ''
+    }
+  }, [overview, gl])
 
   useFrame(({ clock }) => {
     for (const s of STATIONS) {

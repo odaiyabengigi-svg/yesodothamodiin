@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
-import { AdditiveBlending, CanvasTexture, Color, SRGBColorSpace } from 'three'
+import { AdditiveBlending, CanvasTexture, Color, MathUtils, SRGBColorSpace, Vector3 } from 'three'
 import { hypothesisStates, initialCheck, useResearch } from '../state'
 import { draft } from '../content'
 import { onSurface, YAW } from './scene'
@@ -49,6 +49,11 @@ const TONE = {
 /* עוצמת המסגרת הזוהרת (טורקיז) */
 const GLOW = { active: 0.85, open: 0.45, standing: 1, waiting: 0, refuted: 0, idle: 0 }
 
+/* ריחוף: הכרטיס הפעיל מתרומם מעט ומתרחב מעט — פעם אחת בכניסה, פעם אחת ביציאה */
+const LIFT = 0.012
+const GROW = 0.025
+const UP = new Vector3(0, 1, 0)
+
 /**
  * שולחן האור — "בדיקת השערה". שלושת תיקי ההשערות על המגש; בכל שלב רק
  * התיק של ההשערה הנבדקת פעיל ומואר, והאחרים חלשים יותר. אחרי תשובה
@@ -81,11 +86,32 @@ export default function LightTable({ gltf, anchors, reduced }) {
       const mesh = gltf.nodes[`Hyp_Card_${h.id}`]
       mesh.material = mesh.material.clone()
       out[h.id] = mesh.material
+      /* מיקום וקנה מידה הבסיסיים של הכרטיס — נשמרים פעם אחת, לא בכל רינדור */
+      mesh.userData.base = { y: mesh.position.y, scale: mesh.scale.clone() }
       const tag = gltf.nodes[`Hyp_Tag_${h.id}`]
       if (tag) tag.visible = false // התגית היא HTML — ראו למטה
     }
     return out
   }, [gltf])
+
+  /* התגית יושבת בתוך קבוצת הכרטיס (VisualGroup), כדי שתתרומם יחד איתו:
+     המיקום שלה במערכת הצירים של הכרטיס */
+  const tagLocal = useMemo(
+    () => Object.fromEntries(sci.hypotheses.map((h) => [h.id, anchors[`HypTag_${h.id}`].clone().sub(cards[h.id]).applyAxisAngle(UP, -yaw)])),
+    [anchors, cards],
+  )
+
+  /* ריחוף — רק בשלב המשחק, ורק על הכרטיס הפעיל שטרם נענה. מצבי המשחק
+     קודמים לריחוף: כרטיס שהופרך או שנבחר אינו מתרומם. המצב נשמר ב-ref:
+     אין setState בזמן שהסמן זז, ואין רינדור מחדש בגלל ריחוף. */
+  const interactive = state.mode === 'scientific' && !learn
+  const canHover = (id) => interactive && hyp[id] === 'active' && !c.isAnswered
+  const hoveredHypothesisId = useRef(null)
+  const lift = useRef(Object.fromEntries(sci.hypotheses.map((h) => [h.id, 0])))
+  const visuals = useRef({})
+  useEffect(() => {
+    if (!interactive) hoveredHypothesisId.current = null
+  }, [interactive])
 
   const paper = gltf.materials.paper
   const groups = useRef([])
@@ -103,6 +129,19 @@ export default function LightTable({ gltf, anchors, reduced }) {
     const k = reduced ? 1 : Math.min(1, dt * 9)
     groups.current.forEach((grp, i) => grp && grp.position.lerp(goals.current[i], k))
     for (const h of sci.hypotheses) {
+      /* מעבר יציב: damp לעבר 0 או 1, וממנו מיקום וקנה מידה מן הבסיס */
+      const target = hoveredHypothesisId.current === h.id && canHover(h.id) ? 1 : 0
+      const l = (lift.current[h.id] = reduced ? target : MathUtils.damp(lift.current[h.id], target, 14, dt))
+      const v = visuals.current[h.id]
+      if (v) {
+        v.position.y = l * LIFT
+        v.scale.setScalar(1 + l * GROW)
+      }
+      const mesh = gltf.nodes[`Hyp_Card_${h.id}`]
+      const base = mesh.userData.base
+      mesh.position.y = base.y + l * LIFT
+      mesh.scale.copy(base.scale).multiplyScalar(1 + l * GROW)
+
       cardMats[h.id].color.lerp(TONE[hyp[h.id]], 0.1)
       const f = frames.current[h.id]
       if (f) f.opacity += (GLOW[hyp[h.id]] - f.opacity) * 0.12
@@ -118,14 +157,39 @@ export default function LightTable({ gltf, anchors, reduced }) {
         const s = hyp[h.id]
         const result = c.results[h.id]
         return (
-          <group key={h.id}>
-            <SurfaceLabel position={anchors[`HypTag_${h.id}`]} rotation-y={yaw} width={190} height={58}>
-              <div className={`rt-tag rt-tag--${s}`} dir="rtl">
-                <strong>{h.label}</strong>
-                <span>{h.text}</span>
-              </div>
-            </SurfaceLabel>
-            <group position={cards[h.id]} rotation-y={yaw}>
+          /* קבוצה חיצונית קבועה: אינה זזה ואינה משנה קנה מידה */
+          <group key={h.id} position={cards[h.id]} rotation-y={yaw}>
+            {/* אזור הפגיעה היחיד של הכרטיס — שקוף, בגודל הכרטיס והתגית. רק הוא
+                נבדק בקרן העכבר (לחלקים החזותיים אין מאזינים), ולכן מעבר בין
+                התמונה, הכותרת והחותמת אינו מפעיל כניסה ויציאה חוזרות */}
+            {interactive ? (
+              <mesh
+                name={`Hypothesis_${h.id}_Hitbox`}
+                position={[0, 0.008, -0.045]}
+                rotation-x={-Math.PI / 2}
+                onPointerEnter={(e) => {
+                  e.stopPropagation()
+                  if (hoveredHypothesisId.current === h.id) return
+                  hoveredHypothesisId.current = h.id
+                }}
+                onPointerLeave={(e) => {
+                  e.stopPropagation()
+                  if (hoveredHypothesisId.current === h.id) hoveredHypothesisId.current = null
+                }}
+              >
+                <planeGeometry args={[0.24, 0.3]} />
+                <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+              </mesh>
+            ) : null}
+
+            {/* החלקים החזותיים — רק הם מתרוממים בריחוף */}
+            <group name="VisualGroup" ref={(v) => (visuals.current[h.id] = v)}>
+              <SurfaceLabel position={tagLocal[h.id]} width={190} height={58}>
+                <div className={`rt-tag rt-tag--${s}`} dir="rtl">
+                  <strong>{h.label}</strong>
+                  <span>{h.text}</span>
+                </div>
+              </SurfaceLabel>
               <mesh position-y={0.0035} rotation-x={-Math.PI / 2} renderOrder={5}>
                 <planeGeometry args={[0.27, 0.21]} />
                 <meshBasicMaterial
