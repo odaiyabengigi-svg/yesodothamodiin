@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { AdditiveBlending, CanvasTexture, Color, SRGBColorSpace } from 'three'
-import { hypothesisStates, useResearch } from '../state'
+import { hypothesisStates, initialCheck, useResearch } from '../state'
 import { draft } from '../content'
 import { onSurface, YAW } from './scene'
 import Icon from '../ui/icons'
@@ -44,9 +44,10 @@ const TONE = {
   standing: new Color('#ffffff'),
   waiting: new Color('#9b9b9b'),
   refuted: new Color('#6d6d6d'),
+  idle: new Color('#ffffff'),
 }
 /* עוצמת המסגרת הזוהרת (טורקיז) */
-const GLOW = { active: 0.85, open: 0.45, standing: 1, waiting: 0, refuted: 0 }
+const GLOW = { active: 0.85, open: 0.45, standing: 1, waiting: 0, refuted: 0, idle: 0 }
 
 /**
  * שולחן האור — "בדיקת השערה". שלושת תיקי ההשערות על המגש; בכל שלב רק
@@ -56,8 +57,11 @@ const GLOW = { active: 0.85, open: 0.45, standing: 1, waiting: 0, refuted: 0 }
  */
 export default function LightTable({ gltf, anchors, reduced }) {
   const { state } = useResearch()
-  const c = state.scientific
-  const hyp = useMemo(() => hypothesisStates(c), [c])
+  /* בשלב ההסבר (learn) השולחן במצב ההתחלתי: בלי תיק פעיל, בלי חותמות
+     ובלי פתק מסומן. מצב המשחק עצמו נשמר, ומוצג שוב ב-practice. */
+  const learn = state.scientificPhase === 'learn'
+  const c = learn ? initialCheck : state.scientific
+  const hyp = useMemo(() => (learn ? Object.fromEntries(sci.hypotheses.map((h) => [h.id, 'idle'])) : hypothesisStates(c)), [learn, c])
   const frameTex = useFrameTexture()
 
   const center = anchors.Scientific
@@ -105,7 +109,7 @@ export default function LightTable({ gltf, anchors, reduced }) {
     }
   })
 
-  const current = !c.isCompleted ? sci.checks[c.step]?.id : null
+  const current = !learn && !c.isCompleted ? sci.checks[c.step]?.id : null
 
   return (
     <group>

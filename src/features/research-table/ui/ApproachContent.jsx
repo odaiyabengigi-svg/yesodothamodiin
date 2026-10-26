@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { draft, source, STATIONS } from '../content'
 import { isComplete, useResearch } from '../state'
 import HypothesisCheck from './HypothesisCheck'
@@ -103,15 +103,10 @@ function Station({ id, headRef }) {
         <p className="rt-content__tagline">{draft[id].tagline}</p>
       </header>
 
-      {/* בגישה המדעית הפעילות מיד מתחת לכותרת — השאלה ושתי התשובות
-          גלויות בלי לגלול; העיקרון, דרך העבודה והדוגמה מתחתיה */}
-      {id === 'scientific' ? (
-        <section className="rt-activity rt-activity--first" aria-label={draft.scientific.game.title}>
-          <HypothesisCheck />
-        </section>
-      ) : null}
-
-      <About id={id} />
+      {/* הגישה המדעית בשני שלבים, ורק אחד מהם מוצג בכל רגע:
+          learn — עיקרון, דרך עבודה ודוגמה, ואז "התחלת בדיקת ההשערות";
+          practice — בדיקת ההשערה בלבד. */}
+      {id === 'scientific' ? <Scientific /> : <About id={id} />}
 
       {id !== 'scientific' ? (
         <section className="rt-activity" aria-labelledby="rt-activity-title">
@@ -124,6 +119,58 @@ function Station({ id, headRef }) {
         </section>
       ) : null}
     </article>
+  )
+}
+
+/* ---------------- הגישה המדעית: הסבר ← בדיקת השערה ---------------- */
+function Scientific() {
+  const { state, dispatch } = useResearch()
+  const phase = state.scientificPhase
+  const learn = draft.scientific.learn
+  const box = useRef(null)
+  const first = useRef(true)
+
+  /* במעבר בין השלבים: ה-panel חוזר לראשו והמיקוד עובר לתחילת השלב החדש.
+     הסצנה אינה נטענת מחדש והמצלמה אינה זזה — משתנה רק התוכן כאן. */
+  useEffect(() => {
+    if (first.current) {
+      first.current = false
+      return
+    }
+    const panel = box.current?.closest('.rt-panel')
+    if (panel && getComputedStyle(panel).overflowY !== 'visible') panel.scrollTop = 0
+    box.current?.querySelector('[data-phase-start]')?.focus({ preventScroll: true })
+  }, [phase])
+
+  return (
+    <div className="rt-phase" key={phase} ref={box}>
+      {phase === 'learn' ? (
+        <>
+          <dl className="rt-learn">
+            {KEYS.map((k) => (
+              <div className="rt-learn__item" key={k}>
+                <dt className="rt-about__label" tabIndex={k === 'principle' ? -1 : undefined} data-phase-start={k === 'principle' ? '' : undefined}>
+                  {source.labels[k]}
+                </dt>
+                <dd className="rt-about__text">{learn[k]}</dd>
+              </div>
+            ))}
+          </dl>
+          <button type="button" className="btn rt-learn__start" onClick={() => dispatch({ type: 'phase', phase: 'practice' })}>
+            {learn.start}
+            <Icon name="arrow" size={18} />
+          </button>
+        </>
+      ) : (
+        <section className="rt-activity rt-activity--first" aria-label={draft.scientific.game.title}>
+          <button type="button" className="rt-backlink" data-phase-start="" onClick={() => dispatch({ type: 'phase', phase: 'learn' })}>
+            <Icon name="arrow" size={16} className="rt-flip" />
+            {learn.back}
+          </button>
+          <HypothesisCheck />
+        </section>
+      )}
+    </div>
   )
 }
 

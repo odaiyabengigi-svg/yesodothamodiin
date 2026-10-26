@@ -28,6 +28,9 @@ export const initialState = {
   hovered: null,
   systemic: { selected: null, visited: [] },
   scientific: initialCheck,
+  /* הגישה המדעית בשני שלבים: learn — ההסבר; practice — בדיקת ההשערה.
+     בכל כניסה לתחנה מתחילים בהסבר; ההתקדמות במשחק נשמרת בנפרד */
+  scientificPhase: 'learn',
   humanistic: { layer: null, visited: [] },
   summarySeen: false,
 }
@@ -53,13 +56,15 @@ export function reducer(state, action) {
     case 'hover':
       return state.hovered === action.station ? state : { ...state, hovered: action.station }
     case 'open':
-      return { ...state, mode: action.station, hovered: null }
+      return { ...state, mode: action.station, hovered: null, scientificPhase: action.station === 'scientific' ? 'learn' : state.scientificPhase }
     case 'back': {
       /* חזרה לשולחן אחרי שכל שלוש התחנות הושלמו — מעבר לתמונה המודיעינית */
       const all = STATIONS.every((s) => isComplete(state, s))
       if (all && !state.summarySeen) return { ...state, mode: 'summary', summarySeen: true }
       return { ...state, mode: 'overview' }
     }
+    case 'phase':
+      return state.scientificPhase === action.phase ? state : { ...state, scientificPhase: action.phase }
     case 'summary':
       return { ...state, mode: 'summary', summarySeen: true }
     case 'node': {
