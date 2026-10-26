@@ -8,7 +8,8 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "build:model": "node tools/research-table/build-model.mjs"
+    "build:model": "node tools/research-table/build-model.mjs",
+    "build:campaign-model": "node scripts/campaign-table/build-model.mjs"
   },
   "dependencies": {
     "@react-three/drei": "9.122.0",
