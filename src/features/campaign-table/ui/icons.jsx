@@ -58,6 +58,33 @@ const paths = {
       <path {...P} d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3" />
     </>
   ),
+  note: (
+    <>
+      <path {...P} d="M14.5 4H6.2A1.7 1.7 0 0 0 4.5 5.7v12.6A1.7 1.7 0 0 0 6.2 20h11.6a1.7 1.7 0 0 0 1.7-1.7V11" />
+      <path {...P} d="M8 9h4M8 12.5h6M8 16h5" />
+      <path {...P} d="m18.6 3.4 2 2-6.4 6.4-2.6.6.6-2.6z" />
+    </>
+  ),
+}
+
+/* האיור של מסך הפתיחה: כוונת מטרה זהובה, ומשני צדיה קו מנוקד — כמו
+   בתמונת הייחוס. קישוט בלבד */
+export function Reticle({ className }) {
+  return (
+    <svg className={className} viewBox="0 0 300 130" aria-hidden="true" focusable="false">
+      <g fill="none" stroke="#c4a347" strokeLinecap="round">
+        <path d="M12 65h70M218 65h70" strokeWidth="1.4" strokeDasharray="1.5 6" />
+        <circle cx="150" cy="65" r="56" strokeWidth="1.2" opacity="0.45" />
+        <circle cx="150" cy="65" r="44" strokeWidth="2" />
+        <circle cx="150" cy="65" r="20" strokeWidth="2.4" />
+        <path d="M150 4v26M150 100v26M89 65h26M185 65h26" strokeWidth="2" />
+      </g>
+      <circle cx="150" cy="65" r="8" fill="#c4a347" />
+      <circle cx="150" cy="65" r="3.4" fill="#fbf8f1" />
+      <circle cx="96" cy="65" r="3" fill="#c4a347" />
+      <circle cx="204" cy="65" r="3" fill="#c4a347" />
+    </svg>
+  )
 }
 
 export default function Icon({ name, size = 22, className }) {

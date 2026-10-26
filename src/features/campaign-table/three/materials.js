@@ -120,9 +120,9 @@ void main() {
   float a;
 #if MODE == 0
   float x = abs(vUv.y - 0.5) * 2.0;
-  float core = 1.0 - smoothstep(uCore, uCore + 0.2, x);
+  float core = 1.0 - smoothstep(uCore, uCore + 0.14, x);
   float halo = pow(1.0 - x, 1.7);
-  float rim = smoothstep(0.6, 0.78, x) * (1.0 - smoothstep(0.9, 1.0, x));
+  float rim = smoothstep(uCore + 0.12, uCore + 0.24, x) * (1.0 - smoothstep(uCore + 0.36, uCore + 0.5, x));
   a = max(core, halo * uGlow);
   col = mix(col, vec3(1.0), core * uWhite);
   col = mix(col, vec3(0.1, 0.07, 0.04), rim * uEdge * (1.0 - core));

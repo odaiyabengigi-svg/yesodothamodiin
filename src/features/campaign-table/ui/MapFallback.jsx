@@ -68,7 +68,9 @@ export default function MapFallback() {
   const R = mm(s.space ? layout.area.radius : layout.ringRest.radius)
   const [ox, oy] = P(s.goalSet ? layout.locations[layout.objective] : layout.objectiveRest)
   const [jx, jy] = P(layout.junction)
-  const lensAt = allLayersOn(s) || s.weakFound ? [jx, jy - 4] : P([layout.sheets[0] + 0.012, layout.sheets[1] - 0.02])
+  /* כמו בסצנה: הזכוכית מעל הצומת בשלב 3 בלבד */
+  const lensOut = s.phase === 'weaknesses' && (allLayersOn(s) || s.weakFound)
+  const lensAt = lensOut ? [jx, jy - 4] : P([layout.sheets[0] + 0.012, layout.sheets[1] - 0.02])
   const [sx, sy] = P(layout.start)
   const goalClick = s.phase === 'goal' && !s.goalSet
   const areaClick = s.phase === 'boundaries' && !s.space

@@ -1,98 +1,172 @@
 /* ---------- "בנו את המערכה" — פרק 3, תפקיד המודיעין האופרטיבי בעיצוב המערכה ----------
-   כל הכללים כאן תחת הקידומת cpt- (או תחת ‎#ch3-design.dsgn--builder): הקובץ
-   אינו נוגע בשום רכיב אחר באתר.
+   כל הכללים כאן תחת הקידומות cpt- ו-campaign- (או תחת ‎#ch3-design.dsgn--builder):
+   הקובץ אינו נוגע בשום רכיב אחר באתר.
 
-   רכיב אחד בגובה השטח הגלוי של החלון (מתחת ל-Header), בשלושה אזורים:
-   - title (למעלה, לכל הרוחב) — הכותרת הראשית של המקטע.
-   - scene (משמאל, כ-68%) — שולחן המערכה בתלת־ממד, ועליו שמות הכלים.
-   - panel (מימין, כ-32%) — התקדמות, הסבר, פעולה, משוב, וכפתור ההמשך
-     שתמיד גלוי בתחתית. רק גוף הפאנל גולל, אם התוכן ארוך.
-
-   האזורים נקבעים ב-grid-template-areas על מעטפת LTR — כך ש-RTL של העמוד
-   אינו הופך את הצדדים. התוכן בכל אזור חוזר ל-RTL.
-   מתחת ל-900px: הכותרת, הסצנה, ואז הפאנל — זה מתחת לזה. */
+   המבנה, לפי תמונות הייחוס:
+   - cpt-bleed — מעטפת שמבטלת את מסגרת ה-5 ס״מ של עמודת התוכן, כך שהפעילות
+     תופסת את כל השטח שליד תפריט הצד. הרוחב מחושב בדיוק (100% ועוד שתי
+     המסגרות), ולכן אין גלישה ואין חיתוך.
+   - campaign-interaction — הרכיב עצמו: width: 100%, בגובה השטח הגלוי של
+     החלון (מתחת ל-Header). כותרת ראשית לכל הרוחב, ומתחתיה האזור.
+   - campaign-layout — grid על מעטפת LTR (כך ש-RTL של העמוד אינו הופך את
+     הצדדים): משמאל הסצנה (68%), מימין הפאנל (32%, לפחות 390px). התוכן
+     בכל אזור חוזר ל-RTL. הפאנל ממוקם רק על ידי ה-grid — בלי margin שלילי
+     ובלי transform.
+   כשהרכיב צר מ-860px, או כשהחלון נמוך מ-520px: הכותרת, הסצנה, ומתחתיה
+   הפאנל — זה מתחת לזה. */
 
 .chapterPage #ch3-design.dsgn--builder .dsgn__wrap {
   margin-top: clamp(96px, 9vw, 150px);
 }
 
-.cpt-room {
+/* ---------- המעטפת והרכיב ---------- */
+.cpt-bleed {
+  box-sizing: border-box;
+  width: calc(100% + 2 * var(--ch-frame, 0px));
+  max-width: none;
+  min-width: 0;
+  margin-inline: calc(-1 * var(--ch-frame, 0px));
+  container: cpt / inline-size;
+}
+
+.campaign-interaction {
+  --cpt-top: var(--header-h);
   --cpt-fit: 1;
-  --cpt-panel-bg: #f8f3e9;
+  --cpt-bg: #f7f2e7;
+  --cpt-pad: clamp(22px, 2vw, 40px);
   position: relative;
   z-index: 1;
-  display: grid;
-  grid-template-areas:
-    'title title'
-    'scene panel';
-  grid-template-columns: minmax(0, 68fr) minmax(340px, 32fr);
-  grid-template-rows: auto minmax(0, 1fr);
-  height: calc(100vh - var(--header-h));
-  height: calc(100svh - var(--header-h));
-  min-height: 600px;
-  margin-inline: calc(-1 * var(--ch-frame, 0px));
-  direction: ltr;
-  background: var(--cpt-panel-bg);
-  border-block: 1px solid var(--border);
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  height: calc(100vh - var(--cpt-top));
+  height: calc(100svh - var(--cpt-top));
+  overflow: hidden;
+  background: var(--cpt-bg);
+  border-block: 1px solid rgba(124, 100, 38, 0.16);
   color: var(--text);
   font-family: var(--font-body);
 }
 
+.campaign-interaction *,
+.campaign-interaction *::before,
+.campaign-interaction *::after {
+  box-sizing: border-box;
+}
+
 /* מתחת ל-1080px פס תפריט הפרק דביק מתחת ל-Header — הרכיב קצר בהתאם */
 @media (max-width: 1079px) {
-  .cpt-room {
-    height: calc(100vh - var(--header-h) - var(--chnav-bar-h));
-    height: calc(100svh - var(--header-h) - var(--chnav-bar-h));
+  .campaign-interaction {
+    --cpt-top: calc(var(--header-h) + var(--chnav-bar-h));
   }
 }
 
-/* ---------- הכותרת הראשית ---------- */
+/* ---------- הכותרת הראשית — לכל הרוחב, בלי חיתוך (שורה שנייה אם צריך) ---------- */
 .cpt-titlebar {
-  grid-area: title;
+  position: relative;
+  flex: none;
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: clamp(10px, 1vw, 18px);
   min-width: 0;
-  padding: clamp(12px, 1.6vh, 18px) clamp(20px, 2.4vw, 40px);
+  min-height: clamp(58px, 8.6vh, 92px);
+  padding: 10px var(--cpt-pad);
   direction: rtl;
-  background:
-    radial-gradient(120% 140% at 100% 0%, rgba(196, 163, 71, 0.08), transparent 55%),
-    #fbf8f1;
-  border-block-end: 1px solid var(--border);
+  background: linear-gradient(180deg, #fcfaf4 0%, #f6f0e3 100%);
+  border-block-end: 1px solid rgba(124, 100, 38, 0.2);
+  overflow: hidden;
 }
 
 .cpt-titlebar__rose {
+  position: relative;
+  z-index: 1;
   flex: none;
   display: grid;
-  color: var(--gold);
+  width: clamp(40px, 3.5vw, 62px);
+  aspect-ratio: 1;
+}
+
+.cpt-titlebar__rose svg {
+  width: 100%;
+  height: 100%;
 }
 
 .cpt-titlebar__dash {
+  position: relative;
+  z-index: 1;
   flex: none;
-  width: 28px;
+  width: clamp(22px, 1.8vw, 34px);
   height: 3px;
   border-radius: 2px;
   background: var(--gold);
 }
 
 .chapterPage .cpt-titlebar__title {
+  position: relative;
+  z-index: 1;
+  min-width: 0;
   margin: 0;
   font-family: var(--font-heading);
-  font-size: clamp(1.35rem, 1.9vw, 2rem);
+  font-size: clamp(1.3rem, 1.75vw, 2.1rem);
   font-weight: 800;
-  line-height: var(--lh-tight);
+  line-height: 1.25;
   color: var(--navy);
+}
+
+/* קישוט הקו משמאל (גלובוס, מסלול מקווקו, סיכה) — מאחורי הכותרת */
+.cpt-titlebar__art {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: min(440px, 36%);
+  height: 100%;
+  pointer-events: none;
+}
+
+/* ---------- האזור: סצנה (68%) ופאנל (32%, לפחות 390px) ---------- */
+.campaign-layout {
+  flex: 1 1 auto;
+  display: grid;
+  grid-template-areas: 'scene panel';
+  grid-template-columns: minmax(0, 68fr) minmax(390px, 32fr);
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  direction: ltr;
+}
+
+.campaign-scene {
+  grid-area: scene;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.campaign-panel {
+  grid-area: panel;
+  container: cptpanel / inline-size;
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  direction: rtl;
+  text-align: right;
+  /* קווי גובה דהויים בתחתית, ונקודת ציון קטנה — כמו בתמונות הייחוס */
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 520 300' fill='none' stroke='%23ddd1b6' stroke-width='1'%3E%3Cpath d='M-20 286c70-48 150-40 212-12s138 28 198-8 100-40 150-22'/%3E%3Cpath d='M-20 258c80-44 160-34 222-6s128 20 188-14 110-42 150-26' opacity='.8'/%3E%3Cpath d='M-20 230c90-40 170-30 232-2s118 12 178-20 112-40 150-28' opacity='.6'/%3E%3Cpath d='M330 300c12-38 42-66 92-76s82-38 118-30' opacity='.7'/%3E%3Cpath d='M380 300c10-26 34-46 70-52s64-26 90-22' opacity='.5'/%3E%3Ccircle cx='70' cy='196' r='4'/%3E%3Cpath d='M452 236c-5-6-5-12 0-12s5 6 0 12Z M452 230.5v0'/%3E%3C/svg%3E")
+      left bottom / min(100%, 560px) auto no-repeat,
+    var(--cpt-bg);
+  border-left: 1px solid rgba(124, 100, 38, 0.22);
+  box-shadow: inset 14px 0 22px -20px rgba(7, 26, 45, 0.45);
 }
 
 /* ---------- הסצנה ---------- */
 .cpt-stage {
-  grid-area: scene;
   position: relative;
-  min-width: 0;
-  min-height: 0;
-  overflow: hidden;
   container-type: inline-size;
-  background: radial-gradient(120% 90% at 50% 40%, #4a3626 0%, #2b2018 72%);
+  background: radial-gradient(120% 90% at 50% 40%, #4a3626 0%, #20160f 72%);
 }
 
 .cpt-viewport {
@@ -104,34 +178,41 @@
   direction: ltr;
 }
 
-/* העטיפות של drei נשארות LTR (direction: rtl עליהן היה מזיז את התווית
-   ימינה ושמאלה); רק התוכן שבתוכן מקבל dir="rtl" */
+/* העטיפות של drei נשארות LTR; רק התוכן שבתוכן מקבל dir="rtl" */
 .cpt-html {
   pointer-events: none;
 }
 
-/* עומק שדה: פס עליון ופס תחתון רכים, כמו בצילום של שולחן עבודה */
+/* עומק שדה: הרקע שמעל השולחן והחפצים הקרובים — רכים */
 .cpt-focus {
   position: absolute;
   inset-inline: 0;
   z-index: 10;
   pointer-events: none;
-  -webkit-backdrop-filter: blur(2.5px);
-  backdrop-filter: blur(2.5px);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
 }
 
 .cpt-focus--top {
   top: 0;
-  height: 16%;
-  -webkit-mask-image: linear-gradient(to bottom, #000 0%, transparent 100%);
-  mask-image: linear-gradient(to bottom, #000 0%, transparent 100%);
+  height: 19%;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, rgba(0, 0, 0, 0.7) 45%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, rgba(0, 0, 0, 0.7) 45%, transparent 100%);
 }
 
 .cpt-focus--bottom {
   bottom: 0;
-  height: 12%;
+  height: 15%;
   -webkit-mask-image: linear-gradient(to top, #000 0%, transparent 100%);
   mask-image: linear-gradient(to top, #000 0%, transparent 100%);
+}
+
+.cpt-vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 11;
+  pointer-events: none;
+  background: radial-gradient(125% 105% at 52% 46%, transparent 58%, rgba(16, 9, 4, 0.4) 100%);
 }
 
 /* ---------- טעינה ---------- */
@@ -147,9 +228,9 @@
   background:
     repeating-linear-gradient(0deg, rgba(243, 231, 207, 0.035) 0 1px, transparent 1px 48px),
     repeating-linear-gradient(90deg, rgba(243, 231, 207, 0.035) 0 1px, transparent 1px 48px),
-    radial-gradient(120% 90% at 50% 40%, #4a3626 0%, #2b2018 72%);
+    radial-gradient(120% 90% at 50% 40%, #4a3626 0%, #20160f 72%);
   color: #f3e7cf;
-  font-size: var(--font-small-size);
+  font-size: 1.1rem;
 }
 
 .cpt-loading__ring {
@@ -167,62 +248,79 @@
   }
 }
 
-/* ---------- התוויות שעל המפה ---------- */
+/* ---------- התוויות שעל המפה ----------
+   השם מימין והאייקון בעיגול משמאל. גודל לפי רוחב הסצנה (cqi) */
 .cpt-tag {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 5px 14px 5px 8px;
-  border-radius: 999px;
-  background: rgba(7, 26, 45, 0.86);
-  border: 1px solid rgba(196, 163, 71, 0.55);
-  box-shadow: 0 4px 14px rgba(10, 6, 2, 0.35);
-  color: #fbf1da;
+  gap: 0.62em;
+  padding-block: 0.36em;
+  padding-inline: 1em 0.4em;
+  border-radius: 0.62em;
+  background: linear-gradient(180deg, rgba(17, 36, 58, 0.96), rgba(8, 21, 36, 0.96));
+  border: 1.5px solid rgba(214, 178, 92, 0.85);
+  box-shadow: 0 0.35em 1em rgba(5, 3, 1, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  color: #fbf3e0;
   font-family: var(--font-heading);
-  font-size: 0.95rem;
+  font-size: clamp(13px, 1.55cqi, 20px);
   font-weight: 700;
+  line-height: 1.2;
   white-space: nowrap;
-  opacity: 0.82;
-  transition: opacity 250ms ease, box-shadow 250ms ease, border-color 250ms ease;
+  transition: opacity 250ms ease, background 250ms ease, box-shadow 250ms ease, color 250ms ease, border-color 250ms ease;
 }
 
 .cpt-tag__icon {
+  flex: none;
   display: grid;
   place-items: center;
-  width: 26px;
-  height: 26px;
+  width: 1.9em;
+  height: 1.9em;
   border-radius: 50%;
-  border: 1px solid rgba(143, 188, 187, 0.6);
-  color: #9fe3df;
+  background: rgba(4, 14, 26, 0.9);
+  border: 1.5px solid rgba(95, 200, 196, 0.75);
+  color: #7fe0da;
+}
+
+.cpt-tag__icon svg {
+  width: 1.05em;
+  height: 1.05em;
 }
 
 .cpt-tag.is-active {
-  opacity: 1;
-  border-color: #f0cf78;
-  box-shadow: 0 0 0 3px rgba(240, 207, 120, 0.22), 0 0 22px rgba(240, 207, 120, 0.45), 0 4px 14px rgba(10, 6, 2, 0.35);
+  background: linear-gradient(180deg, #f9e6ad 0%, #e6c26a 100%);
+  border-color: #fff1c4;
+  color: #0d2135;
+  box-shadow: 0 0 0 0.24em rgba(240, 200, 100, 0.25), 0 0 1.4em rgba(240, 200, 100, 0.55), 0 0.35em 1em rgba(5, 3, 1, 0.4);
 }
 
 .cpt-tag.is-active .cpt-tag__icon {
-  border-color: rgba(240, 207, 120, 0.8);
-  color: #f6d98c;
+  background: #fff6dc;
+  border-color: #b8902e;
+  color: #7c5a12;
 }
 
 .cpt-tag.is-hidden {
   opacity: 0;
 }
 
+/* סימן התורפה: עיגול קורל ובו משולש אזהרה לבן */
 .cpt-weak {
   display: grid;
   place-items: center;
-  width: 30px;
-  height: 30px;
+  width: clamp(28px, 3.1cqi, 42px);
+  height: clamp(28px, 3.1cqi, 42px);
   border-radius: 50%;
-  background: #c8604f;
-  border: 2px solid #ffe2d8;
-  box-shadow: 0 0 16px rgba(232, 135, 122, 0.75);
+  background: radial-gradient(circle at 50% 38%, #e8796a, #b8463a);
+  border: 2px solid #ffe3da;
+  box-shadow: 0 0 0 4px rgba(232, 135, 122, 0.3), 0 0 18px rgba(232, 135, 122, 0.8);
   color: #fff;
   opacity: 0;
   transition: opacity 320ms ease;
+}
+
+.cpt-weak svg {
+  width: 58%;
+  height: 58%;
 }
 
 .cpt-weak.is-on {
@@ -232,14 +330,15 @@
 .cpt-letter {
   display: grid;
   place-items: center;
-  width: 28px;
-  height: 28px;
+  width: clamp(26px, 2.7cqi, 36px);
+  height: clamp(26px, 2.7cqi, 36px);
   border-radius: 50%;
-  background: rgba(7, 26, 45, 0.88);
+  background: rgba(8, 22, 38, 0.92);
   border: 1.5px solid #f0cf78;
+  box-shadow: 0 3px 10px rgba(5, 3, 1, 0.4);
   color: #fbf1da;
   font-family: var(--font-heading);
-  font-size: 0.95rem;
+  font-size: clamp(14px, 1.45cqi, 18px);
   font-weight: 800;
   opacity: 0;
   transition: opacity 320ms ease, background 320ms ease;
@@ -258,18 +357,8 @@
   border-color: #9fe3df;
 }
 
-/* בסצנה צרה (טלפון) — רק שם הכלי של השלב הנוכחי */
+/* בסצנה צרה — רק שם הכלי של השלב הנוכחי */
 @container (max-width: 560px) {
-  .cpt-tag {
-    font-size: 0.8rem;
-    padding: 3px 10px 3px 6px;
-  }
-
-  .cpt-tag__icon {
-    width: 20px;
-    height: 20px;
-  }
-
   .cpt-tag:not(.is-active) {
     opacity: 0;
   }
@@ -278,22 +367,13 @@
 /* =====================================================================
    הפאנל — מימין
    ===================================================================== */
-.cpt-panel-wrap {
-  grid-area: panel;
-  min-width: 0;
-  min-height: 0;
-  display: flex;
-  direction: rtl;
-  background: var(--cpt-panel-bg);
-  border-inline-start: 1px solid var(--border);
-  box-shadow: inset -12px 0 18px -16px rgba(7, 26, 45, 0.35);
-}
-
 .cpt-panel {
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto;
   width: 100%;
+  max-width: 640px;
   min-height: 0;
+  margin-inline: auto;
 }
 
 .cpt-panel :where(h3, p, ul, ol) {
@@ -305,40 +385,35 @@
   align-items: flex-start;
   justify-content: space-between;
   gap: 12px;
-  padding: clamp(16px, 2.6vh, 28px) clamp(20px, 2.2vw, 32px) 0;
-}
-
-.cpt-kicker {
-  font-size: 0.95rem;
-  font-weight: 700;
-  color: var(--gold-ink);
+  padding: clamp(18px, 3.4vh, 40px) var(--cpt-pad) 0;
 }
 
 .cpt-progress__text {
-  font-size: 0.95rem;
-  font-weight: 700;
-  color: var(--gold-ink);
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--ink-soft);
 }
 
 .cpt-progress__dots {
   display: flex;
   align-items: center;
-  margin-block-start: 8px;
+  margin-block-start: 10px;
   padding: 0;
   list-style: none;
 }
 
 .cpt-progress__dots li {
   position: relative;
-  width: 14px;
-  height: 14px;
+  flex: none;
+  width: 16px;
+  height: 16px;
   border-radius: 50%;
-  border: 2px solid #c9b78a;
+  border: 2px solid #cdbf98;
   background: #fbf8f1;
 }
 
 .cpt-progress__dots li + li {
-  margin-inline-start: 34px;
+  margin-inline-start: 42px;
 }
 
 /* הקו שמחבר כל נקודה לקודמת */
@@ -347,10 +422,10 @@
   position: absolute;
   top: 50%;
   inset-inline-end: calc(100% + 2px);
-  width: 34px;
+  width: 42px;
   height: 2px;
-  transform: translateY(-50%);
-  background: #d8cba7;
+  margin-top: -1px;
+  background: #ddd2b6;
 }
 
 .cpt-progress__dots li.is-done {
@@ -364,7 +439,8 @@
 
 .cpt-progress__dots li.is-current {
   border-color: var(--gold);
-  box-shadow: 0 0 0 4px rgba(196, 163, 71, 0.22);
+  background: radial-gradient(circle, var(--gold) 0 3.5px, #fbf8f1 4.5px);
+  box-shadow: 0 0 0 4px rgba(196, 163, 71, 0.2);
 }
 
 .cpt-back {
@@ -372,11 +448,13 @@
   align-items: center;
   gap: 4px;
   min-height: 44px;
-  padding: 0 4px;
+  margin-block-start: -8px;
+  padding: 0 8px;
   background: none;
   border: 0;
+  border-radius: 8px;
   font: inherit;
-  font-size: 0.95rem;
+  font-size: 1rem;
   font-weight: 700;
   color: var(--teal-ink);
   cursor: pointer;
@@ -387,15 +465,15 @@
   text-underline-offset: 3px;
 }
 
-/* כשיש עוד תוכן מעל או מתחת לחלק הגלוי — צל רך בקצה (רקעי local/scroll) */
+/* גוף הפאנל — גולל רק אם התוכן ארוך מן השטח. צל רך בקצה שיש מעבר לו עוד תוכן */
 .cpt-panel__body {
   min-height: 0;
   overflow-x: hidden;
   overflow-y: auto;
-  padding: clamp(12px, 2vh, 20px) clamp(20px, 2.2vw, 32px) 18px;
+  padding: clamp(14px, 2.6vh, 30px) var(--cpt-pad) 14px;
   background:
-    linear-gradient(var(--cpt-panel-bg) 30%, rgba(248, 243, 233, 0)) top / 100% 28px no-repeat local,
-    linear-gradient(rgba(248, 243, 233, 0), var(--cpt-panel-bg) 70%) bottom / 100% 28px no-repeat local,
+    linear-gradient(var(--cpt-bg) 30%, rgba(247, 242, 231, 0)) top / 100% 28px no-repeat local,
+    linear-gradient(rgba(247, 242, 231, 0), var(--cpt-bg) 70%) bottom / 100% 28px no-repeat local,
     radial-gradient(farthest-side at 50% 0, rgba(7, 26, 45, 0.14), transparent) top / 100% 10px no-repeat scroll,
     radial-gradient(farthest-side at 50% 100%, rgba(7, 26, 45, 0.14), transparent) bottom / 100% 10px no-repeat scroll;
   scrollbar-width: thin;
@@ -409,15 +487,15 @@
 @keyframes cpt-fade {
   from {
     opacity: 0;
-    transform: translateY(6px);
   }
 }
 
-.cpt-step-title {
+.chapterPage .cpt-step-title {
+  margin: 0;
   font-family: var(--font-heading);
-  font-size: clamp(1.55rem, 1.9vw, 2.05rem);
+  font-size: clamp(1.6rem, 2vw, 2.45rem);
   font-weight: 800;
-  line-height: var(--lh-tight);
+  line-height: 1.16;
   color: var(--navy);
 }
 
@@ -427,30 +505,47 @@
 
 .cpt-rule {
   display: block;
-  width: 52px;
+  width: 64px;
   height: 3px;
-  margin-block: 12px 14px;
+  margin-block: clamp(12px, 1.8vh, 18px) clamp(14px, 2.4vh, 26px);
   border-radius: 2px;
   background: var(--gold);
 }
 
+.cpt-illustration {
+  display: block;
+  width: min(300px, 86%);
+  height: auto;
+  margin: clamp(0px, 1.2vh, 16px) auto clamp(14px, 2.6vh, 28px);
+}
+
+.cpt-lead {
+  max-width: 34ch;
+  margin-inline: auto !important;
+  font-size: clamp(1.1rem, 1.12vw, 1.32rem);
+  line-height: 1.7;
+  text-align: center;
+  color: #273445;
+}
+
 .cpt-text {
-  font-size: var(--font-small-size);
+  font-size: clamp(1.02rem, 1vw, 1.18rem);
   line-height: 1.62;
+  color: #273445;
 }
 
 .cpt-instruction {
-  margin-block-start: 14px !important;
+  margin-block-start: clamp(10px, 1.6vh, 16px) !important;
   font-family: var(--font-heading);
-  font-size: 1.12rem;
+  font-size: clamp(1.02rem, 1vw, 1.16rem);
   font-weight: 700;
-  line-height: 1.5;
-  color: var(--navy-secondary);
+  line-height: 1.45;
+  color: var(--navy);
 }
 
 .cpt-hint {
-  margin-block-start: 8px !important;
-  font-size: 1rem;
+  margin-block-start: 6px !important;
+  font-size: 0.98rem;
   color: var(--muted);
 }
 
@@ -459,150 +554,101 @@
   outline-offset: 3px;
 }
 
-/* ---- פעולה על המפה, ככפתור ---- */
-.cpt-action {
+/* ---- כרטיסים: פעולה, בחירה, מתג, מסלול — אותה צורה, כמו בתמונת הייחוס ---- */
+.cpt-cards {
+  display: grid;
+  gap: 10px;
+  margin-block-start: clamp(12px, 1.8vh, 18px) !important;
+  padding: 0;
+  list-style: none;
+}
+
+.cpt-card {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 14px;
   width: 100%;
-  min-height: 52px;
-  margin-block-start: 16px;
-  padding: 8px 12px;
-  background: #fff;
-  border: 1px solid #d9c690;
+  min-height: clamp(50px, 6.2vh, 60px);
+  padding: 8px 14px;
+  background: #fffdf8;
+  border: 1px solid #e3d8bf;
   border-radius: 12px;
-  box-shadow: var(--shadow-card);
+  box-shadow: 0 1px 2px rgba(7, 26, 45, 0.05), 0 4px 12px rgba(7, 26, 45, 0.04);
   font: inherit;
-  font-size: 1.08rem;
-  font-weight: 700;
   color: var(--navy);
   text-align: start;
   cursor: pointer;
-  transition: border-color 200ms ease, box-shadow 200ms ease, background 200ms ease;
+  transition: border-color 200ms ease, box-shadow 200ms ease, background 200ms ease, opacity 250ms ease;
 }
 
-.cpt-action:hover {
-  border-color: var(--gold);
-  box-shadow: 0 0 0 3px rgba(196, 163, 71, 0.18), var(--shadow-card);
+.cpt-card:hover {
+  border-color: #cfb36a;
+  box-shadow: 0 0 0 3px rgba(196, 163, 71, 0.15), 0 4px 12px rgba(7, 26, 45, 0.06);
 }
 
-.cpt-action.is-done,
-.cpt-action[aria-disabled='true'] {
+.cpt-card[aria-disabled='true'] {
   cursor: default;
+}
+
+.cpt-card__label {
+  flex: 1;
+  min-width: 0;
+  font-family: var(--font-heading);
+  font-size: clamp(1.05rem, 1.05vw, 1.2rem);
+  font-weight: 700;
+}
+
+.cpt-card__state {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--teal-ink);
+}
+
+/* עיגול האייקון — זהב, טורקיז או קורל לפי הכלי */
+.cpt-ring {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 1.5px solid currentColor;
+  background: #fffaf0;
+}
+
+.cpt-ring--gold {
+  color: #a7862f;
+}
+
+.cpt-ring--teal {
+  color: var(--teal-ink);
+}
+
+.cpt-ring--coral {
+  color: #b54c3e;
+}
+
+.cpt-action {
+  margin-block-start: clamp(12px, 1.8vh, 18px);
 }
 
 .cpt-action.is-done {
   background: var(--teal-soft);
-  border-color: rgba(23, 152, 154, 0.55);
+  border-color: rgba(23, 152, 154, 0.5);
   box-shadow: none;
+  cursor: default;
 }
 
-.cpt-action__icon {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  border: 1.5px solid var(--gold);
-  color: var(--gold-ink);
-  background: #fffaf0;
-}
-
-.cpt-action__icon--coral {
-  border-color: #d9867a;
-  color: #a5463a;
-}
-
-.cpt-action.is-done .cpt-action__icon {
-  border-color: var(--teal);
+.cpt-action.is-done .cpt-ring {
   color: var(--teal-ink);
   background: #fff;
-}
-
-/* ---- משוב ---- */
-.cpt-feedback {
-  margin-block-start: 14px !important;
-  font-size: var(--font-small-size);
-  line-height: 1.55;
-}
-
-.cpt-feedback.is-good,
-.cpt-feedback.is-soft {
-  padding: 10px 14px;
-  border-radius: 10px;
-  border-inline-start: 4px solid var(--teal);
-  background: var(--teal-soft);
-  color: var(--navy);
-  font-weight: 700;
-  animation: cpt-fade 300ms ease both;
-}
-
-.cpt-feedback.is-soft {
-  border-inline-start-color: var(--gold);
-  background: #f3ead2;
 }
 
 /* ---- שלב 2: מרחב · זמן ---- */
-.cpt-selectors {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-  margin-block-start: 16px;
-}
-
-.cpt-select {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  grid-template-rows: auto auto;
-  align-items: center;
-  column-gap: 10px;
-  min-height: 64px;
-  padding: 10px 12px;
-  background: #fff;
-  border: 1px solid #d9c690;
-  border-radius: 12px;
-  box-shadow: var(--shadow-card);
-  font: inherit;
-  color: var(--navy);
-  text-align: start;
-  cursor: pointer;
-  transition: border-color 200ms ease, box-shadow 200ms ease, background 200ms ease;
-}
-
-.cpt-select:hover {
-  border-color: var(--gold);
-  box-shadow: 0 0 0 3px rgba(196, 163, 71, 0.18), var(--shadow-card);
-}
-
-.cpt-select__icon {
-  grid-row: span 2;
-  display: grid;
-  place-items: center;
-  width: 38px;
-  height: 38px;
-  border-radius: 50%;
-  border: 1.5px solid var(--gold);
-  color: var(--gold-ink);
-  background: #fffaf0;
-}
-
-.cpt-select__label {
-  font-family: var(--font-heading);
-  font-size: 1.2rem;
-  font-weight: 800;
-}
-
-.cpt-select__state {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  min-height: 1.2em;
-  font-size: 0.92rem;
-  font-weight: 700;
-  color: var(--teal-ink);
-}
-
 .cpt-select.is-on {
   background: var(--teal-soft);
   border-color: var(--teal);
@@ -610,78 +656,18 @@
   cursor: default;
 }
 
-.cpt-select.is-on .cpt-select__icon {
-  border-color: var(--teal);
-  color: var(--teal-ink);
+.cpt-select.is-on .cpt-ring {
   background: #fff;
 }
 
-/* ---- שלב 3: שלושה מתגים ---- */
-.cpt-switches {
-  display: grid;
-  gap: 8px;
-  margin-block-start: 12px;
-}
-
-.cpt-switch {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-  min-height: 52px;
-  padding: 6px 12px;
-  background: #fff;
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  font: inherit;
-  color: var(--navy);
-  text-align: start;
-  cursor: pointer;
-  transition: border-color 200ms ease, box-shadow 200ms ease;
-}
-
-.cpt-switch:hover {
-  border-color: #cdb878;
-  box-shadow: var(--shadow-card);
-}
-
-.cpt-switch__icon {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  border: 1.5px solid currentColor;
-}
-
-.cpt-switch--capabilities .cpt-switch__icon {
-  color: var(--gold-ink);
-}
-
-.cpt-switch--connections .cpt-switch__icon {
-  color: var(--teal-ink);
-}
-
-.cpt-switch--weaknesses .cpt-switch__icon {
-  color: #a5463a;
-}
-
-.cpt-switch__label {
-  flex: 1;
-  font-family: var(--font-heading);
-  font-size: 1.12rem;
-  font-weight: 700;
-}
-
-/* המתג: כבוי — הכפתור משמאל; פעיל — טורקיז, והכפתור מימין */
+/* ---- שלב 3: מתגים — כבוי: הכפתור משמאל; פעיל: טורקיז, והכפתור מימין ---- */
 .cpt-switch__track {
   position: relative;
   flex: none;
-  width: 50px;
-  height: 28px;
+  width: 54px;
+  height: 30px;
   border-radius: 999px;
-  background: #cfc8b8;
+  background: #cfc6b3;
   transition: background 220ms ease;
 }
 
@@ -689,8 +675,8 @@
   position: absolute;
   top: 3px;
   left: 3px;
-  width: 22px;
-  height: 22px;
+  width: 24px;
+  height: 24px;
   border-radius: 50%;
   background: #fff;
   box-shadow: 0 1px 3px rgba(7, 26, 45, 0.35);
@@ -702,64 +688,107 @@
 }
 
 .cpt-switch.is-on .cpt-switch__knob {
-  transform: translateX(22px);
+  transform: translateX(24px);
+}
+
+/* ---- "התצפית שלי" ---- */
+.cpt-observe {
+  margin-block-start: clamp(14px, 2.2vh, 22px);
+}
+
+.cpt-observe__label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-heading);
+  font-size: 1.08rem;
+  font-weight: 700;
+  color: var(--gold-ink);
+}
+
+.cpt-observe .cpt-action {
+  margin-block-start: 8px;
+}
+
+/* ---- משוב ---- */
+.cpt-feedback {
+  margin-block-start: clamp(10px, 1.6vh, 16px) !important;
+  font-size: clamp(1rem, 1vw, 1.12rem);
+  line-height: 1.55;
+}
+
+.cpt-feedback > span {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.cpt-feedback svg {
+  flex: none;
+  margin-top: 0.2em;
+  color: var(--teal-ink);
+}
+
+.cpt-feedback.is-good,
+.cpt-feedback.is-soft {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--teal-soft);
+  border: 1px solid rgba(23, 152, 154, 0.35);
+  color: var(--navy);
+  font-weight: 600;
+  animation: cpt-fade 300ms ease both;
+}
+
+.cpt-feedback.is-soft {
+  background: #f3ead2;
+  border-color: #dfcc95;
+}
+
+.cpt-feedback.is-note {
+  margin-block-start: 8px !important;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: #f4ecdb;
+  border: 1px solid #e0d3b4;
+  color: var(--navy);
+  animation: cpt-fade 300ms ease both;
 }
 
 /* ---- שלב 4: שלוש דרכי פעולה ---- */
-.cpt-routes {
-  display: grid;
-  gap: 8px;
-  margin-block-start: 12px !important;
-  padding: 0;
-  list-style: none;
-}
-
-.cpt-route {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-  min-height: 56px;
-  padding: 8px 12px;
-  background: #fff;
-  border: 1px solid #d9c690;
-  border-radius: 12px;
-  box-shadow: var(--shadow-card);
-  font: inherit;
-  color: var(--navy);
-  text-align: start;
-  cursor: pointer;
-  transition: border-color 200ms ease, box-shadow 200ms ease, opacity 250ms ease, background 200ms ease;
-}
-
-.cpt-route:hover {
-  border-color: var(--gold);
-  box-shadow: 0 0 0 3px rgba(196, 163, 71, 0.18), var(--shadow-card);
-}
-
 .cpt-route__letter {
   flex: none;
   display: grid;
   place-items: center;
-  width: 34px;
-  height: 34px;
+  width: 40px;
+  height: 40px;
   border-radius: 50%;
   background: var(--navy);
   border: 1.5px solid var(--gold);
   color: #fbf1da;
   font-family: var(--font-heading);
+  font-size: 1.1rem;
   font-weight: 800;
 }
 
 .cpt-route__text {
   display: grid;
   flex: 1;
+  min-width: 0;
   gap: 1px;
+}
+
+/* שם המסלול ומיקומו בשורה אחת (ושורה שנייה רק אם אין מקום) */
+.cpt-route__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 10px;
 }
 
 .cpt-route__name {
   font-family: var(--font-heading);
-  font-size: 1.1rem;
+  font-size: clamp(1.05rem, 1.05vw, 1.18rem);
   font-weight: 800;
 }
 
@@ -772,9 +801,9 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  margin-block-start: 2px;
   font-size: 0.9rem;
   font-weight: 700;
+  line-height: 1.3;
   color: var(--muted);
 }
 
@@ -804,11 +833,7 @@
   box-shadow: none;
 }
 
-.cpt-route[aria-disabled='true'] {
-  cursor: default;
-}
-
-/* ---- הסיכום: ארבע שורות נקיות ---- */
+/* ---- הסיכום: ארבע שורות, ומשפט המסקנה ---- */
 .cpt-summary {
   padding: 0;
   list-style: none;
@@ -817,35 +842,17 @@
 .cpt-summary__row {
   display: flex;
   align-items: center;
-  gap: 14px;
-  padding-block: 9px;
+  gap: 16px;
+  padding-block: clamp(6px, 1.1vh, 11px);
 }
 
 .cpt-summary__row + .cpt-summary__row {
-  border-block-start: 1px solid var(--border);
+  border-block-start: 1px solid #e4dac6;
 }
 
-.cpt-summary__icon {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 42px;
-  height: 42px;
-  border-radius: 50%;
-  border: 1.5px solid var(--gold);
-  background: #fffaf0;
-  color: var(--gold-ink);
-}
-
-.cpt-summary__row--boundaries .cpt-summary__icon,
-.cpt-summary__row--concept .cpt-summary__icon {
-  border-color: var(--teal);
-  color: var(--teal-ink);
-}
-
-.cpt-summary__row--weaknesses .cpt-summary__icon {
-  border-color: #d9867a;
-  color: #a5463a;
+.cpt-summary .cpt-ring {
+  width: 48px;
+  height: 48px;
 }
 
 .cpt-summary__text {
@@ -855,67 +862,96 @@
 
 .cpt-summary__text strong {
   font-family: var(--font-heading);
-  font-size: 1.12rem;
+  font-size: clamp(1.08rem, 1.08vw, 1.22rem);
   color: var(--navy);
 }
 
 .cpt-summary__text span {
-  font-size: 1.02rem;
+  font-size: clamp(1rem, 0.98vw, 1.1rem);
   color: var(--ink-soft);
 }
 
 .cpt-statement {
   display: flex;
   align-items: center;
-  gap: 12px;
-  margin-block-start: 14px !important;
-  padding: 12px 14px;
-  border-radius: 12px;
-  border: 1px solid rgba(196, 163, 71, 0.55);
-  background: #f6eedb;
+  gap: 14px;
+  margin-block-start: clamp(12px, 2vh, 22px) !important;
+  padding: 14px 18px;
+  border-radius: 14px;
+  border: 1px solid #dcc58e;
+  background: linear-gradient(180deg, #fbf4e3, #f5ebd3);
 }
 
 .cpt-statement__icon {
   flex: none;
-  color: var(--gold-ink);
+  color: #b8902e;
 }
 
 .cpt-statement strong {
   font-family: var(--font-heading);
-  font-size: 1.08rem;
+  font-size: clamp(1.06rem, 1.06vw, 1.2rem);
   line-height: 1.5;
   color: var(--navy);
 }
 
-/* ---- תחתית הפאנל: כפתור ההמשך, תמיד גלוי ---- */
+/* ---- תחתית הפאנל: כפתור ההמשך — נייבי, מסגרת זהב, במרכז; תמיד גלוי ---- */
 .cpt-panel__foot {
   display: grid;
-  gap: 10px;
-  padding: 12px clamp(20px, 2.2vw, 32px) clamp(16px, 2.4vh, 24px);
+  justify-items: center;
+  gap: 6px;
+  padding: 12px var(--cpt-pad) clamp(16px, 3.2vh, 36px);
 }
 
 .cpt-panel__foot:empty {
   display: none;
 }
 
-.cpt-actions {
-  display: grid;
-  gap: 10px;
-}
-
-.chapterPage .cpt-cta {
-  width: 100%;
-  min-height: 52px;
-  padding-block: 10px;
+.cpt-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-width: min(100%, 300px);
+  max-width: 100%;
+  min-height: 58px;
+  padding: 0 34px;
   border-radius: 999px;
-  border-color: var(--gold);
-  box-shadow: 0 0 0 1px rgba(196, 163, 71, 0.35), 0 6px 16px rgba(7, 26, 45, 0.18);
-  font-size: 1.12rem;
+  background: linear-gradient(180deg, #14304b 0%, #0a1b2d 100%);
+  border: 2px solid #c9a24a;
+  box-shadow: 0 0 0 4px rgba(201, 162, 74, 0.14), 0 10px 22px rgba(7, 26, 45, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  color: #fff;
+  font-family: var(--font-heading);
+  font-size: clamp(1.1rem, 1.08vw, 1.26rem);
+  font-weight: 700;
+  line-height: 1.25;
+  cursor: pointer;
+  transition: box-shadow 200ms ease, border-color 200ms ease, background 200ms ease;
 }
 
-.chapterPage .cpt-cta--ghost {
-  border-color: #cdb878;
-  box-shadow: none;
+.cpt-cta:hover {
+  border-color: #e4c26c;
+  box-shadow: 0 0 0 5px rgba(201, 162, 74, 0.24), 0 12px 26px rgba(7, 26, 45, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+.cpt-restart {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 14px;
+  background: none;
+  border: 0;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 1.02rem;
+  font-weight: 700;
+  color: var(--teal-ink);
+  cursor: pointer;
+}
+
+.cpt-restart:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .cpt-appear {
@@ -1194,30 +1230,485 @@
   font-weight: 800;
 }
 
+
 /* =====================================================================
-   מסך צר מ-900px — מבנה אנכי: הכותרת, הסצנה, ומתחתיה הפאנל
+   מסך נמוך — הפאנל מתהדק בשלבים, כדי שכל השלב ייכנס בלי גלילה פנימית
+   (כפתורים נשארים בגובה 44px לפחות)
    ===================================================================== */
-@media (max-width: 899px) {
-  .cpt-room {
+@media (max-height: 900px), (max-width: 1079px) and (min-width: 860px) and (max-height: 956px) {
+  .cpt-panel__head {
+    padding-top: clamp(14px, 2.4vh, 24px);
+  }
+
+  .chapterPage .cpt-step-title {
+    font-size: clamp(1.55rem, 1.95vw, 2.2rem);
+  }
+
+  .cpt-rule {
+    margin-block: 10px 14px;
+  }
+
+  .cpt-illustration {
+    width: min(250px, 76%);
+  }
+
+  .cpt-text {
+    font-size: 1rem;
+    line-height: 1.52;
+  }
+
+  .cpt-instruction {
+    line-height: 1.42;
+  }
+
+  .cpt-cards {
+    gap: 8px;
+  }
+
+  .cpt-card {
+    min-height: 50px;
+    padding-block: 5px;
+  }
+
+  .cpt-ring,
+  .cpt-route__letter {
+    width: 38px;
+    height: 38px;
+  }
+
+  .cpt-summary .cpt-ring {
+    width: 42px;
+    height: 42px;
+  }
+
+  .cpt-summary__row {
+    padding-block: clamp(5px, 0.9vh, 8px);
+  }
+
+  .cpt-cta {
+    min-height: 52px;
+  }
+}
+
+/* פאנל צר (390px — המינימום): הטקסט נשבר ליותר שורות, ולכן מעט קטן יותר.
+   (לפני השלבים הנמוכים יותר, שגוברים עליו) */
+@container cptpanel (max-width: 430px) {
+  .cpt-text {
+    font-size: 0.97rem;
+    line-height: 1.5;
+  }
+
+  .cpt-instruction {
+    margin-block-start: 10px !important;
+  }
+
+  .cpt-observe {
+    margin-block-start: 12px;
+  }
+}
+
+@media (max-height: 820px), (max-width: 1079px) and (min-width: 860px) and (max-height: 876px) {
+  .cpt-titlebar {
+    min-height: 56px;
+    padding-block: 6px;
+  }
+
+  .cpt-titlebar__rose {
+    width: 42px;
+  }
+
+  .chapterPage .cpt-titlebar__title {
+    font-size: clamp(1.2rem, 1.6vw, 1.75rem);
+  }
+
+  .cpt-panel__head {
+    padding-top: 14px;
+  }
+
+  /* ההתקדמות בשורה אחת: הטקסט ומשמאלו הנקודות */
+  .cpt-progress {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: 16px;
+    row-gap: 6px;
+  }
+
+  .cpt-progress__text {
+    font-size: 0.98rem;
+  }
+
+  .cpt-progress__dots {
+    margin-block-start: 0;
+  }
+
+  .cpt-progress__dots li + li {
+    margin-inline-start: 30px;
+  }
+
+  .cpt-progress__dots li + li::before {
+    width: 30px;
+  }
+
+  .cpt-panel__body {
+    padding-top: 12px;
+  }
+
+  .chapterPage .cpt-step-title {
+    font-size: clamp(1.4rem, 1.75vw, 1.95rem);
+  }
+
+  .cpt-rule {
+    margin-block: 8px 12px;
+  }
+
+  .cpt-illustration {
+    width: min(210px, 66%);
+    margin-block: 0 12px;
+  }
+
+  .cpt-lead {
+    font-size: 1.05rem;
+    line-height: 1.6;
+  }
+
+  .cpt-text {
+    font-size: 0.96rem;
+    line-height: 1.5;
+  }
+
+  .cpt-instruction {
+    margin-block-start: 8px !important;
+    font-size: 0.98rem;
+    line-height: 1.4;
+  }
+
+  .cpt-hint {
+    font-size: 0.9rem;
+  }
+
+  .cpt-cards {
+    gap: 6px;
+    margin-block-start: 10px !important;
+  }
+
+  .cpt-card {
+    min-height: 44px;
+    padding-block: 3px;
+    gap: 12px;
+  }
+
+  .cpt-card__label,
+  .cpt-route__name {
+    font-size: 1.02rem;
+  }
+
+  .cpt-route__text {
+    line-height: 1.25;
+  }
+
+  .cpt-route__where {
+    font-size: 0.93rem;
+  }
+
+  .cpt-route__state {
+    font-size: 0.86rem;
+    line-height: 1.2;
+  }
+
+  .cpt-ring,
+  .cpt-route__letter {
+    width: 34px;
+    height: 34px;
+  }
+
+  .cpt-ring svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .cpt-switch__track {
+    width: 48px;
+    height: 26px;
+  }
+
+  .cpt-switch__knob {
+    width: 20px;
+    height: 20px;
+  }
+
+  .cpt-switch.is-on .cpt-switch__knob {
+    transform: translateX(22px);
+  }
+
+  .cpt-observe {
+    margin-block-start: 10px;
+  }
+
+  .cpt-observe__label {
+    font-size: 1rem;
+  }
+
+  .cpt-feedback {
+    font-size: 0.96rem;
+  }
+
+  .cpt-feedback.is-good,
+  .cpt-feedback.is-soft {
+    padding: 8px 12px;
+  }
+
+  .cpt-feedback.is-note {
+    margin-block-start: 6px !important;
+    padding: 9px 12px;
+  }
+
+  .cpt-summary__row {
+    gap: 12px;
+    padding-block: 5px;
+  }
+
+  .cpt-summary .cpt-ring {
+    width: 38px;
+    height: 38px;
+  }
+
+  .cpt-summary__text strong {
+    font-size: 1.02rem;
+  }
+
+  .cpt-summary__text span {
+    font-size: 0.95rem;
+  }
+
+  .cpt-statement {
+    gap: 10px;
+    margin-block-start: 10px !important;
+    padding: 9px 14px;
+  }
+
+  .cpt-statement__icon svg {
+    width: 24px;
+    height: 24px;
+  }
+
+  .cpt-statement strong {
+    font-size: 1rem;
+    line-height: 1.45;
+  }
+
+  .cpt-panel__foot {
+    gap: 2px;
+    padding: 8px var(--cpt-pad) 12px;
+  }
+
+  .cpt-cta {
+    min-height: 48px;
+    font-size: 1.05rem;
+  }
+}
+
+@media (max-height: 700px), (max-width: 1079px) and (min-width: 860px) and (max-height: 780px) {
+  .cpt-titlebar {
+    min-height: 48px;
+  }
+
+  .cpt-titlebar__rose {
+    width: 36px;
+  }
+
+  .chapterPage .cpt-step-title {
+    font-size: 1.3rem;
+  }
+
+  .cpt-illustration {
+    width: min(150px, 50%);
+    margin-block-end: 8px;
+  }
+
+  .cpt-text {
+    font-size: 0.92rem;
+  }
+
+  .cpt-instruction {
+    font-size: 0.94rem;
+  }
+
+  .cpt-hint {
+    display: none;
+  }
+
+  /* הנקודות חוזרות על הטקסט ("שלב 3 מתוך 4") — בחלון נמוך נשאר רק הטקסט */
+  .cpt-progress__dots {
+    display: none;
+  }
+
+  /* שלושת המתגים בשורה אחת: השם, ומתחתיו המתג */
+  .cpt-panel--weaknesses .cpt-cards {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .cpt-switch {
+    flex-direction: column;
+    justify-content: center;
+    gap: 5px;
+    padding: 6px 4px;
+    text-align: center;
+  }
+
+  .cpt-switch .cpt-ring {
+    display: none;
+  }
+
+  .cpt-switch .cpt-card__label {
+    flex: none;
+  }
+
+  .cpt-panel__head {
+    padding-top: 8px;
+  }
+
+  .cpt-panel__body {
+    padding-block: 10px 8px;
+  }
+
+  .cpt-rule {
+    margin-block: 6px 10px;
+  }
+
+  .cpt-text,
+  .cpt-instruction {
+    line-height: 1.4;
+  }
+
+  .cpt-cards {
+    gap: 5px;
+  }
+
+  .cpt-feedback.is-good,
+  .cpt-feedback.is-soft {
+    padding: 6px 10px;
+  }
+
+  .cpt-feedback.is-note {
+    padding: 7px 12px;
+  }
+
+  .cpt-summary__row {
+    padding-block: 3px;
+  }
+
+  .cpt-summary__text {
+    line-height: 1.3;
+  }
+
+  .cpt-statement {
+    padding: 7px 12px;
+  }
+
+  /* בסיכום: "פעילות מחדש" לצד כפתור ההמשך, באותה שורה */
+  .cpt-panel--summary .cpt-panel__foot {
+    grid-auto-flow: column;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .cpt-panel--summary .cpt-cta {
+    min-width: 0;
+    padding-inline: 22px;
+  }
+}
+
+/* חלון נמוך מאוד (כ-600px): גם התווית "התצפית שלי" מפנה מקום — הכרטיס עצמו נשאר */
+@media (max-height: 620px) {
+  .cpt-titlebar {
+    min-height: 44px;
+    padding-block: 4px;
+  }
+
+  .chapterPage .cpt-step-title {
+    font-size: 1.22rem;
+  }
+
+  .cpt-observe {
+    margin-block-start: 6px;
+  }
+
+  .cpt-observe__label {
+    display: none;
+  }
+}
+
+/* =====================================================================
+   רכיב צר (טאבלט לאורך, טלפון) או חלון נמוך מאוד — מבנה אנכי: הכותרת,
+   הסצנה, ומתחתיה הפאנל. הגובה נגזר מן התוכן, והעמוד גולל כרגיל
+   ===================================================================== */
+@container cpt (max-width: 859px) {
+  .campaign-interaction {
     --cpt-fit: 0;
+    height: auto;
+  }
+
+  .campaign-layout {
     grid-template-areas:
-      'title'
       'scene'
       'panel';
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto auto auto;
+  }
+
+  /* המפה רחבה: גובה הסצנה נגזר מרוחבה */
+  .campaign-scene {
+    height: clamp(280px, 72cqi, 560px);
+  }
+
+  .campaign-panel {
+    border-left: 0;
+    border-top: 1px solid rgba(124, 100, 38, 0.22);
+    box-shadow: none;
+  }
+
+  .cpt-panel {
+    display: block;
+  }
+
+  .cpt-panel__body {
+    overflow: visible;
+  }
+
+  .cpt-focus {
+    display: none;
+  }
+
+  .cpt-titlebar__art {
+    display: none;
+  }
+
+  .cpt-titlebar__dash {
+    display: none;
+  }
+}
+
+@media (max-height: 520px) {
+  .campaign-interaction {
+    --cpt-fit: 0;
     height: auto;
-    min-height: 0;
   }
 
-  /* המפה רחבה: גובה הסצנה נגזר מרוחבה, כדי שלא יישאר מעליה ומתחתיה
-     שולחן ריק */
-  .cpt-stage {
-    height: clamp(270px, 74vw, 520px);
+  .campaign-layout {
+    grid-template-areas:
+      'scene'
+      'panel';
+    grid-template-columns: minmax(0, 1fr);
   }
 
-  .cpt-panel-wrap {
-    border-inline-start: 0;
+  .campaign-scene {
+    height: clamp(280px, 52cqi, 520px);
+  }
+
+  .campaign-panel {
+    border-left: 0;
+    border-top: 1px solid rgba(124, 100, 38, 0.22);
     box-shadow: none;
   }
 
@@ -1234,30 +1725,10 @@
   }
 }
 
-@media (max-width: 560px) {
-  .cpt-titlebar {
-    gap: 10px;
-    padding-inline: 16px;
-  }
-
-  .cpt-titlebar__rose svg {
-    width: 34px;
-    height: 34px;
-  }
-
-  .cpt-titlebar__dash {
-    display: none;
-  }
-
-  .cpt-selectors {
-    grid-template-columns: 1fr;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .cpt-room *,
-  .cpt-room *::before,
-  .cpt-room *::after {
+  .campaign-interaction *,
+  .campaign-interaction *::before,
+  .campaign-interaction *::after {
     animation-duration: 1ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 1ms !important;

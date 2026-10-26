@@ -33,7 +33,7 @@ function createKit() {
   const ring = { uRingRadius: { value: layout.ringRest.radius }, uRingBase: { value: RING_BASE } }
   const glowTex = glowTexture(false)
   const ringTex = glowTexture(true)
-  const route = () => overlayMaterial('line', COLORS.cream, bounds, { uEdge: { value: 1 }, uGlow: { value: 0.25 }, uCore: { value: 0.36 } })
+  const route = () => overlayMaterial('line', COLORS.cream, bounds, { uEdge: { value: 1 }, uGlow: { value: 0.25 }, uCore: { value: 0.2 } })
   const m = {
     cap: overlayMaterial('zone', COLORS.gold, bounds),
     conLines: overlayMaterial('line', COLORS.teal, bounds, { uGlow: { value: 0.7 }, uCore: { value: 0.34 } }),
@@ -42,7 +42,7 @@ function createKit() {
     area: overlayMaterial('line', COLORS.goldBright, bounds, { uDash: { value: 140 }, uGlow: { value: 0.35 }, uCore: { value: 0.4 } }),
     routes: Object.fromEntries(ROUTES.map((id) => [id, route()])),
     start: overlayMaterial('dot', COLORS.cream, bounds),
-    tool: overlayMaterial('line', COLORS.teal, bounds, { uGlow: { value: 0.6 }, uCore: { value: 0.3 } }),
+    tool: overlayMaterial('line', COLORS.teal, bounds, { uGlow: { value: 0.75 }, uCore: { value: 0.26 }, uWhite: { value: 0.6 } }),
     toolNodes: overlayMaterial('dot', COLORS.teal, bounds),
     weakPoint: new MeshBasicMaterial({ color: COLORS.coral, transparent: true, opacity: 0, toneMapped: false, depthWrite: false }),
     markerRings: new MeshStandardMaterial({ color: '#b98d3a', metalness: 0.6, roughness: 0.3, emissive: '#ffc25a', emissiveIntensity: 0.5 }),
@@ -87,8 +87,8 @@ function disposeModel(gltf) {
   })
 }
 
-const NO_SHADOW = /^(AreaOutline|CapabilityLayer|ConnectionLayer|WeaknessLayer|WeakPoint|ConceptRoute|LayerSheet|IntelLens_Glass|ObjectiveMarker_Rings|CampaignTable|MapSheet_Under)/
-const BOUNDED = /^(TerrainMap|CampaignTable|MapSheet_Under|Prop_Merged|Location_)/
+const NO_SHADOW = /^(AreaOutline|CapabilityLayer|ConnectionLayer|WeaknessLayer|WeakPoint|ConceptRoute|LayerSheet|IntelLens_Glass|ObjectiveMarker_Rings|CampaignTable|MapSheet_)/
+const BOUNDED = /^(TerrainMap|CampaignTable|MapSheet_|Prop_Merged|Location_)/
 const OVERLAY = /^(AreaOutline|CapabilityLayer|ConnectionLayer|WeaknessLayer|WeakPoint|ConceptRoute)/
 
 /**
@@ -139,6 +139,11 @@ export default function World({ reduced, onReady }) {
     }
     posts.length = 0
     scene.traverse((o) => {
+      /* עמוד של הטבעת: הצומת עצמו (קבוצה, אם יש בו כמה חומרים) — הוא שזז
+         לאורך הרדיוס */
+      if (/^BoundaryRing_Post_\d+$/.test(o.name) && !/^BoundaryRing_Post_/.test(o.parent?.name || '')) {
+        posts.push({ node: o, angle: Math.atan2(-o.position.z, o.position.x) })
+      }
       if (!o.isMesh) return
       const name = o.name
       /* רשת עם כמה חומרים נטענת כקבוצה, וכל חלק בה נקרא "<שם>_<מספר>" */
@@ -147,7 +152,11 @@ export default function World({ reduced, onReady }) {
       o.castShadow = !NO_SHADOW.test(top)
       o.receiveShadow = !OVERLAY.test(top) && !/^LayerSheet|IntelLens_Glass/.test(top)
       if (BOUNDED.test(top)) o.material = own(o.material, (c) => patchBounds(c, kit.bounds))
-      if (top === 'TerrainMap') o.material.roughness = 0.9
+      /* החספוס של המפה בא מן הטקסטורה (מים מבריקים, שטח ונייר מט) */
+      if (top === 'TerrainMap') {
+        o.material.roughness = 1
+        o.material.envMapIntensity = 0.4
+      }
       if (top === 'BoundaryRing_Band') {
         o.material = own(o.material, (c) => {
           c.emissive = new Color(COLORS.gold)
@@ -163,8 +172,7 @@ export default function World({ reduced, onReady }) {
           kit.owned.push(depth)
         }
       }
-      if (top.startsWith('BoundaryRing_Post_')) posts.push({ node: o, angle: Math.atan2(-o.position.z, o.position.x) })
-      if (top === 'ObjectiveMarker_Rings') o.material = m.markerRings
+      if (top === 'ObjectiveMarker_Rings' || top === 'ObjectiveMarker_Head') o.material = m.markerRings
       if (top === 'IntelLens_Glass') o.material = m.lensGlass
       for (const [k, n] of Object.entries(LAYER_SHEETS)) if (top === n) o.material = m.sheets[k]
       if (top === 'CapabilityLayer') o.material = m.cap
@@ -213,7 +221,8 @@ export default function World({ reduced, onReady }) {
       weakPoint: new Track(0),
       weakHover: new Track(0),
       lensPos: new VTrack(anchors.LensRest, 0.04),
-      sheets: Object.fromEntries(Object.keys(LAYER_SHEETS).map((k) => [k, new Track(0.15)])),
+      sheets: Object.fromEntries(Object.keys(LAYER_SHEETS).map((k) => [k, new Track(1)])),
+      sheetGlow: Object.fromEntries(Object.keys(LAYER_SHEETS).map((k) => [k, new Track(0)])),
       routes: Object.fromEntries(ROUTES.map((id) => [id, { op: new Track(0), teal: new Track(0), glow: new Track(0.25), reveal: new Track(1.05) }])),
       start: new Track(0),
       tool: new Track(0.95),
@@ -242,7 +251,7 @@ export default function World({ reduced, onReady }) {
     m.markerRings.emissiveIntensity = 0.2 + mg * 0.95
     m.markerHalo.opacity = mg * 0.5
     halo.current?.position.set(mp.x, mp.y + 0.004, mp.z)
-    labels.current.objective?.position.set(mp.x, mp.y + 0.17, mp.z)
+    labels.current.objective?.position.set(mp.x, mp.y + 0.185, mp.z)
 
     /* 2. טבעת הגבולות, זמן, והכהיה מחוץ לטבעת */
     const ringActive = phase === 'boundaries' && !s.space
@@ -278,7 +287,7 @@ export default function World({ reduced, onReady }) {
     kit.bounds.uBoundAmount.value = T.dark.step(now)
     m.area.uniforms.uOpacity.value = T.area.step(now)
     m.area.uniforms.uGlow.value = 0.35 + (ringActive && hov === 'area' ? 0.4 : 0)
-    labels.current.ring?.position.set(rp.x - R * 0.7071, rp.y + 0.03, rp.z - R * 0.7071)
+    labels.current.ring?.position.set(rp.x - R * 0.62, rp.y + 0.07, rp.z - R * 0.84)
 
     /* 3. שכבות המידע, הזכוכית המגדלת ונקודת התורפה */
     const on = {
@@ -307,14 +316,21 @@ export default function World({ reduced, onReady }) {
     const wh = T.weakHover.step(now)
     m.weakPoint.opacity = T.weakPoint.step(now)
     m.weakPoint.color.copy(tmp.coral).multiplyScalar(1 + wh * 0.35)
+    /* זכוכית של שכבה פעילה מתעמעמת — השכבה "עברה" אל המפה */
     for (const k of Object.keys(LAYER_SHEETS)) {
-      T.sheets[k].set((on[k] ? 1.1 : 0.12) + (phase === 'weaknesses' && hov === `layer:${k}` ? 0.3 : 0), MS.glow * D, now)
-      m.sheets[k].emissiveIntensity = T.sheets[k].step(now)
+      T.sheets[k].set(on[k] ? 0 : 1, MS.fade * D, now)
+      T.sheetGlow[k].set(phase === 'weaknesses' && hov === `layer:${k}` ? 1 : 0, MS.glow * D, now)
+      const v = T.sheets[k].step(now)
+      m.sheets[k].opacity = 0.3 + 0.7 * v
+      m.sheets[k].emissiveIntensity = 0.15 + 0.3 * v + 0.6 * T.sheetGlow[k].step(now)
     }
-    T.lensPos.set(allLayersOn(s) || s.weakFound ? anchors.LensJunction : anchors.LensRest, MS.lens * D, now)
+    /* הזכוכית עוברת אל הצומת בשלב 3 בלבד; בשלב 4 ובסיכום היא חוזרת
+       למקומה, כדי לא להסתיר את המסלול */
+    const lensOut = phase === 'weaknesses' && (allLayersOn(s) || s.weakFound)
+    T.lensPos.set(lensOut ? anchors.LensJunction : anchors.LensRest, MS.lens * D, now)
     const lp = T.lensPos.step(now)
     nodes.IntelLens.position.copy(lp)
-    labels.current.lens?.position.set(lp.x + 0.04, lp.y + 0.015, lp.z + 0.115)
+    labels.current.lens?.position.set(lp.x - 0.035, lp.y + 0.01, lp.z + 0.135)
     /* פעימה אחת של נקודת התורפה — כשהזכוכית מגיעה לצומת, בפעם הראשונה בלבד */
     if (s.weakPulse !== prev.current.pulse) {
       pulseAt.current = s.weakPulse && D ? now + MS.lens - 40 : -1
@@ -352,8 +368,8 @@ export default function World({ reduced, onReady }) {
       const k = r.teal.step(now)
       /* המסלול הנבחר: ליבה כמעט לבנה, הילה טורקיז רחבה — הוא בולט מעל קווי הרשת */
       u.uColor.value.copy(tmp.cream).lerp(tmp.teal, k)
-      u.uWhite.value = 0.22 + 0.45 * k
-      u.uCore.value = 0.36 + 0.12 * k
+      u.uWhite.value = 0.22 + 0.5 * k
+      u.uCore.value = 0.2 + 0.22 * k
       u.uEdge.value = 1 - k
       u.uGlow.value = r.glow.step(now)
       u.uReveal.value = r.reveal.step(now)
@@ -366,7 +382,7 @@ export default function World({ reduced, onReady }) {
     m.toolNodes.uniforms.uOpacity.value = T.tool.v
     /* "עיצוב הרעיון": ליד הכלי במנוחה, ובשלב 4 — ליד נקודת המוצא של המסלולים */
     if (phase === 'concept') labels.current.route?.position.set(anchors.Start.x - 0.13, anchors.Start.y + 0.02, anchors.Start.z + 0.05)
-    else labels.current.route?.position.set(anchors.RouteTool.x - 0.02, anchors.RouteTool.y + 0.03, anchors.RouteTool.z + 0.075)
+    else labels.current.route?.position.set(anchors.RouteToolEnd.x - 0.16, anchors.RouteToolEnd.y + 0.03, anchors.RouteToolEnd.z - 0.035)
   })
 
   /* בזמן שכלי זז (סמן, טבעת, זכוכית) — לחיצות נוספות על המפה ממתינות */

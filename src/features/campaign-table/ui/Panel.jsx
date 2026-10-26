@@ -2,14 +2,15 @@ import { useEffect, useRef } from 'react'
 import SiteIcon from '../../../components/Icons/Icons'
 import { content, STEPS } from '../content'
 import { allLayersOn, CORRECT_ROUTE, isDone, ROUTES, useCampaign } from '../state'
-import Icon from './icons'
+import Icon, { Reticle } from './icons'
 
 const LAYER_ICON = { capabilities: 'capabilities', connections: 'connections', weaknesses: 'warning' }
 
 /**
- * הפאנל הימני: התקדמות, כותרת, הסבר, הפעולה של השלב ומשוב — ובתחתית
- * כפתור ההמשך, שתמיד גלוי. כל פעולה על המפה זמינה כאן גם ככפתור HTML
- * (מקלדת, קוראי מסך, מסך מגע). ריחוף על כפתור כאן מאיר את הכלי שעל המפה.
+ * הפאנל הימני, לפי תמונות הייחוס: למעלה ההתקדמות, כותרת גדולה וקו זהב,
+ * ההסבר והפעולה של השלב, משוב — ובתחתית כפתור ההמשך, שתמיד גלוי. כל
+ * פעולה על המפה זמינה כאן גם ככפתור HTML (מקלדת, קוראי מסך, מסך מגע).
+ * ריחוף על כפתור כאן מאיר את הכלי שעל המפה.
  */
 export default function Panel({ headRef, onContinue }) {
   const { state, dispatch, hover } = useCampaign()
@@ -24,10 +25,19 @@ export default function Panel({ headRef, onContinue }) {
   const step = content.steps[phase]
   const title = phase === 'intro' ? content.intro.title : phase === 'summary' ? content.summary.title : step.title
 
+  /* סימון התורפה בכפתור שבפאנל: הכפתור יורד, והמיקוד עובר לכפתור ההמשך
+     שמופיע באותו רגע — כך מי שמנווט במקלדת אינו מאבד את מקומו */
+  const cta = useRef(null)
+  const markedHere = useRef(false)
+  useEffect(() => {
+    if (state.weakFound && markedHere.current) cta.current?.focus({ preventScroll: true })
+    markedHere.current = false
+  }, [state.weakFound])
+
   return (
     <div className={`cpt-panel cpt-panel--${phase}`} dir="rtl">
       <div className="cpt-panel__head">
-        {phase !== 'intro' ? <Progress phase={phase} /> : null}
+        <Progress phase={phase} />
         {phase !== 'intro' ? (
           <button type="button" className="cpt-back" onClick={() => dispatch({ type: 'back' })}>
             <Icon name="arrowBack" size={18} />
@@ -42,10 +52,15 @@ export default function Panel({ headRef, onContinue }) {
             {title}
           </h3>
           <span className="cpt-rule" aria-hidden="true" />
-          {phase === 'intro' ? <p className="cpt-text">{content.intro.text}</p> : null}
+          {phase === 'intro' ? (
+            <>
+              <Reticle className="cpt-illustration" />
+              <p className="cpt-lead">{content.intro.text}</p>
+            </>
+          ) : null}
           {phase === 'goal' ? <Goal state={state} dispatch={dispatch} hov={hov} /> : null}
           {phase === 'boundaries' ? <Boundaries state={state} dispatch={dispatch} hov={hov} /> : null}
-          {phase === 'weaknesses' ? <Weaknesses state={state} dispatch={dispatch} hov={hov} /> : null}
+          {phase === 'weaknesses' ? <Weaknesses state={state} dispatch={dispatch} hov={hov} onMark={() => (markedHere.current = true)} /> : null}
           {phase === 'concept' ? <Concept state={state} dispatch={dispatch} hov={hov} /> : null}
           {phase === 'summary' ? <Summary /> : null}
         </div>
@@ -53,37 +68,38 @@ export default function Panel({ headRef, onContinue }) {
 
       <div className="cpt-panel__foot">
         {phase === 'intro' ? (
-          <button type="button" className="btn cpt-cta" onClick={() => dispatch({ type: 'start' })}>
+          <button type="button" className="cpt-cta" onClick={() => dispatch({ type: 'start' })}>
             {content.intro.cta}
             <Icon name="arrow" size={20} />
           </button>
         ) : null}
         {STEPS.includes(phase) && isDone(state, phase) ? (
-          <button type="button" className="btn cpt-cta cpt-appear" onClick={() => dispatch({ type: 'next' })}>
+          <button type="button" className="cpt-cta cpt-appear" ref={cta} onClick={() => dispatch({ type: 'next' })}>
             {step.cta}
             <Icon name="arrow" size={20} />
           </button>
         ) : null}
         {phase === 'summary' ? (
-          <div className="cpt-actions">
-            <button type="button" className="btn cpt-cta" onClick={onContinue}>
+          <>
+            <button type="button" className="cpt-cta" onClick={onContinue}>
               {content.summary.continue}
               <Icon name="arrow" size={20} />
             </button>
-            <button type="button" className="btn btn--ghost cpt-cta cpt-cta--ghost" onClick={() => dispatch({ type: 'restart' })}>
-              <Icon name="restart" size={20} />
+            <button type="button" className="cpt-restart" onClick={() => dispatch({ type: 'restart' })}>
+              <Icon name="restart" size={18} />
               {content.summary.restart}
             </button>
-          </div>
+          </>
         ) : null}
       </div>
     </div>
   )
 }
 
+/* "שלב 1 מתוך 4" ונקודות מחוברות בקו. מסך הפתיחה הוא הכניסה לשלב 1 */
 function Progress({ phase }) {
-  const i = STEPS.indexOf(phase)
   const summary = phase === 'summary'
+  const i = phase === 'intro' ? 0 : STEPS.indexOf(phase)
   return (
     <div className="cpt-progress">
       <p className="cpt-progress__text">{summary ? content.ui.progressDone : content.progress(i + 1, STEPS.length)}</p>
@@ -111,7 +127,12 @@ function Feedback({ text, tone = 'good', id }) {
   }, [text, id])
   return (
     <p className={`cpt-feedback${text ? ` is-${tone}` : ''}`} aria-live="polite" ref={ref}>
-      {text ? <span key={id}>{text}</span> : null}
+      {text ? (
+        <span key={id}>
+          {tone === 'good' ? <SiteIcon name="check" size={18} /> : null}
+          {text}
+        </span>
+      ) : null}
     </p>
   )
 }
@@ -125,13 +146,13 @@ function Goal({ state, dispatch, hov }) {
       <p className="cpt-text">{t.text}</p>
       <button
         type="button"
-        className={`cpt-action${done ? ' is-done' : ''}`}
+        className={`cpt-card cpt-action${done ? ' is-done' : ''}`}
         aria-disabled={done || undefined}
         onClick={() => dispatch({ type: 'goal/set' })}
         {...hov('objective')}
       >
-        <span className="cpt-action__icon cpt-action__icon--gold">{done ? <SiteIcon name="check" size={20} /> : <SiteIcon name="target" size={20} />}</span>
-        {done ? content.ui.objectivePlaced : content.ui.placeObjective}
+        <span className="cpt-ring cpt-ring--gold">{done ? <SiteIcon name="check" size={20} /> : <SiteIcon name="target" size={20} />}</span>
+        <span className="cpt-card__label">{done ? content.ui.objectivePlaced : content.ui.placeObjective}</span>
       </button>
       {!done ? <p className="cpt-hint">{content.ui.orMapObjective}</p> : null}
       <Feedback text={done ? t.feedback : ''} />
@@ -150,21 +171,21 @@ function Boundaries({ state, dispatch, hov }) {
   return (
     <>
       <p className="cpt-text">{t.text}</p>
-      <div className="cpt-selectors" role="group" aria-label={t.title}>
+      <div className="cpt-cards" role="group" aria-label={t.title}>
         {items.map((it) => (
           <button
             key={it.id}
             type="button"
-            className={`cpt-select${it.on ? ' is-on' : ''}`}
+            className={`cpt-card cpt-select${it.on ? ' is-on' : ''}`}
             aria-pressed={it.on}
             onClick={() => dispatch({ type: it.action })}
             {...hov(it.hover)}
           >
-            <span className="cpt-select__icon">
-              <SiteIcon name={it.icon} size={22} />
+            <span className="cpt-ring cpt-ring--teal">
+              <SiteIcon name={it.icon} size={20} />
             </span>
-            <span className="cpt-select__label">{it.label}</span>
-            <span className="cpt-select__state">
+            <span className="cpt-card__label">{it.label}</span>
+            <span className="cpt-card__state">
               {it.on ? (
                 <>
                   <SiteIcon name="check" size={16} />
@@ -182,7 +203,7 @@ function Boundaries({ state, dispatch, hov }) {
 }
 
 /* ---------- שלב 3 — זיהוי תורפות ויכולות ---------- */
-function Weaknesses({ state, dispatch, hov }) {
+function Weaknesses({ state, dispatch, hov, onMark }) {
   const t = content.steps.weaknesses
   const all = allLayersOn(state)
   const found = state.weakFound
@@ -202,7 +223,7 @@ function Weaknesses({ state, dispatch, hov }) {
       <p className="cpt-instruction" id="cpt-layers-label">
         {t.instruction}
       </p>
-      <div className="cpt-switches" role="group" aria-labelledby="cpt-layers-label">
+      <div className="cpt-cards" role="group" aria-labelledby="cpt-layers-label">
         {t.layers.map((l) => {
           const on = state.layers[l.id]
           return (
@@ -211,14 +232,14 @@ function Weaknesses({ state, dispatch, hov }) {
               type="button"
               role="switch"
               aria-checked={on}
-              className={`cpt-switch cpt-switch--${l.id}${on ? ' is-on' : ''}`}
+              className={`cpt-card cpt-switch cpt-switch--${l.id}${on ? ' is-on' : ''}`}
               onClick={() => dispatch({ type: 'layer/toggle', id: l.id })}
               {...hov(`layer:${l.id}`)}
             >
-              <span className="cpt-switch__icon">
+              <span className={`cpt-ring cpt-ring--${l.id === 'capabilities' ? 'gold' : l.id === 'connections' ? 'teal' : 'coral'}`}>
                 <Icon name={LAYER_ICON[l.id]} size={20} />
               </span>
-              <span className="cpt-switch__label">{l.label}</span>
+              <span className="cpt-card__label">{l.label}</span>
               <span className="cpt-switch__track" aria-hidden="true">
                 <span className="cpt-switch__knob" />
               </span>
@@ -226,23 +247,39 @@ function Weaknesses({ state, dispatch, hov }) {
           )
         })}
       </div>
+      {/* אחרי הסימון הכפתור מפנה את מקומו לכרטיס "התצפית שלי" (כמו בתמונת
+          הייחוס). מי שסימן בכפתור עצמו — המיקוד שלו עובר לכפתור ההמשך */}
       {all || found ? (
-        <>
-          <button
-            ref={action}
-            type="button"
-            className={`cpt-action cpt-action--coral cpt-appear${found ? ' is-done' : ''}`}
-            aria-disabled={found || !all || undefined}
-            onClick={() => dispatch({ type: 'weak/identify' })}
-            {...hov('weak')}
-          >
-            <span className="cpt-action__icon cpt-action__icon--coral">{found ? <SiteIcon name="check" size={20} /> : <Icon name="warning" size={20} />}</span>
-            {found ? content.ui.weakPointMarked : content.ui.markWeakPoint}
-          </button>
-          {!found ? <p className="cpt-hint">{content.ui.orMapWeak}</p> : null}
-        </>
-      ) : null}
-      <Feedback text={found ? t.feedback : ''} />
+        <div className="cpt-observe cpt-appear">
+          <p className="cpt-observe__label">
+            <Icon name="note" size={20} />
+            {content.ui.observation}
+          </p>
+          {!found ? (
+            <>
+              <button
+                ref={action}
+                type="button"
+                className="cpt-card cpt-action cpt-action--coral"
+                onClick={() => {
+                  onMark()
+                  dispatch({ type: 'weak/identify' })
+                }}
+                {...hov('weak')}
+              >
+                <span className="cpt-ring cpt-ring--coral">
+                  <Icon name="warning" size={20} />
+                </span>
+                <span className="cpt-card__label">{content.ui.markWeakPoint}</span>
+              </button>
+              <p className="cpt-hint">{content.ui.orMapWeak}</p>
+            </>
+          ) : null}
+          <Feedback text={found ? t.feedback : ''} tone="note" />
+        </div>
+      ) : (
+        <Feedback text="" />
+      )}
     </>
   )
 }
@@ -258,7 +295,7 @@ function Concept({ state, dispatch, hov }) {
       <p className="cpt-instruction" id="cpt-routes-label">
         {t.instruction}
       </p>
-      <ul className="cpt-routes" aria-labelledby="cpt-routes-label">
+      <ul className="cpt-cards cpt-routes" aria-labelledby="cpt-routes-label">
         {ROUTES.map((id) => {
           const r = content.routes[id]
           const tried = state.routeTried.includes(id)
@@ -267,7 +304,7 @@ function Concept({ state, dispatch, hov }) {
             <li key={id}>
               <button
                 type="button"
-                className={`cpt-route${tried ? ' is-tried' : ''}${right ? ' is-right' : ''}${solved && !right ? ' is-muted' : ''}`}
+                className={`cpt-card cpt-route${tried ? ' is-tried' : ''}${right ? ' is-right' : ''}${solved && !right ? ' is-muted' : ''}`}
                 aria-disabled={solved || undefined}
                 onClick={() => dispatch({ type: 'route/choose', id })}
                 {...hov(`route:${id}`)}
@@ -276,8 +313,10 @@ function Concept({ state, dispatch, hov }) {
                   {r.letter}
                 </span>
                 <span className="cpt-route__text">
-                  <span className="cpt-route__name">{r.label}</span>
-                  <span className="cpt-route__where">{r.where}</span>
+                  <span className="cpt-route__head">
+                    <span className="cpt-route__name">{r.label}</span>
+                    <span className="cpt-route__where">{r.where}</span>
+                  </span>
                   {tried || right ? (
                     <span className="cpt-route__state">
                       {right ? <SiteIcon name="check" size={16} /> : null}
@@ -298,12 +337,13 @@ function Concept({ state, dispatch, hov }) {
 /* ---------- הסיכום ---------- */
 function Summary() {
   const t = content.summary
+  const ring = { goal: 'gold', boundaries: 'teal', weaknesses: 'coral', concept: 'teal' }
   return (
     <>
       <ul className="cpt-summary">
         {t.rows.map((r) => (
           <li key={r.id} className={`cpt-summary__row cpt-summary__row--${r.id}`}>
-            <span className="cpt-summary__icon" aria-hidden="true">
+            <span className={`cpt-ring cpt-ring--${ring[r.id]}`} aria-hidden="true">
               {r.icon === 'target' || r.icon === 'bounds' ? <SiteIcon name={r.icon} size={22} /> : <Icon name={r.icon} size={22} />}
             </span>
             <span className="cpt-summary__text">
@@ -315,7 +355,7 @@ function Summary() {
       </ul>
       <p className="cpt-statement">
         <span className="cpt-statement__icon" aria-hidden="true">
-          <Icon name="lightbulb" size={24} />
+          <Icon name="lightbulb" size={30} />
         </span>
         <strong>{t.statement}</strong>
       </p>

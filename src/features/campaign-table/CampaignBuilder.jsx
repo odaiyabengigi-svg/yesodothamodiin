@@ -11,10 +11,11 @@ const Experience = lazy(() => import('./three/Experience'))
 /**
  * "בנו את המערכה" — פרק 3, "תפקיד המודיעין האופרטיבי בעיצוב המערכה".
  *
- * רכיב אחד בגובה החלון: כותרת ראשית, ומתחתיה שני אזורים זה לצד זה —
- * משמאל (כ-68%) שולחן תכנון המערכה בתלת־ממד, ומימין (כ-32%) הפאנל:
- * התקדמות, הסבר, הפעולה של השלב, משוב וכפתור ההמשך. בטלפון הם יורדים
- * זה מתחת לזה: הכותרת, הסצנה, ואז הפאנל.
+ * רכיב אחד בגובה השטח הגלוי של החלון: כותרת ראשית לכל הרוחב, ומתחתיה
+ * שני אזורים זה לצד זה — משמאל (68%) שולחן תכנון המערכה בתלת־ממד, ומימין
+ * (32%, לפחות 390px) הפאנל: התקדמות, הסבר, הפעולה של השלב, משוב וכפתור
+ * ההמשך. כשהרכיב צר (טאבלט לאורך, טלפון) הם יורדים זה מתחת לזה: הכותרת,
+ * הסצנה, ואז הפאנל.
  *
  * בלי WebGL, או אם הסצנה לא נטענה, במקום הסצנה מוצגת אותה מפה במבט על
  * (MapFallback) — והפעילות כולה ממשיכה לעבוד, כי כל פעולה זמינה בפאנל.
@@ -64,20 +65,28 @@ function Room({ titleId, flat, onError, onContinue }) {
     head.current?.focus({ preventScroll: true })
   }, [phase, hover])
 
+  /* cpt-bleed: מעטפת שמבטלת את מסגרת ה-5 ס״מ של עמודת התוכן, כך שהפעילות
+     תופסת את כל השטח שליד תפריט הצד (ברוחב מחושב בדיוק — ראו ב-CSS). בתוכה
+     הכול ב-width: 100% ו-grid: הפאנל לא מוזז ב-margin או ב-transform */
   return (
-    <div className="cpt-room" ref={room}>
-      <header className="cpt-titlebar" dir="rtl">
-        <span className="cpt-titlebar__rose" aria-hidden="true">
-          <CompassRose />
-        </span>
-        <span className="cpt-titlebar__dash" aria-hidden="true" />
-        <h2 className="cpt-titlebar__title" id={titleId}>
-          {content.title}
-        </h2>
-      </header>
-      <Stage flat={flat} onError={onError} />
-      <div className="cpt-panel-wrap" ref={panel}>
-        <Panel headRef={head} onContinue={onContinue} />
+    <div className="cpt-bleed">
+      <div className="campaign-interaction" ref={room}>
+        <header className="cpt-titlebar" dir="rtl">
+          <span className="cpt-titlebar__rose" aria-hidden="true">
+            <CompassRose />
+          </span>
+          <span className="cpt-titlebar__dash" aria-hidden="true" />
+          <h2 className="cpt-titlebar__title" id={titleId}>
+            {content.title}
+          </h2>
+          <TitleArt />
+        </header>
+        <div className="campaign-layout">
+          <Stage flat={flat} onError={onError} />
+          <div className="campaign-panel" ref={panel}>
+            <Panel headRef={head} onContinue={onContinue} />
+          </div>
+        </div>
       </div>
     </div>
   )
@@ -91,7 +100,7 @@ function Stage({ flat, onError }) {
   const onReady = useCallback(() => setReady(true), [])
 
   return (
-    <div className={`cpt-stage${ready || flat ? ' is-ready' : ''}${flat ? ' is-flat' : ''}`} ref={stageRef} dir="rtl">
+    <div className={`campaign-scene cpt-stage${ready || flat ? ' is-ready' : ''}${flat ? ' is-flat' : ''}`} ref={stageRef} dir="rtl">
       {flat ? (
         <MapFallback />
       ) : (
@@ -104,9 +113,11 @@ function Stage({ flat, onError }) {
               </Suspense>
             </Boundary>
           ) : null}
-          {/* עומק שדה: קצה עליון ותחתון רכים, כמו בצילום של שולחן עבודה */}
+          {/* עומק שדה ו-vignette: הרקע והחפצים שבקצוות רכים וכהים מעט,
+              והמפה שבמרכז חדה — כמו בצילום של שולחן עבודה */}
           <div className="cpt-focus cpt-focus--top" aria-hidden="true" />
           <div className="cpt-focus cpt-focus--bottom" aria-hidden="true" />
+          <div className="cpt-vignette" aria-hidden="true" />
           {!ready ? (
             <div className="cpt-loading" role="status">
               <span className="cpt-loading__ring" aria-hidden="true" />
@@ -119,14 +130,36 @@ function Stage({ flat, onError }) {
   )
 }
 
-/* ורד רוחות זהוב לכותרת — קישוט בלבד */
+/* ורד רוחות לכותרת, בתוך עיגול — קישוט בלבד */
 function CompassRose() {
   return (
-    <svg width="44" height="44" viewBox="0 0 44 44" focusable="false">
-      <circle cx="22" cy="22" r="20" fill="none" stroke="currentColor" strokeWidth="1" opacity="0.55" />
-      <circle cx="22" cy="22" r="14.5" fill="none" stroke="currentColor" strokeWidth="0.8" opacity="0.4" />
-      <path d="M22 3 25 19 22 22 19 19Z M22 41 19 25 22 22 25 25Z" fill="currentColor" />
-      <path d="M3 22 19 19 22 22 19 25Z M41 22 25 25 22 22 25 19Z" fill="currentColor" opacity="0.55" />
+    <svg viewBox="0 0 64 64" focusable="false">
+      <circle cx="32" cy="32" r="30" fill="none" stroke="#c9bfa9" strokeWidth="1" />
+      <circle cx="32" cy="32" r="23" fill="none" stroke="#d8cfbb" strokeWidth="0.8" strokeDasharray="1.5 3" />
+      <path d="M32 6 35.2 28.8 32 32 28.8 28.8Z M32 58 28.8 35.2 32 32 35.2 35.2Z" fill="#a39062" />
+      <path d="M6 32 28.8 28.8 32 32 28.8 35.2Z M58 32 35.2 35.2 32 32 35.2 28.8Z" fill="#c4b28a" />
+      <path d="M32 6 35.2 28.8 32 32Z M32 58 28.8 35.2 32 32Z" fill="#c4a347" />
+      <circle cx="32" cy="32" r="2.2" fill="#f7f1e3" stroke="#a39062" strokeWidth="0.8" />
+    </svg>
+  )
+}
+
+/* קישוט הקו בצד השמאלי של הכותרת: קווי גלובוס דהויים, מסלול מקווקו וסיכת
+   מפה — כמו בתמונת הייחוס */
+function TitleArt() {
+  return (
+    <svg className="cpt-titlebar__art" viewBox="0 0 420 92" preserveAspectRatio="xMinYMid slice" aria-hidden="true" focusable="false">
+      <g fill="none" stroke="#d6cbb2" strokeWidth="1">
+        <circle cx="86" cy="64" r="78" />
+        <ellipse cx="86" cy="64" rx="34" ry="78" />
+        <ellipse cx="86" cy="64" rx="62" ry="78" />
+        <path d="M8 40h156M14 88h144M30 12h112" />
+      </g>
+      <path d="M150 74c40-30 90-42 160-36" fill="none" stroke="#cdbf9f" strokeWidth="1.2" strokeDasharray="4 5" />
+      <g transform="translate(312 30)" fill="none" stroke="#c2b08a" strokeWidth="1.3">
+        <path d="M0 18C-7 9-7 0 0 0s7 9 0 18Z" />
+        <circle cx="0" cy="6" r="2.4" />
+      </g>
     </svg>
   )
 }
