@@ -840,6 +840,29 @@
   box-shadow: 0 0 0 7px rgba(243, 222, 168, 0.4), 0 0 36px rgba(255, 214, 140, 0.85), 0 8px 18px rgba(20, 12, 6, 0.35);
 }
 
+/* התחנה המדעית: הכפתור שקוף לעכבר — הריחוף והלחיצה שייכים לאזור הפגיעה
+   שבסצנה — ובריחוף אינו גדל; רק הזוהר שלו מתחזק מעט */
+.rt-hotspot-host--scientific,
+#rt-hotspot-scientific {
+  pointer-events: none;
+}
+
+/* מסך מגע: אין ריחוף, והכפתור מקבל את הנגיעה בעצמו */
+@media (hover: none) {
+  #rt-hotspot-scientific {
+    pointer-events: auto;
+  }
+}
+
+#rt-hotspot-scientific .rt-hotspot__ring {
+  transition: box-shadow 220ms ease;
+}
+
+#rt-hotspot-scientific.is-hover .rt-hotspot__ring {
+  transform: none;
+  box-shadow: 0 0 0 6px rgba(243, 222, 168, 0.36), 0 0 30px rgba(255, 214, 140, 0.75), 0 6px 14px rgba(20, 12, 6, 0.35);
+}
+
 .rt-hotspot:focus-visible {
   outline: none;
 }

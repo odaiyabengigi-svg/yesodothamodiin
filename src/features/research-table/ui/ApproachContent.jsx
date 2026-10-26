@@ -53,15 +53,22 @@ function Overview({ headRef }) {
       <ul className="rt-stations">
         {STATIONS.map((s) => {
           const done = isComplete(state, s)
+          /* התחנה המדעית: מצב ריחוף משלה (isScientificHovered), מעודכן רק כשהוא משתנה */
+          const sci = s === 'scientific'
+          const setHover = (on) => () =>
+            sci
+              ? state.isScientificHovered !== on && dispatch({ type: 'scientific-hover', on })
+              : dispatch({ type: 'hover', station: on ? s : null })
+          const hover = sci ? state.isScientificHovered : state.hovered === s
           return (
             <li key={s}>
               <button
                 type="button"
-                className={`rt-station-btn${state.hovered === s ? ' is-hover' : ''}`}
-                onPointerEnter={() => dispatch({ type: 'hover', station: s })}
-                onPointerLeave={() => dispatch({ type: 'hover', station: null })}
-                onFocus={() => dispatch({ type: 'hover', station: s })}
-                onBlur={() => dispatch({ type: 'hover', station: null })}
+                className={`rt-station-btn${hover ? ' is-hover' : ''}`}
+                onPointerEnter={setHover(true)}
+                onPointerLeave={setHover(false)}
+                onFocus={setHover(true)}
+                onBlur={setHover(false)}
                 onClick={() => dispatch({ type: 'open', station: s })}
               >
                 <span className="rt-station-btn__icon">

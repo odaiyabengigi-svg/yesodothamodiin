@@ -30,6 +30,9 @@ export const initialState = {
      dom — כפתור התחנה (HTML) או הכפתור באזור התוכן. התחנה "מרחפת" כל עוד
      אחד מהם פעיל: מעבר מאזור הפגיעה אל הכפתור שמעליו אינו מאפס את הריחוף */
   hoverSrc: { scene: null, dom: null },
+  /* ריחוף על התחנה המדעית במבט על השולחן — מצב יחיד ונפרד. משנה רק את
+     טבעת האור שמתחת לתחנה ואת צבע הכפתור שלה; התחנה עצמה אינה זזה */
+  isScientificHovered: false,
   systemic: { selected: null, visited: [] },
   scientific: initialCheck,
   /* הגישה המדעית בשני שלבים: learn — ההסבר; practice — בדיקת ההשערה.
@@ -64,8 +67,10 @@ export function reducer(state, action) {
       const hovered = hoverSrc.dom || hoverSrc.scene
       return { ...state, hoverSrc, hovered }
     }
+    case 'scientific-hover':
+      return state.isScientificHovered === action.on ? state : { ...state, isScientificHovered: action.on }
     case 'open':
-      return { ...state, mode: action.station, hovered: null, hoverSrc: { scene: null, dom: null }, scientificPhase: action.station === 'scientific' ? 'learn' : state.scientificPhase }
+      return { ...state, mode: action.station, hovered: null, hoverSrc: { scene: null, dom: null }, isScientificHovered: false, scientificPhase: action.station === 'scientific' ? 'learn' : state.scientificPhase }
     case 'back': {
       /* חזרה לשולחן אחרי שכל שלוש התחנות הושלמו — מעבר לתמונה המודיעינית */
       const all = STATIONS.every((s) => isComplete(state, s))

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
-import { AdditiveBlending, CanvasTexture, SRGBColorSpace } from 'three'
+import { AdditiveBlending, CanvasTexture, MathUtils, SRGBColorSpace } from 'three'
 import { useResearch, isComplete } from '../state'
 import { STATIONS } from '../content'
 import { TABLE_TOP, YAW } from './scene'
@@ -40,21 +40,33 @@ export default function StationGlow({ anchors, reduced }) {
   const { gl } = useThree()
   const mats = useRef({})
   const overview = state.mode === 'overview' || state.mode === 'summary'
+  const { isScientificHovered } = state
 
   /* כשאזורי הלחיצה יורדים מן הסצנה (מעבר לתחנה, גם מן המקלדת) או כשהרכיב
      מתפרק — הסמן חוזר למצבו הרגיל ואינו נשאר pointer */
   useEffect(() => {
     const el = gl.domElement
-    if (!overview) el.style.cursor = ''
+    if (!overview) {
+      el.style.cursor = ''
+      document.body.style.cursor = ''
+    }
     return () => {
       el.style.cursor = ''
+      document.body.style.cursor = ''
     }
   }, [overview, gl])
 
-  useFrame(({ clock }) => {
+  useFrame(({ clock }, dt) => {
     for (const s of STATIONS) {
       const m = mats.current[s]
       if (!m) continue
+      /* התחנה המדעית במבט על השולחן: רק ה-opacity של הטבעת שלה משתנה,
+         0.45 ↔ 0.85, במעבר רך (damp). החומר שייך לטבעת הזו בלבד */
+      if (s === 'scientific' && overview && state.mode !== 'summary') {
+        const goal = isScientificHovered ? 0.85 : 0.45
+        m.opacity = reduced ? goal : MathUtils.damp(m.opacity, goal, 10, dt)
+        continue
+      }
       let target = 0.32
       if (state.mode === 'summary') target = 0.75 + (reduced ? 0 : 0.2 * Math.sin(clock.elapsedTime * 2 + STATIONS.indexOf(s)))
       else if (state.mode === s) target = 0.55
@@ -80,6 +92,25 @@ export default function StationGlow({ anchors, reduced }) {
     dispatch({ type: 'hover', station: null, src: 'scene' })
     gl.domElement.style.cursor = ''
   }
+  /* ScientificApproachHitbox: מעדכנים את המצב רק כשהוא משתנה בפועל */
+  const sciOver = (e) => {
+    e.stopPropagation()
+    if (!isScientificHovered) dispatch({ type: 'scientific-hover', on: true })
+    gl.domElement.style.cursor = 'pointer'
+  }
+  const sciOut = (e) => {
+    e.stopPropagation()
+    if (isScientificHovered) dispatch({ type: 'scientific-hover', on: false })
+    gl.domElement.style.cursor = ''
+  }
+  const sciClick = (e) => {
+    e.stopPropagation()
+    gl.domElement.style.cursor = ''
+    /* הריחוף מתאפס מיד, ואזור הפגיעה יורד מן הסצנה עם הכניסה לתחנה */
+    dispatch({ type: 'scientific-hover', on: false })
+    dispatch({ type: 'open', station: 'scientific' })
+  }
+
   const click = (s) => (e) => {
     if (!overview) return
     e.stopPropagation()
@@ -94,7 +125,7 @@ export default function StationGlow({ anchors, reduced }) {
   return (
     <group>
       {STATIONS.map((s) => (
-        <mesh key={s} position={pos(s)} rotation-x={-Math.PI / 2} renderOrder={2}>
+        <mesh key={s} position={pos(s)} rotation-x={-Math.PI / 2} renderOrder={2} raycast={() => null}>
           <planeGeometry args={[SIZE[s], SIZE[s]]} />
           <meshBasicMaterial
             ref={(m) => (mats.current[s] = m)}
@@ -117,12 +148,15 @@ export default function StationGlow({ anchors, reduced }) {
         <cylinderGeometry args={[0.36, 0.36, 0.9, 24]} />
         <meshBasicMaterial transparent opacity={0} depthWrite={false} />
       </mesh>
-      {/* ScientificApproachHitbox — אזור הפגיעה היחיד של התחנה המדעית. קבוע
-          במקום ובגודל, ואינו חלק מן הקבוצה שמתרוממת בריחוף (LightTable) */}
-      <mesh name="ScientificApproachHitbox" position={[sci.x, TABLE_TOP + 0.06, sci.z]} rotation-y={YAW.scientific} onPointerOver={over('scientific')} onPointerOut={out} onClick={click('scientific')}>
-        <boxGeometry args={[0.97, 0.16, 0.72]} />
-        <meshBasicMaterial transparent opacity={0} depthWrite={false} />
-      </mesh>
+      {/* ScientificApproachHitbox — המקום היחיד שבו התחנה המדעית מקבלת אירועי
+          עכבר. קבוע, שקוף, ולא זז; התחנה עצמה אינה מונפשת בריחוף. הוא מכסה את
+          הספר והכרטיסים, וגם את הכפתור העגול ואת שמו שלפניהם (הכפתור שקוף לעכבר) */}
+      <group position={[sci.x, TABLE_TOP + 0.06, sci.z]} rotation-y={YAW.scientific}>
+        <mesh name="ScientificApproachHitbox" position-z={0.42} onPointerOver={sciOver} onPointerOut={sciOut} onClick={sciClick}>
+          <boxGeometry args={[0.97, 0.16, 1.56]} />
+          <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+        </mesh>
+      </group>
       <mesh position={[hum.x, TABLE_TOP + 0.05, hum.z]} rotation-y={YAW.humanistic} onPointerOver={over('humanistic')} onPointerOut={out} onClick={click('humanistic')}>
         <boxGeometry args={[0.84, 0.12, 0.6]} />
         <meshBasicMaterial transparent opacity={0} depthWrite={false} />
