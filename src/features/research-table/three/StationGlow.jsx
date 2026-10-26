@@ -73,11 +73,11 @@ export default function StationGlow({ anchors, reduced }) {
   const over = (s) => (e) => {
     if (!overview) return
     e.stopPropagation()
-    dispatch({ type: 'hover', station: s })
+    dispatch({ type: 'hover', station: s, src: 'scene' })
     gl.domElement.style.cursor = 'pointer'
   }
   const out = () => {
-    dispatch({ type: 'hover', station: null })
+    dispatch({ type: 'hover', station: null, src: 'scene' })
     gl.domElement.style.cursor = ''
   }
   const click = (s) => (e) => {
@@ -117,8 +117,10 @@ export default function StationGlow({ anchors, reduced }) {
         <cylinderGeometry args={[0.36, 0.36, 0.9, 24]} />
         <meshBasicMaterial transparent opacity={0} depthWrite={false} />
       </mesh>
-      <mesh position={[sci.x, TABLE_TOP + 0.05, sci.z]} rotation-y={YAW.scientific} onPointerOver={over('scientific')} onPointerOut={out} onClick={click('scientific')}>
-        <boxGeometry args={[0.9, 0.12, 0.66]} />
+      {/* ScientificApproachHitbox — אזור הפגיעה היחיד של התחנה המדעית. קבוע
+          במקום ובגודל, ואינו חלק מן הקבוצה שמתרוממת בריחוף (LightTable) */}
+      <mesh name="ScientificApproachHitbox" position={[sci.x, TABLE_TOP + 0.06, sci.z]} rotation-y={YAW.scientific} onPointerOver={over('scientific')} onPointerOut={out} onClick={click('scientific')}>
+        <boxGeometry args={[0.97, 0.16, 0.72]} />
         <meshBasicMaterial transparent opacity={0} depthWrite={false} />
       </mesh>
       <mesh position={[hum.x, TABLE_TOP + 0.05, hum.z]} rotation-y={YAW.humanistic} onPointerOver={over('humanistic')} onPointerOut={out} onClick={click('humanistic')}>

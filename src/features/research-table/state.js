@@ -26,6 +26,10 @@ export const initialCheck = {
 export const initialState = {
   mode: 'overview',
   hovered: null,
+  /* מקורות הריחוף על תחנה במבט על השולחן: scene — אזור הפגיעה התלת־ממדי;
+     dom — כפתור התחנה (HTML) או הכפתור באזור התוכן. התחנה "מרחפת" כל עוד
+     אחד מהם פעיל: מעבר מאזור הפגיעה אל הכפתור שמעליו אינו מאפס את הריחוף */
+  hoverSrc: { scene: null, dom: null },
   systemic: { selected: null, visited: [] },
   scientific: initialCheck,
   /* הגישה המדעית בשני שלבים: learn — ההסבר; practice — בדיקת ההשערה.
@@ -53,10 +57,15 @@ function next(check) {
 
 export function reducer(state, action) {
   switch (action.type) {
-    case 'hover':
-      return state.hovered === action.station ? state : { ...state, hovered: action.station }
+    case 'hover': {
+      const src = action.src || 'dom'
+      if (state.hoverSrc[src] === action.station) return state
+      const hoverSrc = { ...state.hoverSrc, [src]: action.station }
+      const hovered = hoverSrc.dom || hoverSrc.scene
+      return { ...state, hoverSrc, hovered }
+    }
     case 'open':
-      return { ...state, mode: action.station, hovered: null, scientificPhase: action.station === 'scientific' ? 'learn' : state.scientificPhase }
+      return { ...state, mode: action.station, hovered: null, hoverSrc: { scene: null, dom: null }, scientificPhase: action.station === 'scientific' ? 'learn' : state.scientificPhase }
     case 'back': {
       /* חזרה לשולחן אחרי שכל שלוש התחנות הושלמו — מעבר לתמונה המודיעינית */
       const all = STATIONS.every((s) => isComplete(state, s))

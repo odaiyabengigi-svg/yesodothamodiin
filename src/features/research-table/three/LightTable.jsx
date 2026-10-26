@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { AdditiveBlending, CanvasTexture, Color, MathUtils, SRGBColorSpace, Vector3 } from 'three'
 import { hypothesisStates, initialCheck, useResearch } from '../state'
@@ -53,6 +53,15 @@ const GLOW = { active: 0.85, open: 0.45, standing: 1, waiting: 0, refuted: 0, id
 const LIFT = 0.012
 const GROW = 0.025
 const UP = new Vector3(0, 1, 0)
+
+/* ריחוף על התחנה כולה במבט על השולחן: עלייה עדינה, הגדלה עד 1.025
+   והתחזקות האור של שולחן האור. damp בקצב 12 — כ-250 מ"ש ל-95% מן הדרך */
+const STATION_LIFT = 0.015
+const STATION_GROW = 0.025
+const STATION_RATE = 12
+/* אובייקטי המודל של התחנה — עוברים אל VisualGroup; לאף אחד מהם אין raycast */
+const STATION_NODES = /^(LightTable_|Hyp_Card_|Hyp_Tag_|Hyp_Pin_)/
+const noRaycast = () => {}
 
 /**
  * שולחן האור — "בדיקת השערה". שלושת תיקי ההשערות על המגש; בכל שלב רק
@@ -113,6 +122,32 @@ export default function LightTable({ gltf, anchors, reduced }) {
     if (!interactive) hoveredHypothesisId.current = null
   }, [interactive])
 
+  /* VisualGroup של התחנה: ציר הסיבוב במרכז התחנה; הקבוצה הפנימית מחזירה
+     את מערכת הצירים לעולם, כך שכל מה שבתוכה נשאר במקומו כשאין ריחוף */
+  const stationVisual = useRef(null)
+  const stationInner = useRef(null)
+  const negCenter = useMemo(() => center.clone().multiplyScalar(-1), [center])
+  useLayoutEffect(() => {
+    const inner = stationInner.current
+    if (!inner) return
+    const nodes = []
+    gltf.scene.traverse((o) => STATION_NODES.test(o.name) && o.parent !== inner && nodes.push(o))
+    for (const o of nodes) {
+      inner.attach(o) // שומר על המיקום בעולם
+      o.traverse((m) => m.isMesh && (m.raycast = noRaycast))
+    }
+  }, [gltf])
+
+  /* isScientificHovered — הריחוף המשותף (אזור הפגיעה או כפתור התחנה).
+     בתוך התחנה (גם בזמן שהמצלמה נכנסת אליה) הערך קפוא: אין אנימציית
+     חזרה בזמן הכניסה, והתחנה אינה זזה בזמן המשחק */
+  const isScientificHovered = state.hovered === 'scientific'
+  const overviewNow = state.mode === 'overview' || state.mode === 'summary'
+  const stationLift = useRef(0)
+  /* בפיתוח בלבד: ערך הריחוף לבדיקות אוטומטיות */
+  if (import.meta.env.DEV && typeof window !== 'undefined') window.__rtStationLift = stationLift
+  const panelMat = gltf.nodes.LightTable_Panel?.material
+
   const paper = gltf.materials.paper
   const groups = useRef([])
   const goals = useRef(rest.map((p) => p.clone()))
@@ -126,6 +161,19 @@ export default function LightTable({ gltf, anchors, reduced }) {
   }, [c.results, cards, rest])
 
   useFrame((_, dt) => {
+    if (state.mode !== 'scientific') {
+      const target = overviewNow && isScientificHovered ? 1 : 0
+      stationLift.current = reduced ? target : MathUtils.damp(stationLift.current, target, STATION_RATE, dt)
+    }
+    const sl = stationLift.current
+    const sv = stationVisual.current
+    if (sv) {
+      sv.position.y = sl * STATION_LIFT
+      sv.scale.setScalar(1 + sl * STATION_GROW)
+    }
+    if (panelMat && panelMat.userData.baseGlow === undefined) panelMat.userData.baseGlow = panelMat.emissiveIntensity
+    if (panelMat) panelMat.emissiveIntensity = panelMat.userData.baseGlow + sl * 0.35
+
     const k = reduced ? 1 : Math.min(1, dt * 9)
     groups.current.forEach((grp, i) => grp && grp.position.lerp(goals.current[i], k))
     for (const h of sci.hypotheses) {
@@ -151,7 +199,9 @@ export default function LightTable({ gltf, anchors, reduced }) {
   const current = !learn && !c.isCompleted ? sci.checks[c.step]?.id : null
 
   return (
-    <group>
+    <group position={center}>
+     <group name="VisualGroup" ref={stationVisual}>
+      <group position={negCenter} ref={stationInner}>
       {/* תגיות ההשערות ומצבן — HTML חי על פני המגש */}
       {sci.hypotheses.map((h) => {
         const s = hyp[h.id]
@@ -248,6 +298,8 @@ export default function LightTable({ gltf, anchors, reduced }) {
           </group>
         )
       })}
+      </group>
+     </group>
     </group>
   )
 }
