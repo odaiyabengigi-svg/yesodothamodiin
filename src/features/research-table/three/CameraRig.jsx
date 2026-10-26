@@ -18,8 +18,8 @@ function focusFor(mode, a) {
 /**
  * מעבר מצלמה רציף בין השולחן לתחנות: מסלול קשתי קל בין התנוחה
  * הנוכחית לתנוחת היעד, עם האטה בשני הקצוות. בתנועה מופחתת — קפיצה.
- * בנוסף: תנועת ריחוף עדינה בעקבות העכבר במצב הסקירה — אלא אם ידיעה
- * נגררת באותו רגע (state.dragging): אז המצלמה אינה מגיבה לסמן כלל.
+ * בנוסף: תנועת ריחוף עדינה בעקבות העכבר במצב הסקירה. בתוך תחנה המצלמה
+ * אינה מגיבה לסמן, ובחירת תשובה אינה מזיזה אותה.
  */
 export default function CameraRig({ anchors, blurRef, reduced }) {
   const { state } = useResearch()
@@ -60,7 +60,7 @@ export default function CameraRig({ anchors, blurRef, reduced }) {
     cur.current.blur = from.current.blur + (goal.focus.blur - from.current.blur) * e
 
     /* ריחוף עדין במצב הסקירה, בעקבות העכבר */
-    if (!reduced && !state.dragging && (state.mode === 'overview' || state.mode === 'summary') && t.current >= 1) {
+    if (!reduced && (state.mode === 'overview' || state.mode === 'summary') && t.current >= 1) {
       tmp.current.set(pointer.x * 0.08, pointer.y * 0.04, 0)
       camera.position.add(tmp.current)
     }

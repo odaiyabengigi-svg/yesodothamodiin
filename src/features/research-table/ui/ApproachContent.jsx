@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { draft, source, STATIONS } from '../content'
 import { isComplete, useResearch } from '../state'
-import SortActivity from './SortActivity'
+import RefutationRounds from './RefutationRounds'
 import Icon, { STATION_ICON } from './icons'
 
 const ui = draft.ui
@@ -111,7 +111,7 @@ function Station({ id, headRef }) {
         </h4>
         <p className="rt-activity__lead">{draft[id].instruction}</p>
         {id === 'systemic' ? <Systemic /> : null}
-        {id === 'scientific' ? <SortActivity /> : null}
+        {id === 'scientific' ? <RefutationRounds /> : null}
         {id === 'humanistic' ? <Humanistic /> : null}
       </section>
     </article>

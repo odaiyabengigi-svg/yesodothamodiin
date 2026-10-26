@@ -10,20 +10,66 @@ const sci = draft.scientific
 const sys = draft.systemic
 const hum = draft.humanistic
 
-/* שלושת היעדים בפעילות של הגישה המדעית */
-export const ANSWERS = ['supports', 'refutes', 'neutral']
+/* "אינה מפריכה אף אפשרות" — התשובה הרביעית בסבבי ההפרכה */
+export const NONE = 'none'
+
+/* סבבי ההפרכה: ידיעה אחת בכל סבב.
+   currentEvidenceIndex — הידיעה הנוכחית; selectedHypothesis — הבחירה
+   האחרונה (A/B/C/none); eliminatedHypotheses — מה שכבר הופרך;
+   feedback — correct | wrong | neutral; isAnswered — נענתה נכון ואפשר
+   להמשיך; isCompleted — כל הידיעות נבחנו; hovered — אפשרות שהעכבר
+   מעליה (באזור התוכן או בסצנה), כדי להאיר את מקבילתה. */
+export const initialRounds = {
+  currentEvidenceIndex: 0,
+  selectedHypothesis: null,
+  eliminatedHypotheses: [],
+  feedback: null,
+  isAnswered: false,
+  isCompleted: false,
+  hovered: null,
+}
 
 export const initialState = {
   mode: 'overview',
   hovered: null,
-  /* גרירה של ידיעה בעיצומה — המצלמה אינה מגיבה לעכבר בזמן הזה */
-  dragging: false,
   systemic: { selected: null, visited: [] },
-  /* answers — לאיזה יעד שויכה כל ידיעה; picked — הידיעה שנבחרה בלחיצה;
-     checked — האם נלחץ "בדיקה" מאז השינוי האחרון; last — השיוך האחרון */
-  scientific: { answers: {}, picked: null, checked: false, last: null },
+  scientific: initialRounds,
   humanistic: { layer: null, visited: [] },
   summarySeen: false,
+}
+
+/** האפשרות שהידיעה מפריכה, לפי relation שבקובץ התוכן — או NONE */
+export function refutedBy(report) {
+  return sci.hypotheses.find((h) => report.relation[h.id] === 'refutes')?.id || NONE
+}
+
+/** האם אפשר לבחור באפשרות עכשיו (גם מן הסצנה וגם מאזור התוכן) */
+export function canChoose(rounds, choice) {
+  if (rounds.isAnswered || rounds.isCompleted) return false
+  return choice === NONE || !rounds.eliminatedHypotheses.includes(choice)
+}
+
+/* תשובה בסבב — הפונקציה היחידה שמעדכנת את הבחירה, לחיצה בסצנה ולחיצה
+   באזור התוכן קוראות לה באותו אופן. תשובה שגויה אינה פוסלת דבר. */
+function answer(rounds, choice) {
+  if (!canChoose(rounds, choice)) return rounds
+  const report = sci.reports[rounds.currentEvidenceIndex]
+  const right = refutedBy(report)
+  if (choice !== right) return { ...rounds, selectedHypothesis: choice, feedback: 'wrong', isAnswered: false }
+  return {
+    ...rounds,
+    selectedHypothesis: choice,
+    feedback: right === NONE ? 'neutral' : 'correct',
+    isAnswered: true,
+    eliminatedHypotheses: right === NONE ? rounds.eliminatedHypotheses : [...rounds.eliminatedHypotheses, right],
+  }
+}
+
+function next(rounds) {
+  if (!rounds.isAnswered) return rounds
+  const i = rounds.currentEvidenceIndex + 1
+  if (i >= sci.reports.length) return { ...rounds, selectedHypothesis: null, feedback: null, isAnswered: false, isCompleted: true }
+  return { ...rounds, currentEvidenceIndex: i, selectedHypothesis: null, feedback: null, isAnswered: false }
 }
 
 export function reducer(state, action) {
@@ -31,13 +77,12 @@ export function reducer(state, action) {
     case 'hover':
       return state.hovered === action.station ? state : { ...state, hovered: action.station }
     case 'open':
-      return { ...state, mode: action.station, hovered: null, scientific: { ...state.scientific, picked: null } }
+      return { ...state, mode: action.station, hovered: null }
     case 'back': {
       /* חזרה לשולחן אחרי שכל שלוש התחנות הושלמו — מעבר לתמונה המודיעינית */
       const all = STATIONS.every((s) => isComplete(state, s))
-      const next = { ...state, scientific: { ...state.scientific, picked: null } }
-      if (all && !state.summarySeen) return { ...next, mode: 'summary', summarySeen: true }
-      return { ...next, mode: 'overview' }
+      if (all && !state.summarySeen) return { ...state, mode: 'summary', summarySeen: true }
+      return { ...state, mode: 'overview' }
     }
     case 'summary':
       return { ...state, mode: 'summary', summarySeen: true }
@@ -45,29 +90,17 @@ export function reducer(state, action) {
       const visited = state.systemic.visited.includes(action.id) ? state.systemic.visited : [...state.systemic.visited, action.id]
       return { ...state, systemic: { selected: action.id, visited } }
     }
-    /* בחירת ידיעה (לחיצה שנייה על אותה ידיעה, או id ריק — ביטול הבחירה) */
-    case 'pick': {
-      const picked = action.id && state.scientific.picked !== action.id ? action.id : null
-      return picked === state.scientific.picked ? state : { ...state, scientific: { ...state.scientific, picked } }
+    /* ---- סבבי ההפרכה ---- */
+    case 'rounds/answer': {
+      const scientific = answer(state.scientific, action.choice)
+      return scientific === state.scientific ? state : { ...state, scientific }
     }
-    /* שיוך ידיעה ליעד — הפונקציה היחידה שמשנה תשובה, גם בגרירה וגם בלחיצה.
-       answer ריק מחזיר את הידיעה לרשימה. כל שינוי מבטל את הבדיקה הקודמת. */
-    case 'assign': {
-      const answers = { ...state.scientific.answers }
-      if (action.answer) answers[action.report] = action.answer
-      else delete answers[action.report]
-      return { ...state, scientific: { answers, picked: null, checked: false, last: { report: action.report, answer: action.answer || null } } }
-    }
-    case 'check':
-      return { ...state, scientific: { ...state.scientific, picked: null, checked: true, last: null } }
-    /* ניסיון נוסף: הידיעות ששויכו נכון נשארות, השאר חוזרות לרשימה */
-    case 'retry': {
-      const answers = {}
-      for (const r of sci.reports) if (state.scientific.answers[r.id] === correctAnswer(r)) answers[r.id] = state.scientific.answers[r.id]
-      return { ...state, scientific: { answers, picked: null, checked: false, last: null } }
-    }
-    case 'drag':
-      return state.dragging === action.on ? state : { ...state, dragging: action.on }
+    case 'rounds/next':
+      return { ...state, scientific: next(state.scientific) }
+    case 'rounds/reset':
+      return { ...state, scientific: initialRounds }
+    case 'rounds/hover':
+      return state.scientific.hovered === action.id ? state : { ...state, scientific: { ...state.scientific, hovered: action.id } }
     case 'layer': {
       const visited = state.humanistic.visited.includes(action.id) ? state.humanistic.visited : [...state.humanistic.visited, action.id]
       return { ...state, humanistic: { layer: action.id, visited } }
@@ -77,50 +110,20 @@ export function reducer(state, action) {
   }
 }
 
-/** התשובה הנכונה לידיעה: "סותרת" אם היא סותרת אחת האפשרויות, "תומכת" אם
-    היא מתיישבת עם אחת מהן, ואחרת — "אינה מספיקה להכרעה" */
-export function correctAnswer(report) {
-  const rel = Object.values(report.relation)
-  return rel.includes('refutes') ? 'refutes' : rel.includes('supports') ? 'supports' : 'neutral'
-}
-
-/** האפשרות שהידיעה מכריעה לגביה, אם יש כזו */
-export function reportTarget(report) {
-  return sci.hypotheses.find((h) => report.relation[h.id] !== 'neutral') || null
-}
-
-/** מה שהסצנה מציגה על שולחן האור: אחרי הבדיקה, כל ידיעה שסווגה נכון
-    מונחת על האפשרות שהיא מכריעה לגביה */
-export function scenePlacements(s) {
-  const out = {}
-  if (!s.checked) return out
-  for (const r of sci.reports) {
-    const h = reportTarget(r)
-    if (h && s.answers[r.id] === correctAnswer(r)) out[r.id] = h.id
-  }
-  return out
-}
-
-/* מצב כל השערה, נגזר מן הידיעות שהונחו עליה: refuted גובר על הכול */
-export function hypothesisStates(placements) {
+/* מצב כל אפשרות בשולחן האור ובאזור התוכן:
+   refuted — הופרכה; standing — היחידה שנותרה בסוף; open — עדיין פעילה */
+export function hypothesisStates(rounds) {
   const out = {}
   for (const h of sci.hypotheses) {
-    const rel = sci.reports.filter((r) => placements[r.id] === h.id).map((r) => r.relation[h.id])
-    out[h.id] = rel.includes('refutes') ? 'refuted' : rel.includes('supports') ? 'supported' : 'open'
-  }
-  const refuted = Object.values(out).filter((s) => s === 'refuted').length
-  if (refuted === sci.hypotheses.length - 1) {
-    for (const h of sci.hypotheses) if (out[h.id] !== 'refuted') out[h.id] = 'standing'
+    if (rounds.eliminatedHypotheses.includes(h.id)) out[h.id] = 'refuted'
+    else out[h.id] = rounds.isCompleted ? 'standing' : 'open'
   }
   return out
 }
 
 export function isComplete(state, station) {
   if (station === 'systemic') return sys.nodes.filter((n) => n.id !== sys.center).every((n) => state.systemic.visited.includes(n.id))
-  if (station === 'scientific') {
-    const s = state.scientific
-    return s.checked && sci.reports.every((r) => s.answers[r.id] === correctAnswer(r))
-  }
+  if (station === 'scientific') return state.scientific.isCompleted
   if (station === 'humanistic') return hum.layers.every((l) => state.humanistic.visited.includes(l.id))
   return false
 }

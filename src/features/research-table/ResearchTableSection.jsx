@@ -49,8 +49,8 @@ function Room({ onError }) {
   const { mode } = state
   const prev = useRef(mode)
 
-  /* Escape: קודם מבטל בחירה של ידיעה, ואחר כך מחזיר לשולחן. מאזינים
-     לחלון: כפתור שנלחץ עשוי להיעלם, והמיקוד נופל אז ל-body */
+  /* Escape מחזיר לשולחן. מאזינים לחלון: כפתור שנלחץ עשוי להיעלם,
+     והמיקוד נופל אז ל-body */
   useEffect(() => {
     if (mode === 'overview') return undefined
     const onKey = (e) => {
@@ -58,12 +58,11 @@ function Room({ onError }) {
       const a = document.activeElement
       if (a && a !== document.body && !section.current?.contains(a)) return
       e.preventDefault()
-      if (mode === 'scientific' && state.scientific.picked) dispatch({ type: 'pick', id: null })
-      else dispatch({ type: 'back' })
+      dispatch({ type: 'back' })
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [mode, state.scientific.picked, dispatch])
+  }, [mode, dispatch])
 
   /* מעבר בין מצבים */
   useEffect(() => {
