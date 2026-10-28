@@ -2342,58 +2342,147 @@
   }
 }
 
+/* ============================================================
+   מסך בחירת הפרק — מסך נפרד בגובה החלון, מתחת לפתיח
+   ------------------------------------------------------------
+   כותרת במרכז, מעגל גדול ועדין ברקע, קו זהב שמחבר בין השלבים מאחורי
+   הכרטיסים, וארבעה כרטיסים (CycleCard.jsx). הרקע — גיליון השמנת
+   והטקסטורה הקיימים של העמוד (hasMotif). ה-footer מתחיל רק אחריו.
+   ============================================================ */
 .icy-chapters {
-  max-width: var(--page-max);
-  margin-inline: auto;
-  padding: clamp(36px, 5vw, 72px) var(--gutter) clamp(56px, 7vw, 104px);
+  --card-bg-start: #0b3a55;
+  --card-bg-end: #061f34;
+  --card-border: rgba(70, 166, 194, 0.28);
+  --card-border-hover: rgba(42, 197, 221, 0.82);
+  --cycle-inactive: #86a9bd;
+  --cycle-gold: #d0aa55;
+  --card-title: #f7f4ed;
+  --section-bg: #f5f1e8;
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(32px, 5vh, 56px);
+  box-sizing: border-box;
+  min-height: calc(100vh - var(--header-h));
+  min-height: calc(100svh - var(--header-h));
+  padding-block: clamp(40px, 6vh, 72px);
+  overflow: hidden;
+  /* ה-html כבר מקזז בגלילה את גובה ה-Header ועוד 16px (scroll-padding-top
+     ב-globals.css), והשניים מצטברים — לכן כאן רק מבטלים את ה-16px, כדי
+     שהמסך יתחיל בדיוק מתחת ל-Header ושום חלק מן הפתיח לא ייראה */
+  scroll-margin-top: -16px;
 }
 
-/* ---------- כרטיסי הפרקים — "בחירת פרק" ----------
-   ארבעה בשורה מעל 1100px, שניים עד 680px, ואחד מתחת לזה. כרטיס נמוך
-   ורחב, וכל התוכן מרוכז באזור אחד במרכזו: הטבעת והאייקון, מספר הפרק
-   ושמו (CycleCard.jsx). בתחתית — קו זהב דק, שהוא גם פס ההתקדמות בפרק. */
-.icy-home.hasMotif {
-  /* גרפיקת הרקע הבהירה של העמוד חלשה מעט יותר — הכרטיסים הם המוקד */
-  --motif-veil: 0.62;
+.icy-chapters:focus {
+  outline: none;
+}
+
+/* המעגל הגדול שברקע */
+.icy-chapters__ring {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: -1;
+  width: min(1050px, 150vw);
+  height: auto;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  fill: none;
+  stroke: #86a9bd;
+  stroke-width: 26;
+  stroke-linecap: round;
+  opacity: 0.1;
+}
+
+.icy-chapters__ring .is-gold {
+  stroke: #d8b56a;
+}
+
+/* הכותרת */
+.icy-chapters__head {
+  padding-inline: var(--gutter);
+  text-align: center;
+}
+
+.icy .icy-chapters__kicker {
+  max-width: none;
+  margin: 0 0 10px;
+  text-align: center;
+  font-family: var(--font-heading);
+  font-size: clamp(1.05rem, 1.2vw, 1.3rem);
+  font-weight: 700;
+  color: #b28a36;
+}
+
+.icy .icy-chapters__title {
+  max-width: none;
+  margin: 0;
+  text-align: center;
+  font-family: var(--font-heading);
+  font-size: clamp(2rem, 3.2vw, 3.3rem);
+  font-weight: 800;
+  line-height: 1.15;
+  color: var(--navy);
+}
+
+/* אזור הכרטיסים וקו הזהב שמאחוריהם */
+.icy-chapters__stage {
+  position: relative;
+  width: min(1500px, calc(100% - 80px));
+  margin-inline: auto;
+}
+
+.icy-chapters__line {
+  position: absolute;
+  top: 50%;
+  left: -40px;
+  right: -40px;
+  z-index: 0;
+  width: calc(100% + 80px);
+  height: 160px;
+  transform: translateY(-50%);
+  pointer-events: none;
+  fill: none;
+  stroke: var(--cycle-gold);
+  stroke-width: 2;
+  opacity: 0.55;
 }
 
 .icy-chapters__grid {
-  --card-bg-start: #0b3550;
-  --card-bg-end: #061f34;
-  --cycle-inactive: #86a9bd;
-  --cycle-gold: #c9a24b;
-  --card-border: rgba(110, 165, 196, 0.24);
-  --card-border-hover: rgba(201, 162, 75, 0.55);
-  --card-title: #f7f4ed;
+  position: relative;
+  z-index: 1;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 22px;
+  align-items: center;
   margin: 0;
   padding: 0;
   list-style: none;
   direction: rtl;
 }
 
+/* ---------- הכרטיס ---------- */
 .icy-cycleCard {
+  --base-y: 0px;
+  --hover-y: 0px;
   position: relative;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 14px;
   box-sizing: border-box;
-  height: 100%;
-  padding: 34px 22px 20px;
+  height: 420px;
+  padding: 24px;
   overflow: hidden;
   border: 1px solid var(--card-border);
-  border-radius: 12px;
+  border-radius: 14px;
   background:
-    radial-gradient(circle at 50% 28%, rgba(20, 91, 121, 0.3), transparent 58%),
-    linear-gradient(180deg, var(--card-bg-start), var(--card-bg-end));
-  box-shadow: 0 6px 16px rgba(3, 24, 39, 0.1);
+    radial-gradient(circle at 50% 25%, rgba(22, 104, 135, 0.3), transparent 45%),
+    linear-gradient(145deg, var(--card-bg-start), var(--card-bg-end));
+  box-shadow: 0 12px 26px rgba(3, 24, 39, 0.14);
   color: var(--card-title);
-  text-align: center;
   text-decoration: none;
+  transform: translateY(calc(var(--base-y) + var(--hover-y)));
   transition:
     transform 260ms ease-out,
     border-color 260ms ease-out,
@@ -2401,69 +2490,101 @@
 }
 
 .icy-cycleCard:hover {
-  transform: translateY(-5px);
+  --hover-y: -6px;
   border-color: var(--card-border-hover);
-  box-shadow: 0 14px 26px rgba(3, 24, 39, 0.16);
+  box-shadow: 0 20px 38px rgba(3, 24, 39, 0.2);
   color: var(--card-title);
   text-decoration: none;
 }
 
+/* מיקוד מקלדת: טבעת בהירה ועבה מחוץ לכרטיס — לא רק שינוי צבע */
 .icy-cycleCard:focus-visible {
-  outline: 3px solid var(--teal-light);
+  outline: 3px solid #2ac5dd;
   outline-offset: 4px;
   border-color: var(--card-border-hover);
 }
 
+/* טקסטורת קווי הגובה בחלק העליון */
+.icy-cycleCard__contours {
+  position: absolute;
+  inset: 0 0 auto;
+  width: 100%;
+  height: 55%;
+  color: #7fd3e2;
+  opacity: 0.08;
+  pointer-events: none;
+}
+
+/* המספר הגדול בפינה — רקע בלבד, לא מחליף את "פרק N" */
+.icy-cycleCard__bignum {
+  position: absolute;
+  top: 14px;
+  right: 22px;
+  font-family: var(--font-heading);
+  font-size: 64px;
+  font-weight: 700;
+  line-height: 1;
+  color: transparent;
+  -webkit-text-stroke: 1.5px #9fbccc;
+  opacity: 0.14;
+  pointer-events: none;
+}
+
 .icy-cycleCard__art {
+  position: relative;
   display: grid;
   place-items: center;
+  flex: 1;
 }
 
-/* ---- הטבעת: ארבעה רבעים שווים עם רווח ביניהם; רבע אחד בזהב מט ---- */
+/* ---- הטבעת: ארבעה רבעים שווים, רווח ביניהם; רבע אחד בזהב מט ---- */
 .icy-ring {
   display: block;
-  width: clamp(92px, 7.4vw, 116px);
+  width: min(100%, 196px);
   height: auto;
   overflow: visible;
-  transition: filter 260ms ease-out;
-}
-
-.icy-cycleCard:hover .icy-ring {
-  filter: drop-shadow(0 0 9px rgba(201, 162, 75, 0.32));
 }
 
 .icy-ring__disc {
-  fill: rgba(4, 22, 38, 0.42);
-  stroke: rgba(134, 169, 189, 0.12);
+  stroke: rgba(134, 169, 189, 0.14);
   stroke-width: 1;
 }
 
 .icy-ring__seg {
   fill: none;
-  stroke: var(--cycle-inactive);
-  stroke-opacity: 0.62;
-  stroke-width: 3.5;
+  stroke-width: 10;
   stroke-linecap: round;
+  opacity: 0.85;
+  transition: filter 260ms ease-out;
 }
 
 .icy-ring__seg--active {
-  stroke: var(--cycle-gold);
-  stroke-opacity: 1;
-  stroke-dasharray: 1;
-  stroke-dashoffset: 0;
+  opacity: 1;
+}
+
+.icy-cycleCard:hover .icy-ring__seg--active {
+  filter: drop-shadow(0 0 4px rgba(208, 170, 85, 0.45));
 }
 
 /* האייקון במרכז: קו אחיד, כחול־אפור בהיר, ונגיעות זהב */
+.icy-ring__icon {
+  transition: transform 260ms ease-out;
+}
+
+.icy-cycleCard:hover .icy-ring__icon {
+  transform: translateY(-2px);
+}
+
 .icy-ico {
   fill: none;
-  stroke: #b8cfdc;
+  stroke: #bcd2de;
   stroke-width: 2.6;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 
 .icy-ico--fill {
-  fill: #0a2c45;
+  fill: #0c3049;
 }
 
 .icy-ico--gold {
@@ -2474,118 +2595,106 @@
   fill: var(--cycle-gold);
 }
 
-.icy-cycleCard:hover .icy-ring__seg--active {
-  animation: icy-ring-draw 300ms ease-out;
-}
-
-@keyframes icy-ring-draw {
-  from {
-    stroke-dashoffset: 1;
-  }
-}
-
-/* ---- מספר הפרק ושמו — טקסט חי, במרכז ---- */
+/* ---- קו טורקיז קצר, מספר הפרק ושמו — בתחתית, מיושרים לימין ---- */
 .icy-cycleCard__text {
+  position: relative;
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: flex-start;
   gap: 8px;
-  width: 100%;
+  text-align: right;
+}
+
+.icy-cycleCard__rule {
+  width: 46px;
+  height: 2px;
+  margin-bottom: 6px;
+  border-radius: 2px;
+  background: #2ac5dd;
+  opacity: 0.8;
 }
 
 .icy-cycleCard__number {
-  font-size: 0.98rem;
-  font-weight: 600;
+  font-size: 1.12rem;
+  font-weight: 700;
   line-height: 1.2;
   color: var(--cycle-gold);
 }
 
-/* הכותרת: עד שתי שורות, ובכל הכרטיסים באותו גובה — כך שהכותרות
-   והמספרים יושבים על אותו קו גם כששם אחד קצר ואחר ארוך */
 .icy-cycleCard__title {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
-  overflow: hidden;
-  min-height: calc(2 * 1.3em);
   font-family: var(--font-heading);
-  font-size: clamp(1.2rem, 1.35vw, 1.45rem);
+  font-size: clamp(1.25rem, 1.45vw, 1.6rem);
   font-weight: 700;
   line-height: 1.3;
   color: var(--card-title);
+  overflow-wrap: anywhere;
 }
 
-/* קו הזהב בתחתית — וגם פס ההתקדמות בפרק (החלק שכבר נצפה מלא יותר) */
-.icy-cycleCard__progress {
-  position: absolute;
-  bottom: 0;
-  left: 26%;
-  right: 26%;
-  height: 2px;
-  border-radius: 2px 2px 0 0;
-  background: rgba(201, 162, 75, 0.6);
-  transition:
-    left 260ms ease-out,
-    right 260ms ease-out,
-    background-color 260ms ease-out;
+/* ---- דירוג עדין בגובה (דסקטופ בלבד): פרקים 1 ו-3 גבוהים, 2 ו-4 נמוכים ---- */
+@media (min-width: 1150px) {
+  .icy-chapters__grid > li:nth-child(odd) .icy-cycleCard {
+    --base-y: -12px;
+  }
+
+  .icy-chapters__grid > li:nth-child(even) .icy-cycleCard {
+    --base-y: 12px;
+  }
 }
 
-.icy-cycleCard__progress > span {
-  display: block;
-  height: 100%;
-  background: var(--cycle-gold);
-  transition: width var(--dur-slow) var(--ease);
-}
-
-.icy-cycleCard:hover .icy-cycleCard__progress {
-  left: 12%;
-  right: 12%;
-  background-color: rgba(201, 162, 75, 0.9);
-}
-
-@media (max-width: 1100px) {
+@media (max-width: 1149px) {
   .icy-chapters__grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .icy-ring {
-    width: 104px;
+  .icy-chapters__line {
+    display: none;
+  }
+
+  .icy-cycleCard {
+    height: 360px;
   }
 }
 
-@media (max-width: 679px) {
+@media (max-width: 699px) {
+  .icy-chapters__stage {
+    width: calc(100% - 32px);
+  }
+
   .icy-chapters__grid {
     grid-template-columns: minmax(0, 1fr);
     gap: 16px;
   }
 
   .icy-cycleCard {
-    padding: 24px 20px 24px;
+    height: 320px;
   }
 
   .icy-ring {
-    width: 96px;
+    width: min(100%, 168px);
   }
 
-  .icy-cycleCard__title {
-    min-height: 0;
+  .icy-cycleCard__bignum {
+    font-size: 56px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .icy-chapters__grid > li .icy-cycleCard {
+    --base-y: 0px;
+  }
+
   .icy-cycleCard,
-  .icy-ring,
-  .icy-cycleCard__progress {
+  .icy-ring__seg,
+  .icy-ring__icon {
     transition: none;
   }
 
   .icy-cycleCard:hover {
-    transform: none;
+    --hover-y: 0px;
   }
 
-  .icy-cycleCard:hover .icy-ring__seg--active {
-    animation: none;
+  .icy-cycleCard:hover .icy-ring__icon {
+    transform: none;
   }
 }
 
