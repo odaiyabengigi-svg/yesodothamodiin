@@ -32,10 +32,8 @@ export function CycleRing({ stage, children }) {
         key === stage ? null : <path key={key} className="icy-ring__seg" d={arc(start)} />,
       )}
       <path className="icy-ring__seg icy-ring__seg--active" d={arc(QUARTERS[stage])} pathLength="1" />
-      {/* המיקום בתכונת SVG, והעלייה ב-hover ב-CSS על הקבוצה הפנימית —
-          כדי שה-transform של CSS לא יחליף את המיקום */}
-      <g transform="translate(62 62)">
-        <g className="icy-ring__icon">{children}</g>
+      <g className="icy-ring__icon" transform="translate(62 62)">
+        {children}
       </g>
     </svg>
   )
