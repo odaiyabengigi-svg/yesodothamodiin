@@ -2305,78 +2305,217 @@
   padding: clamp(36px, 5vw, 72px) var(--gutter) clamp(56px, 7vw, 104px);
 }
 
+/* ---------- כרטיסי הפרקים ----------
+   ארבעה בשורה מעל 1100px, שניים עד 680px, ואחד מתחת לזה. בכל כרטיס —
+   טבעת המעגל ובמרכזה אייקון השלב (CycleCard.jsx), ובתחתית מספר הפרק
+   ושמו, מיושרים לימין. */
 .icy-chapters__grid {
+  --card-bg-start: #0b3550;
+  --card-bg-end: #061f34;
+  --cycle-inactive: #86a9bd;
+  --cycle-gold: #c9a24b;
+  --card-border: rgba(79, 175, 202, 0.28);
+  --card-border-hover: rgba(79, 190, 216, 0.72);
+  --card-title: #f7f4ed;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: clamp(14px, 1.6vw, 22px);
+  gap: 22px;
   margin: 0;
   padding: 0;
   list-style: none;
+  direction: rtl;
 }
 
-.icy-chapterCard {
+.icy-cycleCard {
   position: relative;
   display: flex;
   flex-direction: column;
+  justify-content: space-between;
+  gap: 18px;
+  box-sizing: border-box;
   height: 100%;
+  min-height: 430px;
+  padding: 24px;
   overflow: hidden;
-  border-radius: 8px;
-  background: radial-gradient(130% 120% at 50% 0%, #123955 0%, var(--navy) 70%);
-  box-shadow: var(--shadow-card);
-  color: var(--white);
-  transition: transform 0.25s ease, box-shadow 0.25s ease;
+  border: 1px solid var(--card-border);
+  border-radius: 14px;
+  background:
+    radial-gradient(circle at 50% 30%, rgba(20, 91, 121, 0.34), transparent 44%),
+    linear-gradient(180deg, var(--card-bg-start), var(--card-bg-end));
+  box-shadow: 0 8px 20px rgba(3, 24, 39, 0.12);
+  color: var(--card-title);
+  text-decoration: none;
+  transition:
+    transform 260ms ease-out,
+    border-color 260ms ease-out,
+    box-shadow 260ms ease-out;
 }
 
-.icy-chapterCard:hover {
-  transform: scale(1.012);
-  box-shadow: var(--shadow-card-hover);
-  color: var(--white);
+.icy-cycleCard:hover {
+  transform: translateY(-4px);
+  border-color: var(--card-border-hover);
+  box-shadow: 0 16px 30px rgba(3, 24, 39, 0.18);
+  color: var(--card-title);
   text-decoration: none;
 }
 
-.icy-chapterCard__art {
+.icy-cycleCard:focus-visible {
+  outline: 3px solid var(--teal-light);
+  outline-offset: 4px;
+  border-color: var(--card-border-hover);
+}
+
+.icy-cycleCard__art {
   display: grid;
   place-items: center;
-  padding: clamp(18px, 2vw, 28px) clamp(28px, 3vw, 44px) 0;
+  padding-top: 4px;
 }
 
-.icy-chapterCard__art .icy-cycle {
-  width: min(100%, 200px);
+/* ---- הטבעת: ארבעה רבעים שווים עם רווח ביניהם; רבע אחד בזהב מט ---- */
+.icy-ring {
+  display: block;
+  width: min(100%, 250px);
+  height: auto;
+  overflow: visible;
 }
 
-.icy-chapterCard__body {
+.icy-ring__disc {
+  fill: rgba(4, 22, 38, 0.42);
+  stroke: rgba(134, 169, 189, 0.12);
+  stroke-width: 1;
+}
+
+.icy-ring__seg {
+  fill: none;
+  stroke: var(--cycle-inactive);
+  stroke-opacity: 0.62;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.icy-ring__seg--active {
+  stroke: var(--cycle-gold);
+  stroke-opacity: 1;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+
+/* האייקון במרכז: קו אחיד, כחול־אפור בהיר, ונגיעות זהב */
+.icy-ring__icon {
+  transition: transform 260ms ease-out;
+}
+
+.icy-ico {
+  fill: none;
+  stroke: #b8cfdc;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.icy-ico--fill {
+  fill: #0a2c45;
+}
+
+.icy-ico--gold {
+  stroke: var(--cycle-gold);
+}
+
+.icy-ico-solid {
+  fill: var(--cycle-gold);
+}
+
+.icy-cycleCard:hover .icy-ring__icon {
+  transform: translateY(-2px);
+}
+
+.icy-cycleCard:hover .icy-ring__seg--active {
+  animation: icy-ring-draw 300ms ease-out;
+}
+
+@keyframes icy-ring-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+/* ---- מספר הפרק ושמו — טקסט חי, מיושר לימין ---- */
+.icy-cycleCard__text {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  padding: 18px 22px 22px;
+  gap: 12px;
+  text-align: right;
 }
 
-.icy-chapterCard__kicker {
-  font-size: var(--font-label-size);
+.icy-cycleCard__number {
+  font-size: 1.22rem;
   font-weight: 700;
-  letter-spacing: 0.12em;
-  color: var(--gold);
+  line-height: 1.2;
+  color: var(--cycle-gold);
 }
 
-.icy-chapterCard__title {
+.icy-cycleCard__title {
   font-family: var(--font-heading);
-  font-size: var(--font-h4-size);
+  font-size: clamp(1.25rem, 1.45vw, 1.6rem);
   font-weight: 700;
   line-height: 1.3;
+  color: var(--card-title);
+  overflow-wrap: anywhere;
 }
 
-.icy-chapterCard__progress {
-  display: block;
+/* פס ההתקדמות בפרק — קו דק בקצה התחתון של הכרטיס */
+.icy-cycleCard__progress {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
   height: 3px;
-  margin-top: auto;
-  background: rgba(198, 225, 224, 0.16);
+  background: rgba(134, 169, 189, 0.14);
 }
 
-.icy-chapterCard__progress > span {
+.icy-cycleCard__progress > span {
   display: block;
   height: 100%;
-  background: var(--gold);
+  background: var(--cycle-gold);
   transition: width var(--dur-slow) var(--ease);
+}
+
+@media (max-width: 1100px) {
+  .icy-chapters__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 679px) {
+  .icy-chapters__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .icy-cycleCard {
+    min-height: 0;
+  }
+
+  .icy-ring {
+    width: min(100%, 220px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .icy-cycleCard,
+  .icy-ring__icon {
+    transition: none;
+  }
+
+  .icy-cycleCard:hover {
+    transform: none;
+  }
+
+  .icy-cycleCard:hover .icy-ring__icon {
+    transform: none;
+  }
+
+  .icy-cycleCard:hover .icy-ring__seg--active {
+    animation: none;
+  }
 }
 
 /* ============================================================
@@ -2661,13 +2800,6 @@
   }
 }
 
-/* ---- לפי רוחב החלון: מה שאינו בתוך מסך ---- */
-@media (max-width: 1200px) {
-  .icy-chapters__grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
 @media (max-width: 1079px) {
   .icy-bank,
   .icy-passage__text,
@@ -2706,33 +2838,10 @@
     padding: 18px 16px 20px;
     border-radius: var(--radius);
   }
-
-  .icy-chapters__grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .icy-chapterCard {
-    flex-direction: row;
-    align-items: center;
-  }
-
-  .icy-chapterCard__art {
-    flex: none;
-    width: 96px;
-    padding: 14px;
-    padding-inline-end: 0;
-  }
-
-  .icy-chapterCard__progress {
-    position: absolute;
-    inset-inline: 0;
-    bottom: 0;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .icy-topic,
-  .icy-chapterCard,
   .icy-verse,
   .icy-puzzle__tile,
   .icy-opt,

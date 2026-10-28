@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import useDocumentTitle from '../../../hooks/useDocumentTitle'
 import { motifs } from '../../../data/backgrounds'
-import CycleDiagram from '../components/CycleDiagram'
+import CycleCard from '../components/CycleCard'
 import { chapters, COURSE_TITLE } from '../data/course'
 import { screens as chapter1 } from '../data/chapter-1.js'
 import { screens as chapter2 } from '../data/chapter-2.js'
@@ -14,6 +14,9 @@ import { ui } from '../data/ui'
 import heroImage from '../assets/intelligence-cycle-hero.webp'
 import '../styles/cycle.css'
 
+/* הרבע המודגש בטבעת של כל כרטיס — השלב במעגל שבו עוסק הפרק */
+const CARD_STAGE = { 1: 'planning', 2: 'collection', 3: 'research', 4: 'dissemination' }
+
 /* מספר המסכים בכל פרק, בלי מסך הפתיחה — הבסיס לפס ההתקדמות */
 const TOTALS = Object.fromEntries(
   [chapter1, chapter2, chapter3, chapter4].map((list, i) => [i + 1, list.filter((s) => s.kind !== 'hero').length]),
@@ -21,8 +24,8 @@ const TOTALS = Object.fromEntries(
 
 /**
  * מסך ארבעת הפרקים של "מעגל המודיעין". בראשו פתיח בגובה המסך — תמונת
- * המעגל ושם הלומדה — ומתחתיו כרטיס לכל פרק: התרשים שבו מדגיש את השלב שבו עוסק הפרק, ופס דק
- * מראה כמה ממסכי הפרק כבר נצפו.
+ * המעגל ושם הלומדה — ומתחתיו כרטיס לכל פרק (CycleCard): טבעת המעגל שבה
+ * מודגש בזהב הרבע של הפרק, ופס דק שמראה כמה ממסכי הפרק כבר נצפו.
  */
 export default function CycleHomePage() {
   useDocumentTitle(`${COURSE_TITLE} — ${chapters.length} פרקים`)
@@ -66,22 +69,13 @@ export default function CycleHomePage() {
             const pct = Math.min(100, Math.round((seen / total) * 100))
             return (
               <li key={c.n}>
-                <Link className="icy-chapterCard" to={cycleRoutes.chapter(c.n)}>
-                  <span className="icy-chapterCard__art" aria-hidden="true">
-                    <CycleDiagram tone="dark" labels={false} highlight={c.stage} />
-                  </span>
-                  <span className="icy-chapterCard__body">
-                    <span className="icy-chapterCard__kicker">{ui.chapterLabel(c.n)}</span>
-                    <span className="icy-chapterCard__title">{c.title}</span>
-                  </span>
-                  <span
-                    className="icy-chapterCard__progress"
-                    role="img"
-                    aria-label={ui.progressLabel(Math.min(seen, total), total)}
-                  >
-                    <span style={{ width: `${pct}%` }} />
-                  </span>
-                </Link>
+                <CycleCard
+                  chapterNumber={c.n}
+                  title={c.title}
+                  stage={CARD_STAGE[c.n]}
+                  href={cycleRoutes.chapter(c.n)}
+                  progress={{ pct, label: ui.progressLabel(Math.min(seen, total), total) }}
+                />
               </li>
             )
           })}
