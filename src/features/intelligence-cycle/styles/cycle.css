@@ -2199,11 +2199,13 @@
   background: var(--gold);
 }
 
-/* רמז לגלילה בתחתית הפתיח, במרכז: שני חיצים דקים — לבן ומתחתיו זהב —
-   עם זוהר עדין ותנועה איטית קלה מטה */
+/* חץ הגלילה בתחתית הפתיח, במרכז: שני חיצים — לבן ומתחתיו זהב — עם זוהר
+   עדין ותנועה איטית למעלה-למטה. הקישור מוביל לכרטיסי הפרקים; אזור
+   הלחיצה עגול, 56px, גם כשהחץ עצמו קטן ממנו. השכבה החיצונית שקופה
+   ללחיצות, כדי שלא תחסום את הפתיח לרוחבו */
 .icy-homeHero__scroll {
   position: absolute;
-  bottom: clamp(18px, 3.2vh, 34px);
+  bottom: clamp(12px, 2.6vh, 28px);
   left: 0;
   right: 0;
   z-index: 1;
@@ -2212,32 +2214,59 @@
   pointer-events: none;
 }
 
-.icy-homeHero__scroll svg {
-  width: 30px;
-  height: 30px;
+.icy-homeHero__scrollLink {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  pointer-events: auto;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.3s cubic-bezier(0.2, 0.7, 0.3, 1);
+}
+
+.icy-homeHero__scrollLink svg {
+  width: 38px;
+  height: 38px;
   fill: none;
-  stroke-width: 1.8;
+  stroke-width: 2;
   stroke-linecap: round;
   stroke-linejoin: round;
-  filter: drop-shadow(0 0 6px rgba(231, 196, 106, 0.45));
-  animation: icy-homeHero-scroll 2.6s ease-in-out 1.6s infinite;
+  filter: drop-shadow(0 0 5px rgba(231, 196, 106, 0.55)) drop-shadow(0 0 14px rgba(231, 196, 106, 0.28));
+  transition: filter 0.3s ease;
+  animation: icy-homeHero-scroll 2.4s ease-in-out 1.6s infinite;
 }
 
-.icy-homeHero__scroll path:first-child {
-  stroke: rgba(255, 255, 255, 0.82);
+.icy-homeHero__scrollLink path:first-child {
+  stroke: rgba(255, 255, 255, 0.92);
 }
 
-.icy-homeHero__scroll path:last-child {
+.icy-homeHero__scrollLink path:last-child {
   stroke: #e7c46a;
+}
+
+.icy-homeHero__scrollLink:hover {
+  transform: scale(1.12);
+}
+
+.icy-homeHero__scrollLink:hover svg,
+.icy-homeHero__scrollLink:focus-visible svg {
+  filter: drop-shadow(0 0 7px rgba(231, 196, 106, 0.8)) drop-shadow(0 0 20px rgba(231, 196, 106, 0.45));
+}
+
+.icy-homeHero__scrollLink:focus-visible {
+  outline: 2px solid rgba(231, 196, 106, 0.85);
+  outline-offset: 2px;
 }
 
 @keyframes icy-homeHero-scroll {
   0%,
   100% {
-    transform: translateY(0);
+    transform: translateY(-3px);
   }
   50% {
-    transform: translateY(5px);
+    transform: translateY(4px);
   }
 }
 
@@ -2257,8 +2286,12 @@
 @media (prefers-reduced-motion: reduce) {
   .icy-homeHero__img,
   .icy-homeHero__text,
-  .icy-homeHero__scroll svg {
+  .icy-homeHero__scrollLink svg {
     animation: none;
+  }
+
+  .icy-homeHero__scrollLink {
+    transition: none;
   }
 }
 

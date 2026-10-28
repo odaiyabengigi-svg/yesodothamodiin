@@ -54,16 +54,20 @@ export default function CycleHomePage() {
             <span className="icy-homeHero__rule" aria-hidden="true" />
           </div>
         </div>
-        {/* רמז לגלילה: שני חיצים כלפי מטה, במרכז התחתון — קישוט בלבד */}
-        <span className="icy-homeHero__scroll" aria-hidden="true">
-          <svg viewBox="0 0 24 24" focusable="false">
-            <path d="M6 6.5l6 6 6-6" />
-            <path d="M6 12.5l6 6 6-6" />
-          </svg>
-        </span>
+        {/* חץ הגלילה: שני חיצים כלפי מטה, במרכז התחתון. עוגן רגיל — הגלילה
+            החלקה והקיזוז מתחת ל-Header באים מ-scroll-behavior ומ-scroll-padding
+            הגלובליים (globals.css), וגם הביטול כשהתנועה מופחתת */}
+        <div className="icy-homeHero__scroll">
+          <a className="icy-homeHero__scrollLink" href="#chapters-section" aria-label="גלילה לאזור הפרקים">
+            <svg viewBox="0 0 24 24" focusable="false" aria-hidden="true">
+              <path d="M6 6.5l6 6 6-6" />
+              <path d="M6 12.5l6 6 6-6" />
+            </svg>
+          </a>
+        </div>
       </section>
 
-      <section className="icy-chapters" aria-label={`${COURSE_TITLE} — פרקים`}>
+      <section className="icy-chapters" id="chapters-section" aria-label={`${COURSE_TITLE} — פרקים`}>
         <ul className="icy-chapters__grid">
           {chapters.map((c) => {
             const seen = (progress.seen[c.n] ?? []).length
