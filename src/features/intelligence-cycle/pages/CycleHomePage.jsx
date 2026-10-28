@@ -11,6 +11,7 @@ import { useProgress } from '../progress/progress'
 import { cycleRoutes } from '../routes'
 import { siteRoutes } from '../../../shell/siteRoutes'
 import { ui } from '../data/ui'
+import heroImage from '../assets/intelligence-cycle-hero.webp'
 import '../styles/cycle.css'
 
 /* מספר המסכים בכל פרק, בלי מסך הפתיחה — הבסיס לפס ההתקדמות */
@@ -19,8 +20,8 @@ const TOTALS = Object.fromEntries(
 )
 
 /**
- * מסך ארבעת הפרקים של "מעגל המודיעין". בראשו שם הלומדה ותרשים המעגל,
- * ומתחתיו כרטיס לכל פרק: התרשים שבו מדגיש את השלב שבו עוסק הפרק, ופס דק
+ * מסך ארבעת הפרקים של "מעגל המודיעין". בראשו פתיח בגובה המסך — תמונת
+ * המעגל ושם הלומדה — ומתחתיו כרטיס לכל פרק: התרשים שבו מדגיש את השלב שבו עוסק הפרק, ופס דק
  * מראה כמה ממסכי הפרק כבר נצפו.
  */
 export default function CycleHomePage() {
@@ -29,19 +30,30 @@ export default function CycleHomePage() {
 
   return (
     <main id="main" dir="rtl" className="icy icy-home hasMotif" style={{ '--page-motif': `url("${motifs[2]}")` }}>
+      {/* הפתיח: תמונת המעגל לכל רוחב המסך, ומעליה — בצד ימין — שם הלומדה
+          כטקסט חי. התמונה נטענת בעדיפות גבוהה; היא קישוט בלבד (alt ריק),
+          כי שם הלומדה כתוב בכותרת */}
       <section className="icy-homeHero" aria-labelledby="icy-home-title">
+        <img
+          className="icy-homeHero__img"
+          src={heroImage}
+          alt=""
+          width="1672"
+          height="941"
+          loading="eager"
+          decoding="async"
+          fetchpriority="high"
+        />
+        <span className="icy-homeHero__shade" aria-hidden="true" />
         <div className="icy-homeHero__inner">
           <div className="icy-homeHero__text">
-            <Link className="icy-back" to={siteRoutes.select}>
+            <Link className="icy-back icy-homeHero__back" to={siteRoutes.select}>
               {ui.backToSelect}
             </Link>
             <h1 className="icy-homeHero__title" id="icy-home-title">
               {COURSE_TITLE}
             </h1>
-            <span className="icy-hero__rule" aria-hidden="true" />
-          </div>
-          <div className="icy-homeHero__art">
-            <CycleDiagram tone="dark" />
+            <span className="icy-homeHero__rule" aria-hidden="true" />
           </div>
         </div>
       </section>
