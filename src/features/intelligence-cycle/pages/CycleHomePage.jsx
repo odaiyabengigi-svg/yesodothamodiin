@@ -1,4 +1,3 @@
-import { Link } from 'react-router-dom'
 import useDocumentTitle from '../../../hooks/useDocumentTitle'
 import { motifs } from '../../../data/backgrounds'
 import CycleCard from '../components/CycleCard'
@@ -9,7 +8,6 @@ import { screens as chapter3 } from '../data/chapter-3.js'
 import { screens as chapter4 } from '../data/chapter-4.js'
 import { useProgress } from '../progress/progress'
 import { cycleRoutes } from '../routes'
-import { siteRoutes } from '../../../shell/siteRoutes'
 import { ui } from '../data/ui'
 import heroImage from '../assets/intelligence-cycle-hero.webp'
 import '../styles/cycle.css'
@@ -50,15 +48,19 @@ export default function CycleHomePage() {
         <span className="icy-homeHero__shade" aria-hidden="true" />
         <div className="icy-homeHero__inner">
           <div className="icy-homeHero__text">
-            <Link className="icy-back icy-homeHero__back" to={siteRoutes.select}>
-              {ui.backToSelect}
-            </Link>
             <h1 className="icy-homeHero__title" id="icy-home-title">
               {COURSE_TITLE}
             </h1>
             <span className="icy-homeHero__rule" aria-hidden="true" />
           </div>
         </div>
+        {/* רמז לגלילה: שני חיצים כלפי מטה, במרכז התחתון — קישוט בלבד */}
+        <span className="icy-homeHero__scroll" aria-hidden="true">
+          <svg viewBox="0 0 24 24" focusable="false">
+            <path d="M6 6.5l6 6 6-6" />
+            <path d="M6 12.5l6 6 6-6" />
+          </svg>
+        </span>
       </section>
 
       <section className="icy-chapters" aria-label={`${COURSE_TITLE} — פרקים`}>
