@@ -1,7 +1,7 @@
 import { useRef } from 'react'
 import useDocumentTitle from '../../../hooks/useDocumentTitle'
 import { motifs } from '../../../data/backgrounds'
-import CycleCard from '../components/CycleCard'
+import ChapterCard from '../components/ChapterCard'
 import { chapters, COURSE_TITLE } from '../data/course'
 import { screens as chapter1 } from '../data/chapter-1.js'
 import { screens as chapter2 } from '../data/chapter-2.js'
@@ -13,8 +13,17 @@ import { ui } from '../data/ui'
 import heroImage from '../assets/intelligence-cycle-hero.webp'
 import '../styles/cycle.css'
 
-/* הרבע המודגש בטבעת של כל כרטיס — השלב במעגל שבו עוסק הפרק */
+/* הרבע המודגש בסמן המעגל של כל כרטיס — השלב במעגל שבו עוסק הפרק */
 const CARD_STAGE = { 1: 'planning', 2: 'collection', 3: 'research', 4: 'dissemination' }
+
+/* תמונת הפרק בכל כרטיס, לפי השלב (public/images/intelligence-cycle) */
+const IMAGE_DIR = `${import.meta.env.BASE_URL}images/intelligence-cycle/`
+const chapterImages = {
+  planning: `${IMAGE_DIR}chapter-1-cycle.webp`,
+  collection: `${IMAGE_DIR}chapter-2-collection.webp`,
+  research: `${IMAGE_DIR}chapter-3-research.webp`,
+  dissemination: `${IMAGE_DIR}chapter-4-dissemination.webp`,
+}
 
 /* מספר המסכים בכל פרק, בלי מסך הפתיחה — הבסיס להתקדמות שבתווית הכרטיס */
 const TOTALS = Object.fromEntries(
@@ -24,9 +33,9 @@ const TOTALS = Object.fromEntries(
 /* הכרטיסים: מערך אחד מן הנתונים הקיימים — המספר, השם והקישור של כל פרק */
 const CARDS = chapters.map((c) => ({
   chapterNumber: c.n,
-  displayNumber: String(c.n).padStart(2, '0'),
   title: c.title,
   stage: CARD_STAGE[c.n],
+  image: chapterImages[CARD_STAGE[c.n]],
   href: cycleRoutes.chapter(c.n),
 }))
 
@@ -44,8 +53,8 @@ const BG_ARC = (start) => {
 
 /**
  * עמוד "מעגל המודיעין" — שני מסכים בגובה החלון: הפתיח (תמונת המעגל ושם
- * הלומדה), ומתחתיו מסך נפרד לבחירת פרק — כותרת, מעגל גדול ועדין ברקע, קו
- * זהב שמחבר את השלבים, וכרטיס לכל פרק (CycleCard).
+ * הלומדה), ומתחתיו מסך נפרד לבחירת פרק — כותרת, מעגל גדול ועדין ברקע,
+ * וארבעה כרטיסים אופקיים בגריד 2×2 (ChapterCard), כל אחד עם תמונת הפרק.
  */
 export default function CycleHomePage() {
   useDocumentTitle(`${COURSE_TITLE} — ${chapters.length} פרקים`)
@@ -109,23 +118,17 @@ export default function CycleHomePage() {
             {CHOOSE_TITLE}
           </h2>
         </header>
-        <div className="icy-chapters__stage">
-          {/* קו הזהב שמחבר בין ארבעת השלבים — מאחורי הכרטיסים */}
-          <svg className="icy-chapters__line" viewBox="0 0 1500 200" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-            <path d="M0 96C120 70 210 128 330 112S520 64 640 94 860 132 980 104 1200 70 1320 98 1440 120 1500 108" />
-          </svg>
-          <ul className="icy-chapters__grid">
-            {CARDS.map((card) => {
-              const seen = (progress.seen[card.chapterNumber] ?? []).length
-              const total = TOTALS[card.chapterNumber]
-              return (
-                <li key={card.chapterNumber}>
-                  <CycleCard {...card} progressLabel={ui.progressLabel(Math.min(seen, total), total)} />
-                </li>
-              )
-            })}
-          </ul>
-        </div>
+        <ul className="icy-chapters__grid">
+          {CARDS.map((card) => {
+            const seen = (progress.seen[card.chapterNumber] ?? []).length
+            const total = TOTALS[card.chapterNumber]
+            return (
+              <li key={card.chapterNumber}>
+                <ChapterCard {...card} progressLabel={ui.progressLabel(Math.min(seen, total), total)} />
+              </li>
+            )
+          })}
+        </ul>
       </section>
     </main>
   )
