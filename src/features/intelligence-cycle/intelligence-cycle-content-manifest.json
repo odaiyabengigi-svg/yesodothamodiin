@@ -17,8 +17,6 @@
   },
   "missingMedia": [
     "2: סרטון 1",
-    "2: סרטון 2",
-    "2: סרטון 3",
     "8: סרטון",
     "34: סרטון פתיחה",
     "39: סרטון – שיטות האיסוף",
@@ -64,27 +62,9 @@
       ],
       "media": [
         {
-          "type": "image",
-          "file": "ppt/media/image1.jpeg",
-          "status": "embedded"
-        },
-        {
           "type": "video",
           "name": "סרטון 1",
-          "status": "missing-placeholder",
-          "note": "בשקף קישור חיצוני (Google Docs) בלבד"
-        },
-        {
-          "type": "video",
-          "name": "סרטון 2",
-          "status": "missing-placeholder",
-          "note": "בשקף קישור חיצוני (Google Docs) בלבד"
-        },
-        {
-          "type": "video",
-          "name": "סרטון 3",
-          "status": "missing-placeholder",
-          "note": "בשקף קישור חיצוני (Google Docs) בלבד"
+          "status": "missing-placeholder"
         }
       ],
       "interaction": "video",

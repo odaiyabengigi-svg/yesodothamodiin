@@ -13,7 +13,6 @@ import { chapters } from '../data/course.js'
 /* קובצי המקור של התמונות, לפי מפתח (data/media.js מייבא את הקבצים עצמם,
    ולכן אינו נטען כאן מחוץ ל-Vite) */
 const media = {
-  slide02: { file: 'ppt/media/image1.jpeg' },
   slide28: { file: 'ppt/media/image2.gif' },
   slide32: { file: 'ppt/media/image3.png' },
 }

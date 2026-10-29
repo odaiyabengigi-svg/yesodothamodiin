@@ -436,57 +436,6 @@
   color: var(--teal-light);
 }
 
-/* מסגרת מוקטנת — שורה: הנגן ולצדו השם */
-.icy-video--compact {
-  display: flex;
-  align-items: center;
-  gap: 18px;
-}
-
-.icy-video--compact .icy-video__frame {
-  flex: none;
-  width: clamp(150px, 15vw, 200px);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow-card);
-}
-
-.icy-video--compact .icy-video__frame::after {
-  inset: 7px;
-  border-radius: var(--radius-sm);
-}
-
-.icy-video--compact .icy-video__play {
-  width: 46px;
-}
-
-.icy-video--compact .icy-video__name {
-  color: var(--navy);
-}
-
-.icy-video--compact .icy-video__pending {
-  color: var(--muted);
-}
-
-.icy-videos {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(220px, 340px);
-  gap: clamp(24px, 4vw, 64px);
-  align-items: center;
-}
-
-.icy-videos__list {
-  display: grid;
-  gap: 16px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.icy-videos__image {
-  margin: 0;
-}
-
-.icy-videos__image img,
 .icy-challengesHead__img img {
   display: block;
   width: 100%;
@@ -2762,7 +2711,6 @@
   .icy-parts,
   .icy-content--aside,
   .icy-source,
-  .icy-videos,
   .icy-challengesHead,
   .icy-cols,
   .icy-proscons,
@@ -2794,7 +2742,6 @@
     width: min(100%, 300px);
   }
 
-  .icy-videos__image,
   .icy-challengesHead__img {
     max-width: 300px;
   }
@@ -2858,14 +2805,6 @@
 
   .icy-know__photo {
     justify-self: start;
-  }
-
-  .icy-video--compact .icy-video__frame {
-    width: 128px;
-  }
-
-  .icy-video--compact .icy-video__play {
-    width: 38px;
   }
 
   .icy-slot {

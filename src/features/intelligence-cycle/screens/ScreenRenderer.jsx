@@ -17,7 +17,7 @@ import {
   TableScreen,
   TopicsScreen,
 } from './TextScreens'
-import { VideoScreen, VideosScreen } from './MediaScreens'
+import { VideoScreen } from './MediaScreens'
 import { ChoiceScreen, ClassifyScreen, NotesQuizScreen, StepsQuizScreen, TrueFalseScreen } from './QuizScreens'
 import { SentenceFillScreen, WordFillScreen } from './FillScreens'
 import PassageScreen from './PassageScreen'
@@ -43,7 +43,6 @@ const BY_KIND = {
   summary: SummaryScreen,
   empty: EmptyScreen,
   video: VideoScreen,
-  videos: VideosScreen,
   choice: ChoiceScreen,
   reflect: ChoiceScreen,
   notesQuiz: NotesQuizScreen,
