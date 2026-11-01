@@ -377,6 +377,43 @@
   width: min(100%, 500px);
 }
 
+/* ---- מסך פתיחה עם תמונת רקע (פרק 1) ----
+   התמונה ממלאת את המסך ונצמדת לשמאל — שם העדשות. גרדיאנט מכהה בעיקר את
+   הצד הימני, שבו יושב הטקסט (העמודה הראשונה של הגריד ב-RTL) */
+.icy-hero--image {
+  isolation: isolate;
+  background: #061a2e;
+}
+
+.icy-hero__bg {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: left center;
+}
+
+.icy-hero__shade {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, rgba(3, 20, 36, 0.04) 0%, rgba(3, 20, 36, 0.12) 42%, rgba(3, 20, 36, 0.66) 72%, rgba(3, 20, 36, 0.82) 100%),
+    linear-gradient(180deg, rgba(3, 20, 36, 0.35) 0%, rgba(3, 20, 36, 0) 22%);
+}
+
+.icy-hero--image .icy-hero__class {
+  color: rgba(230, 238, 242, 0.78);
+}
+
+.icy-hero--image .icy-hero__title {
+  text-shadow: 0 2px 24px rgba(3, 20, 36, 0.55);
+}
+
 /* ---------- מסגרת סרטון ---------- */
 .icy-video {
   width: min(100%, var(--video-max));
@@ -3126,6 +3163,48 @@
   .icy-hero__text {
     grid-row: 3;
     padding-inline-start: 0;
+  }
+
+  /* עם תמונת רקע: התמונה ברצועה העליונה, ממוקדת בעדשות, ונמוגה אל הכחול;
+     הטקסט מתחתיה, במרכז */
+  .icy-hero--image {
+    --hero-strip: clamp(300px, 58svh, 600px);
+  }
+
+  .icy-hero--image .icy-hero__bg,
+  .icy-hero--image .icy-hero__shade {
+    bottom: auto;
+    height: var(--hero-strip);
+  }
+
+  .icy-hero--image .icy-hero__bg {
+    object-position: 14% center;
+  }
+
+  .icy-hero--image .icy-hero__shade {
+    background:
+      linear-gradient(180deg, rgba(6, 26, 46, 0.3) 0%, rgba(6, 26, 46, 0) 18%, rgba(6, 26, 46, 0) 58%, #061a2e 100%);
+  }
+
+  .icy-hero--image .icy-hero__inner {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding-top: calc(var(--hero-strip) - 64px);
+  }
+
+  .icy-hero--image .icy-hero__class {
+    position: absolute;
+    top: clamp(16px, 3vw, 28px);
+    inset-inline: 0;
+  }
+
+  .icy-hero--image .icy-hero__text {
+    text-align: center;
+  }
+
+  .icy-hero--image .icy-hero__rule {
+    margin-inline: auto;
   }
 }
 

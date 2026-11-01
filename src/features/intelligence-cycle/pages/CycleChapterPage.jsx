@@ -15,9 +15,14 @@ import { screens as chapter4 } from '../data/chapter-4.js'
 import { markSeen, useProgress } from '../progress/progress'
 import { cycleRoutes } from '../routes'
 import { ui } from '../data/ui'
+import chapter1Hero from '../assets/chapter-1-hero.webp'
 import '../styles/cycle.css'
 
 const SCREENS = { 1: chapter1, 2: chapter2, 3: chapter3, 4: chapter4 }
+
+/* תמונת הרקע של מסך הפתיחה, לפרק שיש לו תמונה (מקור: src/assets/images/
+   "מעגל המודיעין תמונה 1.png", ב-webp באותן מידות). שאר הפרקים — התרשים */
+const HERO_IMAGES = { 1: { src: chapter1Hero, width: 1672, height: 941 } }
 
 /* גיליון הרקע של כל פרק — מתוך ארבעת גיליונות הרקע של האתר, כל פרק
    בגיליון אחר */
@@ -79,7 +84,7 @@ export default function CycleChapterPage() {
       className="chapterPage hasMotif icy"
       style={{ '--page-motif': `url("${motifs[MOTIF[n]]}")` }}
     >
-      <CycleHero chapter={meta} slide={hero.slide} id={hero.id} />
+      <CycleHero chapter={meta} slide={hero.slide} id={hero.id} image={HERO_IMAGES[n]} />
       <ChapterLayout sections={nav} label={ui.navLabel}>
         {body.map((s) => (
           <ScreenRenderer key={s.id} screen={s} />
