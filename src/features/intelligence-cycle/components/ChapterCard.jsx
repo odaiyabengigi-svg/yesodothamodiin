@@ -1,9 +1,10 @@
 import { Link } from 'react-router-dom'
 import { ui } from '../data/ui'
 
-/* כרטיס פרק במסך בחירת הפרקים — כרטיס אופקי: תמונת הפרק בצד שמאל,
-   ובצד ימין קו טורקיז קצר, "פרק N" ושם הפרק. בפינה השמאלית התחתונה של
-   התמונה — סמן קטן של מעגל המודיעין, ובו הרבע של השלב מודגש בזהב.
+/* כרטיס פרק במסך בחירת הפרקים — תמונת הפרק ממלאת את כל הכרטיס, ומעליה
+   גרדיאנט כחול שמתכהה לימין. שם, מעל הגרדיאנט: קו טורקיז קצר, "פרק N"
+   ושם הפרק. בפינה השמאלית התחתונה — סמן קטן של מעגל המודיעין, ובו הרבע
+   של השלב מודגש בזהב.
    הכרטיס כולו קישור אחד אל הפרק; אין בו חץ או כפתור.
 
    stage: 'planning' | 'collection' | 'research' | 'dissemination' — הרבע
@@ -41,16 +42,26 @@ export function CycleIndicator({ stage }) {
   )
 }
 
-export default function ChapterCard({ chapterNumber, title, stage, image, href, progressLabel }) {
+/* imagePosition — object-position של התמונה בכרטיס הזה (ברירת המחדל: מרכז),
+   כשהנושא החשוב בתמונה נחתך במסגרת הרחבה והנמוכה של הכרטיס */
+export default function ChapterCard({ chapterNumber, title, stage, image, imagePosition, href, progressLabel }) {
   const label = `${ui.chapterLabel(chapterNumber)}: ${title}`
   return (
-    <Link className="icy-chapterCard" to={href} aria-label={progressLabel ? `${label}. ${progressLabel}` : label}>
-      {/* התמונה — קישוט בלבד (alt ריק): מספר הפרק ושמו כתובים בטקסט */}
+    <Link
+      className="icy-chapterCard"
+      to={href}
+      aria-label={progressLabel ? `${label}. ${progressLabel}` : label}
+      style={imagePosition ? { '--card-img-pos': imagePosition } : undefined}
+    >
+      {/* התמונה ממלאת את כל הכרטיס — קישוט בלבד (alt ריק): מספר הפרק ושמו
+          כתובים בטקסט. מעליה שתי שכבות: גרדיאנט כחול מימין (מאחורי הטקסט)
+          והחשכה עדינה בתחתית */}
       <span className="icy-chapterCard__media">
         <img className="icy-chapterCard__img" src={image} alt="" width="1536" height="1024" loading="lazy" decoding="async" />
         <span className="icy-chapterCard__shade" aria-hidden="true" />
-        <CycleIndicator stage={stage} />
       </span>
+      <span className="icy-chapterCard__overlay" aria-hidden="true" />
+      <CycleIndicator stage={stage} />
       <span className="icy-chapterCard__content">
         <span className="icy-chapterCard__accent" aria-hidden="true" />
         <span className="icy-chapterCard__number">{ui.chapterLabel(chapterNumber)}</span>

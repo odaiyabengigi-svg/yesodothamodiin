@@ -25,6 +25,10 @@ const chapterImages = {
   dissemination: `${IMAGE_DIR}chapter-4-dissemination.webp`,
 }
 
+/* object-position לתמונה שהנושא שלה נחתך במרכז — הלוויין בראש תמונת האיסוף.
+   השאר במרכז (ברירת המחדל של הכרטיס) */
+const imagePositions = { collection: 'center 22%' }
+
 /* מספר המסכים בכל פרק, בלי מסך הפתיחה — הבסיס להתקדמות שבתווית הכרטיס */
 const TOTALS = Object.fromEntries(
   [chapter1, chapter2, chapter3, chapter4].map((list, i) => [i + 1, list.filter((s) => s.kind !== 'hero').length]),
@@ -36,6 +40,7 @@ const CARDS = chapters.map((c) => ({
   title: c.title,
   stage: CARD_STAGE[c.n],
   image: chapterImages[CARD_STAGE[c.n]],
+  imagePosition: imagePositions[CARD_STAGE[c.n]],
   href: cycleRoutes.chapter(c.n),
 }))
 
