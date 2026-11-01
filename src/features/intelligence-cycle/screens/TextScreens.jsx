@@ -106,7 +106,7 @@ export function TopicsScreen({ screen: s }) {
                     alt=""
                     loading="lazy"
                     decoding="async"
-                    style={{ objectPosition: visual.position }}
+                    style={{ objectPosition: visual.position, '--topic-img-tone': visual.tone }}
                   />
                 </span>
                 <span className="icy-topic__body">
