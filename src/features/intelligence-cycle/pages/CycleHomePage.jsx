@@ -1,4 +1,4 @@
-import { useRef } from 'react'
+import { useLayoutEffect, useRef } from 'react'
 import useDocumentTitle from '../../../hooks/useDocumentTitle'
 import { motifs } from '../../../data/backgrounds'
 import ChapterCard from '../components/ChapterCard'
@@ -13,7 +13,7 @@ import { ui } from '../data/ui'
 import heroImage from '../assets/intelligence-cycle-hero.webp'
 import '../styles/cycle.css'
 
-/* הרבע המודגש בסמן המעגל של כל כרטיס — השלב במעגל שבו עוסק הפרק */
+/* השלב במעגל של כל פרק: קובע את תמונת הכרטיס ואת הרבע המודגש בסמן המעגל */
 const CARD_STAGE = { 1: 'planning', 2: 'collection', 3: 'research', 4: 'dissemination' }
 
 /* תמונת הפרק בכל כרטיס, לפי השלב (public/images/intelligence-cycle) */
@@ -39,8 +39,8 @@ const CARDS = chapters.map((c) => ({
   href: cycleRoutes.chapter(c.n),
 }))
 
-const CHOOSE_KICKER = COURSE_TITLE
-const CHOOSE_TITLE = 'ארבעה שלבים. מעגל אחד.'
+const CHOOSE_KICKER = 'ארבעה שלבים. מעגל אחד.'
+const CHOOSE_TITLE = COURSE_TITLE
 
 /* המעגל הגדול שברקע מסך הבחירה: ארבעה רבעים דקים — קישוט בלבד */
 const BG_ARC = (start) => {
@@ -59,7 +59,21 @@ const BG_ARC = (start) => {
 export default function CycleHomePage() {
   useDocumentTitle(`${COURSE_TITLE} — ${chapters.length} פרקים`)
   const progress = useProgress()
+  const page = useRef(null)
   const chooser = useRef(null)
+
+  /* הגובה האמיתי של ה-Header (sticky, כולל קו הגבול שלו) — נמדד ולא מנוחש,
+     ונמסר ל-CSS כ--icy-header-h: ממנו נגזרים גובה מסך הבחירה ונקודת העצירה
+     של הגלילה, כך ששום פס מן הפתיח לא נשאר גלוי מתחת ל-Header */
+  useLayoutEffect(() => {
+    const header = document.querySelector('.hdr')
+    if (!header || !page.current) return
+    const sync = () => page.current?.style.setProperty('--icy-header-h', `${header.getBoundingClientRect().height}px`)
+    sync()
+    const observer = new ResizeObserver(sync)
+    observer.observe(header)
+    return () => observer.disconnect()
+  }, [])
 
   /* חץ הגלילה בפתיח: גלילה חלקה אל מסך הבחירה (מיידית, כשהתנועה מופחתת) */
   const toChooser = (e) => {
@@ -70,7 +84,7 @@ export default function CycleHomePage() {
   }
 
   return (
-    <main id="main" dir="rtl" className="icy icy-home hasMotif" style={{ '--page-motif': `url("${motifs[2]}")` }}>
+    <main ref={page} id="main" dir="rtl" className="icy icy-home hasMotif" style={{ '--page-motif': `url("${motifs[2]}")` }}>
       {/* הפתיח: תמונת המעגל לכל רוחב המסך, ומעליה — בצד ימין — שם הלומדה
           כטקסט חי. התמונה נטענת בעדיפות גבוהה; היא קישוט בלבד (alt ריק),
           כי שם הלומדה כתוב בכותרת */}
@@ -96,7 +110,7 @@ export default function CycleHomePage() {
         </div>
         {/* חץ הגלילה: שני חיצים כלפי מטה, במרכז התחתון — מוביל למסך הבחירה */}
         <div className="icy-homeHero__scroll">
-          <a className="icy-homeHero__scrollLink" href="#chapters-section" aria-label="גלילה לאזור הפרקים" onClick={toChooser}>
+          <a className="icy-homeHero__scrollLink" href="#chapters-screen" aria-label="גלילה לאזור הפרקים" onClick={toChooser}>
             <svg viewBox="0 0 24 24" focusable="false" aria-hidden="true">
               <path d="M6 6.5l6 6 6-6" />
               <path d="M6 12.5l6 6 6-6" />
@@ -106,7 +120,7 @@ export default function CycleHomePage() {
       </section>
 
       {/* מסך בחירת הפרק — נפרד מן הפתיח, בגובה החלון */}
-      <section className="icy-chapters" id="chapters-section" ref={chooser} tabIndex={-1} aria-labelledby="icy-choose-title">
+      <section className="icy-chapters" id="chapters-screen" ref={chooser} tabIndex={-1} aria-labelledby="icy-choose-title">
         <svg className="icy-chapters__ring" viewBox="0 0 1000 1000" aria-hidden="true" focusable="false">
           {[-90, 0, 90, 180].map((s, i) => (
             <path key={s} d={BG_ARC(s)} className={i === 0 ? 'is-gold' : undefined} />
