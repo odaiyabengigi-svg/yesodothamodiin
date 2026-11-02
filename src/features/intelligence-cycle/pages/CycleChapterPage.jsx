@@ -15,6 +15,7 @@ import { screens as chapter4 } from '../data/chapter-4.js'
 import { markSeen, useProgress } from '../progress/progress'
 import { cycleRoutes } from '../routes'
 import { ui } from '../data/ui'
+import { SIMULATOR_AFTER, simulatorScreen } from '../data/simulator'
 import chapter1Hero from '../assets/chapter-1-hero.webp'
 import '../styles/cycle.css'
 
@@ -27,6 +28,16 @@ const HERO_IMAGES = { 1: { src: chapter1Hero, width: 1672, height: 941 } }
 /* גיליון הרקע של כל פרק — מתוך ארבעת גיליונות הרקע של האתר, כל פרק
    בגיליון אחר */
 const MOTIF = { 1: 2, 2: 0, 3: 3, 4: 1 }
+
+/* מסכים שנוספו ללומדה ואינם שקפים מן המקור — כל אחד נכנס מיד אחרי מסך
+   המקור שב-after. הם אינם בקובצי הפרקים, ולכן בדיקת התוכן מול ה-PPTX
+   (check-content.mjs) וספירת המסכים שבמסך הפרקים אינן מושפעות מהם. */
+const ADDITIONS = { 1: [{ after: SIMULATOR_AFTER, screen: simulatorScreen }] }
+
+function withAdditions(n, list) {
+  const additions = ADDITIONS[n] ?? []
+  return list.flatMap((s) => [s, ...additions.filter((a) => a.after === s.id).map((a) => a.screen)])
+}
 
 /* מסך נחשב "נצפה" כשלפחות שליש ממנו היה בחלון */
 function useSeenTracking(chapter) {
@@ -71,7 +82,8 @@ export default function CycleChapterPage() {
 
   if (!meta) return <Navigate to={cycleRoutes.home} replace />
 
-  const [hero, ...body] = screens
+  const [hero, ...sourceBody] = screens
+  const body = withAdditions(n, sourceBody)
   const nav = body.filter((s) => s.nav).map((s) => ({ id: s.id, label: isolate(s.nav) }))
   const next = chapters.find((c) => c.n === n + 1)
   const locked = !next && !progress.exercises['icy4-s86']?.done
