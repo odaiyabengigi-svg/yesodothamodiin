@@ -29,9 +29,13 @@ const chapterImages = {
    השאר במרכז (ברירת המחדל של הכרטיס) */
 const imagePositions = { collection: 'center 22%' }
 
-/* מספר המסכים בכל פרק, בלי מסך הפתיחה — הבסיס להתקדמות שבתווית הכרטיס */
-const TOTALS = Object.fromEntries(
-  [chapter1, chapter2, chapter3, chapter4].map((list, i) => [i + 1, list.filter((s) => s.kind !== 'hero').length]),
+/* מזהי המסכים בכל פרק, בלי מסך הפתיחה — הבסיס להתקדמות שבתווית הכרטיס.
+   נספרים רק מסכים שעדיין בפרק: מסך שנצפה ואחר כך הוסר (כמו שקף 4) אינו נספר */
+const SCREEN_IDS = Object.fromEntries(
+  [chapter1, chapter2, chapter3, chapter4].map((list, i) => [
+    i + 1,
+    new Set(list.filter((s) => s.kind !== 'hero').map((s) => s.id)),
+  ]),
 )
 
 /* הכרטיסים: מערך אחד מן הנתונים הקיימים — המספר, השם והקישור של כל פרק */
@@ -139,11 +143,11 @@ export default function CycleHomePage() {
         </header>
         <ul className="icy-chapters__grid">
           {CARDS.map((card) => {
-            const seen = (progress.seen[card.chapterNumber] ?? []).length
-            const total = TOTALS[card.chapterNumber]
+            const ids = SCREEN_IDS[card.chapterNumber]
+            const seen = (progress.seen[card.chapterNumber] ?? []).filter((id) => ids.has(id)).length
             return (
               <li key={card.chapterNumber}>
-                <ChapterCard {...card} progressLabel={ui.progressLabel(Math.min(seen, total), total)} />
+                <ChapterCard {...card} progressLabel={ui.progressLabel(seen, ids.size)} />
               </li>
             )
           })}

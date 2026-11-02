@@ -1,7 +1,6 @@
 import Screen, { ScreenHead } from '../components/Screen'
 import { Blocks, Term } from '../components/Text'
 import { media } from '../data/media'
-import { topicVisuals } from '../data/topics'
 import { bidi } from '../components/Bidi'
 import IntroScreen from './IntroScreen'
 
@@ -30,104 +29,6 @@ export function ContentScreen({ screen: s }) {
           </div>
         ) : null}
       </div>
-    </Screen>
-  )
-}
-
-/* ---------- "לחצו על כל נושא להרחבה" (שקף 4) ----------
-   ארבעה כרטיסים אנכיים: תמונת אווירה למעלה, אייקון עגול בתפר שבין התמונה
-   לאזור הכחול, שם הנושא, וכפתור חץ קטן. הכרטיס כולו הוא הקישור למקטע.
-   הוויזואל והאייקון של כל נושא — ב-data/topics.js */
-
-/* האייקונים: line-art בזהב, viewBox 24, קו אחד בעובי אחיד */
-const TOPIC_ICONS = {
-  /* שכבות — בסיס ומבנה */
-  layers: (
-    <>
-      <path d="M12 3.5 3.5 8 12 12.5 20.5 8 12 3.5Z" />
-      <path d="m3.5 12 8.5 4.5 8.5-4.5" />
-      <path d="m3.5 16 8.5 4.5 8.5-4.5" />
-    </>
-  ),
-  /* מצפן — כיוון ותהליך */
-  compass: (
-    <>
-      <circle cx="12" cy="12" r="8.5" />
-      <path d="m15.6 8.4-2.2 5-5 2.2 2.2-5 5-2.2Z" />
-      <path d="M12 2.2v1.6M12 20.2v1.6M2.2 12h1.6M20.2 12h1.6" />
-    </>
-  ),
-  /* מסמך, תרשים וזכוכית מגדלת — בחינה וניתוח */
-  analysis: (
-    <>
-      <path d="M13 3H6.5A1.5 1.5 0 0 0 5 4.5v15A1.5 1.5 0 0 0 6.5 21H10" />
-      <path d="M13 3v4h4M13 3l4 4v2.5" />
-      <path d="M8 16.5v-2.5M10.5 16.5v-5M13 11.5v-1" />
-      <circle cx="16" cy="16" r="3.2" />
-      <path d="m18.3 18.3 2.4 2.4" />
-    </>
-  ),
-  /* גלגל שיניים וחצים מעגליים — תהליך ושינוי */
-  process: (
-    <>
-      <circle cx="12" cy="12" r="2.4" />
-      <path d="M12 7.7v1.4M12 14.9v1.4M7.7 12h1.4M14.9 12h1.4M8.95 8.95l1 1M14.05 14.05l1 1M8.95 15.05l1-1M14.05 9.95l1-1" />
-      <path d="M4.3 10.2A8 8 0 0 1 18.4 6.6" />
-      <path d="M18.6 3.6v3.2h-3.2" />
-      <path d="M19.7 13.8A8 8 0 0 1 5.6 17.4" />
-      <path d="M5.4 20.4v-3.2h3.2" />
-    </>
-  ),
-}
-
-function TopicIcon({ name }) {
-  return (
-    <span className="icy-topic__icon" aria-hidden="true">
-      <svg viewBox="0 0 24 24" focusable="false">
-        {TOPIC_ICONS[name]}
-      </svg>
-    </span>
-  )
-}
-
-export function TopicsScreen({ screen: s }) {
-  return (
-    <Screen screen={s} titleId={tid(s)}>
-      <ScreenHead id={tid(s)} title={s.title} />
-      <p className="icy-hint">{s.hint}</p>
-      <ul className="icy-topics">
-        {s.items.map((item) => {
-          const visual = topicVisuals[item.target]
-          return (
-            <li key={item.target}>
-              <a className="icy-topic" href={`#${item.target}`}>
-                {/* תמונת אווירה בלבד (alt ריק) — שם הנושא כתוב בכרטיס */}
-                <span className="icy-topic__media">
-                  <img
-                    className="icy-topic__img"
-                    src={visual.image}
-                    alt=""
-                    loading="lazy"
-                    decoding="async"
-                    style={{ objectPosition: visual.position, '--topic-img-tone': visual.tone }}
-                  />
-                </span>
-                <span className="icy-topic__body">
-                  <TopicIcon name={visual.icon} />
-                  <span className="icy-topic__label">{item.label}</span>
-                  {/* כפתור החץ — קישוט בלבד: הכרטיס כולו הוא הקישור. ב-RTL
-                      "קדימה" הוא שמאלה */}
-                  <span className="icy-topic__go" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" focusable="false">
-                      <path d="m14.5 7-5 5 5 5" />
-                    </svg>
-                  </span>
-                </span>
-              </a>
-            </li>
-          )
-        })}
-      </ul>
     </Screen>
   )
 }

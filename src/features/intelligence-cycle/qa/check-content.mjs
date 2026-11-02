@@ -7,8 +7,10 @@
 // 2. כיסוי — כל פסקה בכל שקף חייבת להופיע בנתונים, אחרת היא דווחת כחסרה.
 //    חריגים ידועים (שאריות עימוד, מפתחות תשובה שהפכו לנתוני תרגול) מפורטים
 //    ב-ALLOWED_MISSING עם הסבר.
-// 3. מיפוי — כל אחד מ-86 השקפים ממופה למסך אחד לפחות.
+// 3. מיפוי — כל אחד מ-86 השקפים ממופה למסך אחד לפחות, חוץ משקפים שהוסרו
+//    במכוון (REMOVED_SLIDES) — הם מדווחים בנפרד, עם הסיבה.
 import { readFileSync } from 'node:fs'
+import { REMOVED_SLIDES } from './removed-slides.mjs'
 import { screens as ch1 } from '../data/chapter-1.js'
 import { screens as ch2 } from '../data/chapter-2.js'
 import { screens as ch3 } from '../data/chapter-3.js'
@@ -91,6 +93,7 @@ for (const ch of chapters) {
   // כיסוי
   const missing = []
   for (const n of range) {
+    if (REMOVED_SLIDES[n]) continue
     for (const p of slideText(n)) {
       // סימן העיגול (○), התבליט (•) והקו המוביל (-) שבמקור מייצגים פקד בחירה או
       // תבליט — הפקד או התבליט עצמו מוצג
@@ -236,8 +239,18 @@ structural.forEach((m) => console.log('  · ' + m))
 problems += structural.length
 
 const unmapped = []
-for (let n = 1; n <= source.slides.length; n++) if (!covered.has(n)) unmapped.push(n)
-console.log(`\nמיפוי: ${source.slides.length - unmapped.length}/${source.slides.length} שקפים ממופים למסכים`)
+const removed = []
+let mapped = 0
+for (let n = 1; n <= source.slides.length; n++) {
+  if (covered.has(n)) mapped++
+  else if (REMOVED_SLIDES[n]) removed.push(n)
+  else unmapped.push(n)
+}
+console.log(
+  `\nמיפוי: ${mapped}/${source.slides.length} שקפים ממופים למסכים` +
+    (removed.length === 1 ? ', שקף אחד הוסר במכוון' : removed.length ? `, ${removed.length} הוסרו במכוון` : ''),
+)
+for (const n of removed) console.log(`  − [${n}] ${REMOVED_SLIDES[n]}`)
 if (unmapped.length) {
   problems += unmapped.length
   console.log('  ✗ שקפים שאינם ממופים: ' + unmapped.join(', '))

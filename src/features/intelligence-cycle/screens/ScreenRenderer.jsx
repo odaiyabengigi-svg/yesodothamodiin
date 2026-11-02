@@ -15,7 +15,6 @@ import {
   StatementScreen,
   SummaryScreen,
   TableScreen,
-  TopicsScreen,
 } from './TextScreens'
 import { VideoScreen } from './MediaScreens'
 import { ChoiceScreen, ClassifyScreen, NotesQuizScreen, StepsQuizScreen, TrueFalseScreen } from './QuizScreens'
@@ -27,7 +26,6 @@ import IntelligenceCycleSimulator from '../simulator/IntelligenceCycleSimulator'
 /* סוג המסך שבנתונים ← הרכיב שמציג אותו */
 const BY_KIND = {
   content: ContentScreen,
-  topics: TopicsScreen,
   learn: LearnScreen,
   statement: StatementScreen,
   didYouKnow: DidYouKnowScreen,

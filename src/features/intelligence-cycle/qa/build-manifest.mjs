@@ -1,6 +1,7 @@
 // יוצר את intelligence-cycle-content-manifest.json מתוך קובצי הנתונים —
 // רשומה לכל אחד מ-86 שקפי המקור: פרק, כותרת, סוג מסך, טקסט, מדיה,
-// אינטראקציה, אפשרויות, תשובה נכונה, משוב וסטטוס.
+// אינטראקציה, אפשרויות, תשובה נכונה, משוב וסטטוס. שקף שהוסר במכוון
+// (REMOVED_SLIDES) נרשם בסטטוס removed, עם הסיבה.
 //
 //   node src/features/intelligence-cycle/qa/build-manifest.mjs
 import { readFileSync, writeFileSync } from 'node:fs'
@@ -9,6 +10,7 @@ import { screens as ch2 } from '../data/chapter-2.js'
 import { screens as ch3 } from '../data/chapter-3.js'
 import { screens as ch4 } from '../data/chapter-4.js'
 import { chapters } from '../data/course.js'
+import { REMOVED_SLIDES } from './removed-slides.mjs'
 
 /* קובצי המקור של התמונות, לפי מפתח (data/media.js מייבא את הקבצים עצמם,
    ולכן אינו נטען כאן מחוץ ל-Vite) */
@@ -33,7 +35,6 @@ const INTERACTION = {
   sentenceFill: 'drag-and-drop-fill',
   passage: 'single-choice',
   reveal: 'single-choice-image-reveal',
-  topics: 'navigation',
   video: 'video',
   videos: 'video',
 }
@@ -43,7 +44,6 @@ const SCREEN_TYPE = {
   video: 'video',
   videos: 'video',
   content: 'explanation',
-  topics: 'topic-menu',
   learn: 'what-we-learn',
   statement: 'statement',
   didYouKnow: 'did-you-know',
@@ -85,6 +85,28 @@ const records = []
 for (const ch of chapters) {
   for (let n = ch.slides[0]; n <= ch.slides[1]; n++) {
     const screen = byChapter[ch.n].find((s) => (s.slides ?? [s.slide]).includes(n))
+    if (!screen) {
+      if (!REMOVED_SLIDES[n]) throw new Error(`שקף ${n} אינו ממופה למסך`)
+      records.push({
+        sourceSlide: n,
+        chapter: ch.n,
+        chapterTitle: ch.title,
+        screenId: null,
+        title: null,
+        screenType: null,
+        text: source.slides[n - 1].paragraphs.filter((p) => p.trim() && p !== '- בלמ"ס -'),
+        media: [],
+        interaction: null,
+        options: [],
+        correctAnswer: null,
+        answerSource: null,
+        feedback: null,
+        classification: '- בלמ"ס -',
+        status: 'removed',
+        note: REMOVED_SLIDES[n],
+      })
+      continue
+    }
     const part = partsFor(screen, n)
     const answers = []
     const feedback = []
@@ -162,6 +184,7 @@ const out = {
   totals: {
     slides: records.length,
     implemented: records.filter((r) => r.status === 'implemented').length,
+    removed: records.filter((r) => r.status === 'removed').length,
     perChapter: Object.fromEntries(chapters.map((c) => [c.n, records.filter((r) => r.chapter === c.n).length])),
   },
   missingMedia: [...MISSING_VIDEO],

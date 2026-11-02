@@ -7,7 +7,8 @@
   "generatedBy": "src/features/intelligence-cycle/qa/build-manifest.mjs",
   "totals": {
     "slides": 86,
-    "implemented": 86,
+    "implemented": 85,
+    "removed": 1,
     "perChapter": {
       "1": 32,
       "2": 15,
@@ -103,22 +104,23 @@
       "sourceSlide": 4,
       "chapter": 1,
       "chapterTitle": "מעגל המודיעין",
-      "screenId": "icy1-s04",
-      "title": "מעגל המודיעין",
-      "screenType": "topic-menu",
+      "screenId": null,
+      "title": null,
+      "screenType": null,
       "text": [
         "מעגל המודיעין",
         "לחצו על כל נושא להרחבה",
         "הקדמה,  שלבי מעגל המודיעין,   תרגול מסכם,   תהליך המודיעין בעידן המידע"
       ],
       "media": [],
-      "interaction": "navigation",
+      "interaction": null,
       "options": [],
       "correctAnswer": null,
       "answerSource": null,
       "feedback": null,
       "classification": "- בלמ\"ס -",
-      "status": "implemented"
+      "status": "removed",
+      "note": "מסך הנושאים (\"לחצו על כל נושא להרחבה\" וארבעה כרטיסים המקשרים למקטעי הפרק) הוסר במכוון ב-2026-11-02"
     },
     {
       "sourceSlide": 5,
