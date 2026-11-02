@@ -3,6 +3,7 @@ import { Blocks, Term } from '../components/Text'
 import { media } from '../data/media'
 import { topicVisuals } from '../data/topics'
 import { bidi } from '../components/Bidi'
+import IntroScreen from './IntroScreen'
 
 /* מסכי ההסבר — כותרת, טקסט וויזואל מקור. כל סוג מסך בפריסה שמתאימה
    לתוכן שלו, באותה שפה: כותרת וקו זהב, טקסט פתוח על רקע העמוד, וכרטיס
@@ -10,8 +11,10 @@ import { bidi } from '../components/Bidi'
 
 const tid = (s) => `${s.id}-title`
 
-/* ---------- הסבר כללי: טקסט, ולפעמים תרשים לצדו ---------- */
+/* ---------- הסבר כללי: טקסט, ולפעמים תרשים לצדו ----------
+   layout: 'intro' — מסך המבוא של הפרק, בפריסה משלו (IntroScreen.jsx) */
 export function ContentScreen({ screen: s }) {
+  if (s.layout === 'intro') return <IntroScreen screen={s} />
   return (
     <Screen screen={s} titleId={tid(s)}>
       <ScreenHead id={tid(s)} title={s.title} />

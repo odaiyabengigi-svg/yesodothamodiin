@@ -307,6 +307,339 @@
   font-size: 25px;
 }
 
+/* ---------- מבוא למארז (שקף 3) — layout: 'intro' ----------
+   טור אחד במסך צר (התוכן, ואחריו הוויזואל); בינוני — הוויזואל לצד שני
+   הבלוקים הראשונים, והפס ושני הבלוקים האחרונים ברוחב מלא; רחב — שני
+   טורים כמו במוקאפ: התוכן מימין (כשני שלישים), הוויזואל משמאל לכל גובהו. */
+.icy-screen.icy-intro {
+  padding-block: clamp(44px, 5.5vw, 80px);
+}
+
+.icy-intro__grid {
+  --intro-gap: clamp(26px, 2.6vw, 34px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    'head'
+    'pre'
+    'bar'
+    'post'
+    'visual';
+  gap: var(--intro-gap) clamp(28px, 4vw, 64px);
+  align-items: start;
+}
+
+.icy-intro__head {
+  grid-area: head;
+}
+
+.icy-intro .icy-head {
+  margin-bottom: 4px;
+}
+
+.icy-intro__group {
+  display: grid;
+  gap: var(--intro-gap);
+}
+
+.icy-intro__pre {
+  grid-area: pre;
+}
+
+.icy-intro__post {
+  grid-area: post;
+}
+
+@container (min-width: 600px) {
+  .icy-intro__grid {
+    grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr);
+    grid-template-areas:
+      'head head'
+      'pre visual'
+      'bar bar'
+      'post post';
+  }
+
+  .icy-intro__visual {
+    align-self: center;
+  }
+}
+
+/* רחב: הפס חורג מעט אל המרווח שבין הטורים, לכיוון הוויזואל — כמו במוקאפ */
+@container (min-width: 1000px) {
+  .icy-intro__grid {
+    grid-template-columns: minmax(0, 2.1fr) minmax(0, 1fr);
+    grid-template-areas:
+      'head visual'
+      'pre visual'
+      'bar visual'
+      'post visual';
+    column-gap: 56px;
+  }
+
+  .icy-intro__bar {
+    margin-inline-end: -40px;
+  }
+}
+
+/* ---- בלוק טקסט: אייקון במשבצת, קו זהב, טקסט ---- */
+.icy-intro__block {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  column-gap: 18px;
+}
+
+.icy-intro__icon {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 56px;
+  height: 56px;
+  border: 1.5px solid rgba(196, 163, 71, 0.6);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.78);
+  color: var(--navy);
+  box-shadow: 0 6px 16px rgba(7, 26, 45, 0.06);
+}
+
+.icy-intro .icy-intro__text {
+  max-width: 64ch;
+  margin: 0;
+  padding-block: 2px;
+  padding-inline-start: 18px;
+  border-inline-start: 2px solid var(--gold);
+  font-size: var(--font-body-size);
+  line-height: 1.65;
+  color: var(--ink-soft);
+}
+
+.icy-intro .icy-intro__text--lead {
+  color: var(--text);
+}
+
+/* ---- פס ארבעת השלבים ----
+   שורה אחת עם חצים שמצביעים שמאלה (קדימה ב-RTL); בפס צר — השלבים זה
+   מתחת לזה, והחצים מצביעים למטה */
+.icy-intro__bar {
+  container: intro-bar / inline-size;
+  grid-area: bar;
+  min-width: 0;
+}
+
+.icy-intro__stages {
+  display: flex;
+  align-items: center;
+  margin: 0;
+  padding: 14px clamp(12px, 1.6vw, 24px);
+  list-style: none;
+  border-radius: 20px;
+  background: linear-gradient(180deg, #0c2b45 0%, var(--navy) 100%);
+  box-shadow:
+    0 14px 30px rgba(7, 26, 45, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.icy-intro__stage {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  min-width: 0;
+}
+
+.icy-intro__stage:last-child {
+  flex: 0 0 auto;
+}
+
+.icy-intro__stageBody {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 6px 8px 6px 10px;
+  border-radius: 14px;
+  transition: background-color 250ms var(--ease);
+}
+
+.icy-intro__stageIcon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 46px;
+  height: 46px;
+  border: 1.5px solid rgba(201, 162, 75, 0.85);
+  border-radius: 50%;
+  background: #0f3553;
+  color: #d3b45c;
+  transition: box-shadow 250ms var(--ease), border-color 250ms var(--ease);
+}
+
+/* כשהפס צר מעט, שם השלב נשבר לשתי שורות במקום לדחוק את השכנים */
+.icy-intro__stageName {
+  min-width: 0;
+  font-family: var(--font-heading);
+  font-size: clamp(max(16px, 1.05rem), 1.2vw, 1.2rem);
+  font-weight: 600;
+  line-height: 1.25;
+  color: rgba(255, 255, 255, 0.88);
+  text-wrap: balance;
+  transition: color 250ms var(--ease);
+}
+
+/* החץ — באמצע המרווח עד השלב הבא */
+.icy-intro__chev {
+  flex: none;
+  margin-inline: auto;
+  padding-inline: 4px;
+  color: rgba(201, 162, 75, 0.85);
+}
+
+.icy-intro__chev svg {
+  transform: rotate(90deg);
+}
+
+/* ריחוף: זוהר זהב עדין לאייקון, טקסט מעט חזק יותר ורקע מעט בהיר — בלי
+   שינוי גודל או מקום */
+.icy-intro__stage:hover .icy-intro__stageBody {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.icy-intro__stage:hover .icy-intro__stageIcon {
+  border-color: #d3b45c;
+  box-shadow:
+    0 0 0 4px rgba(196, 163, 71, 0.16),
+    0 0 16px rgba(196, 163, 71, 0.4);
+}
+
+.icy-intro__stage:hover .icy-intro__stageName {
+  color: #fff;
+}
+
+/* פס צר (פחות מ-720px): שני שלבים בכל שורה (ב-RTL — 1 ו-2, ומתחתם 3 ו-4); החץ נשאר
+   רק בין שני השלבים שבאותה שורה */
+@container intro-bar (max-width: 719px) {
+  .icy-intro__stages {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 6px;
+  }
+
+  .icy-intro__stage:nth-child(2) .icy-intro__chev {
+    display: none;
+  }
+}
+
+/* פס צר מאוד: השלבים זה מתחת לזה, והחצים מצביעים למטה */
+@container intro-bar (max-width: 459px) {
+  .icy-intro__stages {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 2px;
+    padding: 12px;
+  }
+
+  .icy-intro__stage {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .icy-intro__stage:nth-child(2) .icy-intro__chev {
+    display: block;
+  }
+
+  /* החץ מתחת למרכז האייקון: ריפוד הגוף (10px) + חצי האייקון (23px) − חצי החץ (12px) */
+  .icy-intro__chev {
+    align-self: flex-start;
+    margin-inline: 21px 0;
+    padding: 2px 0;
+  }
+
+  .icy-intro__chev svg {
+    transform: none;
+  }
+}
+
+/* ---- הוויזואל: המצפן והגלובוס (תמונה עם רקע שקוף) ---- */
+.icy-intro__visual {
+  grid-area: visual;
+  justify-self: center;
+  align-self: center;
+  width: min(100%, 520px);
+  pointer-events: none;
+}
+
+.icy-intro__visual img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* טלפון: משבצת אייקון קטנה יותר — יותר מקום לטקסט; הוויזואל אחרי התוכן */
+@container (max-width: 599px) {
+  .icy-intro__block {
+    column-gap: 12px;
+  }
+
+  .icy-intro__icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+  }
+
+  .icy-intro__icon svg {
+    width: 22px;
+    height: 22px;
+  }
+
+  .icy-intro .icy-intro__text {
+    padding-inline-start: 14px;
+  }
+
+  .icy-intro__visual {
+    width: min(86%, 360px);
+  }
+}
+
+/* ---- כניסה: עלייה ודהייה עדינות, בהדרגה ---- */
+.icy-intro.is-waiting .icy-intro__anim {
+  opacity: 0;
+}
+
+.icy-intro.is-in .icy-intro__anim {
+  animation: icy-intro-rise 650ms var(--ease) var(--delay, 0ms) both;
+}
+
+.icy-intro.is-in .icy-intro__visual.icy-intro__anim {
+  animation-name: icy-intro-fade;
+  animation-duration: 900ms;
+}
+
+@keyframes icy-intro-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+@keyframes icy-intro-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .icy-intro .icy-intro__anim {
+    animation: none;
+    opacity: 1;
+  }
+
+  .icy-intro__stageBody,
+  .icy-intro__stageIcon,
+  .icy-intro__stageName {
+    transition: none;
+  }
+}
+
 /* ---------- מסך פתיחה של פרק ---------- */
 .icy-hero {
   position: relative;
