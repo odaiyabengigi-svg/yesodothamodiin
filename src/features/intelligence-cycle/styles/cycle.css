@@ -185,6 +185,15 @@
   background: var(--gold);
 }
 
+/* רשימה בלי מספור ובלי הזחה — השורה מתחילה ישירות בטקסט (שקף 5) */
+.icy-list--plain > li {
+  padding-inline-start: 0;
+}
+
+.icy-list--plain > li::before {
+  content: none;
+}
+
 /* שלושה גורמים בשורה (שקף 6) — כרטיסים בלי מספור: הכותרת בראש הכרטיס */
 .icy-list--cards {
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -282,7 +291,7 @@
 /* ---------- מסך הסבר עם תרשים לצדו ---------- */
 .icy-content--aside {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(250px, 36%);
+  grid-template-columns: minmax(0, 1fr) minmax(250px, 40%);
   gap: clamp(24px, 3.4vw, 56px);
   align-items: center;
 }
@@ -293,7 +302,7 @@
 }
 
 .icy-asideCycle {
-  width: min(100%, 380px);
+  width: min(100%, 450px);
 }
 
 .icy-asideCycle .icy-cycle__label {
