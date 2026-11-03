@@ -303,6 +303,8 @@
 
 .icy-asideCycle {
   width: min(100%, 450px);
+  /* מעט מעל מרכז הטור — מיושר טוב יותר מול הכותרת והטקסט */
+  transform: translateY(-30px);
 }
 
 .icy-asideCycle .icy-cycle__label {
@@ -3083,6 +3085,7 @@
 
   .icy-asideCycle {
     width: min(100%, 300px);
+    transform: none;
   }
 
   .icy-challengesHead__img {
