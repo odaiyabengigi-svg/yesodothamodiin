@@ -14,12 +14,14 @@ import PlanningStage from './PlanningStage'
 import ResetDialog from './ResetDialog'
 import StageProgress from './StageProgress'
 import TerrainScene from './TerrainScene'
-import { collectedEvidence, correctAssessment, loadState, reducer, saveState } from './state'
+import { clearLegacyStorage, collectedEvidence, correctAssessment, initialState, reducer } from './state'
 import '../styles/simulator.css'
 
 /* "בונים תמונה מודיעינית" — סימולטור אחד רציף: פתיחה → תכנון → איסוף →
-   מחקר → הפצה → סיכום, על אותה זירה תלת־ממדית. כל החוקים ב-state.js, כל
-   הטקסטים ב-data/simulator.js. אין לו data-screen: אינו שקף מן המקור. */
+   מחקר → הפצה → סיכום, על אותה זירה. כל החוקים ב-state.js, כל הטקסטים
+   ב-data/simulator.js. אין לו data-screen: אינו שקף מן המקור. כל כניסה
+   מתחילה ממצב ריק — אין שמירת התקדמות. הכפתור הראשי מושבת עד שהשלב
+   מוכן לבדיקה; מה שחסר כתוב לידו. */
 
 const VIEWS = { planning: PlanningStage, collection: CollectionStage, research: AnalysisStage, dissemination: DisseminationStage }
 const labelOf = (id) => stages.find((s) => s.id === id)?.label
@@ -93,14 +95,14 @@ function primaryAction(state, view, readOnly) {
 }
 
 export default function IntelligenceSimulator({ screen }) {
-  const [state, dispatch] = useReducer(reducer, undefined, loadState)
+  const [state, dispatch] = useReducer(reducer, initialState)
   const [notice, setNotice] = useState(null)
   const [resetOpen, setResetOpen] = useState(false)
   const headingRef = useRef(null)
   const wantFocus = useRef(false)
   const titleId = `${screen.id}-title`
 
-  useEffect(() => saveState(state), [state])
+  useEffect(clearLegacyStorage, [])
   useEffect(() => {
     if (state.finished) markExercise(screen.id)
   }, [state.finished, screen.id])
@@ -155,12 +157,8 @@ export default function IntelligenceSimulator({ screen }) {
 
           {primary ? (
             <div className="icy-sim-actions">
-              <button
-                type="button"
-                className="btn icy-sim-primary"
-                aria-disabled={primary.blocked ? 'true' : undefined}
-                onClick={() => (primary.blocked ? setNotice({ tone: 'info', text: primary.blocked }) : send(primary.action, true))}
-              >
+              {primary.blocked ? <span className="icy-sim-actions__hint">{primary.blocked}</span> : null}
+              <button type="button" className="btn icy-sim-primary" disabled={!!primary.blocked} onClick={() => send(primary.action, true)}>
                 {primary.label}
                 <Icon name="chevron" size={20} className="icy-sim-forward" />
               </button>

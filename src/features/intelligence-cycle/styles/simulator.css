@@ -1511,12 +1511,23 @@
   transform: rotate(90deg);
 }
 
-.icy-sim-primary[aria-disabled='true'] {
-  opacity: 0.5;
+.icy-sim-actions {
+  align-items: center;
+}
+
+.icy-sim-actions__hint {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: max(16px, 1rem);
+  color: var(--ink-soft);
+}
+
+.icy-sim-primary:disabled {
+  opacity: 0.45;
   cursor: not-allowed;
 }
 
-.icy-sim-primary[aria-disabled='true']:hover {
+.icy-sim-primary:disabled:hover {
   border-color: var(--navy);
   background: var(--navy);
 }

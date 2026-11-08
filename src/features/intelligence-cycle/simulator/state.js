@@ -201,25 +201,11 @@ export function reducer(state, action) {
   }
 }
 
-/* ---------- שמירה למשך השהייה בלשונית ---------- */
-const KEY = 'intelligence-cycle-simulator'
-
-export function loadState() {
+/* אין שמירת התקדמות: כל כניסה לסימולטור מתחילה ממצב ריק (initialState).
+   מפתח האחסון של גרסה קודמת מנוקה כדי שלא יישאר מידע ישן בדפדפן. */
+export function clearLegacyStorage() {
   try {
-    const raw = window.sessionStorage.getItem(KEY)
-    const data = raw ? JSON.parse(raw) : null
-    if (data && data.v === initialState.v && STAGE_ORDER.includes(data.currentStage) && STAGE_ORDER.includes(data.furthestStage)) {
-      return { ...initialState, ...data }
-    }
-  } catch {
-    /* אחסון חסום או נתונים ישנים — מתחילים מההתחלה */
-  }
-  return initialState
-}
-
-export function saveState(state) {
-  try {
-    window.sessionStorage.setItem(KEY, JSON.stringify(state))
+    window.sessionStorage.removeItem('intelligence-cycle-simulator')
   } catch {
     /* אחסון חסום */
   }
