@@ -7,8 +7,8 @@
   "generatedBy": "src/features/intelligence-cycle/qa/build-manifest.mjs",
   "totals": {
     "slides": 86,
-    "implemented": 81,
-    "removed": 5,
+    "implemented": 80,
+    "removed": 6,
     "perChapter": {
       "1": 32,
       "2": 15,
@@ -1243,9 +1243,9 @@
       "sourceSlide": 35,
       "chapter": 2,
       "chapterTitle": "מאמצי האיסוף",
-      "screenId": "icy2-s35",
-      "title": "מה נלמד",
-      "screenType": "what-we-learn",
+      "screenId": null,
+      "title": null,
+      "screenType": null,
       "text": [
         "מה נלמד",
         "המקור לאיסוף",
@@ -1258,7 +1258,8 @@
       "correctAnswer": null,
       "answerSource": null,
       "feedback": null,
-      "status": "implemented"
+      "status": "removed",
+      "note": "\"מה נלמד\" של פרק 2 — הכותרת ושלושת הפריטים (המקור לאיסוף, שיטות האיסוף, תרגול מסכם) — הוסר במכוון ב-2026-11-08"
     },
     {
       "sourceSlide": 36,

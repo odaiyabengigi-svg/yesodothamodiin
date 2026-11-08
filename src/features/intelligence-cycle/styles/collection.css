@@ -242,6 +242,17 @@
   width: min(100%, 1120px);
 }
 
+/* סרטון הפתיחה נושק ישירות אל "המקור לאיסוף" (מסך "מה נלמד" שביניהם הוסר):
+   רווח אחד של 64–96px בין הנגן לכותרת הבאה, במקום שני ריווחי המסכים,
+   מחולק שווה כדי שקו ההפרדה יישאר במרכזו */
+.icy-ch2 .icy-screen--feature {
+  padding-bottom: clamp(32px, 3.25vw, 48px);
+}
+
+.icy-ch2 .icy-screen--feature + .icy-screen {
+  padding-top: clamp(32px, 3.25vw, 48px);
+}
+
 .icy-ch2 .icy-screen--videoPlain {
   padding-inline: 0;
   border: 0;
@@ -252,104 +263,6 @@
 
 .icy-ch2 .icy-screen--videoPlain .icy-head {
   margin-bottom: 32px;
-}
-
-/* ============================================================
-   "מה נלמד": שלושה כרטיסים
-   ============================================================ */
-.icy-learnCards {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(14px, 2vw, 24px);
-  max-width: 1280px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.icy-learnCard {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 16px;
-  box-sizing: border-box;
-  height: 100%;
-  min-height: 156px;
-  padding: 22px;
-  border: 1px solid var(--c2-line);
-  border-radius: var(--c2-radius);
-  background: var(--c2-white);
-  box-shadow: var(--c2-shadow);
-  color: var(--c2-navy);
-  text-decoration: none;
-  transition:
-    transform var(--c2-dur) var(--c2-ease),
-    border-color var(--c2-dur) var(--c2-ease),
-    box-shadow var(--c2-dur) var(--c2-ease);
-}
-
-.icy-learnCard:hover {
-  transform: translateY(-3px);
-  border-color: rgba(79, 183, 201, 0.6);
-  box-shadow: 0 16px 34px rgba(6, 31, 52, 0.1);
-  color: var(--c2-navy);
-  text-decoration: none;
-}
-
-.icy-learnCard:focus-visible {
-  outline: 3px solid var(--c2-teal-ink);
-  outline-offset: 3px;
-}
-
-.icy-learnCard__step {
-  position: absolute;
-  top: 16px;
-  inset-inline-end: 20px;
-  font-family: var(--font-heading);
-  font-size: 1.7rem;
-  font-weight: 800;
-  line-height: 1;
-  color: rgba(201, 162, 75, 0.6);
-}
-
-.icy-learnCard__icon {
-  display: grid;
-  place-items: center;
-  box-sizing: border-box;
-  width: 52px;
-  height: 52px;
-  padding: 12px;
-  border-radius: 14px;
-  background: rgba(79, 183, 201, 0.13);
-  color: var(--c2-teal-ink);
-}
-
-.icy-learnCard__text {
-  font-family: var(--font-heading);
-  font-size: var(--font-h4-size);
-  font-weight: 700;
-  line-height: 1.3;
-}
-
-@container (max-width: 640px) {
-  .icy-learnCards {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .icy-learnCard {
-    flex-direction: row;
-    align-items: center;
-    min-height: 0;
-    padding: 14px 18px;
-  }
-
-  .icy-learnCard__step {
-    position: static;
-    order: 2;
-    margin-inline-start: auto;
-    font-size: 1.4rem;
-  }
 }
 
 /* ============================================================
@@ -1366,9 +1279,5 @@
   .icy-ch2 *::after {
     animation: none !important;
     transition: none !important;
-  }
-
-  .icy-learnCard:hover {
-    transform: none;
   }
 }

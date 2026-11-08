@@ -5,13 +5,13 @@ import { bidi } from '../components/Bidi'
 import { markSeen } from '../progress/progress'
 import ScreenRenderer from './ScreenRenderer'
 import { VideoScreen } from './MediaScreens'
-import { GROUP_TITLES, LEARN_TARGETS, METHODS, PLAIN_VIDEOS, SOURCE_SCALE, STATIONS } from '../data/collection-journey'
+import { GROUP_TITLES, METHODS, PLAIN_VIDEOS, SOURCE_SCALE, STATIONS } from '../data/collection-journey'
 import '../styles/collection.css'
 
 /* פרק 2 — "מאמצי האיסוף" כמסע איסוף. אותם מסכים ואותו טקסט (chapter-2.js),
-   בתצוגה אחרת: שלושת סוגי המקור הם רצף אחד שנפתח לפי בחירה, ארבע שיטות
-   האיסוף הן "תחנת איסוף" עם לשוניות, ו"מה נלמד" הם כרטיסים שמובילים
-   למקטעים. שאר המסכים (סרטונים, שאלות, תרגול) — דרך ScreenRenderer. */
+   בתצוגה אחרת: שלושת סוגי המקור הם רצף אחד שנפתח לפי בחירה, וארבע שיטות
+   האיסוף הן "תחנת איסוף" עם לשוניות. שאר המסכים (סרטונים, שאלות, תרגול) —
+   דרך ScreenRenderer. */
 
 const tid = (id) => `${id}-title`
 
@@ -25,8 +25,6 @@ export default function CollectionBody({ screens }) {
       while (i < screens.length && screens[i].kind === s.kind) group.push(screens[i++])
       i--
       out.push(s.kind === 'sourceType' ? <SourceSpectrum key={s.id} screens={group} /> : <MethodStation key={s.id} screens={group} />)
-    } else if (s.kind === 'learn') {
-      out.push(<LearnCards key={s.id} screen={s} />)
     } else if (s.kind === 'video') {
       out.push(<VideoScreen key={s.id} screen={s} className={PLAIN_VIDEOS.has(s.id) ? 'icy-screen--videoPlain' : 'icy-screen--feature'} />)
     } else {
@@ -86,33 +84,6 @@ export function StationsBar() {
         ))}
       </ol>
     </nav>
-  )
-}
-
-/* ---------- "מה נלמד": שלושה כרטיסים שמובילים למקטעים ---------- */
-function LearnCards({ screen: s }) {
-  return (
-    <Screen screen={s} titleId={tid(s.id)}>
-      <ScreenHead id={tid(s.id)} title={s.title} />
-      <ol className="icy-learnCards">
-        {s.items.map((item, i) => {
-          const to = LEARN_TARGETS[item]
-          return (
-            <li key={item}>
-              <a className="icy-learnCard" href={to ? `#${to.target}` : undefined}>
-                <span className="icy-learnCard__step" aria-hidden="true">
-                  {i + 1}
-                </span>
-                <span className="icy-learnCard__icon" aria-hidden="true">
-                  <LineIcon name={to?.icon} />
-                </span>
-                <span className="icy-learnCard__text">{item}</span>
-              </a>
-            </li>
-          )
-        })}
-      </ol>
-    </Screen>
   )
 }
 
@@ -330,28 +301,6 @@ function MethodStation({ screens }) {
 /* ---------- סמלים קוויים (24×24) ---------- */
 function LineIcon({ name }) {
   const paths = {
-    /* מקורות: שכבות מידע */
-    sources: (
-      <>
-        <path d="M12 3.5 3.5 8 12 12.5 20.5 8 12 3.5Z" />
-        <path d="m3.5 12 8.5 4.5 8.5-4.5M3.5 16l8.5 4.5 8.5-4.5" />
-      </>
-    ),
-    /* שיטות: אנטנה וגלים */
-    methods: (
-      <>
-        <path d="M12 11v10M9 21h6" />
-        <circle cx="12" cy="9" r="2" />
-        <path d="M8.5 5.5a5 5 0 0 0 0 7M15.5 5.5a5 5 0 0 1 0 7M6 3a8.5 8.5 0 0 0 0 12M18 3a8.5 8.5 0 0 1 0 12" />
-      </>
-    ),
-    /* תרגול: תיק משימה ו-✓ */
-    practice: (
-      <>
-        <rect x="4" y="4" width="16" height="17" rx="2" />
-        <path d="M9 4V2.5h6V4M8 11l2.5 2.5L16 8M8 17h8" />
-      </>
-    ),
     sigint: (
       <>
         <path d="M12 12v9M8.5 21h7M12 12l-3 9M12 12l3 9" />
