@@ -50,20 +50,6 @@ export function LearnScreen({ screen: s }) {
 }
 
 /* ---------- משפט סיכום בלי כותרת (שקף 31) ---------- */
-export function StatementScreen({ screen: s }) {
-  return (
-    <Screen screen={s} label={s.a11yLabel}>
-      <blockquote className="icy-statement">
-        {s.paragraphs.map((p, i) => (
-          <p key={p} className={i === s.paragraphs.length - 1 ? 'icy-statement__last' : undefined}>
-            {bidi(p)}
-          </p>
-        ))}
-      </blockquote>
-    </Screen>
-  )
-}
-
 /* ---------- הידעת? (שקף 32) ----------
    טור אחד, בסדר ה-DOM: סיווג, כותרת וקו הזהב, הפסקאות, שורת ההערה, ואחריהן
    התצלום שבשקף — ממורכז מתחת לטקסט. בלי טורים ובלי עטיפה לטקסט. */

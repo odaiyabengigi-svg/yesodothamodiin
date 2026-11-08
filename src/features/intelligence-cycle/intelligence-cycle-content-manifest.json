@@ -7,8 +7,8 @@
   "generatedBy": "src/features/intelligence-cycle/qa/build-manifest.mjs",
   "totals": {
     "slides": 86,
-    "implemented": 83,
-    "removed": 3,
+    "implemented": 82,
+    "removed": 4,
     "perChapter": {
       "1": 32,
       "2": 15,
@@ -1183,9 +1183,9 @@
       "sourceSlide": 31,
       "chapter": 1,
       "chapterTitle": "מעגל המודיעין",
-      "screenId": "icy1-s31",
-      "title": "שאלה למחשבה",
-      "screenType": "statement",
+      "screenId": null,
+      "title": null,
+      "screenType": null,
       "text": [
         "למרות היתרונות המשמעותיים שמציעים כלים טכנולוגיים מתקדמים, בשלב זה, כלי בינה מלאכותית יכולים לתמוך ולהשלים את תהליך קבלת ההחלטות, אך לא להחליף את שיקול הדעת האנושי.",
         "האחריות הסופית תמיד תישאר בידינו, בני האדם."
@@ -1197,7 +1197,8 @@
       "answerSource": null,
       "feedback": null,
       "classification": "- בלמ\"ס -",
-      "status": "implemented"
+      "status": "removed",
+      "note": "משפט הסיכום של רצף ChatGPT (\"האחריות הסופית תמיד תישאר בידינו, בני האדם\") — הוסר במכוון ב-2026-11-08"
     },
     {
       "sourceSlide": 32,

@@ -43,7 +43,6 @@ const SCREEN_TYPE = {
   videos: 'video',
   content: 'explanation',
   learn: 'what-we-learn',
-  statement: 'statement',
   didYouKnow: 'did-you-know',
   challenges: 'explanation',
   sourceType: 'explanation',

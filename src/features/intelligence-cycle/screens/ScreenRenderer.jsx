@@ -11,7 +11,6 @@ import {
   MethodScreen,
   ReasonsScreen,
   SourceTypeScreen,
-  StatementScreen,
   SummaryScreen,
   TableScreen,
 } from './TextScreens'
@@ -26,7 +25,6 @@ import IntelligenceCycleSimulator from '../simulator/IntelligenceCycleSimulator'
 const BY_KIND = {
   content: ContentScreen,
   learn: LearnScreen,
-  statement: StatementScreen,
   didYouKnow: DidYouKnowScreen,
   challenges: ChallengesScreen,
   sourceType: SourceTypeScreen,

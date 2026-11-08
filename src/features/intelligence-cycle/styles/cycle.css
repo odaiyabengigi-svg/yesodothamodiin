@@ -841,33 +841,6 @@
   transform: translateY(-50%) rotate(45deg);
 }
 
-/* ---------- משפט סיכום (שקף 31) ---------- */
-.icy-statement {
-  max-width: 940px;
-  margin: 0;
-  padding: clamp(26px, 3.4vw, 48px);
-  border-inline-start: 4px solid var(--gold);
-  border-start-end-radius: var(--radius-lg);
-  border-end-end-radius: var(--radius-lg);
-  background: rgba(255, 255, 255, 0.62);
-}
-
-.icy-statement p {
-  max-width: none;
-  font-family: var(--font-heading);
-  font-size: calc(var(--font-body-size) * 1.12);
-  font-weight: 500;
-  line-height: 1.6;
-  color: var(--ink-soft);
-}
-
-.icy-statement .icy-statement__last {
-  margin-top: 0.8em;
-  font-size: calc(var(--font-body-size) * 1.3);
-  font-weight: 800;
-  color: var(--navy);
-}
-
 /* ---------- הידעת? (שקף 32) — טור אחד: הטקסט, ומתחתיו התצלום ממורכז ---------- */
 .icy-screen.icy-know {
   display: flex;
@@ -3077,10 +3050,6 @@
 
   .icy-slot {
     min-width: 92px;
-  }
-
-  .icy-statement {
-    padding: 22px 20px;
   }
 
   .icy-audio {
