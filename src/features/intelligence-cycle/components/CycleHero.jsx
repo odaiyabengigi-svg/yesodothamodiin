@@ -8,7 +8,8 @@ import CycleDiagram from './CycleDiagram'
  * והשלב שבו עוסק הפרק מודגש בו (בפרק 1 — המעגל כולו).
  *
  * image — תמונת רקע לפרק: התמונה ממלאת את המסך במקום התרשים, והטקסט
- * יושב מעליה בצד ימין. קישוט בלבד (alt ריק) — שם הפרק כתוב בכותרת.
+ * יושב מעליה בצד ימין, בלי קו זהב מתחת לכותרת. קישוט בלבד (alt ריק) —
+ * שם הפרק כתוב בכותרת.
  *   image.layers — שמות שכבות שמוצגים כטקסט חי ליד השכבות שבתמונה
  *   (פרק 2). x/y הם מיקום הקצה של כל שכבה, באחוזים מן התמונה. במסך הזה
  *   אין קו זהב מתחת לכותרת — הכותרת והשכבות לבדן.
@@ -67,7 +68,7 @@ export default function CycleHero({ chapter, slide, id, image, scrollTo }) {
           <h1 className="icy-hero__title" id={`${id}-title`}>
             {chapter.title}
           </h1>
-          {layered ? null : <span className="icy-hero__rule" aria-hidden="true" />}
+          {image ? null : <span className="icy-hero__rule" aria-hidden="true" />}
         </div>
         {image ? null : (
           <div className="icy-hero__art">
