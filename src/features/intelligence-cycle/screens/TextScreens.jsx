@@ -64,15 +64,12 @@ export function StatementScreen({ screen: s }) {
   )
 }
 
-/* ---------- הידעת? (שקף 32) — התצלום שבשקף לצד הטקסט ---------- */
+/* ---------- הידעת? (שקף 32) — כותרת, טקסט, ומתחתיו התצלום שבשקף ---------- */
 export function DidYouKnowScreen({ screen: s }) {
   const img = media[s.image.key]
   return (
     <Screen screen={s} titleId={tid(s)}>
       <div className="icy-know">
-        <figure className="icy-know__photo">
-          <img src={img.src} width={img.width} height={img.height} alt={s.image.alt} loading="lazy" />
-        </figure>
         <div className="icy-know__body">
           <ScreenHead id={tid(s)} title={s.title} />
           {s.paragraphs.map((p) => (
@@ -82,6 +79,9 @@ export function DidYouKnowScreen({ screen: s }) {
           ))}
           <p className="icy-know__note">{bidi(s.note)}</p>
         </div>
+        <figure className="icy-know__photo">
+          <img src={img.src} width={img.width} height={img.height} alt={s.image.alt} loading="lazy" />
+        </figure>
       </div>
     </Screen>
   )

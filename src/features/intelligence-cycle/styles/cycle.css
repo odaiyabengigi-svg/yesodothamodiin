@@ -868,16 +868,16 @@
   color: var(--navy);
 }
 
-/* ---------- הידעת? (שקף 32) ---------- */
+/* ---------- הידעת? (שקף 32) — טור אחד: הטקסט, ומתחתיו התצלום ממורכז ---------- */
 .icy-know {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: clamp(24px, 4vw, 56px);
-  align-items: center;
-  max-width: 1080px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(28px, 3.4vw, 44px);
+  max-width: 72ch;
 }
 
 .icy-know__photo {
+  justify-self: center;
   margin: 0;
   padding: 10px 10px 12px;
   border: 1px solid var(--border);
@@ -3102,14 +3102,6 @@
 
   .icy-key__list {
     grid-template-columns: minmax(0, 1fr);
-  }
-
-  .icy-know {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .icy-know__photo {
-    justify-self: start;
   }
 
   .icy-slot {
