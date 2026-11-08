@@ -61,6 +61,7 @@ function Block({ block: b }) {
       )
     }
     case 'cols':
+      if (b.layout === 'levels') return <LevelCols cols={b.cols} />
       return (
         <div className="icy-cols">
           {b.cols.map((col, i) => (
@@ -70,9 +71,54 @@ function Block({ block: b }) {
           ))}
         </div>
       )
+    case 'summary': {
+      /* פס הסיכום: תחילת המשפט (lead) בזהב, ושאר המשפט כפי שהוא */
+      const rest = b.lead && b.text.startsWith(b.lead) ? b.text.slice(b.lead.length) : null
+      return (
+        <p className="icy-summary">
+          {rest === null ? (
+            bidi(b.text)
+          ) : (
+            <>
+              <strong className="icy-summary__lead">{bidi(b.lead)}</strong>
+              {bidi(rest)}
+            </>
+          )}
+        </p>
+      )
+    }
     case 'cycle':
       return <CycleDiagram highlight={b.highlight} title="מעגל המודיעין" className="icy-asideCycle" />
     default:
       return null
   }
+}
+
+/* שני טורי "רמות" (שקף 14): בכל טור — כותרת (head, תחילת המשפט הפותח),
+   קו זהב, שאר המשפט הפותח כפסקת פתיחה, ושאר הפסקאות כרשימת תבליטים.
+   הטקסט והסדר כבמקור; רק המקף שבין הכותרת לשאר המשפט מתחלף בשבירת שורה */
+function LevelCols({ cols }) {
+  return (
+    <div className="icy-levels">
+      {cols.map((col, i) => {
+        const [head, ...rest] = col
+        const title = head.head && head.text.startsWith(head.head) ? head.head : head.text
+        const intro = title === head.text ? '' : head.text.slice(title.length).replace(/^\s*–\s*/, '')
+        return (
+          <section className="icy-level" key={i} aria-labelledby={`icy-level-${i}`}>
+            <h3 className="icy-level__title" id={`icy-level-${i}`}>
+              {bidi(title)}
+            </h3>
+            <span className="icy-level__rule" aria-hidden="true" />
+            {intro ? <p className="icy-level__intro">{bidi(intro)}</p> : null}
+            <ul className="icy-level__list">
+              {rest.map((p) => (
+                <li key={p.text}>{bidi(p.text)}</li>
+              ))}
+            </ul>
+          </section>
+        )
+      })}
+    </div>
+  )
 }
