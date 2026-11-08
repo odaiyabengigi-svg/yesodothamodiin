@@ -24,7 +24,9 @@ const squash = (s) => s.replace(/\s+/g, ' ').trim()
 const bare = (s) => s.replace(/\s+/g, '')
 
 /* מפתחות שאינם טקסט מן המקור */
-const NOT_TEXT = new Set(['id', 'kind', 't', 'target', 'key', 'alt', 'answerSource', 'term', 'layout', 'highlight', 'a11yLabel', 'marker', 'type'])
+/* display — כותרת כפי שהיא מוצגת כשהיא שונה מן המקור (למשל "הידעת?" במקום
+   "הידעת? הידעת?"); title נשאר כבמקור ונבדק */
+const NOT_TEXT = new Set(['id', 'kind', 't', 'target', 'key', 'alt', 'answerSource', 'term', 'layout', 'highlight', 'a11yLabel', 'marker', 'type', 'display'])
 
 function collect(node, out, key = '') {
   if (typeof node === 'string') {

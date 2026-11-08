@@ -51,22 +51,27 @@ export function LearnScreen({ screen: s }) {
 
 /* ---------- משפט סיכום בלי כותרת (שקף 31) ---------- */
 /* ---------- הידעת? (שקף 32) ----------
-   טור אחד, בסדר ה-DOM: סיווג, כותרת וקו הזהב, הפסקאות, שורת ההערה, ואחריהן
-   התצלום שבשקף — ממורכז מתחת לטקסט. בלי טורים ובלי עטיפה לטקסט. */
+   בדסקטופ שורה אחת: הטקסט (כותרת, פסקאות, הערה) מימין והתצלום משמאל,
+   מיושרים אנכית למרכז; במסך צר — התצלום מתחת לטקסט. הכותרת מוצגת לפי
+   display כשהוא קיים. */
 export function DidYouKnowScreen({ screen: s }) {
   const img = media[s.image.key]
   return (
     <Screen screen={s} titleId={tid(s)} className="icy-know">
-      <ScreenHead id={tid(s)} title={s.title} />
-      {s.paragraphs.map((p) => (
-        <p className="icy-p" key={p}>
-          {bidi(p)}
-        </p>
-      ))}
-      <p className="icy-know__note">{bidi(s.note)}</p>
-      <figure className="icy-know__photo">
-        <img src={img.src} width={img.width} height={img.height} alt={s.image.alt} loading="lazy" />
-      </figure>
+      <div className="icy-know__inner">
+        <div className="icy-know__content">
+          <ScreenHead id={tid(s)} title={s.display ?? s.title} />
+          {s.paragraphs.map((p) => (
+            <p className="icy-p" key={p}>
+              {bidi(p)}
+            </p>
+          ))}
+          <p className="icy-know__note">{bidi(s.note)}</p>
+        </div>
+        <figure className="icy-know__photo">
+          <img src={img.src} width={img.width} height={img.height} alt={s.image.alt} loading="lazy" />
+        </figure>
+      </div>
     </Screen>
   )
 }

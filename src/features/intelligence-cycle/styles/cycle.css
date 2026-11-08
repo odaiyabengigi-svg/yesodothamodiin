@@ -841,17 +841,18 @@
   transform: translateY(-50%) rotate(45deg);
 }
 
-/* ---------- הידעת? (שקף 32) — טור אחד: הטקסט, ומתחתיו התצלום ממורכז ---------- */
-.icy-screen.icy-know {
+/* ---------- הידעת? (שקף 32) ----------
+   שורה אחת: הטקסט מימין (ראשון ב-RTL) והתצלום משמאל, מיושרים אנכית למרכז.
+   במסך צר (icy-know__inner, למטה) — התצלום מתחת לטקסט. */
+.icy-know__inner {
   display: flex;
-  flex-direction: column;
-  align-items: stretch;
+  align-items: center;
+  gap: clamp(28px, 4vw, 64px);
 }
 
-.icy-know .icy-head,
-.icy-know .icy-p,
-.icy-know .icy-know__note {
-  width: 100%;
+.icy-know__content {
+  flex: 1 1 auto;
+  min-width: 0;
   max-width: 72ch;
 }
 
@@ -867,11 +868,10 @@
   color: var(--muted);
 }
 
-/* התצלום: אחרי כל הטקסט, ממורכז, במסגרת הלבנה הקיימת (ההטיה — עיצוב
-   המסגרת, לא מיקום) */
+/* התצלום: במסגרת הלבנה הקיימת, בגודל פורטרט טבעי (ההטיה — עיצוב המסגרת) */
 .icy-know__photo {
-  align-self: center;
-  margin: clamp(32px, 3vw, 40px) 0 0;
+  flex: 0 0 auto;
+  margin: 0;
   padding: 10px 10px 12px;
   border: 1px solid var(--border);
   background: var(--white);
@@ -881,7 +881,7 @@
 
 .icy-know__photo img {
   display: block;
-  width: clamp(180px, 15vw, 220px);
+  width: clamp(160px, 14vw, 200px);
   height: auto;
 }
 
@@ -2974,6 +2974,16 @@
 }
 
 @container (max-width: 660px) {
+  /* הידעת?: התצלום מתחת לטקסט, ממורכז */
+  .icy-know__inner {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .icy-know__photo {
+    align-self: center;
+  }
+
   .icy-list--cards,
   .icy-list--tiles,
   .icy-parts,

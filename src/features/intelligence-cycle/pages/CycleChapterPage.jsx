@@ -84,7 +84,7 @@ export default function CycleChapterPage() {
 
   const [hero, ...sourceBody] = screens
   const body = withAdditions(n, sourceBody)
-  const nav = body.filter((s) => s.nav).map((s) => ({ id: s.id, label: isolate(s.nav) }))
+  const nav = body.filter((s) => s.nav).map((s) => ({ id: s.id, label: isolate(s.display ?? s.nav) }))
   const next = chapters.find((c) => c.n === n + 1)
   const locked = !next && !progress.exercises['icy4-s86']?.done
 
