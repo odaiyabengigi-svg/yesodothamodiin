@@ -7,8 +7,8 @@
   "generatedBy": "src/features/intelligence-cycle/qa/build-manifest.mjs",
   "totals": {
     "slides": 86,
-    "implemented": 85,
-    "removed": 1,
+    "implemented": 84,
+    "removed": 2,
     "perChapter": {
       "1": 32,
       "2": 15,
@@ -1127,9 +1127,9 @@
       "sourceSlide": 29,
       "chapter": 1,
       "chapterTitle": "מעגל המודיעין",
-      "screenId": "icy1-s29",
-      "title": "שאלה למחשבה",
-      "screenType": "quiz",
+      "screenId": null,
+      "title": null,
+      "screenType": null,
       "text": [
         "שאלה למחשבה ",
         "ההתפתחויות הטכנולוגיות המואצות, במיוחד בתחומי מערכות המידע והידע (כגון אגירת מידע, שינועו ועיבודו בקצבים ובהיקפים עצומים), הביאו לשינויים משמעותיים בעבודת המודיעין. טכנולוגיות מתקדמות כמו ChatGPT יכולות לשנות את האופן שבו מתבצעים שלבים שונים במעגל המודיעין.",
@@ -1140,27 +1140,14 @@
         "○ הפצה והנגשה"
       ],
       "media": [],
-      "interaction": "multiple-choice",
-      "options": [
-        [
-          "תכנון והכוונה",
-          "איסוף",
-          "מחקר והערכה",
-          "הפצה והנגשה"
-        ]
-      ],
-      "correctAnswer": [
-        [
-          "תכנון והכוונה",
-          "איסוף",
-          "מחקר והערכה",
-          "הפצה והנגשה"
-        ]
-      ],
-      "answerSource": "slide-30",
+      "interaction": null,
+      "options": [],
+      "correctAnswer": null,
+      "answerSource": null,
       "feedback": null,
       "classification": "- בלמ\"ס -",
-      "status": "implemented"
+      "status": "removed",
+      "note": "\"שאלה למחשבה\" — פסקת ההסבר ושאלת הבחירה המרובה על ChatGPT — הוסר במכוון ב-2026-11-08"
     },
     {
       "sourceSlide": 30,

@@ -23,7 +23,6 @@ const byChapter = { 1: ch1, 2: ch2, 3: ch3, 4: ch4 }
 
 const INTERACTION = {
   choice: 'single-choice',
-  reflect: 'multiple-choice',
   notesQuiz: 'multiple-choice',
   quizSteps: 'single-choice',
   exam: 'single-choice',
@@ -59,7 +58,6 @@ const SCREEN_TYPE = {
   summary: 'summary',
   empty: 'empty',
   choice: 'quiz',
-  reflect: 'quiz',
   notesQuiz: 'quiz',
   quizSteps: 'quiz',
   exam: 'quiz',

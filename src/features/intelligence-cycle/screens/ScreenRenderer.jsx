@@ -43,7 +43,6 @@ const BY_KIND = {
   empty: EmptyScreen,
   video: VideoScreen,
   choice: ChoiceScreen,
-  reflect: ChoiceScreen,
   notesQuiz: NotesQuizScreen,
   quizSteps: StepsQuizScreen,
   exam: StepsQuizScreen,
