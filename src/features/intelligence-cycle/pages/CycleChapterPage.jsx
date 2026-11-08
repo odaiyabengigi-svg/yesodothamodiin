@@ -17,13 +17,34 @@ import { cycleRoutes } from '../routes'
 import { ui } from '../data/ui'
 import { SIMULATOR_AFTER, simulatorScreen } from '../data/simulator'
 import chapter1Hero from '../assets/chapter-1-hero.webp'
+import chapter2Hero from '../assets/chapter-2-hero.webp'
 import '../styles/cycle.css'
 
 const SCREENS = { 1: chapter1, 2: chapter2, 3: chapter3, 4: chapter4 }
 
 /* תמונת הרקע של מסך הפתיחה, לפרק שיש לו תמונה (מקור: src/assets/images/
    "מעגל המודיעין תמונה 1.png", ב-webp באותן מידות). שאר הפרקים — התרשים */
-const HERO_IMAGES = { 1: { src: chapter1Hero, width: 1672, height: 941 } }
+const HERO_IMAGES = {
+  1: { src: chapter1Hero, width: 1672, height: 941 },
+  /* פרק 2 (מקור: "Floating Sensor Layers Over Coastal Mountains.png"): ארבע
+     השכבות שבתמונה, מלמעלה למטה — שמותיהן כטקסט חי ליד הקצה של כל שכבה,
+     באחוזים מן התמונה. השמות אינם מן השקף, ולכן הם כאן ולא בנתוני הפרק */
+  2: {
+    src: chapter2Hero,
+    width: 1672,
+    height: 941,
+    cycle: true,
+    layers: [
+      { label: 'מקורות פתוחים', x: 55.4, y: 20.6 },
+      { label: 'צילום אווירי', x: 55.4, y: 31.6 },
+      { label: 'איסוף אותות', x: 55.0, y: 41.8 },
+      { label: 'דימות לווייני', x: 54.4, y: 53.2 },
+    ],
+  },
+}
+
+/* פרקים שבמסך הפתיחה שלהם יש חץ גלילה אל המסך הראשון */
+const HERO_SCROLL = new Set([2])
 
 /* גיליון הרקע של כל פרק — מתוך ארבעת גיליונות הרקע של האתר, כל פרק
    בגיליון אחר */
@@ -96,7 +117,13 @@ export default function CycleChapterPage() {
       className="chapterPage hasMotif icy"
       style={{ '--page-motif': `url("${motifs[MOTIF[n]]}")` }}
     >
-      <CycleHero chapter={meta} slide={hero.slide} id={hero.id} image={HERO_IMAGES[n]} />
+      <CycleHero
+        chapter={meta}
+        slide={hero.slide}
+        id={hero.id}
+        image={HERO_IMAGES[n]}
+        scrollTo={HERO_SCROLL.has(n) ? body[0]?.id : undefined}
+      />
       <ChapterLayout sections={nav} label={ui.navLabel}>
         {body.map((s) => (
           <ScreenRenderer key={s.id} screen={s} />

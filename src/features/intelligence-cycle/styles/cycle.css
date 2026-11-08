@@ -846,6 +846,198 @@
   text-shadow: 0 2px 24px rgba(3, 20, 36, 0.55);
 }
 
+/* ---- מסך פתיחה עם שכבות (פרק 2) ----
+   התמונה ושמות השכבות בתיבה אחת (sceneArt) שגודלה כמו cover ונצמדת לשמאל,
+   כך שכל שם נשאר בקצה השכבה שלו בכל יחס מסך. הטקסט — בשמיים שבצד ימין */
+.icy-hero--layers {
+  --hero-strip: 100%;
+  isolation: isolate;
+  direction: rtl;
+  background: #061f34;
+}
+
+.icy-hero__scene {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  overflow: hidden;
+  container-type: size;
+}
+
+.icy-hero__sceneArt {
+  --art-w: max(100cqw, 177.68cqh);
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: var(--art-w);
+  height: max(100cqh, 56.28cqw);
+  transform: translateY(-50%);
+}
+
+.icy-hero__sceneImg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.icy-hero__layers {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* שם שכבה: קו זהב קצר מקצה השכבה, ואחריו השם. גודל הגופן יחסי לתמונה */
+.icy-hero__layer {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  direction: rtl;
+  flex-direction: row-reverse;
+  transform: translateY(-50%);
+  font-family: var(--font-heading);
+  font-size: clamp(11px, calc(var(--art-w) * 0.0105), 18px);
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+  color: #f4ead2;
+  text-shadow: 0 1px 10px rgba(3, 20, 36, 0.85);
+}
+
+.icy-hero__layer::before {
+  content: '';
+  flex: none;
+  width: 2em;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(208, 170, 85, 0.25), #d0aa55);
+}
+
+.icy-hero__layer::after {
+  content: '';
+  flex: none;
+  order: -1;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #d0aa55;
+  box-shadow: 0 0 8px rgba(208, 170, 85, 0.7);
+}
+
+.icy-hero--layers .icy-hero__shade {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, rgba(3, 20, 36, 0) 0%, rgba(3, 20, 36, 0) 56%, rgba(3, 20, 36, 0.38) 74%, rgba(3, 20, 36, 0.6) 100%),
+    linear-gradient(180deg, rgba(3, 20, 36, 0.35) 0%, rgba(3, 20, 36, 0) 20%, rgba(3, 20, 36, 0) 78%, rgba(3, 20, 36, 0.45) 100%);
+}
+
+/* הטקסט: בשמיים שבצד ימין, ברוחב שאינו מגיע אל שמות השכבות */
+.icy-hero--layers .icy-hero__inner {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  max-width: none;
+  padding-inline: clamp(24px, 5vw, 96px);
+}
+
+.icy-hero--layers .icy-hero__class {
+  position: absolute;
+  top: clamp(16px, 2.4vw, 28px);
+  inset-inline: 0;
+  color: rgba(230, 238, 242, 0.78);
+}
+
+.icy-hero--layers .icy-hero__text {
+  width: min(28vw, 520px);
+  margin-bottom: 6vh;
+  padding-inline-start: 0;
+}
+
+.icy .icy-hero--layers .icy-hero__title {
+  font-size: clamp(2.4rem, 4.2vw, 4.6rem);
+  text-shadow: 0 2px 24px rgba(3, 20, 36, 0.55);
+}
+
+/* סמן המעגל: הרבע של שלב האיסוף מודגש בזהב */
+.icy-hero__cycle {
+  display: block;
+  margin-top: 22px;
+}
+
+.icy-hero__cycle .icy-cycleIndicator {
+  position: static;
+  display: block;
+  width: 58px;
+  height: 58px;
+}
+
+.icy-hero__cycle .icy-cycleIndicator__seg {
+  stroke: rgba(160, 188, 205, 0.55);
+}
+
+.icy-hero__cycle .icy-cycleIndicator__seg--active {
+  stroke: #d0aa55;
+}
+
+/* מסך צר או גבוה (טאבלט לאורך, מובייל): התמונה ברצועה העליונה, ממורכזת על
+   השכבות ושמותיהן, ונמוגה אל הכחול; הטקסט מתחתיה, במרכז */
+@media (max-width: 900px), (max-aspect-ratio: 3/2) {
+  .icy-hero--layers {
+    --hero-strip: clamp(300px, min(52svh, 97vw), 640px);
+  }
+
+  .icy-hero--layers .icy-hero__scene,
+  .icy-hero--layers .icy-hero__shade {
+    bottom: auto;
+    height: var(--hero-strip);
+  }
+
+  .icy-hero__sceneArt {
+    top: 0;
+    left: clamp(100cqw - var(--art-w), 50cqw - var(--art-w) * 0.44, 0px);
+    transform: none;
+  }
+
+  .icy-hero--layers .icy-hero__shade {
+    background: linear-gradient(180deg, rgba(6, 31, 52, 0.3) 0%, rgba(6, 31, 52, 0) 18%, rgba(6, 31, 52, 0) 62%, #061f34 100%);
+  }
+
+  .icy-hero--layers .icy-hero__inner {
+    align-items: stretch;
+    padding-top: calc(var(--hero-strip) - 72px);
+    padding-bottom: 76px;
+  }
+
+  /* סימון הסיווג עובר מעל הכותרת — בראש הרצועה הוא היה עולה על השכבות */
+  .icy-hero--layers .icy-hero__class {
+    position: static;
+    margin-bottom: 12px;
+  }
+
+  .icy-hero--layers .icy-hero__cycle {
+    margin-top: 14px;
+  }
+
+  .icy-hero--layers .icy-hero__cycle .icy-cycleIndicator {
+    width: 48px;
+    height: 48px;
+  }
+
+  .icy-hero--layers .icy-hero__text {
+    width: auto;
+    margin: 0;
+    text-align: center;
+  }
+
+  .icy-hero--layers .icy-hero__rule,
+  .icy-hero__cycle .icy-cycleIndicator {
+    margin-inline: auto;
+  }
+}
+
 /* ---------- מסגרת סרטון ---------- */
 .icy-video {
   width: min(100%, var(--video-max));
@@ -2492,7 +2684,8 @@
    עדין ותנועה איטית למעלה-למטה. הקישור מוביל לכרטיסי הפרקים; אזור
    הלחיצה עגול, 56px, גם כשהחץ עצמו קטן ממנו. השכבה החיצונית שקופה
    ללחיצות, כדי שלא תחסום את הפתיח לרוחבו */
-.icy-homeHero__scroll {
+.icy-homeHero__scroll,
+.icy-hero__scroll {
   position: absolute;
   bottom: clamp(12px, 2.6vh, 28px);
   left: 0;
@@ -2503,7 +2696,8 @@
   pointer-events: none;
 }
 
-.icy-homeHero__scrollLink {
+.icy-homeHero__scrollLink,
+.icy-hero__scrollLink {
   display: grid;
   place-items: center;
   width: 56px;
@@ -2515,7 +2709,8 @@
   transition: transform 0.3s cubic-bezier(0.2, 0.7, 0.3, 1);
 }
 
-.icy-homeHero__scrollLink svg {
+.icy-homeHero__scrollLink svg,
+.icy-hero__scrollLink svg {
   width: 38px;
   height: 38px;
   fill: none;
@@ -2527,24 +2722,30 @@
   animation: icy-homeHero-scroll 2.4s ease-in-out 1.6s infinite;
 }
 
-.icy-homeHero__scrollLink path:first-child {
+.icy-homeHero__scrollLink path:first-child,
+.icy-hero__scrollLink path:first-child {
   stroke: rgba(255, 255, 255, 0.92);
 }
 
-.icy-homeHero__scrollLink path:last-child {
+.icy-homeHero__scrollLink path:last-child,
+.icy-hero__scrollLink path:last-child {
   stroke: #e7c46a;
 }
 
-.icy-homeHero__scrollLink:hover {
+.icy-homeHero__scrollLink:hover,
+.icy-hero__scrollLink:hover {
   transform: scale(1.12);
 }
 
 .icy-homeHero__scrollLink:hover svg,
-.icy-homeHero__scrollLink:focus-visible svg {
+.icy-homeHero__scrollLink:focus-visible svg,
+.icy-hero__scrollLink:hover svg,
+.icy-hero__scrollLink:focus-visible svg {
   filter: drop-shadow(0 0 7px rgba(231, 196, 106, 0.8)) drop-shadow(0 0 20px rgba(231, 196, 106, 0.45));
 }
 
-.icy-homeHero__scrollLink:focus-visible {
+.icy-homeHero__scrollLink:focus-visible,
+.icy-hero__scrollLink:focus-visible {
   outline: 2px solid rgba(231, 196, 106, 0.85);
   outline-offset: 2px;
 }
@@ -2575,11 +2776,13 @@
 @media (prefers-reduced-motion: reduce) {
   .icy-homeHero__img,
   .icy-homeHero__text,
-  .icy-homeHero__scrollLink svg {
+  .icy-homeHero__scrollLink svg,
+  .icy-hero__scrollLink svg {
     animation: none;
   }
 
-  .icy-homeHero__scrollLink {
+  .icy-homeHero__scrollLink,
+  .icy-hero__scrollLink {
     transition: none;
   }
 }
