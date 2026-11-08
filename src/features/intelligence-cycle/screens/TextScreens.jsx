@@ -89,18 +89,10 @@ export function DidYouKnowScreen({ screen: s }) {
 
 /* ---------- בעידן המידע (שקף 28) — ארבעה אתגרים ---------- */
 export function ChallengesScreen({ screen: s }) {
-  const img = media[s.image.key]
   return (
     <Screen screen={s} titleId={tid(s)}>
-      <div className="icy-challengesHead">
-        <div>
-          <ScreenHead id={tid(s)} title={s.title} />
-          <p className="lead icy-lead">{bidi(s.lead)}</p>
-        </div>
-        <figure className="icy-challengesHead__img">
-          <img src={img.src} width={img.width} height={img.height} alt={s.image.alt} loading="lazy" />
-        </figure>
-      </div>
+      <ScreenHead id={tid(s)} title={s.title} />
+      <p className="lead icy-lead icy-challenges__lead">{bidi(s.lead)}</p>
       <ul className="icy-challenges">
         {s.items.map((item) => (
           <li className="icy-challenge" key={item.title}>

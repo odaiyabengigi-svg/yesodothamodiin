@@ -810,14 +810,6 @@
   color: var(--teal-light);
 }
 
-.icy-challengesHead__img img {
-  display: block;
-  width: 100%;
-  height: auto;
-  border-radius: var(--radius);
-  box-shadow: var(--shadow-card);
-}
-
 /* ---------- מה נלמד (שקפים 35, 50) ---------- */
 .icy-learn {
   max-width: 760px;
@@ -909,24 +901,8 @@
 }
 
 /* ---------- בעידן המידע (שקף 28) ---------- */
-.icy-challengesHead {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(200px, 300px);
-  gap: clamp(24px, 4vw, 56px);
-  align-items: end;
+.icy .icy-challenges__lead {
   margin-bottom: clamp(20px, 2.6vw, 34px);
-}
-
-.icy-challengesHead__img {
-  margin: 0;
-  padding: 10px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--white);
-}
-
-.icy-challengesHead__img img {
-  box-shadow: none;
 }
 
 .icy-challenges {
@@ -3058,7 +3034,6 @@
   .icy-parts,
   .icy-content--aside,
   .icy-source,
-  .icy-challengesHead,
   .icy-cols,
   .icy-proscons,
   .icy-examples,
@@ -3079,10 +3054,6 @@
   .icy-asideCycle {
     width: min(100%, 300px);
     transform: none;
-  }
-
-  .icy-challengesHead__img {
-    max-width: 300px;
   }
 
   .icy-col + .icy-col {
