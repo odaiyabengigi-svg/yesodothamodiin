@@ -2870,13 +2870,6 @@
   direction: rtl;
 }
 
-.icy-chapterCard__accent {
-  width: 48px;
-  height: 2px;
-  margin-bottom: 14px;
-  background: #32b7cf;
-}
-
 .icy-chapterCard__number {
   margin: 0 0 12px;
   font-size: clamp(16px, 1.1vw, 20px);

@@ -2,8 +2,7 @@ import { Link } from 'react-router-dom'
 import { ui } from '../data/ui'
 
 /* כרטיס פרק במסך בחירת הפרקים — תמונת הפרק ממלאת את כל הכרטיס, ומעליה
-   גרדיאנט כחול שמתכהה לימין. שם, מעל הגרדיאנט: קו טורקיז קצר, "פרק N"
-   ושם הפרק. בפינה השמאלית התחתונה — סמן קטן של מעגל המודיעין, ובו הרבע
+   גרדיאנט כחול שמתכהה לימין. שם, מעל הגרדיאנט: "פרק N" ושם הפרק. בפינה השמאלית התחתונה — סמן קטן של מעגל המודיעין, ובו הרבע
    של השלב מודגש בזהב.
    הכרטיס כולו קישור אחד אל הפרק; אין בו חץ או כפתור.
 
@@ -63,7 +62,6 @@ export default function ChapterCard({ chapterNumber, title, stage, image, imageP
       <span className="icy-chapterCard__overlay" aria-hidden="true" />
       <CycleIndicator stage={stage} />
       <span className="icy-chapterCard__content">
-        <span className="icy-chapterCard__accent" aria-hidden="true" />
         <span className="icy-chapterCard__number">{ui.chapterLabel(chapterNumber)}</span>
         <span className="icy-chapterCard__title">{title}</span>
       </span>
