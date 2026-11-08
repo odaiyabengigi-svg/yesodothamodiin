@@ -1,12 +1,11 @@
-import { CLASSIFICATION } from '../data/course'
 import { bidi } from './Bidi'
 
 /**
  * מסך אחד בלומדה — שקף מקור אחד, או כמה שקפים של אותו רכיב.
  *
- * בראש כל מסך סימון הסיווג שבראש השקף במקור ("- בלמ"ס -"). המסך נושא
- * את מספר השקף ב-data-source-slide; מסך שמאחד כמה שקפים נושא את כולם
- * ב-data-source-slides, וכל שלב בתוכו נושא את מספר השקף שלו.
+ * המסך נושא את מספר השקף ב-data-source-slide; מסך שמאחד כמה שקפים נושא
+ * את כולם ב-data-source-slides, וכל שלב בתוכו נושא את מספר השקף שלו.
+ * (סימון הסיווג שבראש השקף במקור אינו מוצג.)
  */
 export default function Screen({ screen, titleId, label, className = '', children }) {
   const grouped = Array.isArray(screen.slides)
@@ -19,7 +18,6 @@ export default function Screen({ screen, titleId, label, className = '', childre
       aria-labelledby={titleId || undefined}
       aria-label={titleId ? undefined : label}
     >
-      <p className="icy-class">{CLASSIFICATION}</p>
       {children}
     </section>
   )

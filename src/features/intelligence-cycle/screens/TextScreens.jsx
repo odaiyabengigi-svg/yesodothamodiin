@@ -374,8 +374,3 @@ export function SummaryScreen({ screen: s }) {
     </Screen>
   )
 }
-
-/* ---------- שקף ריק (59) — סימון הסיווג בלבד ---------- */
-export function EmptyScreen({ screen: s }) {
-  return <Screen screen={s} label={`שקף ${s.slide}`} className="icy-screen--bare" />
-}

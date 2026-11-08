@@ -7,8 +7,8 @@
   "generatedBy": "src/features/intelligence-cycle/qa/build-manifest.mjs",
   "totals": {
     "slides": 86,
-    "implemented": 82,
-    "removed": 4,
+    "implemented": 81,
+    "removed": 5,
     "perChapter": {
       "1": 32,
       "2": 15,
@@ -45,7 +45,6 @@
       "correctAnswer": null,
       "answerSource": null,
       "feedback": null,
-      "classification": "- בלמ\"ס -",
       "status": "implemented"
     },
     {
@@ -73,7 +72,6 @@
       "correctAnswer": null,
       "answerSource": null,
       "feedback": null,
-      "classification": "- בלמ\"ס -",
       "status": "implemented"
     },
     {
@@ -97,7 +95,6 @@
       "correctAnswer": null,
       "answerSource": null,
       "feedback": null,
-      "classification": "- בלמ\"ס -",
       "status": "implemented"
     },
     {
@@ -118,7 +115,6 @@
       "correctAnswer": null,
       "answerSource": null,
       "feedback": null,
-      "classification": "- בלמ\"ס -",
       "status": "removed",
       "note": "מסך הנושאים (\"לחצו על כל נושא להרחבה\" וארבעה כרטיסים המקשרים למקטעי הפרק) הוסר במכוון ב-2026-11-02"
     },
@@ -144,7 +140,6 @@
       "correctAnswer": null,
       "answerSource": null,
       "feedback": null,
-      "classification": "- בלמ\"ס -",
       "status": "implemented"
     },
     {
@@ -168,7 +163,6 @@
       "correctAnswer": null,
       "answerSource": null,
       "feedback": null,
-      "classification": "- בלמ\"ס -",
       "status": "implemented"
     },
     {
@@ -201,7 +195,6 @@
       ],
       "answerSource": "pptx-highlight",
       "feedback": null,
-      "classification": "- בלמ\"ס -",
       "status": "implemented"
     },
     {
@@ -227,7 +220,6 @@
       "correctAnswer": null,
       "answerSource": null,
       "feedback": null,
-      "classification": "- בלמ\"ס -",
       "status": "implemented"
     },
     {
@@ -268,7 +260,6 @@
       ],
       "answerSource": "pptx-highlight",
       "feedback": null,
-      "classification": "- בלמ\"ס -",
       "status": "implemented"
     },
     {
@@ -309,7 +300,6 @@
       ],
       "answerSource": "pptx-highlight",
       "feedback": null,
-      "classification": "- בלמ\"ס -",
       "status": "implemented"
     },
     {
@@ -350,7 +340,6 @@
       ],
       "answerSource": "pptx-highlight",
       "feedback": null,
-      "classification": "- בלמ\"ס -",
       "status": "implemented"
     },
     {
@@ -391,7 +380,6 @@
       ],
       "answerSource": "pptx-highlight",
       "feedback": null,
-      "classification": "- בלמ\"ס -",
       "status": "implemented"
     },
     {
@@ -415,7 +403,6 @@
       "correctAnswer": null,
       "answerSource": null,
       "feedback": null,
-      "classification": "- בלמ\"ס -",
       "status": "implemented"
     },
     {
@@ -443,7 +430,6 @@
       "correctAnswer": null,
       "answerSource": null,
       "feedback": null,
-      "classification": "- בלמ\"ס -",
       "status": "implemented"
     },
     {
@@ -466,7 +452,6 @@
       "correctAnswer": null,
       "answerSource": null,
       "feedback": null,
-      "classification": "- בלמ\"ס -",
       "status": "implemented"
     },
     {
@@ -490,7 +475,6 @@
       "correctAnswer": null,
       "answerSource": null,
       "feedback": null,
-      "classification": "- בלמ\"ס -",
       "status": "implemented"
     },
     {
@@ -513,7 +497,6 @@
       "correctAnswer": null,
       "answerSource": null,
       "feedback": null,
-      "classification": "- בלמ\"ס -",
       "status": "implemented"
     },
     {
@@ -540,7 +523,6 @@
       "correctAnswer": null,
       "answerSource": null,
       "feedback": null,
-      "classification": "- בלמ\"ס -",
       "status": "implemented"
     },
     {
@@ -584,7 +566,6 @@
       "feedback": [
         "משה מגדיר למרגלים את המשימה ואת המידע שעליהם לאסוף. זהו שלב התכנון וההכוונה, שבו נקבעים צורכי המידע לפני תחילת האיסוף."
       ],
-      "classification": "- בלמ\"ס -",
       "status": "implemented"
     },
     {
@@ -627,7 +608,6 @@
       "feedback": [
         "המרגלים יוצאים לשטח ואוספים מידע וממצאים בהתאם למשימה שקיבלו. זהו שלב האיסוף במעגל המודיעין."
       ],
-      "classification": "- בלמ\"ס -",
       "status": "implemented"
     },
     {
@@ -670,7 +650,6 @@
       "feedback": [
         "המרגלים חוזרים ומעבירים למשה, לאהרון ולבני ישראל את המידע שאספו ואת הממצאים מהשטח. זהו שלב ההפצה וההנגשה, שבו המידע מגיע לצרכניו."
       ],
-      "classification": "- בלמ\"ס -",
       "status": "implemented"
     },
     {
@@ -712,7 +691,6 @@
       "feedback": [
         "המרגלים מנתחים את המידע שאספו, מתארים את מאפייני הארץ ואת האיומים האפשריים ומציגים את משמעות הממצאים. זהו שלב המחקר וההערכה במעגל המודיעין."
       ],
-      "classification": "- בלמ\"ס -",
       "status": "implemented"
     },
     {
@@ -755,7 +733,6 @@
       "feedback": [
         "כלב מציג הערכה לגבי יכולתם לכבוש את הארץ על בסיס המידע שנאסף. זהו שלב המחקר וההערכה, שבו מגבשים מסקנות והערכות מתוך המידע הקיים."
       ],
-      "classification": "- בלמ\"ס -",
       "status": "implemented"
     },
     {
@@ -800,7 +777,6 @@
         "התשובה הנכונה: מחקר והערכה.",
         "המרגלים מציגים הערכה לגבי יחסי הכוחות ומסיקים שלא יוכלו לנצח את העם השוכן בארץ. זוהי מסקנה המבוססת על המידע שאספו, ולכן מדובר בשלב המחקר וההערכה."
       ],
-      "classification": "- בלמ\"ס -",
       "status": "implemented"
     },
     {
@@ -830,7 +806,6 @@
       "correctAnswer": null,
       "answerSource": null,
       "feedback": null,
-      "classification": "- בלמ\"ס -",
       "status": "implemented"
     },
     {
@@ -957,7 +932,6 @@
         "משוב: נכון! שלב האיסוף מניב ידיעות מודיעיניות גולמיות שמועברות לשלב המחקר.",
         "משוב: נכון! צוותי המחקר וההערכה משתמשים במידע הגולמי שנאסף כדי ליצור תובנות ותחזיות."
       ],
-      "classification": "- בלמ\"ס -",
       "status": "implemented"
     },
     {
@@ -1084,7 +1058,6 @@
         "משוב: נכון! תוצרי ההפצה כוללים מסמכים מגוונים בהתאם לצורכי מקבלי ההחלטות.",
         "משוב: נכון! תוצרי ההפצה מועברים למגוון צרכנים בהתאם לצרכים המבצעיים."
       ],
-      "classification": "- בלמ\"ס -",
       "status": "implemented"
     },
     {
@@ -1120,7 +1093,6 @@
       "correctAnswer": null,
       "answerSource": null,
       "feedback": null,
-      "classification": "- בלמ\"ס -",
       "status": "implemented"
     },
     {
@@ -1145,7 +1117,6 @@
       "correctAnswer": null,
       "answerSource": null,
       "feedback": null,
-      "classification": "- בלמ\"ס -",
       "status": "removed",
       "note": "\"שאלה למחשבה\" — פסקת ההסבר ושאלת הבחירה המרובה על ChatGPT — הוסר במכוון ב-2026-11-08"
     },
@@ -1175,7 +1146,6 @@
       "correctAnswer": null,
       "answerSource": null,
       "feedback": null,
-      "classification": "- בלמ\"ס -",
       "status": "removed",
       "note": "\"שאלה למחשבה\" — \"כל שלב עשוי להיות מושפע\" ושמונה שאלות \"האם מכונה יכולה…?\" — הוסר במכוון ב-2026-11-08"
     },
@@ -1196,7 +1166,6 @@
       "correctAnswer": null,
       "answerSource": null,
       "feedback": null,
-      "classification": "- בלמ\"ס -",
       "status": "removed",
       "note": "משפט הסיכום של רצף ChatGPT (\"האחריות הסופית תמיד תישאר בידינו, בני האדם\") — הוסר במכוון ב-2026-11-08"
     },
@@ -1225,7 +1194,6 @@
       "correctAnswer": null,
       "answerSource": null,
       "feedback": null,
-      "classification": "- בלמ\"ס -",
       "status": "implemented"
     },
     {
@@ -1245,7 +1213,6 @@
       "correctAnswer": null,
       "answerSource": null,
       "feedback": null,
-      "classification": "- בלמ\"ס -",
       "status": "implemented"
     },
     {
@@ -1270,7 +1237,6 @@
       "correctAnswer": null,
       "answerSource": null,
       "feedback": null,
-      "classification": "- בלמ\"ס -",
       "status": "implemented"
     },
     {
@@ -1292,7 +1258,6 @@
       "correctAnswer": null,
       "answerSource": null,
       "feedback": null,
-      "classification": "- בלמ\"ס -",
       "status": "implemented"
     },
     {
@@ -1314,7 +1279,6 @@
       "correctAnswer": null,
       "answerSource": null,
       "feedback": null,
-      "classification": "- בלמ\"ס -",
       "status": "implemented"
     },
     {
@@ -1335,7 +1299,6 @@
       "correctAnswer": null,
       "answerSource": null,
       "feedback": null,
-      "classification": "- בלמ\"ס -",
       "status": "implemented"
     },
     {
@@ -1358,7 +1321,6 @@
       "correctAnswer": null,
       "answerSource": null,
       "feedback": null,
-      "classification": "- בלמ\"ס -",
       "status": "implemented"
     },
     {
@@ -1383,7 +1345,6 @@
       "correctAnswer": null,
       "answerSource": null,
       "feedback": null,
-      "classification": "- בלמ\"ס -",
       "status": "implemented"
     },
     {
@@ -1411,7 +1372,6 @@
       "correctAnswer": null,
       "answerSource": null,
       "feedback": null,
-      "classification": "- בלמ\"ס -",
       "status": "implemented"
     },
     {
@@ -1439,7 +1399,6 @@
       "correctAnswer": null,
       "answerSource": null,
       "feedback": null,
-      "classification": "- בלמ\"ס -",
       "status": "implemented"
     },
     {
@@ -1467,7 +1426,6 @@
       "correctAnswer": null,
       "answerSource": null,
       "feedback": null,
-      "classification": "- בלמ\"ס -",
       "status": "implemented"
     },
     {
@@ -1494,7 +1452,6 @@
       "correctAnswer": null,
       "answerSource": null,
       "feedback": null,
-      "classification": "- בלמ\"ס -",
       "status": "implemented"
     },
     {
@@ -1519,7 +1476,6 @@
       "correctAnswer": null,
       "answerSource": null,
       "feedback": null,
-      "classification": "- בלמ\"ס -",
       "status": "implemented"
     },
     {
@@ -1572,7 +1528,6 @@
       ],
       "answerSource": "transcript",
       "feedback": null,
-      "classification": "- בלמ\"ס -",
       "status": "implemented"
     },
     {
@@ -1600,7 +1555,6 @@
       "correctAnswer": null,
       "answerSource": "transcript",
       "feedback": null,
-      "classification": "- בלמ\"ס -",
       "status": "implemented"
     },
     {
@@ -1643,7 +1597,6 @@
       ],
       "answerSource": "transcript",
       "feedback": null,
-      "classification": "- בלמ\"ס -",
       "status": "implemented"
     },
     {
@@ -1663,7 +1616,6 @@
       "correctAnswer": null,
       "answerSource": null,
       "feedback": null,
-      "classification": "- בלמ\"ס -",
       "status": "implemented"
     },
     {
@@ -1688,7 +1640,6 @@
       "correctAnswer": null,
       "answerSource": null,
       "feedback": null,
-      "classification": "- בלמ\"ס -",
       "status": "implemented"
     },
     {
@@ -1708,7 +1659,6 @@
       "correctAnswer": null,
       "answerSource": null,
       "feedback": null,
-      "classification": "- בלמ\"ס -",
       "status": "implemented"
     },
     {
@@ -1736,7 +1686,6 @@
       "correctAnswer": null,
       "answerSource": null,
       "feedback": null,
-      "classification": "- בלמ\"ס -",
       "status": "implemented"
     },
     {
@@ -1768,7 +1717,6 @@
       "correctAnswer": null,
       "answerSource": null,
       "feedback": null,
-      "classification": "- בלמ\"ס -",
       "status": "implemented"
     },
     {
@@ -1790,7 +1738,6 @@
       "correctAnswer": null,
       "answerSource": null,
       "feedback": null,
-      "classification": "- בלמ\"ס -",
       "status": "implemented"
     },
     {
@@ -1816,7 +1763,6 @@
       "correctAnswer": null,
       "answerSource": null,
       "feedback": null,
-      "classification": "- בלמ\"ס -",
       "status": "implemented"
     },
     {
@@ -1842,7 +1788,6 @@
       "correctAnswer": null,
       "answerSource": null,
       "feedback": null,
-      "classification": "- בלמ\"ס -",
       "status": "implemented"
     },
     {
@@ -1872,7 +1817,6 @@
       "correctAnswer": null,
       "answerSource": null,
       "feedback": null,
-      "classification": "- בלמ\"ס -",
       "status": "implemented"
     },
     {
@@ -1926,7 +1870,6 @@
       ],
       "answerSource": "pptx-highlight",
       "feedback": null,
-      "classification": "- בלמ\"ס -",
       "status": "implemented"
     },
     {
@@ -2025,16 +1968,15 @@
       ],
       "answerSource": "pptx-highlight",
       "feedback": null,
-      "classification": "- בלמ\"ס -",
       "status": "implemented"
     },
     {
       "sourceSlide": 59,
       "chapter": 3,
       "chapterTitle": "מאמצי המחקר ויצירת ידע",
-      "screenId": "icy3-s59",
+      "screenId": null,
       "title": null,
-      "screenType": "empty",
+      "screenType": null,
       "text": [],
       "media": [],
       "interaction": null,
@@ -2042,8 +1984,8 @@
       "correctAnswer": null,
       "answerSource": null,
       "feedback": null,
-      "classification": "- בלמ\"ס -",
-      "status": "implemented"
+      "status": "removed",
+      "note": "שקף ריק — לא היה בו אלא סימון הסיווג \"- בלמ\"ס -\", שהוסר מכל הלומדה ב-2026-11-08"
     },
     {
       "sourceSlide": 60,
@@ -2067,7 +2009,6 @@
       "correctAnswer": null,
       "answerSource": null,
       "feedback": null,
-      "classification": "- בלמ\"ס -",
       "status": "implemented"
     },
     {
@@ -2092,7 +2033,6 @@
       "correctAnswer": null,
       "answerSource": null,
       "feedback": null,
-      "classification": "- בלמ\"ס -",
       "status": "implemented"
     },
     {
@@ -2116,7 +2056,6 @@
       "correctAnswer": null,
       "answerSource": null,
       "feedback": null,
-      "classification": "- בלמ\"ס -",
       "status": "implemented"
     },
     {
@@ -2138,7 +2077,6 @@
       "correctAnswer": null,
       "answerSource": null,
       "feedback": null,
-      "classification": "- בלמ\"ס -",
       "status": "implemented"
     },
     {
@@ -2160,7 +2098,6 @@
       "correctAnswer": null,
       "answerSource": null,
       "feedback": null,
-      "classification": "- בלמ\"ס -",
       "status": "implemented"
     },
     {
@@ -2184,7 +2121,6 @@
       "correctAnswer": null,
       "answerSource": null,
       "feedback": null,
-      "classification": "- בלמ\"ס -",
       "status": "implemented"
     },
     {
@@ -2218,7 +2154,6 @@
       ],
       "answerSource": "pptx-highlight",
       "feedback": null,
-      "classification": "- בלמ\"ס -",
       "status": "implemented"
     },
     {
@@ -2252,7 +2187,6 @@
       ],
       "answerSource": "pptx-highlight",
       "feedback": null,
-      "classification": "- בלמ\"ס -",
       "status": "implemented"
     },
     {
@@ -2286,7 +2220,6 @@
       ],
       "answerSource": "pptx-highlight",
       "feedback": null,
-      "classification": "- בלמ\"ס -",
       "status": "implemented"
     },
     {
@@ -2320,7 +2253,6 @@
       ],
       "answerSource": "pptx-highlight",
       "feedback": null,
-      "classification": "- בלמ\"ס -",
       "status": "implemented"
     },
     {
@@ -2354,7 +2286,6 @@
       ],
       "answerSource": "pptx-highlight",
       "feedback": null,
-      "classification": "- בלמ\"ס -",
       "status": "implemented"
     },
     {
@@ -2388,7 +2319,6 @@
       ],
       "answerSource": "pptx-highlight",
       "feedback": null,
-      "classification": "- בלמ\"ס -",
       "status": "implemented"
     },
     {
@@ -2422,7 +2352,6 @@
       ],
       "answerSource": "pptx-highlight",
       "feedback": null,
-      "classification": "- בלמ\"ס -",
       "status": "implemented"
     },
     {
@@ -2456,7 +2385,6 @@
       ],
       "answerSource": "pptx-highlight",
       "feedback": null,
-      "classification": "- בלמ\"ס -",
       "status": "implemented"
     },
     {
@@ -2490,7 +2418,6 @@
       ],
       "answerSource": "pptx-highlight",
       "feedback": null,
-      "classification": "- בלמ\"ס -",
       "status": "implemented"
     },
     {
@@ -2530,7 +2457,6 @@
       ],
       "answerSource": "transcript",
       "feedback": null,
-      "classification": "- בלמ\"ס -",
       "status": "implemented"
     },
     {
@@ -2552,7 +2478,6 @@
       "correctAnswer": null,
       "answerSource": null,
       "feedback": null,
-      "classification": "- בלמ\"ס -",
       "status": "implemented"
     },
     {
@@ -2572,7 +2497,6 @@
       "correctAnswer": null,
       "answerSource": null,
       "feedback": null,
-      "classification": "- בלמ\"ס -",
       "status": "implemented"
     },
     {
@@ -2597,7 +2521,6 @@
       "correctAnswer": null,
       "answerSource": null,
       "feedback": null,
-      "classification": "- בלמ\"ס -",
       "status": "implemented"
     },
     {
@@ -2622,7 +2545,6 @@
       "correctAnswer": null,
       "answerSource": null,
       "feedback": null,
-      "classification": "- בלמ\"ס -",
       "status": "implemented"
     },
     {
@@ -2656,7 +2578,6 @@
       ],
       "answerSource": "pptx-highlight",
       "feedback": null,
-      "classification": "- בלמ\"ס -",
       "status": "implemented"
     },
     {
@@ -2690,7 +2611,6 @@
       ],
       "answerSource": "pptx-highlight",
       "feedback": null,
-      "classification": "- בלמ\"ס -",
       "status": "implemented"
     },
     {
@@ -2724,7 +2644,6 @@
       ],
       "answerSource": "pptx-highlight",
       "feedback": null,
-      "classification": "- בלמ\"ס -",
       "status": "implemented"
     },
     {
@@ -2758,7 +2677,6 @@
       ],
       "answerSource": "pptx-highlight",
       "feedback": null,
-      "classification": "- בלמ\"ס -",
       "status": "implemented"
     },
     {
@@ -2792,7 +2710,6 @@
       ],
       "answerSource": "pptx-highlight",
       "feedback": null,
-      "classification": "- בלמ\"ס -",
       "status": "implemented"
     },
     {
@@ -2823,7 +2740,6 @@
       ],
       "answerSource": "pptx-text",
       "feedback": null,
-      "classification": "- בלמ\"ס -",
       "status": "implemented"
     },
     {
@@ -2858,7 +2774,6 @@
       ],
       "answerSource": "pptx-highlight",
       "feedback": null,
-      "classification": "- בלמ\"ס -",
       "status": "implemented"
     }
   ]

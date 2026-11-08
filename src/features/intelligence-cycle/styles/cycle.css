@@ -54,17 +54,6 @@
       center / min(460px, 60%) 1px no-repeat;
 }
 
-/* סימון הסיווג שבראש כל שקף במקור */
-.icy-class {
-  max-width: none;
-  margin: 0 0 clamp(16px, 2vw, 26px);
-  font-size: var(--font-label-size);
-  font-weight: 600;
-  letter-spacing: 0.16em;
-  text-align: center;
-  color: var(--muted);
-}
-
 /* ---------- כותרת מסך ---------- */
 .icy-head {
   margin-bottom: clamp(18px, 2.2vw, 28px);
@@ -755,24 +744,12 @@
 .icy-hero__inner {
   display: grid;
   grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
-  grid-template-rows: auto 1fr;
   align-items: center;
   gap: clamp(24px, 4vw, 64px);
   width: 100%;
   max-width: var(--page-max);
   margin-inline: auto;
   padding: clamp(24px, 3vw, 40px) var(--gutter) clamp(40px, 6vw, 88px);
-}
-
-.icy-hero__class {
-  grid-column: 1 / -1;
-  max-width: none;
-  margin: 0;
-  font-size: var(--font-label-size);
-  font-weight: 600;
-  letter-spacing: 0.2em;
-  text-align: center;
-  color: rgba(198, 225, 224, 0.7);
 }
 
 .icy-hero__text {
@@ -838,12 +815,24 @@
     linear-gradient(180deg, rgba(3, 20, 36, 0.35) 0%, rgba(3, 20, 36, 0) 22%);
 }
 
-.icy-hero--image .icy-hero__class {
-  color: rgba(230, 238, 242, 0.78);
-}
-
 .icy-hero--image .icy-hero__title {
   text-shadow: 0 2px 24px rgba(3, 20, 36, 0.55);
+}
+
+/* קבוצת הכיתוב ממורכזת — אופקית ואנכית — בתוך החצי הימני של המסך
+   (48% מרוחב המסך, לא ביחס לכל רוחבו). הטקסט עצמו מיושר למרכז */
+.icy-hero--image .icy-hero__text {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  width: 48%;
+  padding-inline: var(--gutter) 0;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
 }
 
 /* ---- מסך פתיחה עם שכבות (פרק 2) ----
@@ -941,13 +930,6 @@
   justify-content: center;
   max-width: none;
   padding-inline: clamp(24px, 5vw, 96px);
-}
-
-.icy-hero--layers .icy-hero__class {
-  position: absolute;
-  top: clamp(16px, 2.4vw, 28px);
-  inset-inline: 0;
-  color: rgba(230, 238, 242, 0.78);
 }
 
 .icy-hero--layers .icy-hero__text {
@@ -1061,14 +1043,8 @@
 
   .icy-hero--layers .icy-hero__inner {
     align-items: stretch;
-    padding-top: calc(var(--hero-strip) - 72px);
+    padding-top: calc(var(--hero-strip) - 40px);
     padding-bottom: 104px;
-  }
-
-  /* סימון הסיווג עובר מעל הכותרת — בראש הרצועה הוא היה עולה על השכבות */
-  .icy-hero--layers .icy-hero__class {
-    position: static;
-    margin-bottom: 12px;
   }
 
   .icy-hero--layers .icy-hero__text {
@@ -1717,15 +1693,6 @@
   font-weight: 600;
   line-height: 1.65;
   color: var(--navy);
-}
-
-/* ---------- שקף ריק (59) ---------- */
-.icy-screen--bare {
-  padding-block: clamp(24px, 3vw, 40px);
-}
-
-.icy-screen--bare .icy-class {
-  margin: 0;
 }
 
 /* ============================================================
@@ -3530,13 +3497,11 @@
     padding-top: calc(var(--hero-strip) - 64px);
   }
 
-  .icy-hero--image .icy-hero__class {
-    position: absolute;
-    top: clamp(16px, 3vw, 28px);
-    inset-inline: 0;
-  }
-
   .icy-hero--image .icy-hero__text {
+    position: static;
+    width: auto;
+    padding-inline: 0;
+    transform: none;
     text-align: center;
   }
 

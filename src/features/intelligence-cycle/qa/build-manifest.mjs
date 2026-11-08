@@ -96,7 +96,6 @@ for (const ch of chapters) {
         correctAnswer: null,
         answerSource: null,
         feedback: null,
-        classification: '- בלמ"ס -',
         status: 'removed',
         note: REMOVED_SLIDES[n],
       })
@@ -163,7 +162,6 @@ for (const ch of chapters) {
       answerSource:
         (part.steps ?? []).map((s) => s.answerSource).filter(Boolean)[0] ?? screen.answerSource ?? (part.groups?.length ? 'transcript' : null),
       feedback: feedback.length ? feedback : null,
-      classification: '- בלמ"ס -',
       status: 'implemented',
     })
   }
