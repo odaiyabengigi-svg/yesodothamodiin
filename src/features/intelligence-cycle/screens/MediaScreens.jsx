@@ -24,7 +24,7 @@ export function VideoFrame({ name }) {
 }
 
 /* ---------- מסך סרטון (שקפים 2 ו-8) ----------
-   className — עיצוב לפי הקשר (בפרק 2: אזור מעבר כהה, או סרטון פתיחה גדול) */
+   className — עיצוב לפי הקשר (בפרק 2: סרטון פתיחה גדול, או סרטון פתוח על רקע העמוד) */
 export function VideoScreen({ screen: s, className }) {
   return (
     <Screen screen={s} titleId={tid(s)} className={className}>

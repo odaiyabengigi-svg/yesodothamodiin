@@ -5,7 +5,7 @@ import { bidi } from '../components/Bidi'
 import { markSeen } from '../progress/progress'
 import ScreenRenderer from './ScreenRenderer'
 import { VideoScreen } from './MediaScreens'
-import { BAND_VIDEOS, GROUP_TITLES, LEARN_TARGETS, METHODS, SOURCE_SCALE, STATIONS } from '../data/collection-journey'
+import { GROUP_TITLES, LEARN_TARGETS, METHODS, PLAIN_VIDEOS, SOURCE_SCALE, STATIONS } from '../data/collection-journey'
 import '../styles/collection.css'
 
 /* פרק 2 — "מאמצי האיסוף" כמסע איסוף. אותם מסכים ואותו טקסט (chapter-2.js),
@@ -28,7 +28,7 @@ export default function CollectionBody({ screens }) {
     } else if (s.kind === 'learn') {
       out.push(<LearnCards key={s.id} screen={s} />)
     } else if (s.kind === 'video') {
-      out.push(<VideoScreen key={s.id} screen={s} className={BAND_VIDEOS.has(s.id) ? 'icy-screen--band' : 'icy-screen--feature'} />)
+      out.push(<VideoScreen key={s.id} screen={s} className={PLAIN_VIDEOS.has(s.id) ? 'icy-screen--videoPlain' : 'icy-screen--feature'} />)
     } else {
       out.push(<ScreenRenderer key={s.id} screen={s} />)
     }

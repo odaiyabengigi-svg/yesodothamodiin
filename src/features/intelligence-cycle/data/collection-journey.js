@@ -34,5 +34,5 @@ export const METHODS = {
   'icy2-s43': { code: 'HUMINT', name: 'מודיעין אנושי', icon: 'humint' },
 }
 
-/* סרטון שמוצג כאזור מעבר כהה בין שני חלקי הפרק */
-export const BAND_VIDEOS = new Set(['icy2-s39'])
+/* סרטון שמוצג פתוח על רקע העמוד — כותרת ונגן בלבד, בלי משטח סביבם */
+export const PLAIN_VIDEOS = new Set(['icy2-s39'])

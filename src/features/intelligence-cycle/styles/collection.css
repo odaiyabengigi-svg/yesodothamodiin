@@ -234,34 +234,24 @@
 }
 
 /* ============================================================
-   סרטונים: סרטון הפתיחה גדול; "שיטות האיסוף" — אזור מעבר כהה
+   סרטונים: סרטון הפתיחה גדול; "סרטון – שיטות האיסוף" — פתוח על רקע
+   העמוד: בלי משטח, מסגרת או ריווח סביב המקטע; רק הכותרת והנגן
    ============================================================ */
 .icy-ch2 .icy-screen--feature .icy-video,
-.icy-ch2 .icy-screen--band .icy-video {
+.icy-ch2 .icy-screen--videoPlain .icy-video {
   width: min(100%, 1120px);
 }
 
-.icy-ch2 .icy-screen--band {
-  margin-block: clamp(20px, 3vw, 40px);
-  padding: clamp(36px, 5vw, 64px) clamp(20px, 4vw, 56px);
-  border-radius: 22px;
-  background:
-    radial-gradient(80% 90% at 70% 0%, rgba(79, 183, 201, 0.12) 0%, rgba(79, 183, 201, 0) 60%),
-    linear-gradient(180deg, var(--c2-deep) 0%, var(--c2-navy) 100%);
-  color: var(--c2-white);
+.icy-ch2 .icy-screen--videoPlain {
+  padding-inline: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
 }
 
-.icy-ch2 .icy-screen--band::before {
-  display: none;
-}
-
-.icy .icy-ch2 .icy-screen--band .icy-title,
-.icy-ch2 .icy-screen--band .icy-title {
-  color: var(--c2-white);
-}
-
-.icy-ch2 .icy-screen--band + .icy-screen::before {
-  display: none;
+.icy-ch2 .icy-screen--videoPlain .icy-head {
+  margin-bottom: 32px;
 }
 
 /* ============================================================
