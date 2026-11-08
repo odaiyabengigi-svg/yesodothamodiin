@@ -1,39 +1,29 @@
 /* ============================================================
    "בונים תמונה מודיעינית" — סימולטור מעגל המודיעין (פרק 1)
    ------------------------------------------------------------
-   כל בורר כאן בקידומת ‎.icy-sim או תחת ‎.icy-screen--simulator, ואין שינוי
-   בטוקנים של האתר: פלטת הסימולטור מוגדרת כמשתנים מקומיים על המסך. הגדלים,
-   הגופנים והכפתור הראשי (‎.btn) — של האתר.
+   כל בורר בקידומת ‎.icy-sim או תחת ‎.icy-screen--simulator; פלטת הסימולטור
+   כמשתנים מקומיים — אין שינוי בטוקנים של האתר.
 
-   הפריסה לפי רוחב המסך עצמו (container), כמו בשאר הלומדה — אזור התוכן
-   משתנה עם תפריט הצד ועם מסגרת ה-5 ס״מ:
-     רחב (900px ומעלה)   — הזירה משמאל, המשימה מימין, באותו מסך
-     בינוני               — הזירה למעלה, המשימה מתחתיה
-     צר (עד 559px)        — חיווי שלבים קומפקטי, כפתור ברוחב מלא
+   פריסה לפי רוחב המסך עצמו (container):
+     רחב (960px ומעלה) — הזירה משמאל (≈58%), לוח המשימה מימין
+     צר                — הזירה למעלה, המשימה מתחתיה
    ============================================================ */
 
 .icy-screen--simulator {
   container: sim / inline-size;
-
-  /* פלטת הסימולטור */
   --sim-navy: #061f34;
   --sim-petrol: #0b3550;
   --sim-ivory: #f5f1e8;
   --sim-gold: #c9a24b;
-  --sim-turquoise: #4fb0ca;
-  --sim-blue-gray: #86a9bd;
-  --sim-text: #071f33;
-
-  /* גוונים כהים לטקסט קטן — הזהב, הטורקיז והכחול־אפור עצמם נופלים
-     מ-AA על שמנת (כ-2.2:1); אלה עוברים 5:1 */
   --sim-gold-ink: #7a5d17;
-  --sim-turquoise-ink: #1d6a80;
-  --sim-blue-gray-ink: #4d6a7c;
-
-  --sim-turquoise-soft: rgba(79, 176, 202, 0.14);
+  --sim-teal: #3fb7c9;
+  --sim-teal-ink: #1d6a80;
+  --sim-gray: #9aa6b0;
+  --sim-gray-ink: #4d6a7c;
+  --sim-text: #071f33;
   --sim-line: rgba(11, 53, 80, 0.14);
-  --sim-focus: 3px solid var(--sim-turquoise-ink);
-  --sim-dur: 300ms;
+  --sim-focus: 3px solid var(--sim-teal-ink);
+  --sim-dur: 280ms;
   --sim-ease: cubic-bezier(0.2, 0.7, 0.3, 1);
 }
 
@@ -45,24 +35,19 @@
   grid-template-columns: minmax(0, 1fr);
   grid-template-areas:
     'head'
-    'progress'
     'arena'
     'panel'
     'foot';
-  align-content: start;
-  gap: clamp(22px, 2.6vw, 34px);
-  min-height: calc(100vh - var(--header-h));
+  gap: clamp(20px, 2.4vw, 30px);
   min-height: calc(100svh - var(--header-h));
-  padding: clamp(22px, 3vw, 44px) clamp(18px, 3vw, 44px) clamp(14px, 2vw, 22px);
+  padding: clamp(20px, 2.6vw, 36px) clamp(16px, 2.6vw, 36px) clamp(12px, 1.6vw, 18px);
   overflow-x: clip;
-  border: 1px solid rgba(134, 169, 189, 0.34);
+  border: 1px solid rgba(154, 166, 176, 0.35);
   border-radius: 22px;
   background: var(--sim-ivory);
   color: var(--sim-text);
-  box-shadow: 0 1px 2px rgba(7, 26, 45, 0.04);
 }
 
-/* קווי מפה עדינים — קווי גובה בפינות, נמוגים לכיוון המרכז */
 .icy-sim::before {
   content: '';
   position: absolute;
@@ -71,52 +56,40 @@
   border-radius: inherit;
   pointer-events: none;
   background:
-    repeating-radial-gradient(ellipse 70% 55% at 6% 10%, transparent 0 25px, rgba(134, 169, 189, 0.22) 25px 26px),
-    repeating-radial-gradient(ellipse 60% 50% at 96% 92%, transparent 0 29px, rgba(134, 169, 189, 0.18) 29px 30px);
-  -webkit-mask-image: radial-gradient(ellipse 75% 70% at 50% 50%, transparent 35%, #000 100%);
-  mask-image: radial-gradient(ellipse 75% 70% at 50% 50%, transparent 35%, #000 100%);
+    repeating-radial-gradient(ellipse 70% 55% at 4% 8%, transparent 0 27px, rgba(154, 166, 176, 0.2) 27px 28px),
+    repeating-radial-gradient(ellipse 60% 50% at 98% 94%, transparent 0 31px, rgba(154, 166, 176, 0.16) 31px 32px);
+  -webkit-mask-image: radial-gradient(ellipse 75% 70% at 50% 50%, transparent 40%, #000 100%);
+  mask-image: radial-gradient(ellipse 75% 70% at 50% 50%, transparent 40%, #000 100%);
 }
 
-/* רחב: הראש ברוחב מלא; מתחתיו המשימה מימין, וחיווי השלבים והזירה משמאל —
-   החיווי בגובה כותרת השלב */
-@container sim (min-width: 900px) {
+@container sim (min-width: 960px) {
   .icy-sim {
-    grid-template-columns: minmax(400px, 0.86fr) minmax(0, 1.14fr);
-    grid-template-rows: auto auto 1fr auto;
+    grid-template-columns: minmax(360px, 42fr) minmax(0, 58fr);
     grid-template-areas:
       'head head'
-      'panel progress'
       'panel arena'
       'foot foot';
-    column-gap: clamp(28px, 3vw, 52px);
+    column-gap: clamp(24px, 2.6vw, 44px);
   }
 
-  .icy-sim-progress {
-    align-self: start;
-  }
-
-  /* הזירה נשארת בעין בזמן גלילה בלוח משימה ארוך */
   .icy-sim-arena {
     position: sticky;
-    top: calc(var(--header-h) + 20px);
+    top: calc(var(--header-h) + 16px);
     align-self: start;
-  }
-
-  /* קו מפריד בין המשימה לזירה */
-  .icy-sim-panel {
-    padding-inline-end: clamp(24px, 2.6vw, 44px);
-    border-inline-end: 1px solid var(--sim-line);
   }
 }
 
 /* ---------- ראש ---------- */
 .icy-sim-head {
   grid-area: head;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
   min-width: 0;
 }
 
 .icy-sim-head__eyebrow {
-  margin: 0 0 6px;
+  margin: 0;
   font-size: max(16px, var(--font-label-size));
   font-weight: 700;
   color: var(--sim-gold-ink);
@@ -128,213 +101,123 @@
   color: var(--sim-navy);
 }
 
-.icy-sim-head__subtitle {
-  margin: 6px 0 0;
-  font-family: var(--font-heading);
-  font-size: clamp(1.25rem, 1.8vw, 1.45rem);
-  font-weight: 600;
-  line-height: 1.35;
-  color: var(--sim-petrol);
+@container sim (min-width: 960px) {
+  .icy-sim-head {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    grid-template-areas:
+      'eyebrow progress'
+      'title progress';
+    align-items: center;
+    column-gap: 32px;
+  }
+
+  .icy-sim-head__eyebrow {
+    grid-area: eyebrow;
+  }
+
+  .icy .icy-sim-head__title {
+    grid-area: title;
+  }
+
+  .icy-sim-progress {
+    grid-area: progress;
+  }
 }
 
-.icy-sim-head__intro {
-  max-width: 68ch;
-  margin: 12px 0 0;
-  font-size: var(--font-small-size);
-  line-height: 1.6;
-  color: var(--ink-soft);
-}
-
-.icy-sim-head__scenarioLabel {
-  color: var(--sim-petrol);
-}
-
-/* שורת המשימה של השלב הפעיל — קו זהב קצר בתחילתה */
-.icy-sim-head__lead {
-  position: relative;
-  max-width: 68ch;
-  margin: 14px 0 0;
-  padding-inline-start: 16px;
-  font-size: var(--font-small-size);
-  font-weight: 700;
-  line-height: 1.5;
-  color: var(--sim-navy);
-}
-
-.icy-sim-head__lead::before {
-  content: '';
-  position: absolute;
-  inset-inline-start: 0;
-  top: 0.2em;
-  bottom: 0.2em;
-  width: 4px;
-  border-radius: 2px;
-  background: var(--sim-gold);
-}
-
-/* ---------- חיווי השלבים ---------- */
-.icy-sim-progress {
-  --dot: 48px;
-  --arch: 30px;
-  grid-area: progress;
-  position: relative;
-  align-self: end;
-  min-width: 0;
-  padding-top: var(--arch);
-}
-
-.icy-sim-progress__list {
+/* ---------- חיווי השלבים: חיצים מימין לשמאל ---------- */
+.icy-sim-progress ol {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.icy-sim-step {
+.icy-sim-progress__item > button,
+.icy-sim-progress__item > span {
   position: relative;
   display: flex;
-  justify-content: center;
-  min-width: 0;
-}
-
-/* הקו בין שלב לשלב: ממרכז העיגול הקודם למרכז העיגול הזה */
-.icy-sim-step + .icy-sim-step::before {
-  content: '';
-  position: absolute;
-  top: calc(var(--dot) / 2 - 1px);
-  inset-inline-start: -50%;
-  inline-size: 100%;
-  height: 2px;
-  background: var(--sim-blue-gray);
-  opacity: 0.6;
-  transition: background-color var(--sim-dur) var(--sim-ease), opacity var(--sim-dur) var(--sim-ease);
-}
-
-.icy-sim-step.after-done::before {
-  background: var(--sim-turquoise);
-  opacity: 1;
-}
-
-.icy-sim-step__node {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: 10px;
-  max-width: 100%;
-  padding: 0 4px 4px;
-  border: 0;
-  border-radius: 12px;
-  background: none;
+  gap: 8px;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 52px;
+  padding: 8px 12px 8px 22px;
+  border: 1px solid var(--sim-line);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.7);
   font: inherit;
-  color: inherit;
-  text-align: center;
+  color: var(--sim-gray-ink);
+  text-align: start;
+  clip-path: polygon(0 50%, 12px 0, 100% 0, 100% 100%, 12px 100%);
+  transition: background-color var(--sim-dur) var(--sim-ease), color var(--sim-dur) var(--sim-ease);
 }
 
-button.icy-sim-step__node {
+.icy-sim-progress__item > button {
   cursor: pointer;
 }
 
-button.icy-sim-step__node:focus-visible {
+.icy-sim-progress__item > button:focus-visible {
   outline: var(--sim-focus);
-  outline-offset: 4px;
+  outline-offset: 2px;
 }
 
-.icy-sim-step__dot {
-  position: relative;
+.icy-sim-progress__mark {
+  flex: none;
   display: grid;
   place-items: center;
-  box-sizing: border-box;
-  width: var(--dot);
-  height: var(--dot);
-  border: 2px dashed var(--sim-blue-gray);
+  width: 28px;
+  height: 28px;
+  border: 1.5px solid currentColor;
   border-radius: 50%;
-  background: var(--sim-ivory);
   font-family: var(--font-heading);
-  font-size: 1.25rem;
+  font-size: max(16px, 1rem);
   font-weight: 700;
-  color: var(--sim-blue-gray-ink);
-  transition:
-    background-color var(--sim-dur) var(--sim-ease),
-    border-color var(--sim-dur) var(--sim-ease),
-    color var(--sim-dur) var(--sim-ease);
+  line-height: 1;
 }
 
-.icy-sim-step__label {
-  font-size: max(16px, 1.0625rem);
+.icy-sim-progress__label {
+  min-width: 0;
+  font-family: var(--font-heading);
+  font-size: max(16px, 1.05rem);
   font-weight: 600;
-  line-height: 1.25;
-  color: var(--sim-blue-gray-ink);
+  line-height: 1.2;
 }
 
-/* הושלם — טורקיז ו-✓ */
-.icy-sim-step.is-done .icy-sim-step__dot {
-  border: 2px solid var(--sim-turquoise);
-  background: var(--sim-turquoise);
+.icy-sim-progress__item.is-done > * {
+  border-color: transparent;
+  background: var(--sim-teal);
   color: var(--sim-navy);
 }
 
-.icy-sim-step.is-done .icy-sim-step__label {
-  color: var(--sim-turquoise-ink);
+.icy-sim-progress__item.is-done .icy-sim-progress__mark {
+  border-color: var(--sim-navy);
+  background: rgba(255, 255, 255, 0.55);
 }
 
-/* פעיל — זהב, וקשת זהב עדינה סביב העיגול */
-.icy-sim-step.is-active .icy-sim-step__dot,
-.icy-sim-step.is-loop .icy-sim-step__dot {
-  border: 2px solid var(--sim-gold);
+.icy-sim-progress__item.is-current > * {
+  border-color: transparent;
   background: var(--sim-gold);
   color: var(--sim-navy);
 }
 
-.icy-sim-step.is-active .icy-sim-step__dot::after,
-.icy-sim-step.is-loop .icy-sim-step__dot::after {
-  content: '';
-  position: absolute;
-  inset: -7px;
-  border: 2px solid transparent;
-  border-top-color: var(--sim-gold);
-  border-inline-start-color: var(--sim-gold);
-  border-radius: 50%;
-  transform: rotate(-45deg);
-  animation: icy-sim-arc-in 350ms var(--sim-ease) both;
+.icy-sim-progress__item.is-current .icy-sim-progress__mark {
+  background: rgba(255, 255, 255, 0.6);
 }
 
-.icy-sim-step.is-active .icy-sim-step__label,
-.icy-sim-step.is-loop .icy-sim-step__label {
-  font-weight: 700;
-  color: var(--sim-gold-ink);
+.icy-sim-progress__item.is-viewing > * {
+  box-shadow: inset 0 -3px 0 var(--sim-navy);
 }
 
-/* השלב שמוצג עכשיו בלוח המשימה (גם כשחוזרים לשלב שהושלם) */
-.icy-sim-step.is-viewing .icy-sim-step__label {
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 6px;
+@container sim (max-width: 559px) {
+  .icy-sim-progress ol {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
-/* סגירת המעגל: קשת מן השלב הרביעי (משמאל) אל "תכנון והכוונה" (מימין) */
-.icy-sim-progress__loop {
-  position: absolute;
-  top: 4px;
-  left: 12.5%;
-  right: 12.5%;
-  height: calc(var(--arch) - 4px + var(--dot) / 2);
-  border: 2px solid var(--sim-gold);
-  border-bottom: 0;
-  border-radius: 50% 50% 0 0 / 100% 100% 0 0;
-  pointer-events: none;
-  animation: icy-sim-loop-draw 1100ms ease-in-out both;
-}
-
-.icy-sim-progress.is-looping .is-loop .icy-sim-step__dot {
-  animation: icy-sim-loop-land 300ms 1000ms var(--sim-ease) backwards;
-}
-
-/* ---------- שולחן הזירה ---------- */
+/* ---------- הזירה ---------- */
 .icy-sim-arena {
-  container: sim-arena / inline-size;
   grid-area: arena;
   min-width: 0;
   margin: 0;
@@ -342,333 +225,30 @@ button.icy-sim-step__node:focus-visible {
 
 .icy-sim-arena__stage {
   position: relative;
-  isolation: isolate;
-  width: min(760px, 100%);
+  width: 100%;
   aspect-ratio: 1.45;
-  margin: 6px auto 26px;
-  transform: perspective(1200px) rotateX(8deg);
-  transform-origin: 50% 60%;
-}
-
-/* עובי השולחן: אליפסה כהה מעט, נמוכה מן המשטח */
-.icy-sim-arena__stage::before {
-  content: '';
-  position: absolute;
-  inset: 1.5% -1.2% -4.5%;
-  z-index: -1;
-  border-radius: 50%;
-  background: linear-gradient(180deg, #a9bfcc 0%, #6f8fa2 55%, #48667a 100%);
-  box-shadow: 0 26px 46px rgba(4, 25, 44, 0.16);
-}
-
-.icy-sim-table {
-  position: absolute;
-  inset: 0;
+  border-radius: 18px;
   overflow: hidden;
-  border: 8px solid rgba(134, 169, 189, 0.38);
-  border-radius: 50%;
-  background: #1d3a4c padding-box;
-  box-shadow: 0 24px 50px rgba(4, 25, 44, 0.2);
 }
 
-/* הטבעת הזהובה הפנימית והצללה עדינה בשפה — מעל התמונה */
-.icy-sim-table::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  border-radius: 50%;
-  pointer-events: none;
-  box-shadow:
-    inset 0 0 0 2px rgba(201, 162, 75, 0.32),
-    inset 0 0 36px rgba(6, 31, 52, 0.32);
-}
-
-.icy-sim-table__img {
+.icy-sim-arena__stage canvas {
   display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+  width: 100% !important;
+  height: 100% !important;
+  touch-action: pan-y;
 }
 
-.icy-sim-table__shapes {
+.icy-sim-arena__loading {
   position: absolute;
-  inset: 0;
-  z-index: 1;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-  filter: drop-shadow(0 0 1px rgba(6, 31, 52, 0.85));
-}
-
-/* הסימונים ב-HTML — באותה מסגרת של התמונה (בתוך הגבול של 8px) */
-.icy-sim-marks {
-  position: absolute;
-  inset: 8px;
-  z-index: 3;
-  pointer-events: none;
-}
-
-/* ---- צורות ה-SVG ---- */
-.icy-sim-shape {
-  fill: none;
-  stroke: var(--sim-turquoise);
-  stroke-width: 0.55;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  animation: icy-sim-fade var(--sim-dur) var(--sim-ease) both;
-}
-
-.icy-sim-shape__fill {
-  fill: rgba(79, 176, 202, 0.18);
-  stroke: none;
-}
-
-.icy-sim-shape__dash {
-  stroke-dasharray: 1.6 1.2;
-}
-
-.icy-sim-shape--frames path {
-  stroke-width: 0.8;
-}
-
-.icy-sim-shape--route polyline {
-  stroke-width: 1.1;
-  stroke-dasharray: 0.01 1.8;
-}
-
-.icy-sim-shape--waves circle:nth-child(2) {
-  opacity: 0.7;
-}
-
-.icy-sim-shape--waves circle:nth-child(3) {
-  opacity: 0.45;
-}
-
-.icy-sim-shape__core {
-  fill: var(--sim-turquoise);
-}
-
-.icy-sim-table__shapes .is-faded {
-  opacity: 0.5;
-}
-
-.icy-sim-loopRing {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: icy-sim-grow 500ms var(--sim-ease) both;
-}
-
-.icy-sim-loopRing--wide {
-  fill: rgba(201, 162, 75, 0.12);
-  stroke: var(--sim-gold);
-  stroke-width: 1;
-  stroke-dasharray: 2.6 1.8;
-  animation-delay: 700ms;
-}
-
-.icy-sim-loopRing--local {
-  fill: rgba(79, 176, 202, 0.2);
-  stroke: var(--sim-turquoise);
-  stroke-width: 0.6;
-}
-
-/* ---- נקודות עניין (שאלות הצי"ח) ---- */
-.icy-sim-pin {
-  position: absolute;
-  width: 0;
-  height: 0;
-  animation: icy-sim-pop var(--sim-dur) var(--sim-ease) both;
-}
-
-.icy-sim-pin__ring {
-  position: absolute;
-  left: -24px;
-  top: -12px;
-  width: 48px;
-  height: 24px;
-  border: 2px solid var(--sim-turquoise);
-  border-radius: 50%;
-  background: rgba(79, 176, 202, 0.2);
-  box-shadow: 0 0 0 5px rgba(79, 176, 202, 0.14);
-}
-
-.icy-sim-pin__num {
-  position: absolute;
-  left: -15px;
-  top: -15px;
-  display: grid;
-  place-items: center;
-  width: 30px;
-  height: 30px;
-  box-sizing: border-box;
-  border: 2px solid var(--sim-turquoise);
-  border-radius: 50%;
-  background: var(--sim-navy);
-  font-family: var(--font-heading);
+  inset: auto 0 14px;
+  margin: 0;
   font-size: max(16px, 1rem);
-  font-weight: 700;
-  line-height: 1;
-  color: #fff;
-}
-
-.icy-sim-pin__check {
-  position: absolute;
-  left: 8px;
-  top: -24px;
-  display: grid;
-  place-items: center;
-  width: 20px;
-  height: 20px;
-  border: 2px solid #fff;
-  border-radius: 50%;
-  background: var(--sim-turquoise);
-  color: var(--sim-navy);
-}
-
-.icy-sim-pin.is-covered .icy-sim-pin__ring {
-  background: rgba(79, 176, 202, 0.38);
-}
-
-.icy-sim-pin__callout {
-  position: absolute;
-  bottom: 34px;
-  left: 0;
-  width: max-content;
-  max-width: 190px;
-  padding: 7px 12px;
-  border: 1px solid rgba(79, 176, 202, 0.55);
-  border-radius: 8px;
-  background: rgba(6, 31, 52, 0.9);
-  font-size: max(16px, 1rem);
-  font-weight: 600;
-  line-height: 1.3;
-  color: #fff;
   text-align: center;
-  transform: translateX(-50%);
-  box-shadow: 0 6px 16px rgba(4, 25, 44, 0.25);
+  color: var(--sim-gray-ink);
 }
 
-.icy-sim-pin__callout::after {
-  content: '';
-  position: absolute;
-  top: 100%;
-  left: 50%;
-  width: 2px;
-  height: 20px;
-  background: var(--sim-turquoise);
-  transform: translateX(-50%);
-}
-
-/* ---- כיתובי שכבות המידע ---- */
-.icy-sim-label {
-  position: absolute;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 11px;
-  border: 1px solid rgba(79, 176, 202, 0.6);
-  border-radius: 999px;
-  background: rgba(6, 31, 52, 0.88);
-  font-size: max(16px, 1rem);
-  font-weight: 600;
-  line-height: 1.3;
-  color: #fff;
-  white-space: nowrap;
-  transform: translate(-50%, -50%);
-  animation: icy-sim-pop-centered var(--sim-dur) var(--sim-ease) both;
-}
-
-.icy-sim-label svg {
-  flex: none;
-  color: var(--sim-turquoise);
-}
-
-.icy-sim-label--loop {
-  border-color: rgba(201, 162, 75, 0.85);
-  animation-delay: 900ms;
-}
-
-/* ---- סמני הידיעות: הצורה מבדילה, לא רק הצבע ----
-   עובדה — עיגול מלא; הערכה — מסגרת מקווקוות; תחזית — עיגול זהב עם חץ */
-.icy-sim-marker {
-  position: absolute;
-  display: grid;
-  place-items: center;
-  box-sizing: border-box;
-  width: 32px;
-  height: 32px;
-  border: 2px solid #fff;
-  border-radius: 50%;
-  background: var(--sim-navy);
-  font-family: var(--font-heading);
-  font-size: max(16px, 1rem);
-  font-weight: 700;
-  line-height: 1;
-  color: #fff;
-  box-shadow: 0 2px 8px rgba(4, 25, 44, 0.35);
-  transform: translate(-50%, -50%);
-  animation: icy-sim-pop-centered var(--sim-dur) var(--sim-ease) both;
-  transition: background-color var(--sim-dur) var(--sim-ease), border-color var(--sim-dur) var(--sim-ease), color var(--sim-dur) var(--sim-ease);
-}
-
-.icy-sim-marker.is-fact {
-  border: 2px solid #fff;
-  background: var(--sim-turquoise);
-  color: var(--sim-navy);
-}
-
-.icy-sim-marker.is-assessment {
-  border: 2px dashed var(--sim-petrol);
-  background: #fff;
-  color: var(--sim-navy);
-}
-
-.icy-sim-marker.is-forecast {
-  border: 2px solid #fff;
-  background: var(--sim-gold);
-  color: var(--sim-navy);
-}
-
-.icy-sim-marker.is-forecast::after {
-  content: '';
-  position: absolute;
-  top: -9px;
-  left: 50%;
-  border: 6px solid transparent;
-  border-bottom: 7px solid var(--sim-gold);
-  border-top: 0;
-  transform: translateX(-50%);
-}
-
-/* במקרא — סמן קטן וסטטי */
-.icy-sim-marker--key {
-  position: relative;
-  display: inline-block;
-  width: 20px;
-  height: 20px;
-  transform: none;
-  box-shadow: none;
-  animation: none;
-  vertical-align: middle;
-}
-
-.icy-sim-marker--key.is-fact,
-.icy-sim-marker--key.is-forecast {
-  border-color: var(--sim-ivory);
-}
-
-.icy-sim-marker--key.is-forecast::after {
-  top: -7px;
-  border-width: 0 5px 6px;
-}
-
-/* ---- כיתוב הזירה: מקרא ותוצר ---- */
 .icy-sim-arena__caption {
-  display: grid;
-  justify-items: center;
-  gap: 10px;
-  text-align: center;
+  margin-top: 10px;
 }
 
 .icy-sim-legend {
@@ -690,33 +270,131 @@ button.icy-sim-step__node:focus-visible {
   gap: 8px;
 }
 
-.icy-sim-product {
-  max-width: 56ch;
-  margin: 0;
-  padding: 10px 16px;
-  border-inline-start: 4px solid var(--sim-gold);
-  border-radius: 8px;
-  background: rgba(255, 255, 255, 0.7);
-  font-size: max(16px, 1.0625rem);
-  line-height: 1.5;
+.icy-sim-legend__swatch {
+  display: inline-block;
+  width: 22px;
+  height: 14px;
+  border-radius: 4px;
+}
+
+.icy-sim-legend__swatch.is-activity {
+  background: rgba(216, 178, 90, 0.7);
+  border: 1px solid var(--sim-gold-ink);
+}
+
+.icy-sim-legend__swatch.is-interest {
+  background: rgba(79, 192, 207, 0.5);
+  border: 1px solid var(--sim-teal-ink);
+}
+
+.icy-sim-legend__swatch.is-route {
+  height: 3px;
+  background: var(--sim-teal);
+  border-radius: 2px;
+}
+
+/* תוויות HTML מעל הסצנה (drei) */
+.icy-sim3d-html {
+  pointer-events: none !important;
+}
+
+.icy-sim3d-num {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  box-sizing: border-box;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: var(--sim-navy);
+  font-family: var(--font-heading);
+  font-size: 16px;
+  font-weight: 700;
+  color: #fff;
+  box-shadow: 0 3px 10px rgba(4, 25, 44, 0.35);
+  transition: background-color var(--sim-dur) var(--sim-ease), color var(--sim-dur) var(--sim-ease);
+}
+
+.icy-sim3d-num.is-selected,
+.icy-sim3d-num.is-focus {
+  background: var(--sim-gold);
   color: var(--sim-navy);
-  text-align: start;
 }
 
-.icy-sim-product strong {
-  color: var(--sim-gold-ink);
+.icy-sim3d-num.is-done {
+  background: var(--sim-teal);
+  color: var(--sim-navy);
 }
 
-/* בשולחן צר אין מקום לכיתובים — המספרים נשארים, והטקסט בלוח המשימה */
-@container sim-arena (max-width: 520px) {
-  .icy-sim-pin__callout,
-  .icy-sim-label {
-    display: none;
-  }
+.icy-sim3d-ev {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 2px solid var(--sim-navy);
+  border-radius: 6px;
+  background: #fff;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--sim-navy);
+}
 
-  .icy-sim-arena__stage {
-    margin-bottom: 18px;
-  }
+.icy-sim3d-ev.is-ok {
+  border-color: var(--sim-teal-ink);
+  background: var(--sim-teal);
+}
+
+.icy-sim3d-ev.is-off {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+/* המפה במבט על (ללא WebGL) */
+.icy-sim-map2d {
+  position: absolute;
+  inset: 0;
+}
+
+.icy-sim-map2d img,
+.icy-sim-map2d svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.icy-sim-map2d img {
+  object-fit: cover;
+}
+
+.icy-sim-map2d__zone {
+  fill: rgba(216, 178, 90, 0.35);
+  stroke: var(--sim-gold);
+  stroke-width: 4;
+}
+
+.icy-sim-map2d__poi circle {
+  fill: var(--sim-navy);
+  stroke: #fff;
+  stroke-width: 4;
+}
+
+.icy-sim-map2d__poi text {
+  fill: #fff;
+  font: 700 28px var(--font-heading);
+}
+
+.icy-sim-map2d__poi.is-selected circle {
+  fill: var(--sim-gold);
+}
+
+.icy-sim-map2d__poi.is-done circle {
+  fill: var(--sim-teal);
+}
+
+.icy-sim-map2d__poi.is-selected text,
+.icy-sim-map2d__poi.is-done text {
+  fill: var(--sim-navy);
 }
 
 /* ---------- לוח המשימה ---------- */
@@ -727,7 +405,7 @@ button.icy-sim-step__node:focus-visible {
 }
 
 .icy-sim-panel__title {
-  margin: 0;
+  margin: 0 0 10px;
   font-family: var(--font-heading);
   font-size: var(--font-h3-size);
   font-weight: 700;
@@ -745,11 +423,34 @@ button.icy-sim-step__node:focus-visible {
   border-radius: 4px;
 }
 
-.icy-sim-panel__instruction {
-  margin: 8px 0 18px;
-  font-size: var(--font-small-size);
-  line-height: 1.5;
-  color: var(--ink-soft);
+/* המשימה / מה עושים / למה חשוב — שלוש שורות קצרות */
+.icy-sim-brief {
+  display: grid;
+  gap: 6px;
+  margin: 0 0 18px;
+  padding: 12px 16px;
+  border-inline-start: 4px solid var(--sim-gold);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.65);
+}
+
+.icy-sim-brief div {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 10px;
+  font-size: max(16px, 1.0625rem);
+  line-height: 1.45;
+}
+
+.icy-sim-brief dt {
+  font-weight: 700;
+  color: var(--sim-gold-ink);
+  white-space: nowrap;
+}
+
+.icy-sim-brief dd {
+  margin: 0;
+  color: var(--sim-text);
 }
 
 .icy-sim-review {
@@ -759,14 +460,24 @@ button.icy-sim-step__node:focus-visible {
   margin: 0 0 14px;
   padding: 8px 12px;
   border-radius: 8px;
-  background: rgba(134, 169, 189, 0.2);
+  background: rgba(154, 166, 176, 0.22);
   font-size: max(16px, 1rem);
   font-weight: 600;
   color: var(--sim-petrol);
 }
 
-.icy-sim-review svg {
-  flex: none;
+.icy-sim-part {
+  margin: 18px 0 4px;
+  font-family: var(--font-heading);
+  font-size: max(16px, 1.2rem);
+  font-weight: 700;
+  color: var(--sim-navy);
+}
+
+.icy-sim-part__todo {
+  margin: 0 0 12px;
+  font-size: max(16px, 1rem);
+  color: var(--ink-soft);
 }
 
 .icy-sim-fieldset {
@@ -784,51 +495,89 @@ button.icy-sim-step__node:focus-visible {
   list-style: none;
 }
 
-/* ---- שורה: שאלה, מקור או תשובה ----
-   הפקד האמיתי (checkbox / radio) שקוף ומכסה את התווית, כך שכל התווית
-   לחיצה; טבעת הפוקוס מוצגת על השורה כולה */
+/* ---- מסך הפתיחה ---- */
+.icy-sim-mission__text {
+  max-width: 60ch;
+  margin: 0 0 14px;
+  font-size: max(16px, 1.125rem);
+  line-height: 1.6;
+}
+
+.icy-sim-mission__scenario {
+  padding: 12px 16px;
+  border-inline-start: 4px solid var(--sim-gold);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.7);
+  font-size: max(16px, 1.0625rem);
+  line-height: 1.55;
+}
+
+.icy-sim-mission__scenario p {
+  max-width: none;
+  margin: 0;
+}
+
+.icy-sim-mission__label {
+  margin: 0 0 4px !important;
+  font-weight: 700;
+  color: var(--sim-gold-ink);
+}
+
+/* ---- שורה: שאלה / תשובה / צרכן ---- */
 .icy-sim-row {
   position: relative;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
+  gap: 10px 12px;
   padding: 12px 16px;
   border: 1px solid var(--border);
-  border-radius: 10px;
-  background: rgba(255, 255, 255, 0.75);
-  transition:
-    border-color var(--sim-dur) var(--sim-ease),
-    background-color var(--sim-dur) var(--sim-ease),
-    box-shadow var(--sim-dur) var(--sim-ease),
-    opacity var(--sim-dur) var(--sim-ease);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.78);
+  transition: border-color var(--sim-dur) var(--sim-ease), background-color var(--sim-dur) var(--sim-ease), box-shadow var(--sim-dur) var(--sim-ease);
 }
 
 .icy-sim-row:hover {
-  border-color: rgba(79, 176, 202, 0.75);
+  border-color: rgba(63, 183, 201, 0.75);
 }
 
 .icy-sim-row.is-selected {
-  border-color: var(--sim-turquoise);
-  background: var(--sim-turquoise-soft);
-  box-shadow: inset 0 0 0 1px var(--sim-turquoise);
+  border-color: var(--sim-teal);
+  background: rgba(63, 183, 201, 0.12);
+  box-shadow: inset 0 0 0 1px var(--sim-teal);
 }
 
-.icy-sim-row.is-correct,
-.icy-sim-row.is-correct:hover {
-  border-color: var(--sim-turquoise-ink);
-  background: rgba(79, 176, 202, 0.2);
-  box-shadow: inset 0 0 0 1px var(--sim-turquoise-ink);
+.icy-sim-row.is-good,
+.icy-sim-row.is-good:hover {
+  border-color: var(--sim-teal-ink);
+  background: rgba(63, 183, 201, 0.18);
 }
 
-.icy-sim-row.is-wrong,
-.icy-sim-row.is-wrong:hover {
+.icy-sim-row.is-weak,
+.icy-sim-row.is-weak:hover {
+  border-color: var(--sim-gold);
+  background: rgba(201, 162, 75, 0.14);
+}
+
+.icy-sim-row.is-off,
+.icy-sim-row.is-off:hover {
   border-color: var(--danger);
   background: var(--danger-soft);
-  box-shadow: inset 0 0 0 1px var(--danger);
 }
 
 .icy-sim-row.is-blocked {
   opacity: 0.7;
+}
+
+.icy-sim-row__label {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  min-height: 32px;
+  cursor: pointer;
 }
 
 .icy-sim-row__input {
@@ -851,14 +600,6 @@ button.icy-sim-step__node:focus-visible {
   outline-offset: 2px;
 }
 
-/* דפדפן בלי :has — הטבעת על התיבה עצמה */
-@supports not selector(:has(*)) {
-  .icy-sim-row__input:focus-visible + .icy-sim-row__box {
-    outline: var(--sim-focus);
-    outline-offset: 3px;
-  }
-}
-
 .icy-sim-row__box {
   flex: none;
   display: grid;
@@ -870,13 +611,11 @@ button.icy-sim-step__node:focus-visible {
   border-radius: 6px;
   background: #fff;
   color: var(--sim-navy);
-  transition: background-color var(--sim-dur) var(--sim-ease), border-color var(--sim-dur) var(--sim-ease);
 }
 
-.is-selected > .icy-sim-row__box,
-.is-selected > label > .icy-sim-row__box {
-  border-color: var(--sim-turquoise-ink);
-  background: var(--sim-turquoise);
+.is-selected .icy-sim-row__box {
+  border-color: var(--sim-teal-ink);
+  background: var(--sim-teal);
 }
 
 .icy-sim-row__box--dot {
@@ -884,17 +623,8 @@ button.icy-sim-step__node:focus-visible {
 }
 
 .is-selected > .icy-sim-row__box--dot {
-  background: var(--sim-turquoise-ink);
+  background: var(--sim-teal-ink);
   box-shadow: inset 0 0 0 4px #fff;
-}
-
-.is-wrong > .icy-sim-row__box,
-.is-wrong > label > .icy-sim-row__box {
-  border-color: var(--danger);
-}
-
-.is-wrong > .icy-sim-row__box--dot {
-  background: var(--danger);
 }
 
 .icy-sim-row__text {
@@ -904,30 +634,7 @@ button.icy-sim-step__node:focus-visible {
   line-height: 1.45;
 }
 
-/* ---- תג נכון / לא מדויק ---- */
-.icy-sim-tag {
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 2px 10px;
-  border-radius: 999px;
-  font-size: max(16px, 1rem);
-  font-weight: 700;
-  line-height: 1.6;
-}
-
-.icy-sim-tag.is-ok {
-  background: rgba(79, 176, 202, 0.22);
-  color: var(--sim-turquoise-ink);
-}
-
-.icy-sim-tag.is-off {
-  background: rgba(160, 60, 50, 0.1);
-  color: var(--danger);
-}
-
-/* ---- מספרים עגולים: עדיפות, ידיעה ---- */
+.icy-sim-row__poi,
 .icy-sim-num {
   flex: none;
   display: inline-grid;
@@ -945,116 +652,16 @@ button.icy-sim-step__node:focus-visible {
   color: #fff;
 }
 
-.icy-sim-num--sm {
-  min-width: 24px;
-  height: 24px;
+.icy-sim-row__poi {
+  background: transparent;
+  border: 1.5px solid var(--sim-gray);
+  color: var(--sim-gray-ink);
 }
 
-/* ---------- שלב 1: שאלות ---------- */
-.icy-sim-q {
-  padding-block: 8px;
-  padding-inline: 14px 8px;
-}
-
-.icy-sim-q__label {
-  position: relative;
-  flex: 1;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-width: 0;
-  min-height: 44px;
-  cursor: pointer;
-}
-
-.icy-sim-q__rank {
-  flex: none;
-  display: grid;
-  place-items: center;
-  box-sizing: border-box;
-  width: 34px;
-  height: 34px;
-  border: 1.5px solid var(--sim-petrol);
-  border-radius: 8px;
-  background: #fff;
-  font-family: var(--font-heading);
-  font-size: max(16px, 1.0625rem);
-  font-weight: 700;
+.is-selected .icy-sim-row__poi {
+  border-color: var(--sim-gold);
+  background: var(--sim-gold);
   color: var(--sim-navy);
-}
-
-.icy-sim-q__order {
-  flex: none;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.icy-sim-iconBtn {
-  display: grid;
-  place-items: center;
-  width: 38px;
-  height: 26px;
-  padding: 0;
-  border: 1px solid rgba(11, 53, 80, 0.3);
-  border-radius: 6px;
-  background: #fff;
-  color: var(--sim-petrol);
-  cursor: pointer;
-  transition: background-color var(--sim-dur) var(--sim-ease), border-color var(--sim-dur) var(--sim-ease);
-}
-
-.icy-sim-iconBtn:hover {
-  border-color: var(--sim-turquoise-ink);
-  background: var(--sim-turquoise-soft);
-}
-
-.icy-sim-iconBtn:focus-visible {
-  outline: var(--sim-focus);
-  outline-offset: 1px;
-}
-
-.icy-sim-iconBtn[aria-disabled='true'] {
-  opacity: 0.4;
-  cursor: default;
-}
-
-.icy-sim-iconBtn[aria-disabled='true']:hover {
-  border-color: rgba(11, 53, 80, 0.3);
-  background: #fff;
-}
-
-.icy-sim-up {
-  transform: rotate(180deg);
-}
-
-.icy-sim-q__grip {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 24px;
-  height: 44px;
-  color: var(--sim-blue-gray-ink);
-  cursor: grab;
-}
-
-.icy-sim-q__grip:active {
-  cursor: grabbing;
-}
-
-/* במגע אין גרירה — הכפתורים הם הדרך לסדר */
-@media (hover: none) {
-  .icy-sim-q__grip {
-    display: none;
-  }
-}
-
-.icy-sim-q.is-dragging {
-  opacity: 0.5;
-}
-
-.icy-sim-q.is-over {
-  box-shadow: inset 0 3px 0 var(--sim-turquoise-ink);
 }
 
 .icy-sim-count {
@@ -1064,93 +671,158 @@ button.icy-sim-step__node:focus-visible {
   color: var(--sim-petrol);
 }
 
-/* ---------- שלב 2: מקורות ---------- */
-.icy-sim-pir {
-  margin: 0 0 16px;
-  padding: 12px 16px;
-  border-inline-start: 4px solid var(--sim-gold);
-  border-radius: 8px;
-  background: rgba(255, 255, 255, 0.6);
-}
-
-.icy-sim-pir__title {
-  margin: 0 0 8px;
+/* ---- תג התאמה ---- */
+.icy-sim-tag {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 10px;
+  border-radius: 999px;
   font-size: max(16px, 1rem);
   font-weight: 700;
+  line-height: 1.6;
+}
+
+.icy-sim-tag.is-good {
+  background: rgba(63, 183, 201, 0.22);
+  color: var(--sim-teal-ink);
+}
+
+.icy-sim-tag.is-weak {
+  background: rgba(201, 162, 75, 0.22);
   color: var(--sim-gold-ink);
 }
 
-.icy-sim-pir__list {
-  display: grid;
-  gap: 6px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
+.icy-sim-tag.is-off {
+  background: rgba(160, 60, 50, 0.1);
+  color: var(--danger);
 }
 
-.icy-sim-pir__list li {
+/* ---- שלב 2: זוגות שאלה–מקור ---- */
+.icy-sim-pair {
+  padding: 12px 16px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.78);
+}
+
+.icy-sim-pair.is-good {
+  border-color: var(--sim-teal-ink);
+}
+
+.icy-sim-pair.is-weak {
+  border-color: var(--sim-gold);
+}
+
+.icy-sim-pair.is-off {
+  border-color: var(--danger);
+}
+
+.icy-sim-pair__head {
   display: flex;
   align-items: center;
   gap: 10px;
-  font-size: max(16px, 1.0625rem);
-  line-height: 1.4;
+  font-size: max(16px, 1.125rem);
+  font-weight: 700;
+  color: var(--sim-navy);
 }
 
-.icy-sim-budget {
+.icy-sim-pair__src {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px 16px;
-  margin: 0 0 14px;
-}
-
-.icy-sim-budget__text {
-  margin: 0;
-  font-size: max(16px, 1.0625rem);
-  font-weight: 700;
-  color: var(--sim-petrol);
-}
-
-.icy-sim-budget__pips {
-  display: flex;
-  gap: 6px;
-}
-
-.icy-sim-budget__pips span {
-  box-sizing: border-box;
-  width: 18px;
-  height: 18px;
-  border: 2px solid var(--sim-turquoise-ink);
-  border-radius: 50%;
-  transition: background-color var(--sim-dur) var(--sim-ease), border-color var(--sim-dur) var(--sim-ease);
-}
-
-.icy-sim-budget__pips .is-used {
-  border-color: var(--sim-turquoise);
-  background: var(--sim-turquoise);
-}
-
-.icy-sim-source {
-  padding: 12px 14px;
-}
-
-.icy-sim-source__label {
-  position: relative;
-  flex: 1;
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  min-width: 0;
-  cursor: pointer;
-}
-
-.icy-sim-source__label > .icy-sim-row__box {
+  gap: 8px 12px;
   margin-top: 8px;
 }
 
+.icy-sim-pair__note {
+  max-width: none;
+  margin: 8px 0 0;
+  font-size: max(16px, 1rem);
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+
+.icy-sim-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border: 1px solid var(--sim-teal-ink);
+  border-radius: 999px;
+  background: rgba(63, 183, 201, 0.16);
+  font-size: max(16px, 1rem);
+  font-weight: 700;
+  color: var(--sim-teal-ink);
+}
+
+.icy-sim-chip--soft {
+  border-color: var(--sim-line);
+  background: rgba(255, 255, 255, 0.7);
+  font-weight: 600;
+  color: var(--sim-petrol);
+}
+
+.icy-sim-link {
+  padding: 4px 6px;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: max(16px, 1rem);
+  font-weight: 700;
+  color: var(--sim-petrol);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.icy-sim-link:focus-visible {
+  outline: var(--sim-focus);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.icy-sim-sources {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 12px;
+  animation: icy-sim-rise var(--sim-dur) var(--sim-ease) both;
+}
+
+.icy-sim-source {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 10px 6px;
+  border: 1.5px solid var(--sim-line);
+  border-radius: 12px;
+  background: #fff;
+  font: inherit;
+  font-size: max(16px, 1rem);
+  font-weight: 600;
+  color: var(--sim-navy);
+  cursor: pointer;
+  transition: border-color var(--sim-dur) var(--sim-ease), background-color var(--sim-dur) var(--sim-ease);
+}
+
+.icy-sim-source:hover {
+  border-color: var(--sim-teal-ink);
+}
+
+.icy-sim-source:focus-visible {
+  outline: var(--sim-focus);
+  outline-offset: 2px;
+}
+
+.icy-sim-source.is-selected {
+  border-color: var(--sim-teal-ink);
+  background: rgba(63, 183, 201, 0.16);
+}
+
 .icy-sim-source__icon {
-  flex: none;
   display: grid;
   place-items: center;
   width: 40px;
@@ -1158,203 +830,176 @@ button.icy-sim-step__node:focus-visible {
   border-radius: 50%;
   background: rgba(11, 53, 80, 0.08);
   color: var(--sim-petrol);
-  transition: background-color var(--sim-dur) var(--sim-ease), color var(--sim-dur) var(--sim-ease);
 }
 
 .icy-sim-source.is-selected .icy-sim-source__icon {
-  background: var(--sim-turquoise);
+  background: var(--sim-teal);
   color: var(--sim-navy);
 }
 
-.icy-sim-source__body {
-  flex: 1;
+@container sim-panel (max-width: 440px) {
+  .icy-sim-sources {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* ---- שלב 3: כרטיסי ידיעות וקטגוריות ---- */
+.icy-sim-evlist {
   display: grid;
-  gap: 2px;
-  min-width: 0;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-.icy-sim-source__title {
-  font-size: max(16px, 1.125rem);
-  font-weight: 700;
-  line-height: 1.35;
-  color: var(--sim-navy);
-}
-
-.icy-sim-source__reveals {
-  font-size: max(16px, 1rem);
-  line-height: 1.45;
-  color: var(--ink-soft);
-}
-
-.icy-sim-source__answers {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px;
-  margin-top: 4px;
-  font-size: max(16px, 1rem);
-  font-weight: 600;
-  color: var(--sim-turquoise-ink);
-}
-
-.icy-sim-source__note {
-  font-size: max(16px, 1rem);
-  font-weight: 700;
-  color: var(--danger);
-}
-
-.icy-sim-source__cost {
-  flex: none;
-  margin-top: 6px;
-  padding: 2px 10px;
-  border-radius: 999px;
-  background: rgba(201, 162, 75, 0.2);
-  font-size: max(16px, 1rem);
-  font-weight: 700;
-  line-height: 1.6;
-  color: var(--sim-gold-ink);
-  white-space: nowrap;
-}
-
-/* ---------- שלב 3: ידיעות ---------- */
-.icy-sim-items {
-  gap: 12px;
-}
-
-.icy-sim-item {
-  padding: 12px 14px;
+.icy-sim-ev {
+  padding: 10px 12px;
   border: 1px solid var(--border);
   border-radius: 10px;
-  background: rgba(255, 255, 255, 0.75);
-  transition: border-color var(--sim-dur) var(--sim-ease), background-color var(--sim-dur) var(--sim-ease);
+  background: #fff;
+  transition: border-color var(--sim-dur) var(--sim-ease), opacity var(--sim-dur) var(--sim-ease);
 }
 
-.icy-sim-item.is-correct {
-  border-color: var(--sim-turquoise-ink);
-  background: rgba(79, 176, 202, 0.14);
+.icy-sim-ev[draggable='true'] {
+  cursor: grab;
 }
 
-.icy-sim-item.is-wrong {
+.icy-sim-ev.is-dragging {
+  opacity: 0.5;
+}
+
+.icy-sim-ev.is-good {
+  border-color: var(--sim-teal-ink);
+  background: rgba(63, 183, 201, 0.12);
+}
+
+.icy-sim-ev.is-off {
   border-color: var(--danger);
   background: var(--danger-soft);
 }
 
-.icy-sim-item__set {
-  min-width: 0;
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-
-.icy-sim-item__legend {
-  width: 100%;
-  margin: 0 0 10px;
-  padding: 0;
-}
-
-.icy-sim-item__text {
+.icy-sim-ev__head {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-start;
-  gap: 10px;
-  font-size: max(16px, 1.125rem);
+  gap: 8px 10px;
+}
+
+.icy-sim-ev__text {
+  flex: 1;
+  min-width: 0;
+  font-size: max(16px, 1.0625rem);
   font-weight: 600;
   line-height: 1.45;
   color: var(--sim-navy);
 }
 
-.icy-sim-item__text .icy-sim-num {
-  margin-top: 1px;
-}
-
-.icy-sim-types {
+.icy-sim-ev__cats {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
+  gap: 6px;
+  margin-top: 8px;
 }
 
-.icy-sim-type {
-  position: relative;
+.icy-sim-cat {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  box-sizing: border-box;
-  min-height: 44px;
-  padding: 6px 16px 6px 14px;
-  border: 1.5px solid rgba(11, 53, 80, 0.35);
+  gap: 4px;
+  min-height: 36px;
+  padding: 4px 12px;
+  border: 1.5px solid rgba(11, 53, 80, 0.3);
   border-radius: 999px;
   background: #fff;
-  font-size: max(16px, 1rem);
+  font: inherit;
+  font-size: max(16px, 0.95rem);
   font-weight: 700;
   color: var(--sim-petrol);
   cursor: pointer;
-  transition: border-color var(--sim-dur) var(--sim-ease), background-color var(--sim-dur) var(--sim-ease);
 }
 
-.icy-sim-type:hover {
-  border-color: var(--sim-turquoise-ink);
+.icy-sim-cat:hover {
+  border-color: var(--sim-teal-ink);
 }
 
-.icy-sim-type__input {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  margin: 0;
-  opacity: 0;
-  cursor: inherit;
-}
-
-.icy-sim-type:has(.icy-sim-type__input:disabled) {
-  cursor: default;
-}
-
-.icy-sim-type:has(.icy-sim-type__input:focus-visible) {
+.icy-sim-cat:focus-visible {
   outline: var(--sim-focus);
   outline-offset: 2px;
 }
 
-.icy-sim-type__mark {
-  display: grid;
-  place-items: center;
-  box-sizing: border-box;
-  width: 20px;
-  height: 20px;
-  border: 1.5px solid currentColor;
-  border-radius: 50%;
-  color: inherit;
-}
-
-.icy-sim-type.is-selected {
-  border-color: var(--sim-turquoise-ink);
-  background: rgba(79, 176, 202, 0.22);
+.icy-sim-cat.is-selected {
+  border-color: var(--sim-teal-ink);
+  background: rgba(63, 183, 201, 0.2);
   color: var(--sim-navy);
 }
 
-.icy-sim-type.is-selected .icy-sim-type__mark {
-  border-color: var(--sim-turquoise-ink);
-  background: var(--sim-turquoise);
+.icy-sim-cat:disabled {
+  cursor: default;
 }
 
-.icy-sim-hidden {
-  display: flex;
-  align-items: flex-start;
+.icy-sim-bins {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 10px;
-  margin: 14px 0 0;
-  padding: 10px 14px;
-  border-radius: 10px;
-  background: rgba(134, 169, 189, 0.18);
+  margin-top: 12px;
+}
+
+.icy-sim-bin {
+  min-height: 120px;
+  padding: 10px;
+  border: 1.5px dashed var(--sim-line);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.5);
+  transition: border-color var(--sim-dur) var(--sim-ease), background-color var(--sim-dur) var(--sim-ease);
+}
+
+.icy-sim-bin.is-fact {
+  border-color: rgba(63, 183, 201, 0.6);
+}
+
+.icy-sim-bin.is-assessment {
+  border-color: rgba(201, 162, 75, 0.7);
+}
+
+.icy-sim-bin.is-gap {
+  border-color: rgba(154, 166, 176, 0.9);
+}
+
+.icy-sim-bin.is-over {
+  background: rgba(63, 183, 201, 0.14);
+  border-style: solid;
+}
+
+.icy-sim-bin__title {
+  display: grid;
+  margin: 0 0 8px;
+  font-family: var(--font-heading);
+  font-size: max(16px, 1.05rem);
+  font-weight: 700;
+  color: var(--sim-navy);
+}
+
+.icy-sim-bin__title small {
+  font-family: var(--font-body);
+  font-size: max(16px, 0.95rem);
+  font-weight: 400;
+  color: var(--ink-soft);
+}
+
+.icy-sim-bin__empty {
+  margin: 0;
+  padding: 14px 6px;
   font-size: max(16px, 1rem);
-  line-height: 1.5;
-  color: var(--sim-petrol);
+  text-align: center;
+  color: var(--sim-gray-ink);
 }
 
-.icy-sim-hidden__icon {
-  flex: none;
-  margin-top: 2px;
+@container sim-panel (max-width: 560px) {
+  .icy-sim-bins {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
-/* ---- בחירה יחידה: מסקנה, השמטה ---- */
+/* ---- בחירה יחידה ---- */
 .icy-sim-choices {
   display: grid;
   gap: 10px;
@@ -1369,28 +1014,27 @@ button.icy-sim-step__node:focus-visible {
   margin: 0 0 10px;
   padding: 0;
   font-family: var(--font-heading);
-  font-size: 1.25rem;
+  font-size: max(16px, 1.2rem);
   font-weight: 700;
-  line-height: 1.35;
   color: var(--sim-navy);
 }
 
 .icy-sim-choice {
-  align-items: flex-start;
   cursor: pointer;
 }
 
-.icy-sim-choice > .icy-sim-row__box {
-  margin-top: 2px;
+/* ---- שלב 4 ---- */
+.icy-sim-carries {
+  max-width: none;
+  margin: 0 0 14px;
+  padding: 10px 14px;
+  border-inline-start: 4px solid var(--sim-gold);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.7);
+  font-size: max(16px, 1.0625rem);
 }
 
-/* ---------- שלב 4: התאמה בין שני טורים ---------- */
-.icy-sim-match__head {
-  display: none;
-  margin: 0 0 8px;
-  padding-inline: 16px;
-  font-size: max(16px, 1rem);
-  font-weight: 700;
+.icy-sim-carries strong {
   color: var(--sim-gold-ink);
 }
 
@@ -1398,48 +1042,30 @@ button.icy-sim-step__node:focus-visible {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 8px;
-  align-items: center;
 }
 
 .icy-sim-matchRow__consumer {
   font-size: max(16px, 1.0625rem);
   font-weight: 700;
-  line-height: 1.4;
   color: var(--sim-navy);
-}
-
-.icy-sim-matchRow__link {
-  display: none;
-  height: 2px;
-  background: repeating-linear-gradient(to left, var(--sim-blue-gray) 0 4px, transparent 4px 8px);
 }
 
 .icy-sim-matchRow .icy-sim-tag {
   justify-self: end;
 }
 
-/* לוח רחב: שני טורים — צרכן, קו מחבר, תוצר */
+.icy-sim-matchRow .icy-sim-pair__note {
+  margin: 0;
+}
+
 @container sim-panel (min-width: 600px) {
-  .icy-sim-match__head {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 28px minmax(0, 1.25fr);
-    gap: 12px;
-  }
-
-  .icy-sim-match__head span:last-child {
-    grid-column: 3;
-  }
-
   .icy-sim-matchRow {
-    grid-template-columns: minmax(0, 1fr) 28px minmax(0, 1.25fr);
-    gap: 12px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    align-items: center;
   }
 
-  .icy-sim-matchRow__link {
-    display: block;
-  }
-
-  .icy-sim-matchRow .icy-sim-tag {
+  .icy-sim-matchRow .icy-sim-tag,
+  .icy-sim-matchRow .icy-sim-pair__note {
     grid-column: 1 / -1;
   }
 }
@@ -1447,7 +1073,6 @@ button.icy-sim-step__node:focus-visible {
 .icy-sim-select {
   position: relative;
   display: block;
-  min-width: 0;
 }
 
 .icy-sim-select__input {
@@ -1456,21 +1081,18 @@ button.icy-sim-step__node:focus-visible {
   box-sizing: border-box;
   width: 100%;
   min-height: 44px;
-  padding-block: 8px;
-  padding-inline: 12px 38px;
+  padding: 8px 12px 8px 38px;
   border: 1.5px solid rgba(11, 53, 80, 0.4);
   border-radius: 8px;
   background: #fff;
   font: inherit;
   font-size: max(16px, 1rem);
-  line-height: 1.4;
   color: var(--sim-navy);
   cursor: pointer;
 }
 
 .icy-sim-select__input:disabled {
   opacity: 1;
-  color: var(--sim-navy);
   cursor: default;
 }
 
@@ -1488,93 +1110,106 @@ button.icy-sim-step__node:focus-visible {
   transform: translateY(-50%);
 }
 
-.icy-sim-matchRow.is-correct .icy-sim-select__input {
-  border-color: var(--sim-turquoise-ink);
-}
-
-.icy-sim-matchRow.is-wrong .icy-sim-select__input {
-  border-color: var(--danger);
-}
-
-/* ---------- סגירת המעגל וסיכום ---------- */
-.icy-sim-loop__ask {
-  margin: 18px 0 0;
-  padding: 16px 20px;
-  border-inline-start: 4px solid var(--sim-gold);
-  border-radius: 10px;
-  background: rgba(201, 162, 75, 0.13);
-  animation: icy-sim-rise 350ms 500ms var(--sim-ease) both;
-}
-
-.icy-sim-loop__by {
-  margin: 0 0 6px;
-  font-size: max(16px, 1rem);
-  font-weight: 700;
-  color: var(--sim-gold-ink);
-}
-
-.icy-sim-loop__q {
-  margin: 0;
-  font-family: var(--font-heading);
-  font-size: clamp(1.25rem, 1.8vw, 1.4rem);
-  font-weight: 700;
-  line-height: 1.4;
-  color: var(--sim-navy);
-}
-
-.icy-sim-loop__explain {
-  margin: 16px 0 0;
-  font-size: max(16px, 1.125rem);
-  line-height: 1.55;
-  animation: icy-sim-rise 350ms 1300ms var(--sim-ease) both;
-}
-
-.icy-sim-summary__list {
-  display: grid;
-  gap: 10px;
-  margin: 16px 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.icy-sim-summary__list li {
+.icy-sim-products {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
-  font-size: max(16px, 1.125rem);
-  line-height: 1.45;
-}
-
-.icy-sim-summary__check {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  background: var(--sim-turquoise);
-  color: var(--sim-navy);
-}
-
-.icy-sim-summary__score {
-  margin: 16px 0 0;
+  gap: 6px 8px;
+  max-width: none;
+  margin: 14px 0 0;
   font-size: max(16px, 1rem);
   color: var(--ink-soft);
 }
 
-/* ---------- משוב ---------- */
-.icy-sim-feedback {
-  margin-top: 16px;
+/* ---- סיכום ---- */
+.icy-sim-summary__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
 }
 
-.icy-sim-feedback:empty {
-  margin-top: 0;
+.icy-sim-summary__grid > div {
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.78);
+}
+
+.icy-sim-summary__grid dt {
+  margin-bottom: 6px;
+  font-family: var(--font-heading);
+  font-size: max(16px, 1.05rem);
+  font-weight: 700;
+  color: var(--sim-gold-ink);
+}
+
+.icy-sim-summary__grid dd {
+  margin: 0;
+  font-size: max(16px, 1rem);
+  line-height: 1.5;
+}
+
+.icy-sim-summary__grid ul {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.icy-sim-summary__grid p {
+  margin: 0 0 4px;
+}
+
+.icy-sim-summary__for {
+  color: var(--ink-soft);
+}
+
+.icy-sim-summary__loop {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  max-width: none;
+  margin: 16px 0 0;
+  padding: 12px 14px;
+  border-inline-start: 4px solid var(--sim-gold);
+  border-radius: 8px;
+  background: rgba(201, 162, 75, 0.12);
+  font-size: max(16px, 1.0625rem);
+  line-height: 1.5;
+  color: var(--sim-navy);
+}
+
+.icy-sim-summary__loop svg {
+  flex: none;
+  margin-top: 3px;
+  color: var(--sim-gold-ink);
+}
+
+.icy-sim-summary__score,
+.icy-sim-summary__done {
+  margin: 12px 0 0;
+  font-size: max(16px, 1rem);
+  color: var(--ink-soft);
+}
+
+@container sim-panel (max-width: 520px) {
+  .icy-sim-summary__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ---------- משוב ---------- */
+.icy-sim-feedback:not(:empty) {
+  margin-top: 16px;
 }
 
 .icy-sim-feedback__msg {
   display: flex;
   align-items: flex-start;
   gap: 10px;
+  max-width: none;
   margin: 0;
   padding: 12px 16px;
   border: 1px solid transparent;
@@ -1592,20 +1227,35 @@ button.icy-sim-step__node:focus-visible {
   height: 26px;
   margin-top: 1px;
   border-radius: 50%;
+  font-weight: 800;
 }
 
-.icy-sim-feedback__msg.is-ok {
-  border-color: rgba(79, 176, 202, 0.6);
-  background: rgba(79, 176, 202, 0.15);
+.icy-sim-feedback__msg.is-good {
+  border-color: rgba(63, 183, 201, 0.6);
+  background: rgba(63, 183, 201, 0.15);
 }
 
-.icy-sim-feedback__msg.is-ok .icy-sim-feedback__icon {
-  background: var(--sim-turquoise);
+.icy-sim-feedback__msg.is-good .icy-sim-feedback__icon {
+  background: var(--sim-teal);
   color: var(--sim-navy);
 }
 
-.icy-sim-feedback__msg.is-ok .icy-sim-feedback__label {
-  color: var(--sim-turquoise-ink);
+.icy-sim-feedback__msg.is-good .icy-sim-feedback__label {
+  color: var(--sim-teal-ink);
+}
+
+.icy-sim-feedback__msg.is-weak {
+  border-color: rgba(201, 162, 75, 0.6);
+  background: rgba(201, 162, 75, 0.14);
+}
+
+.icy-sim-feedback__msg.is-weak .icy-sim-feedback__icon {
+  background: var(--sim-gold);
+  color: var(--sim-navy);
+}
+
+.icy-sim-feedback__msg.is-weak .icy-sim-feedback__label {
+  color: var(--sim-gold-ink);
 }
 
 .icy-sim-feedback__msg.is-off {
@@ -1623,8 +1273,8 @@ button.icy-sim-step__node:focus-visible {
 }
 
 .icy-sim-feedback__msg.is-info {
-  border-color: rgba(134, 169, 189, 0.55);
-  background: rgba(134, 169, 189, 0.16);
+  border-color: rgba(154, 166, 176, 0.55);
+  background: rgba(154, 166, 176, 0.16);
 }
 
 .icy-sim-feedback__msg.is-info .icy-sim-feedback__icon {
@@ -1660,14 +1310,8 @@ button.icy-sim-step__node:focus-visible {
   outline-offset: 3px;
 }
 
-/* "המשיכו לתרגול המסכם" הוא קישור בצורת כפתור — ה-hover הכללי של קישורים
-   (טקסט נייבי וקו תחתי) אינו חל עליו */
 .icy-sim-actions a.btn:not(.btn--ghost):hover {
   color: var(--white);
-}
-
-.icy-sim-actions .btn--ghost:hover {
-  color: var(--navy);
 }
 
 /* ---------- שורה תחתונה ---------- */
@@ -1678,7 +1322,7 @@ button.icy-sim-step__node:focus-visible {
   align-items: center;
   justify-content: space-between;
   gap: 10px 24px;
-  padding-top: 16px;
+  padding-top: 14px;
   border-top: 1px solid var(--sim-line);
 }
 
@@ -1686,15 +1330,16 @@ button.icy-sim-step__node:focus-visible {
   display: flex;
   align-items: center;
   gap: 10px;
+  max-width: none;
   margin: 0;
   font-size: max(16px, 1.0625rem);
   line-height: 1.45;
   color: var(--sim-petrol);
 }
 
-.icy-sim-foot__icon {
+.icy-sim-foot__note svg {
   flex: none;
-  color: var(--sim-turquoise-ink);
+  color: var(--sim-teal-ink);
 }
 
 .icy-sim-reset {
@@ -1713,11 +1358,6 @@ button.icy-sim-step__node:focus-visible {
   text-decoration: underline;
   text-underline-offset: 4px;
   cursor: pointer;
-  transition: background-color var(--sim-dur) var(--sim-ease);
-}
-
-.icy-sim-reset:hover {
-  background: rgba(11, 53, 80, 0.06);
 }
 
 .icy-sim-reset:focus-visible {
@@ -1730,7 +1370,7 @@ button.icy-sim-step__node:focus-visible {
   box-sizing: border-box;
   width: min(460px, calc(100vw - 32px));
   padding: 26px 24px 22px;
-  border: 1px solid rgba(134, 169, 189, 0.5);
+  border: 1px solid rgba(154, 166, 176, 0.5);
   border-radius: 14px;
   background: var(--sim-ivory);
   color: var(--sim-text);
@@ -1761,46 +1401,10 @@ button.icy-sim-step__node:focus-visible {
   gap: 10px;
 }
 
-.icy-sim-dialog .btn:focus-visible {
-  outline: var(--sim-focus);
-  outline-offset: 3px;
-}
-
 /* ---------- מסך צר ---------- */
 @container sim (max-width: 559px) {
   .icy-sim {
-    gap: 20px;
     border-radius: 16px;
-  }
-
-  .icy-sim-progress {
-    --dot: 38px;
-    --arch: 24px;
-  }
-
-  .icy-sim-step__dot {
-    font-size: max(16px, 1.0625rem);
-  }
-
-  .icy-sim-step__label {
-    font-size: max(16px, 1rem);
-  }
-
-  .icy-sim-row {
-    padding: 10px 12px;
-  }
-
-  .icy-sim-q {
-    padding-inline: 10px 6px;
-    gap: 8px;
-  }
-
-  .icy-sim-q__label {
-    gap: 10px;
-  }
-
-  .icy-sim-source__icon {
-    display: none;
   }
 
   .icy-sim-actions .btn {
@@ -1808,39 +1412,13 @@ button.icy-sim-step__node:focus-visible {
     justify-content: center;
   }
 
-  .icy-sim-foot {
-    justify-content: flex-start;
+  .icy-sim-brief div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
   }
 }
 
 /* ---------- תנועה ---------- */
-@keyframes icy-sim-pop {
-  from {
-    opacity: 0;
-    transform: scale(0.8);
-  }
-}
-
-@keyframes icy-sim-pop-centered {
-  from {
-    opacity: 0;
-    transform: translate(-50%, -50%) scale(0.8);
-  }
-}
-
-@keyframes icy-sim-fade {
-  from {
-    opacity: 0;
-  }
-}
-
-@keyframes icy-sim-grow {
-  from {
-    opacity: 0;
-    transform: scale(0.85);
-  }
-}
-
 @keyframes icy-sim-rise {
   from {
     opacity: 0;
@@ -1848,43 +1426,11 @@ button.icy-sim-step__node:focus-visible {
   }
 }
 
-@keyframes icy-sim-arc-in {
-  from {
-    opacity: 0;
-    transform: rotate(-135deg);
-  }
-}
-
-@keyframes icy-sim-loop-draw {
-  from {
-    clip-path: inset(0 100% 0 0);
-  }
-  to {
-    clip-path: inset(0 0 0 0);
-  }
-}
-
-@keyframes icy-sim-loop-land {
-  from {
-    border-color: var(--sim-turquoise);
-    background-color: var(--sim-turquoise);
-  }
-}
-
-/* בלי תנועה: אין הופעה, גדילה או ציור של קווים — רק שינויי צבע */
 @media (prefers-reduced-motion: reduce) {
   .icy-screen--simulator *,
   .icy-screen--simulator *::before,
   .icy-screen--simulator *::after {
     animation: none !important;
-  }
-
-  .icy-sim-row,
-  .icy-sim-step__dot,
-  .icy-sim-marker,
-  .icy-sim-type,
-  .icy-sim-iconBtn,
-  .icy-sim-reset {
-    transition-property: color, background-color, border-color;
+    transition-property: color, background-color, border-color !important;
   }
 }

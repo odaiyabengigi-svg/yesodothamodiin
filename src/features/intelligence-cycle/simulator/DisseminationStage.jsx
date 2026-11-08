@@ -1,73 +1,60 @@
 import Icon from '../../../components/Icons/Icons'
-import { dissemination } from '../data/simulator'
-import { ChoiceList, ResultTag } from './parts'
+import { dissemination, research } from '../data/simulator'
+import { FitTag } from './parts'
 
-/* שלב 4 — הפצה והנגשה: התאמה בין שני טורים — הצרכנים, והתוצר שכל אחד
-   מהם צריך. ההתאמה נעשית בבחירה (רשימה נפתחת אמיתית לכל צרכן), כך
-   שהיא עובדת במקלדת, במגע ובקורא מסך בלי גרירה. אחרי התאמה נכונה —
-   שאלת ההשמטה. */
+/* שלב 4 — לכל צרכן תוצר, ברשימה נפתחת אמיתית. התוצר נושא את ההערכה
+   שגובשה בשלב 3. אחרי בדיקה: תג והסבר לכל צרכן. */
 export default function DisseminationStage({ state, dispatch, readOnly }) {
-  const { disseminationMatches: matches, matchMarks: marks } = state
-  const matchLocked = readOnly || state.matchResult === 'ok'
-  const { omission } = dissemination
+  const result = state.results.products
+  const locked = readOnly || result === 'good' || result === 'weak'
+  const assessment = research.partC.options.find((o) => o.id === state.analysis.assessment)
 
   return (
     <>
-      <div className="icy-sim-match">
-        <p className="icy-sim-match__head" aria-hidden="true">
-          <span>{dissemination.consumerHead}</span>
-          <span>{dissemination.productHead}</span>
+      {assessment ? (
+        <p className="icy-sim-carries">
+          <strong>{dissemination.carries}</strong> {assessment.text}
         </p>
-        <ul className="icy-sim-list">
-          {dissemination.consumers.map((c) => {
-            const id = `icy-sim-match-${c.id}`
-            const mark = marks[c.id]
-            return (
-              <li
-                key={c.id}
-                className={['icy-sim-row', 'icy-sim-matchRow', mark === true && 'is-correct', mark === false && 'is-wrong']
-                  .filter(Boolean)
-                  .join(' ')}
-              >
-                <label className="icy-sim-matchRow__consumer" htmlFor={id}>
-                  {c.text}
-                </label>
-                <span className="icy-sim-matchRow__link" aria-hidden="true" />
-                <span className="icy-sim-select">
-                  <select
-                    id={id}
-                    className="icy-sim-select__input"
-                    value={matches[c.id] ?? ''}
-                    disabled={matchLocked}
-                    onChange={(e) => dispatch({ type: 'match', consumer: c.id, product: e.target.value || null })}
-                  >
-                    <option value="">{dissemination.placeholder}</option>
-                    {dissemination.products.map((p) => (
-                      <option key={p.id} value={p.id}>
-                        {p.text}
-                      </option>
-                    ))}
-                  </select>
-                  <Icon name="chevron" size={18} className="icy-sim-select__chevron" />
-                </span>
-                {mark !== undefined ? <ResultTag ok={mark} /> : null}
-              </li>
-            )
-          })}
-        </ul>
-      </div>
-
-      {state.matchResult === 'ok' ? (
-        <ChoiceList
-          legend={omission.question}
-          name="icy-sim-omission"
-          options={omission.options}
-          value={state.omission}
-          result={state.omissionResult}
-          locked={readOnly || state.omissionResult === 'ok'}
-          onChange={(id) => dispatch({ type: 'chooseOmission', id })}
-        />
       ) : null}
+      <ul className="icy-sim-list">
+        {dissemination.consumers.map((c) => {
+          const id = `icy-sim-prod-${c.id}`
+          const chosen = state.selectedProducts[c.id]
+          const fit = chosen && result ? c.fit[chosen] ?? 'off' : null
+          return (
+            <li key={c.id} className={['icy-sim-row', 'icy-sim-matchRow', fit && `is-${fit}`].filter(Boolean).join(' ')}>
+              <label className="icy-sim-matchRow__consumer" htmlFor={id}>
+                {c.text}
+              </label>
+              <span className="icy-sim-select">
+                <select id={id} className="icy-sim-select__input" value={chosen ?? ''} disabled={locked} onChange={(e) => dispatch({ type: 'pickProduct', consumer: c.id, product: e.target.value || null })}>
+                  <option value="">{dissemination.placeholder}</option>
+                  {dissemination.products.map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.text}
+                    </option>
+                  ))}
+                </select>
+                <Icon name="chevron" size={18} className="icy-sim-select__chevron" />
+              </span>
+              {fit ? (
+                <>
+                  <FitTag fit={fit} />
+                  <p className={`icy-sim-pair__note is-${fit}`}>{dissemination.perConsumer[fit]}</p>
+                </>
+              ) : null}
+            </li>
+          )
+        })}
+      </ul>
+      <p className="icy-sim-products" aria-hidden="true">
+        <span>{dissemination.productsLabel}</span>
+        {dissemination.products.map((p) => (
+          <span key={p.id} className="icy-sim-chip icy-sim-chip--soft">
+            {p.text}
+          </span>
+        ))}
+      </p>
     </>
   )
 }

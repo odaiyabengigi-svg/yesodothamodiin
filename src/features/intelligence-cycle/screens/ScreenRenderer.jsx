@@ -19,7 +19,7 @@ import { ChoiceScreen, ClassifyScreen, NotesQuizScreen, StepsQuizScreen, TrueFal
 import { SentenceFillScreen, WordFillScreen } from './FillScreens'
 import PassageScreen from './PassageScreen'
 import RevealScreen from './RevealScreen'
-import IntelligenceCycleSimulator from '../simulator/IntelligenceCycleSimulator'
+import IntelligenceSimulator from '../simulator/IntelligenceSimulator'
 
 /* סוג המסך שבנתונים ← הרכיב שמציג אותו */
 const BY_KIND = {
@@ -48,7 +48,7 @@ const BY_KIND = {
   sentenceFill: SentenceFillScreen,
   passage: PassageScreen,
   reveal: RevealScreen,
-  simulator: IntelligenceCycleSimulator,
+  simulator: IntelligenceSimulator,
 }
 
 export default function ScreenRenderer({ screen }) {
