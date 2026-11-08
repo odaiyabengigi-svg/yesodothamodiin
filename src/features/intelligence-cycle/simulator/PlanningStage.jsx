@@ -1,10 +1,10 @@
-import Icon from '../../../components/Icons/Icons'
 import { planning } from '../data/simulator'
-import { FitTag } from './parts'
+import PlanningQuestionCard from './PlanningQuestionCard'
 import { questionById } from './state'
 
-/* שלב 1 — בחירת שלוש שאלות. כל שאלה שנבחרת מדגישה מוקד על הזירה. אחרי
-   בדיקה: תג לכל שאלה שנבחרה — מתאים / חלקי / לא מתאים. */
+/* שלב 1 — חמישה כרטיסי שאלה; כל כרטיס שנבחר מדליק את המוקד והאזור שלו
+   בזירה (TerrainScene קורא את state.selectedQuestions). הבדיקה — רק עם
+   האישור; עד אז הכרטיסים במצב "נבחר" בלבד. */
 export default function PlanningStage({ state, dispatch, readOnly, onNotice }) {
   const { selectedQuestions } = state
   const result = state.results.planning
@@ -13,39 +13,32 @@ export default function PlanningStage({ state, dispatch, readOnly, onNotice }) {
 
   return (
     <>
-      <fieldset className="icy-sim-fieldset">
-        <legend className="sr-only">{planning.confirm}</legend>
-        <ul className="icy-sim-list">
-          {planning.questions.map((q) => {
-            const selected = selectedQuestions.includes(q.id)
-            const blocked = !selected && full && !locked
-            const fit = selected && result ? questionById(q.id).fit : null
-            return (
-              <li key={q.id} className={['icy-sim-row', selected && 'is-selected', blocked && 'is-blocked', fit && `is-${fit}`].filter(Boolean).join(' ')}>
-                <label className="icy-sim-row__label">
-                  <input
-                    className="icy-sim-row__input"
-                    type="checkbox"
-                    checked={selected}
-                    disabled={locked}
-                    aria-disabled={blocked || undefined}
-                    onChange={() => (blocked ? onNotice(planning.limit) : dispatch({ type: 'toggleQuestion', id: q.id }))}
-                  />
-                  <span className="icy-sim-row__box" aria-hidden="true">
-                    {selected ? <Icon name="check" size={16} /> : null}
-                  </span>
-                  <span className="icy-sim-row__text">{q.text}</span>
-                  <span className="icy-sim-row__poi" aria-hidden="true">
-                    {q.poi}
-                  </span>
-                </label>
-                {fit ? <FitTag fit={fit} /> : null}
-              </li>
-            )
-          })}
-        </ul>
-      </fieldset>
-      <p className="icy-sim-count">{planning.counter(selectedQuestions.length, planning.required)}</p>
+      <div className="icy-sim-pick">
+        <h4 className="icy-sim-pick__title">{planning.heading}</h4>
+        <p className="icy-sim-pick__count" aria-live="polite">
+          {planning.counter(selectedQuestions.length, planning.required)}
+        </p>
+      </div>
+      <ul className="icy-sim-qcards">
+        {planning.questions.map((q) => {
+          const selected = selectedQuestions.includes(q.id)
+          const blocked = !selected && full && !locked
+          return (
+            <PlanningQuestionCard
+              key={q.id}
+              id={q.id}
+              title={q.title}
+              description={q.text}
+              mapTarget={q.poi}
+              selected={selected}
+              blocked={blocked}
+              locked={locked}
+              fit={selected && result ? questionById(q.id).fit : null}
+              onSelect={(id) => (blocked ? onNotice(planning.limit) : dispatch({ type: 'toggleQuestion', id }))}
+            />
+          )
+        })}
+      </ul>
     </>
   )
 }

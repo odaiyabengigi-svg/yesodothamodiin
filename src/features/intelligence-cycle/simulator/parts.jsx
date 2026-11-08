@@ -35,17 +35,13 @@ export function ChoiceList({ legend, name, options, value, result, locked, onCha
   )
 }
 
-/** שורת המשימה שבראש כל שלב: המשימה, מה עושים, למה זה חשוב */
+/** הבלוק שבראש כל שלב, קומפקטי: המשימה ולמה היא חשובה — שורה לכל אחת */
 export function StageBrief({ stage }) {
   return (
     <dl className="icy-sim-brief">
       <div>
         <dt>{simUi.taskLabel}</dt>
         <dd>{stage.task}</dd>
-      </div>
-      <div>
-        <dt>{simUi.todoLabel}</dt>
-        <dd>{stage.todo}</dd>
       </div>
       <div>
         <dt>{simUi.whyLabel}</dt>

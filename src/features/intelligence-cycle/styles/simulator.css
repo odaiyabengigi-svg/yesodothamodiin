@@ -5,7 +5,7 @@
    כמשתנים מקומיים — אין שינוי בטוקנים של האתר.
 
    פריסה לפי רוחב המסך עצמו (container):
-     רחב (960px ומעלה) — הזירה משמאל (≈58%), לוח המשימה מימין; הזירה היא
+     רחב (960px ומעלה) — הזירה משמאל (≈60%), לוח המשימה מימין; הזירה היא
      רינדור של לוח המפה (assets/terrain-base.webp) ומעליו סמנים ושכבות SVG
      צר                — הזירה למעלה, המשימה מתחתיה
    ============================================================ */
@@ -65,7 +65,7 @@
 
 @container sim (min-width: 960px) {
   .icy-sim {
-    grid-template-columns: minmax(360px, 42fr) minmax(0, 58fr);
+    grid-template-columns: minmax(340px, 40fr) minmax(0, 60fr);
     grid-template-areas:
       'head head'
       'panel arena'
@@ -463,8 +463,31 @@
   opacity: 1;
 }
 
+/* בחירה: פעימה אחת קצרה של הטבעת וקפיצה קלה של הסיכה; הזוהר נשאר */
 .icy-sim-pin.is-selected .icy-sim-pin__ring {
-  animation: icy-sim-pin-pulse 1.8s ease-out infinite;
+  animation: icy-sim-pin-pulse 550ms ease-out 1 both;
+}
+
+.icy-sim-pin.is-selected .icy-sim-pin__svg {
+  animation: icy-sim-pin-pop 500ms var(--sim-ease) 1;
+}
+
+.icy-sim-pin__halo {
+  position: absolute;
+  left: 50%;
+  bottom: -11px;
+  width: 54px;
+  height: 22px;
+  border-radius: 50%;
+  transform: translateX(-50%);
+  box-shadow: 0 0 16px 4px var(--pin-glow);
+  opacity: 0;
+  transition: opacity 280ms var(--sim-ease);
+}
+
+.icy-sim-pin.is-selected .icy-sim-pin__halo,
+.icy-sim-pin.is-focus .icy-sim-pin__halo {
+  opacity: 0.9;
 }
 
 .icy-sim-pin.is-done {
@@ -604,12 +627,24 @@
 
 @keyframes icy-sim-pin-pulse {
   from {
-    transform: translateX(-50%) scale(1);
+    transform: translateX(-50%) scale(0.6);
     opacity: 1;
   }
   to {
-    transform: translateX(-50%) scale(1.7);
+    transform: translateX(-50%) scale(1.9);
     opacity: 0;
+  }
+}
+
+@keyframes icy-sim-pin-pop {
+  0% {
+    transform: translateY(0) scale(1);
+  }
+  40% {
+    transform: translateY(-10px) scale(1.12);
+  }
+  100% {
+    transform: translateY(-4px) scale(1);
   }
 }
 
@@ -885,6 +920,181 @@
   font-size: max(16px, 1.0625rem);
   font-weight: 700;
   color: var(--sim-petrol);
+}
+
+/* ---- שלב 1: כותרת הבחירה והמונה ---- */
+.icy-sim-pick {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 10px;
+}
+
+.icy-sim-pick__title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: max(16px, 1.2rem);
+  font-weight: 700;
+  color: var(--sim-navy);
+}
+
+.icy-sim-pick__count {
+  margin: 0;
+  font-size: max(16px, 1rem);
+  font-weight: 700;
+  color: var(--sim-petrol);
+}
+
+/* ---- שלב 1: כרטיסי שאלה ---- */
+.icy-sim-qcards {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.icy-sim-qcard {
+  position: relative;
+  border: 1.5px solid var(--border);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.82);
+  transition: border-color 200ms var(--sim-ease), background-color 200ms var(--sim-ease), box-shadow 200ms var(--sim-ease), transform 200ms var(--sim-ease);
+}
+
+.icy-sim-qcard:hover {
+  border-color: rgba(63, 183, 201, 0.7);
+  box-shadow: 0 6px 16px rgba(7, 26, 45, 0.08);
+}
+
+.icy-sim-qcard.is-selected {
+  border-color: var(--sim-teal);
+  background: rgba(63, 183, 201, 0.12);
+  box-shadow: inset 0 0 0 1px var(--sim-teal), 0 6px 16px rgba(7, 26, 45, 0.06);
+}
+
+.icy-sim-qcard.is-good {
+  border-color: var(--sim-teal-ink);
+  background: rgba(63, 183, 201, 0.18);
+}
+
+.icy-sim-qcard.is-weak {
+  border-color: var(--sim-gold);
+  background: rgba(201, 162, 75, 0.14);
+}
+
+.icy-sim-qcard.is-blocked {
+  opacity: 0.6;
+}
+
+.icy-sim-qcard:has(.icy-sim-row__input:focus-visible) {
+  outline: var(--sim-focus);
+  outline-offset: 2px;
+}
+
+.icy-sim-qcard__label {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  cursor: pointer;
+}
+
+.is-blocked .icy-sim-qcard__label,
+.icy-sim-qcard .icy-sim-row__input:disabled ~ * {
+  cursor: default;
+}
+
+.icy-sim-qcard__check {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 26px;
+  height: 26px;
+  border: 1.5px solid var(--sim-petrol);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--sim-navy);
+  transition: background-color 200ms var(--sim-ease), border-color 200ms var(--sim-ease);
+}
+
+.is-selected .icy-sim-qcard__check {
+  border-color: var(--sim-teal-ink);
+  background: var(--sim-teal);
+}
+
+.icy-sim-qcard__body {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.icy-sim-qcard__title {
+  font-family: var(--font-heading);
+  font-size: max(16px, 1.1rem);
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--sim-navy);
+}
+
+.icy-sim-qcard__desc {
+  font-size: max(16px, 1rem);
+  line-height: 1.4;
+  color: var(--ink-soft);
+}
+
+/* מחוון המוקד: סיכה קטנה עם המספר — אותה צורה של הסמן בזירה */
+.icy-sim-qcard__target {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 40px;
+  color: var(--sim-gray);
+  transition: color 200ms var(--sim-ease);
+}
+
+.icy-sim-qcard__target svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: currentColor;
+}
+
+.icy-sim-qcard__target > span:not(.sr-only) {
+  position: relative;
+  top: -4px;
+  font-family: var(--font-heading);
+  font-size: 14px;
+  font-weight: 800;
+  color: #fff;
+}
+
+.is-selected .icy-sim-qcard__target {
+  color: var(--sim-gold);
+}
+
+.is-selected .icy-sim-qcard__target > span:not(.sr-only) {
+  color: var(--sim-navy);
+}
+
+.icy-sim-qcard > .icy-sim-tag {
+  position: absolute;
+  inset-inline-end: 56px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+@container sim-panel (max-width: 440px) {
+  .icy-sim-qcard > .icy-sim-tag {
+    position: static;
+    margin: 0 14px 10px;
+    transform: none;
+  }
 }
 
 /* ---- תג התאמה ---- */

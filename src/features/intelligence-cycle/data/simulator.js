@@ -67,9 +67,9 @@ export const stages = [
     id: 'planning',
     label: 'תכנון והכוונה',
     title: 'מה אנחנו צריכים לדעת?',
-    task: 'להחליט מה בכלל צריך לדעת.',
+    task: 'בחרו 3 שאלות מרכזיות שיכוונו את האיסוף.',
     todo: 'בחרו את שלוש השאלות המרכזיות שיעזרו לכם להבין את המצב ולכוון את המשך האיסוף.',
-    why: 'שאלה טובה מכוונת את כל האיסוף שיבוא אחריה.',
+    why: 'השאלות שתבחרו ישפיעו על המידע שיוצג לכם בשלב הבא.',
   },
   {
     id: 'collection',
@@ -98,25 +98,27 @@ export const stages = [
 ]
 
 /* ---------- שלב 1 — תכנון והכוונה ----------
-   fit — האם השאלה משרתת את הצורך בתרחיש. poi — המוקד שמודגש על הזירה
-   כשהיא נבחרת; zone — אזור המידע שנדלק. */
+   חמישה כרטיסי שאלה. title — שם הכרטיס; text — השאלה עצמה; fit — האם
+   השאלה משרתת את הצורך בתרחיש (שלוש מרכזיות, שתיים חלקיות); poi — המוקד
+   שמודגש על הזירה כשהכרטיס נבחר; zone — אזור המידע שנדלק (מיפוי קבוע). */
 export const planning = {
   required: 3,
   questions: [
-    { id: 'change', text: 'מה השתנה באזור?', fit: 'good', poi: 2, zone: 'Zone_Change_Harbor' },
-    { id: 'capability', text: 'אילו יכולות עומדות לרשות הגורם?', fit: 'good', poi: 5, zone: 'Zone_Interest_North' },
-    { id: 'next', text: 'מה צפוי להתרחש בהמשך?', fit: 'good', poi: 4, zone: 'Zone_Collection_Coast' },
-    { id: 'infra', text: 'מה מצב התשתיות באזור?', fit: 'weak', poi: 3, zone: 'Zone_Interest_South' },
-    { id: 'color', text: 'מה צבע המבנים באזור?', fit: 'off', poi: 1, zone: null },
+    { id: 'change', title: 'שינוי במרחב', text: 'מה השתנה באזור?', fit: 'good', poi: 2, zone: 'Zone_Change_Harbor' },
+    { id: 'capability', title: 'יכולות הגורם', text: 'אילו יכולות עומדות לרשותו?', fit: 'good', poi: 5, zone: 'Zone_Interest_North' },
+    { id: 'next', title: 'הערכת המשך', text: 'מה צפוי להתרחש בהמשך?', fit: 'good', poi: 4, zone: 'Zone_Collection_Coast' },
+    { id: 'infra', title: 'תשתיות', text: 'מה מצב התשתיות באזור?', fit: 'weak', poi: 3, zone: 'Zone_Interest_South' },
+    { id: 'terrain', title: 'מאפייני השטח', text: 'מהם מאפייני הסביבה שמשפיעים על הפעילות?', fit: 'weak', poi: 1, zone: null },
   ],
-  confirm: 'אישור השאלות',
-  counter: (n, total) => `${n} מתוך ${total} שאלות נבחרו`,
+  heading: 'בחרו 3 שאלות',
+  confirm: 'אישור השאלות והמשך לאיסוף',
+  counter: (n, total) => `${n} מתוך ${total} נבחרו`,
   limit: 'ניתן לבחור עד 3 שאלות מרכזיות.',
   needMore: (missing) => (missing === 1 ? 'בחרו עוד שאלה אחת.' : `בחרו עוד ${missing} שאלות.`),
+  pinLabel: (n) => `מוקד ${n} בזירה`,
   feedback: {
     good: 'הבחירה שלכם מתאימה לצורך המודיעיני ומקדמת את בניית תמונת המצב. השאלות האלה יקבעו אילו מקורות יופעלו.',
-    weak: 'רוב השאלות שבחרתם מכוונות היטב. שאלת התשתיות תתרום רק מידע חלקי להבנת השינוי — שימו לב לכך בשלב האיסוף.',
-    off: 'אחת השאלות אינה עונה על הצורך שהוגדר: צבע המבנים לא יעזור להבין מה השתנה. החליפו אותה בשאלה שתשפיע על ההחלטה.',
+    weak: 'רוב השאלות שבחרתם מכוונות היטב. שאלות על תשתיות או על מאפייני השטח יתרמו רק מידע חלקי להבנת השינוי — שימו לב לכך בשלב האיסוף.',
   },
 }
 
@@ -127,14 +129,14 @@ export const planning = {
    חיישנים). evidence — הידיעות שהמקור מוסיף לשלב המחקר. */
 export const collection = {
   sources: [
-    { id: 'observation', title: 'תצפית', icon: 'eye', effect: 'cone', fit: { change: 'good', infra: 'weak' }, evidence: ['vehicles', 'linked'] },
-    { id: 'aerial', title: 'צילום אווירי', icon: 'plane', effect: 'sweep', fit: { change: 'good', infra: 'good', capability: 'weak' }, evidence: ['vehicles', 'linked'] },
+    { id: 'observation', title: 'תצפית', icon: 'eye', effect: 'cone', fit: { change: 'good', infra: 'weak', terrain: 'good' }, evidence: ['vehicles', 'linked'] },
+    { id: 'aerial', title: 'צילום אווירי', icon: 'plane', effect: 'sweep', fit: { change: 'good', infra: 'good', terrain: 'good', capability: 'weak' }, evidence: ['vehicles', 'linked'] },
     { id: 'field', title: 'דיווח שטח', icon: 'flag', effect: 'pin', fit: { change: 'weak', next: 'weak', infra: 'weak' }, evidence: ['staffing', 'linked'] },
     { id: 'human', title: 'מקור אנושי', icon: 'people', effect: 'pin', fit: { capability: 'good', next: 'good', change: 'weak' }, evidence: ['staffing', 'preparing'] },
-    { id: 'open', title: 'מידע גלוי', icon: 'news', effect: 'outline', fit: { change: 'weak', capability: 'weak', next: 'weak', infra: 'weak' }, evidence: ['expansion'] },
+    { id: 'open', title: 'מידע גלוי', icon: 'news', effect: 'outline', fit: { change: 'weak', capability: 'weak', next: 'weak', infra: 'weak', terrain: 'weak' }, evidence: ['expansion'] },
     { id: 'signals', title: 'תקשורת', icon: 'antenna', effect: 'rings', fit: { change: 'good', next: 'good', capability: 'weak' }, evidence: ['comms', 'preparing'] },
-    { id: 'document', title: 'מסמך', icon: 'file', effect: 'outline', fit: { capability: 'good', next: 'weak', infra: 'weak' }, evidence: ['storage', 'preparing'] },
-    { id: 'sensors', title: 'חיישנים', icon: 'radar', effect: 'grid', fit: { change: 'weak' }, evidence: ['vehicles'] },
+    { id: 'document', title: 'מסמך', icon: 'file', effect: 'outline', fit: { capability: 'good', next: 'weak', infra: 'weak', terrain: 'weak' }, evidence: ['storage', 'preparing'] },
+    { id: 'sensors', title: 'חיישנים', icon: 'radar', effect: 'grid', fit: { change: 'weak', terrain: 'weak' }, evidence: ['vehicles'] },
   ],
   pick: 'בחרו מקור לשאלה',
   change: 'החלפת מקור',
@@ -269,8 +271,7 @@ export const simUi = {
   stateCurrent: 'השלב הנוכחי',
   stateLocked: 'טרם נפתח',
   taskLabel: 'המשימה',
-  todoLabel: 'מה עושים',
-  whyLabel: 'למה זה חשוב',
+  whyLabel: 'למה זה חשוב?',
   reviewNote: 'זהו שלב שכבר השלמתם. הבחירות שלכם מוצגות לצפייה בלבד.',
   backTo: (label) => `חזרה לשלב הנוכחי: ${label}`,
   backToSummary: 'חזרה לסיכום',

@@ -161,6 +161,7 @@ export default function TerrainScene({ state, view }) {
 function Pin({ n, at, state }) {
   return (
     <span className={`icy-sim-pin is-${state}`} style={{ left: `${at[0]}%`, top: `${at[1]}%` }} aria-hidden="true">
+      <span className="icy-sim-pin__halo" />
       <span className="icy-sim-pin__ring" />
       <span className="icy-sim-pin__shadow" />
       <svg className="icy-sim-pin__svg" viewBox="0 0 44 58" focusable="false">
