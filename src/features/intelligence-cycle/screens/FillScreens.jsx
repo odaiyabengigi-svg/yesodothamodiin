@@ -8,16 +8,25 @@ import { ui } from '../data/ui'
 const tid = (s) => `${s.id}-title`
 const BLANK = '______'
 
-/* מאגר המילים: מוצגות רק המילים שעדיין לא שובצו, בסדר המקור */
-function Bank({ title, items, fill, slide, className = '' }) {
-  const free = items.map((label, id) => ({ id, label })).filter((x) => !fill.placed.includes(x.id))
+/* מאגר המילים: מוצגות רק המילים שעדיין לא שובצו, בסדר המקור. keep — מילה
+   ששובצה משאירה את מקומה (מתאר ריק, לא לחיץ), כדי שהמאגר לא ישנה את
+   צורתו ולא יקפיץ את הפריסה בזמן השיבוץ */
+function Bank({ title, items, fill, slide, className = '', keep = false }) {
+  const all = items.map((label, id) => ({ id, label, used: fill.placed.includes(id) }))
+  const shown = keep ? all : all.filter((x) => !x.used)
   return (
     <aside className={`icy-bank${className ? ` ${className}` : ''}`} {...(slide ? { 'data-source-slide': slide } : {})}>
       <h3 className="icy-bank__title">{title}</h3>
       <ul className="icy-bank__list">
-        {free.map((x) => (
+        {shown.map((x) => (
           <li key={x.id}>
-            <BankItem id={x.id} label={x.label} fill={fill} />
+            {x.used ? (
+              <span className="icy-chip is-used" aria-hidden="true">
+                {x.label}
+              </span>
+            ) : (
+              <BankItem id={x.id} label={x.label} fill={fill} />
+            )}
           </li>
         ))}
       </ul>
@@ -69,8 +78,18 @@ export function WordFillScreen({ screen: s }) {
     <Screen screen={s} titleId={tid(s)}>
       <ScreenHead id={tid(s)} title={s.title} />
       <p className="lead icy-lead">{s.instructions}</p>
+      {/* כמה מקומות מולאו — מתעדכן עם כל שיבוץ */}
+      <div className="icy-fill__meter">
+        <span className="icy-fill__meterText" aria-live="polite">
+          {ui.filledOf(fill.placed.filter((x) => x != null).length, blanks)}
+        </span>
+        <span className="icy-fill__meterBar" aria-hidden="true">
+          <span style={{ width: `${(fill.placed.filter((x) => x != null).length / blanks) * 100}%` }} />
+        </span>
+      </div>
       <div className="icy-quiz icy-fill">
-        <div className="icy-fill__text" data-source-slide={s.slides[0]}>
+        {/* הטקסט כ"תיק משימה": כל מקום חסר הוא אזור שחרור ברור */}
+        <div className="icy-fill__text icy-dossier" data-source-slide={s.slides[0]}>
           <h3 className="icy-fill__title">{s.textTitle}</h3>
           {lines.map((parts, li) => (
             <p className="icy-fill__line" key={li}>
@@ -88,7 +107,7 @@ export function WordFillScreen({ screen: s }) {
             </p>
           ))}
         </div>
-        <Bank title={s.bankTitle} items={words} fill={fill} slide={s.bankSlide} />
+        <Bank title={s.bankTitle} items={words} fill={fill} slide={s.bankSlide} keep />
         <div className="icy-fill__actions">
           <FillActions fill={fill} ok={ok} onCheck={() => markExercise(s.id)} />
         </div>

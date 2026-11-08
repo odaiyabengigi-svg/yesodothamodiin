@@ -1,0 +1,1384 @@
+/* ============================================================
+   פרק 2 — "מאמצי האיסוף" כמסע איסוף
+   ------------------------------------------------------------
+   כל בורר תחת ‎.icy-ch2 (ה-main של פרק 2) או בקידומת ‎.icy- של רכיבי
+   CollectionJourney.jsx — שאר הפרקים אינם מושפעים. הרכיבים המשותפים
+   (תפריט הפרק, מקום חסר, מילה במאגר) מעוצבים כאן מחדש רק בתוך הפרק.
+   תנועה: Fade ותזוזה של 3–4px בלבד, 220–300ms, ease-out.
+   ============================================================ */
+
+.icy-ch2 {
+  --c2-navy: #061f34;
+  --c2-deep: #0b3550;
+  --c2-ivory: #f5f1e8;
+  --c2-white: #f7f4ed;
+  --c2-teal: #4fb7c9;
+  --c2-teal-ink: #1d6a80;
+  --c2-gold: #c9a24b;
+  --c2-gold-ink: #7a5d17;
+  --c2-text: #344556;
+  --c2-line: rgba(6, 31, 52, 0.12);
+  --c2-radius: 16px;
+  --c2-shadow: 0 12px 30px rgba(6, 31, 52, 0.07), 0 2px 6px rgba(6, 31, 52, 0.04);
+  --c2-ease: cubic-bezier(0.2, 0.7, 0.3, 1);
+  --c2-dur: 260ms;
+}
+
+.icy-ch2 .icy-p,
+.icy-ch2 .icy-lead,
+.icy-ch2 .icy-sub {
+  color: var(--c2-text);
+}
+
+@keyframes icy-c2-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+/* סמל קווי — בכל מקום באותו עובי */
+.icy-lineIcon {
+  display: block;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ============================================================
+   ניווט: חמש תחנות
+   ============================================================ */
+
+/* דסקטופ: תפריט הצד של הפרק — תחנות ממוספרות עם קו מחבר */
+.icy-stations {
+  display: none;
+}
+
+@media (min-width: 1080px) {
+  .icy-ch2 .chnav__list {
+    counter-reset: icy-station;
+    gap: 0;
+  }
+
+  .icy-ch2 .chnav__list > li {
+    position: relative;
+    counter-increment: icy-station;
+  }
+
+  /* הקו המחבר: מתחתית העיגול הזה עד ראש העיגול הבא */
+  .icy-ch2 .chnav__list > li:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    top: calc(50% + 17px);
+    inset-inline-start: 28px;
+    width: 2px;
+    height: calc(100% - 34px);
+    border-radius: 2px;
+    background: rgba(52, 69, 86, 0.18);
+  }
+
+  .icy-ch2 .chnav__link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 56px;
+    padding-block: 8px;
+    padding-inline: 14px 6px;
+    font-size: 18px;
+    color: var(--c2-text);
+  }
+
+  .icy-ch2 .chnav__link::before {
+    display: none;
+  }
+
+  /* העיגול הממוספר — לפני שם התחנה */
+  .icy-ch2 .chnav__link::after {
+    content: counter(icy-station);
+    order: -1;
+    flex: none;
+    display: grid;
+    place-items: center;
+    box-sizing: border-box;
+    width: 30px;
+    height: 30px;
+    border: 1.5px solid rgba(52, 69, 86, 0.35);
+    border-radius: 50%;
+    background: var(--c2-white);
+    font-family: var(--font-heading);
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--c2-text);
+    transition:
+      background-color var(--c2-dur) var(--c2-ease),
+      border-color var(--c2-dur) var(--c2-ease),
+      box-shadow var(--c2-dur) var(--c2-ease);
+  }
+
+  .icy-ch2 .chnav__link.is-active {
+    color: var(--c2-navy);
+  }
+
+  .icy-ch2 .chnav__link.is-active::after {
+    border-color: var(--c2-teal);
+    background: var(--c2-teal);
+    color: var(--c2-navy);
+    box-shadow: 0 0 0 4px rgba(79, 183, 201, 0.2);
+  }
+}
+
+/* מסך צר: במקום המגירה — פס התקדמות אופקי, דביק מתחת ל-Header,
+   באותו גובה של פס הניווט הרגיל (כך הקיזוז של העוגנים נשאר נכון) */
+@media (max-width: 1079px) {
+  .icy-ch2 .chnav {
+    display: none;
+  }
+
+  .icy-ch2 .icy-stations {
+    position: sticky;
+    top: var(--header-h);
+    z-index: 90;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    box-sizing: border-box;
+    height: var(--chnav-bar-h);
+    padding-inline: 12px;
+    border-bottom: 1px solid var(--c2-line);
+    border-radius: 0 0 14px 14px;
+    background: rgba(245, 241, 232, 0.96);
+    box-shadow: 0 6px 16px rgba(6, 31, 52, 0.06);
+  }
+}
+
+.icy-stations__current {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-family: var(--font-heading);
+  font-size: 15px;
+  font-weight: 700;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--c2-navy);
+}
+
+.icy-stations__list {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* הקו שמאחורי העיגולים */
+.icy-stations__list::before {
+  content: '';
+  position: absolute;
+  inset-inline: 22px;
+  top: 50%;
+  z-index: -1;
+  height: 2px;
+  background: rgba(52, 69, 86, 0.18);
+}
+
+.icy-stations__link {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  font-family: var(--font-heading);
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--c2-text);
+  text-decoration: none;
+}
+
+.icy-stations__link::before {
+  content: '';
+  position: absolute;
+  inset: 8px;
+  z-index: -1;
+  border: 1.5px solid rgba(52, 69, 86, 0.35);
+  border-radius: 50%;
+  background: var(--c2-white);
+  transition: background-color var(--c2-dur) var(--c2-ease), border-color var(--c2-dur) var(--c2-ease);
+}
+
+.is-past .icy-stations__link::before {
+  border-color: var(--c2-teal);
+}
+
+.icy-stations__link.is-active {
+  color: var(--c2-navy);
+  text-decoration: none;
+}
+
+.icy-stations__link.is-active::before {
+  border-color: var(--c2-teal);
+  background: var(--c2-teal);
+}
+
+.icy-stations__link:focus-visible {
+  outline: 3px solid var(--c2-teal-ink);
+  outline-offset: -2px;
+  border-radius: 50%;
+}
+
+/* ============================================================
+   סרטונים: סרטון הפתיחה גדול; "שיטות האיסוף" — אזור מעבר כהה
+   ============================================================ */
+.icy-ch2 .icy-screen--feature .icy-video,
+.icy-ch2 .icy-screen--band .icy-video {
+  width: min(100%, 1120px);
+}
+
+.icy-ch2 .icy-screen--band {
+  margin-block: clamp(20px, 3vw, 40px);
+  padding: clamp(36px, 5vw, 64px) clamp(20px, 4vw, 56px);
+  border-radius: 22px;
+  background:
+    radial-gradient(80% 90% at 70% 0%, rgba(79, 183, 201, 0.12) 0%, rgba(79, 183, 201, 0) 60%),
+    linear-gradient(180deg, var(--c2-deep) 0%, var(--c2-navy) 100%);
+  color: var(--c2-white);
+}
+
+.icy-ch2 .icy-screen--band::before {
+  display: none;
+}
+
+.icy .icy-ch2 .icy-screen--band .icy-title,
+.icy-ch2 .icy-screen--band .icy-title {
+  color: var(--c2-white);
+}
+
+.icy-ch2 .icy-screen--band + .icy-screen::before {
+  display: none;
+}
+
+/* ============================================================
+   "מה נלמד": שלושה כרטיסים
+   ============================================================ */
+.icy-learnCards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(14px, 2vw, 24px);
+  max-width: 1280px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.icy-learnCard {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+  box-sizing: border-box;
+  height: 100%;
+  min-height: 156px;
+  padding: 22px;
+  border: 1px solid var(--c2-line);
+  border-radius: var(--c2-radius);
+  background: var(--c2-white);
+  box-shadow: var(--c2-shadow);
+  color: var(--c2-navy);
+  text-decoration: none;
+  transition:
+    transform var(--c2-dur) var(--c2-ease),
+    border-color var(--c2-dur) var(--c2-ease),
+    box-shadow var(--c2-dur) var(--c2-ease);
+}
+
+.icy-learnCard:hover {
+  transform: translateY(-3px);
+  border-color: rgba(79, 183, 201, 0.6);
+  box-shadow: 0 16px 34px rgba(6, 31, 52, 0.1);
+  color: var(--c2-navy);
+  text-decoration: none;
+}
+
+.icy-learnCard:focus-visible {
+  outline: 3px solid var(--c2-teal-ink);
+  outline-offset: 3px;
+}
+
+.icy-learnCard__step {
+  position: absolute;
+  top: 16px;
+  inset-inline-end: 20px;
+  font-family: var(--font-heading);
+  font-size: 1.7rem;
+  font-weight: 800;
+  line-height: 1;
+  color: rgba(201, 162, 75, 0.6);
+}
+
+.icy-learnCard__icon {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 52px;
+  height: 52px;
+  padding: 12px;
+  border-radius: 14px;
+  background: rgba(79, 183, 201, 0.13);
+  color: var(--c2-teal-ink);
+}
+
+.icy-learnCard__text {
+  font-family: var(--font-heading);
+  font-size: var(--font-h4-size);
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+@container (max-width: 640px) {
+  .icy-learnCards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .icy-learnCard {
+    flex-direction: row;
+    align-items: center;
+    min-height: 0;
+    padding: 14px 18px;
+  }
+
+  .icy-learnCard__step {
+    position: static;
+    order: 2;
+    margin-inline-start: auto;
+    font-size: 1.4rem;
+  }
+}
+
+/* ============================================================
+   המקור לאיסוף: גלוי ← חצי גלוי ← חשאי
+   ============================================================ */
+.icy-sources__head {
+  margin-bottom: clamp(18px, 2.4vw, 28px);
+}
+
+.icy-sources__head .gold-rule {
+  margin-block: var(--s-4) 0;
+}
+
+/* רצף החשיפה */
+.icy-sources__scale {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.icy-sources__scale li {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.icy-sources__scale li + li::before {
+  content: '←';
+  color: rgba(52, 69, 86, 0.5);
+}
+
+.icy-sources__scale .is-tone-0 {
+  color: var(--c2-teal-ink);
+}
+
+.icy-sources__scale .is-tone-1 {
+  color: var(--c2-deep);
+}
+
+.icy-sources__scale .is-tone-2 {
+  color: var(--c2-navy);
+}
+
+.icy-sources__scale .is-on {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-decoration-color: var(--c2-gold);
+  text-underline-offset: 6px;
+}
+
+/* שלושה אזורים בשורה; הפתוח רחב יותר */
+.icy-sources__row {
+  display: grid;
+  grid-template-columns: 1.9fr 1fr 1fr;
+  gap: 14px;
+  align-items: stretch;
+  transition: grid-template-columns 300ms var(--c2-ease);
+}
+
+.icy-sources__row[data-open='1'] {
+  grid-template-columns: 1fr 1.9fr 1fr;
+}
+
+.icy-sources__row[data-open='2'] {
+  grid-template-columns: 1fr 1fr 1.9fr;
+}
+
+.icy-srcCard {
+  --v-bg: #e8eff1;
+  --v-surface: #fff;
+  --v-stroke: #0b3550;
+  --v-fill: rgba(79, 183, 201, 0.35);
+  --v-accent: #3fa3b5;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+  padding: clamp(16px, 1.8vw, 24px);
+  border: 1px solid var(--c2-line);
+  border-radius: 18px;
+  box-shadow: var(--c2-shadow);
+  transition: box-shadow var(--c2-dur) var(--c2-ease), border-color var(--c2-dur) var(--c2-ease);
+}
+
+/* גלוי: בהיר ופתוח */
+.icy-srcCard.is-tone-0 {
+  background: var(--c2-white);
+  color: var(--c2-navy);
+}
+
+/* חצי גלוי: כהה יותר, בשכבת שקיפות */
+.icy-srcCard.is-tone-1 {
+  --v-bg: rgba(255, 255, 255, 0.07);
+  --v-surface: rgba(255, 255, 255, 0.08);
+  --v-stroke: rgba(234, 241, 244, 0.78);
+  --v-fill: rgba(79, 183, 201, 0.3);
+  --v-accent: #d7b562;
+  border-color: rgba(255, 255, 255, 0.08);
+  background: linear-gradient(165deg, rgba(11, 53, 80, 0.86) 0%, rgba(11, 53, 80, 0.94) 100%);
+  color: #eaf1f4;
+}
+
+/* חשאי: נייבי עמוק וממוקד */
+.icy-srcCard.is-tone-2 {
+  --v-bg: rgba(0, 0, 0, 0.22);
+  --v-surface: rgba(255, 255, 255, 0.04);
+  --v-stroke: rgba(233, 238, 241, 0.5);
+  --v-fill: rgba(233, 238, 241, 0.16);
+  --v-accent: #4fb7c9;
+  border-color: rgba(255, 255, 255, 0.06);
+  background:
+    radial-gradient(90% 70% at 50% 0%, rgba(79, 183, 201, 0.1) 0%, rgba(79, 183, 201, 0) 65%),
+    var(--c2-navy);
+  color: #e6edf0;
+}
+
+.icy-srcCard.is-open {
+  box-shadow: 0 18px 40px rgba(6, 31, 52, 0.14);
+}
+
+.icy-srcCard.is-tone-0.is-open {
+  border-color: rgba(79, 183, 201, 0.55);
+}
+
+/* הכותרת היא הכפתור שפותח את האזור */
+.icy .icy-srcCard__head {
+  margin: 0;
+  color: inherit;
+}
+
+.icy-srcCard__toggle {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    'level chev'
+    'title chev';
+  align-items: center;
+  gap: 4px 12px;
+  width: 100%;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: start;
+  color: inherit;
+  cursor: pointer;
+}
+
+.icy-srcCard__toggle:focus-visible {
+  outline: 3px solid var(--c2-teal);
+  outline-offset: 6px;
+  border-radius: 8px;
+}
+
+.icy-srcCard__level {
+  grid-area: level;
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: var(--c2-teal-ink);
+}
+
+.icy-srcCard.is-tone-1 .icy-srcCard__level,
+.icy-srcCard.is-tone-2 .icy-srcCard__level {
+  color: #d7b562;
+}
+
+.icy-srcCard__title {
+  grid-area: title;
+  font-family: var(--font-heading);
+  font-size: clamp(1.15rem, 1.4vw, 1.35rem);
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+.icy-srcCard__chevron {
+  grid-area: chev;
+  width: 26px;
+  height: 26px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.7;
+  transition: transform var(--c2-dur) var(--c2-ease);
+}
+
+.icy-srcCard.is-open .icy-srcCard__chevron {
+  transform: rotate(180deg);
+}
+
+.icy-srcCard__visual {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16 / 9;
+  padding: 10px;
+  border-radius: 12px;
+  background: var(--v-bg);
+}
+
+.icy-srcCard__body {
+  animation: icy-c2-in var(--c2-dur) var(--c2-ease) both;
+}
+
+/* תצוגה מקדימה באזור סגור — חמש שורות שנמוגות */
+.icy .icy-srcCard__preview {
+  display: -webkit-box;
+  max-width: none;
+  margin: 0;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 5;
+  line-height: 1.6;
+  color: inherit;
+  opacity: 0.72;
+  -webkit-mask-image: linear-gradient(180deg, #000 55%, transparent);
+  mask-image: linear-gradient(180deg, #000 55%, transparent);
+}
+
+.icy .icy-srcCard__body .icy-p {
+  max-width: none;
+  margin: 0 0 0.8em;
+}
+
+.icy .icy-srcCard.is-tone-1 .icy-p,
+.icy .icy-srcCard.is-tone-2 .icy-p {
+  color: rgba(234, 241, 244, 0.92);
+}
+
+.icy-srcCard__example {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  max-width: none;
+  margin: auto 0 0;
+  padding-top: 12px;
+  border-top: 1px solid currentColor;
+  border-top-color: rgba(127, 140, 150, 0.3);
+}
+
+.icy-srcCard__exLabel {
+  font-weight: 700;
+  color: var(--c2-gold-ink);
+}
+
+.icy-srcCard.is-tone-1 .icy-srcCard__exLabel,
+.icy-srcCard.is-tone-2 .icy-srcCard__exLabel {
+  color: #d7b562;
+}
+
+.icy-srcCard__exValue {
+  font-weight: 700;
+}
+
+/* מסך צר: אקורדיון — אזור אחד מתחת לשני; אזור סגור הוא שורת הכותרת */
+@container (max-width: 760px) {
+  .icy-sources__row,
+  .icy-sources__row[data-open] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .icy-srcCard:not(.is-open) .icy-srcCard__visual,
+  .icy-srcCard:not(.is-open) .icy-srcCard__preview,
+  .icy-srcCard:not(.is-open) .icy-srcCard__example {
+    display: none;
+  }
+
+  .icy-srcCard:not(.is-open) {
+    padding-block: 12px;
+  }
+}
+
+/* ---- המחשות ---- */
+.icy-visual {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.icy-visual .v-panel {
+  fill: var(--v-surface);
+  stroke: var(--v-stroke);
+  stroke-width: 1.5;
+}
+
+.icy-visual .v-bar {
+  fill: var(--v-stroke);
+  opacity: 0.25;
+}
+
+.icy-visual .v-fill {
+  fill: var(--v-fill);
+}
+
+.icy-visual .v-line {
+  fill: none;
+  stroke: var(--v-stroke);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.75;
+}
+
+.icy-visual .v-line-box {
+  fill: none;
+  stroke: var(--v-stroke);
+  stroke-width: 1.5;
+  opacity: 0.7;
+}
+
+.icy-visual .v-accent {
+  fill: none;
+  stroke: var(--v-accent);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.icy-visual .v-accent-fill {
+  fill: var(--v-accent);
+}
+
+.icy-visual .v-cone {
+  fill: var(--v-accent);
+  fill-opacity: 0.14;
+  stroke: var(--v-accent);
+  stroke-opacity: 0.45;
+  stroke-width: 1.5;
+}
+
+.icy-visual .v-wave {
+  fill: none;
+  stroke: var(--v-accent);
+  stroke-width: 2;
+  stroke-linecap: round;
+  opacity: 0.55;
+}
+
+/* ============================================================
+   שיטות האיסוף: תחנת איסוף
+   ============================================================ */
+.icy-methods__tabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.icy-methodTab {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas:
+    'icon code'
+    'icon name';
+  align-items: center;
+  column-gap: 12px;
+  min-height: 68px;
+  padding: 10px 14px;
+  border: 1.5px solid var(--c2-line);
+  border-radius: 14px;
+  background: var(--c2-white);
+  font: inherit;
+  text-align: start;
+  color: var(--c2-navy);
+  cursor: pointer;
+  transition:
+    background-color var(--c2-dur) var(--c2-ease),
+    border-color var(--c2-dur) var(--c2-ease),
+    color var(--c2-dur) var(--c2-ease);
+}
+
+.icy-methodTab:hover {
+  border-color: rgba(79, 183, 201, 0.65);
+}
+
+.icy-methodTab:focus-visible {
+  outline: 3px solid var(--c2-teal-ink);
+  outline-offset: 3px;
+}
+
+.icy-methodTab__icon {
+  grid-area: icon;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 44px;
+  height: 44px;
+  padding: 9px;
+  border-radius: 12px;
+  background: rgba(79, 183, 201, 0.13);
+  color: var(--c2-teal-ink);
+}
+
+.icy-methodTab__code {
+  grid-area: code;
+  justify-self: start;
+  font-family: var(--font-heading);
+  font-size: 1.05rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+.icy-methodTab__name {
+  grid-area: name;
+  font-size: 15px;
+  line-height: 1.3;
+  color: var(--c2-text);
+}
+
+/* התחנה הנבחרת: נייבי, וקו זהב קצר בתחתית */
+.icy-methodTab.is-on {
+  border-color: var(--c2-navy);
+  background: var(--c2-navy);
+  color: #fff;
+}
+
+.icy-methodTab.is-on .icy-methodTab__icon {
+  background: rgba(79, 183, 201, 0.2);
+  color: var(--c2-teal);
+}
+
+.icy-methodTab.is-on .icy-methodTab__name {
+  color: rgba(247, 244, 237, 0.78);
+}
+
+.icy-methodTab.is-on::after {
+  content: '';
+  position: absolute;
+  inset-inline: 22%;
+  bottom: -1px;
+  height: 3px;
+  border-radius: 3px 3px 0 0;
+  background: var(--c2-gold);
+}
+
+/* האזור המרכזי: הטקסט בצד אחד, ההמחשה בצד השני, ויתרונות/חסרונות מתחת */
+.icy-methodPanel {
+  --v-bg: transparent;
+  --v-surface: rgba(255, 255, 255, 0.06);
+  --v-stroke: rgba(233, 238, 241, 0.6);
+  --v-fill: rgba(79, 183, 201, 0.28);
+  --v-accent: #4fb7c9;
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(220px, 0.8fr);
+  grid-template-areas:
+    'body visual'
+    'pc pc';
+  gap: clamp(18px, 2.4vw, 30px);
+  padding: clamp(18px, 2.6vw, 32px);
+  border: 1px solid var(--c2-line);
+  border-radius: 20px;
+  background: rgba(247, 244, 237, 0.7);
+  animation: icy-c2-in var(--c2-dur) var(--c2-ease) both;
+}
+
+.icy-methodPanel:focus-visible {
+  outline: 3px solid var(--c2-teal-ink);
+  outline-offset: 3px;
+}
+
+.icy-methodPanel__visual {
+  grid-area: visual;
+  align-self: start;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 4 / 3;
+  padding: 14px;
+  border-radius: 16px;
+  background:
+    radial-gradient(80% 80% at 50% 20%, rgba(79, 183, 201, 0.14) 0%, rgba(79, 183, 201, 0) 70%),
+    var(--c2-navy);
+}
+
+.icy-methodPanel__body {
+  grid-area: body;
+  min-width: 0;
+}
+
+.icy-methodPanel__title {
+  margin: 0 0 12px;
+  font-family: var(--font-heading);
+  font-size: clamp(1.3rem, 1.8vw, 1.6rem);
+  font-weight: 800;
+  line-height: 1.3;
+  color: var(--c2-navy);
+}
+
+.icy-methodPanel__pc {
+  grid-area: pc;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.icy-mpc {
+  padding: 18px 20px;
+  border: 1px solid;
+  border-radius: var(--c2-radius);
+}
+
+.icy-mpc.is-pros {
+  border-color: rgba(79, 183, 201, 0.38);
+  background: rgba(79, 183, 201, 0.08);
+}
+
+.icy-mpc.is-cons {
+  border-color: rgba(201, 162, 75, 0.42);
+  background: rgba(201, 162, 75, 0.08);
+}
+
+.icy-mpc__title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 12px;
+  font-family: var(--font-heading);
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: var(--c2-navy);
+}
+
+.icy-mpc__mark {
+  flex: none;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 28px;
+  height: 28px;
+  padding: 5px;
+  border-radius: 50%;
+  color: var(--c2-navy);
+}
+
+.icy-mpc__mark .icy-lineIcon {
+  stroke-width: 2.6;
+}
+
+.is-pros .icy-mpc__mark {
+  background: var(--c2-teal);
+}
+
+.is-cons .icy-mpc__mark {
+  background: var(--c2-gold);
+}
+
+.icy-mpc__list {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.icy-mpc__list li {
+  position: relative;
+  padding-inline-start: 18px;
+  line-height: 1.6;
+  color: var(--c2-text);
+}
+
+.icy-mpc__list li::before {
+  content: '';
+  position: absolute;
+  top: 0.68em;
+  inset-inline-start: 2px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+
+.is-pros .icy-mpc__list li::before {
+  background: var(--c2-teal);
+}
+
+.is-cons .icy-mpc__list li::before {
+  background: var(--c2-gold);
+}
+
+@container (max-width: 860px) {
+  .icy-methods__tabs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .icy-methodPanel {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'visual'
+      'body'
+      'pc';
+  }
+
+  .icy-methodPanel__visual {
+    aspect-ratio: auto;
+  }
+
+  .icy-methodPanel__visual .icy-visual {
+    max-width: 260px;
+  }
+}
+
+@container (max-width: 620px) {
+  .icy-methodPanel__pc {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ============================================================
+   שאלות התרגול: שאלה אחת בכל פעם
+   ============================================================ */
+/* בלי מסגרת לבנה סביב התרגולים — הכרטיס עצמו הוא המשטח (פחות קופסאות) */
+.icy-ch2 .icy-quiz {
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.icy-stepper {
+  max-width: 880px;
+}
+
+.icy-stepper__top {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.icy .icy-stepper__count {
+  max-width: none;
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--c2-teal-ink);
+}
+
+.icy-stepper__bar {
+  height: 6px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(6, 31, 52, 0.08);
+}
+
+.icy-stepper__bar > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--c2-teal);
+  transition: width var(--c2-dur) var(--c2-ease);
+}
+
+.icy-stepper__jump {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 2px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.icy-stepper__num {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1.5px solid rgba(52, 69, 86, 0.28);
+  border-radius: 50%;
+  background: #fff;
+  font: inherit;
+  font-family: var(--font-heading);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--c2-text);
+  cursor: pointer;
+  transition: background-color var(--c2-dur) var(--c2-ease), border-color var(--c2-dur) var(--c2-ease);
+}
+
+.icy-stepper__num.is-done {
+  border-color: var(--c2-teal);
+  background: rgba(79, 183, 201, 0.14);
+}
+
+.icy-stepper__num.is-ok {
+  border-color: var(--c2-teal);
+  background: var(--c2-teal);
+  color: var(--c2-navy);
+}
+
+.icy-stepper__num.is-off {
+  border-color: var(--c2-gold);
+  background: rgba(201, 162, 75, 0.25);
+  color: var(--c2-navy);
+}
+
+.icy-stepper__num.is-current {
+  border-color: var(--c2-navy);
+  box-shadow: 0 0 0 2px var(--c2-navy);
+  color: var(--c2-navy);
+}
+
+.icy-stepper__num:focus-visible {
+  outline: 3px solid var(--c2-teal-ink);
+  outline-offset: 2px;
+}
+
+.icy-stepper__card {
+  padding: clamp(20px, 3vw, 32px);
+  border: 1px solid var(--c2-line);
+  border-radius: 18px;
+  background: var(--c2-white);
+  box-shadow: var(--c2-shadow);
+  animation: icy-c2-in var(--c2-dur) var(--c2-ease) both;
+}
+
+.icy .icy-stepper__q {
+  max-width: none;
+  margin: 0 0 18px;
+  font-family: var(--font-heading);
+  font-size: clamp(1.15rem, 1.6vw, 1.35rem);
+  font-weight: 700;
+  line-height: 1.5;
+  color: var(--c2-navy);
+}
+
+.icy-stepper__q:focus {
+  outline: none;
+}
+
+.icy-stepper__opts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.icy-stepper__opt {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 10px 16px;
+  border: 1.5px solid rgba(6, 31, 52, 0.16);
+  border-radius: 14px;
+  background: #fff;
+  font-family: var(--font-heading);
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--c2-navy);
+  cursor: pointer;
+  transition: border-color var(--c2-dur) var(--c2-ease), background-color var(--c2-dur) var(--c2-ease);
+}
+
+.icy-stepper__opt:hover {
+  border-color: rgba(79, 183, 201, 0.7);
+}
+
+.icy-stepper__opt:focus-within {
+  outline: 3px solid var(--c2-teal-ink);
+  outline-offset: 2px;
+}
+
+.icy-stepper__mark {
+  flex: none;
+  box-sizing: border-box;
+  width: 22px;
+  height: 22px;
+  border: 2px solid rgba(52, 69, 86, 0.45);
+  border-radius: 50%;
+  transition: border-color var(--c2-dur) var(--c2-ease), box-shadow var(--c2-dur) var(--c2-ease);
+}
+
+.icy-stepper__opt.is-selected {
+  border-color: var(--c2-teal);
+  background: rgba(79, 183, 201, 0.1);
+}
+
+.icy-stepper__opt.is-selected .icy-stepper__mark {
+  border-color: var(--c2-teal-ink);
+  box-shadow: inset 0 0 0 4px #fff, inset 0 0 0 11px var(--c2-teal-ink);
+}
+
+.icy-stepper__opt.is-correct {
+  border-color: var(--c2-teal);
+  background: rgba(79, 183, 201, 0.18);
+}
+
+.icy-stepper__opt.is-wrong {
+  border-color: var(--c2-gold);
+  background: rgba(201, 162, 75, 0.14);
+}
+
+.icy-stepper__card .icy-verdict {
+  margin-top: 14px;
+}
+
+.icy-stepper__nav {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.icy-stepper__nav .btn {
+  min-height: 48px;
+}
+
+.icy .icy-stepper__hint {
+  max-width: none;
+  margin: 10px 0 0;
+  font-weight: 600;
+  color: var(--c2-gold-ink);
+}
+
+@container (max-width: 520px) {
+  .icy-stepper__opts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ============================================================
+   תרגול מסכם: תיק משימה
+   ============================================================ */
+.icy-ch2 .icy-fill__meter {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 14px;
+  max-width: 560px;
+  margin: 0 0 20px;
+}
+
+.icy-ch2 .icy-fill__meterText {
+  font-family: var(--font-heading);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--c2-teal-ink);
+}
+
+.icy-ch2 .icy-fill__meterBar {
+  height: 6px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(6, 31, 52, 0.08);
+}
+
+.icy-ch2 .icy-fill__meterBar > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--c2-teal);
+  transition: width var(--c2-dur) var(--c2-ease);
+}
+
+/* תיק המשימה: דף שמנת עם לשונית נייבי */
+.icy-ch2 .icy-dossier {
+  position: relative;
+  padding: 0 clamp(18px, 3vw, 36px) clamp(20px, 3vw, 32px);
+  border: 1px solid var(--c2-line);
+  border-top: 4px solid var(--c2-navy);
+  border-radius: 6px 6px 18px 18px;
+  background: #fbf8f1;
+  box-shadow: var(--c2-shadow);
+}
+
+.icy-ch2 .icy-dossier .icy-fill__title {
+  display: inline-block;
+  margin: 0 0 18px;
+  padding: 7px 18px 9px;
+  border-radius: 0 0 12px 12px;
+  background: var(--c2-navy);
+  font-family: var(--font-heading);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--c2-white);
+}
+
+.icy .icy-ch2 .icy-fill__line,
+.icy-ch2 .icy-fill__line {
+  color: var(--c2-text);
+}
+
+/* מקום חסר: אזור שחרור ברור, בגודל קבוע לפחות — בלי קפיצות */
+.icy-ch2 .icy-slot {
+  min-width: 124px;
+  min-height: 44px;
+  border-color: rgba(11, 53, 80, 0.45);
+  border-radius: 10px;
+  background: rgba(79, 183, 201, 0.06);
+}
+
+.icy-ch2 .icy-slot.is-ready {
+  border-color: var(--c2-gold);
+  background: rgba(201, 162, 75, 0.12);
+}
+
+.icy-ch2 .icy-slot.is-over {
+  border-style: solid;
+  border-color: var(--c2-teal);
+  background: rgba(79, 183, 201, 0.2);
+}
+
+.icy-ch2 .icy-slot.is-filled {
+  border-style: solid;
+  border-color: var(--c2-deep);
+  background: #fff;
+}
+
+.icy-ch2 .icy-slot.is-ok {
+  border-color: var(--c2-teal);
+  background: rgba(79, 183, 201, 0.16);
+}
+
+.icy-ch2 .icy-slot.is-off {
+  border-color: var(--c2-gold);
+  background: rgba(201, 162, 75, 0.18);
+  color: #6b4a12;
+}
+
+.icy-ch2 .icy-slot:focus-visible {
+  outline: 3px solid var(--c2-teal-ink);
+  outline-offset: 2px;
+}
+
+/* מאגר המילים: לוח נייבי, וכרטיסיות מילה בהירות */
+.icy-ch2 .icy-bank {
+  border: 0;
+  border-radius: 18px;
+  background: var(--c2-navy);
+  box-shadow: var(--c2-shadow);
+}
+
+.icy-ch2 .icy-bank__title {
+  color: #d7b562;
+}
+
+.icy-ch2 .icy-chip {
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1.5px solid transparent;
+  border-radius: 12px;
+  background: var(--c2-white);
+  color: var(--c2-navy);
+}
+
+.icy-ch2 .icy-chip:hover:not(:disabled) {
+  border-color: var(--c2-gold);
+}
+
+.icy-ch2 .icy-chip.is-picked {
+  border-color: var(--c2-teal);
+  background: var(--c2-teal);
+  color: var(--c2-navy);
+}
+
+.icy-ch2 .icy-chip:focus-visible {
+  outline: 3px solid var(--c2-teal);
+  outline-offset: 2px;
+}
+
+/* מילה ששובצה: המקום נשמר כמתאר ריק */
+.icy-ch2 .icy-chip.is-used {
+  display: inline-block;
+  border: 1.5px dashed rgba(247, 244, 237, 0.28);
+  background: transparent;
+  color: transparent;
+  pointer-events: none;
+}
+
+/* טלפון: המאגר נצמד לתחתית החלון (כמו בשאר הלומדה), אבל כפס אחד קומפקטי
+   שנגלל לרוחבו בתוך עצמו — במקום לוח שמכסה כמחצית מן המסך */
+@container (max-width: 560px) {
+  .icy-ch2 .icy-fill .icy-bank {
+    max-height: none;
+    padding: 8px 10px 10px;
+    border-radius: 16px 16px 0 0;
+    overflow: hidden;
+  }
+
+  .icy-ch2 .icy-bank__title {
+    margin: 0;
+    font-size: 14px;
+  }
+
+  .icy-ch2 .icy-bank__list {
+    flex-wrap: nowrap;
+    gap: 6px;
+    margin-top: 6px;
+    padding-bottom: 4px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: thin;
+  }
+
+  .icy-ch2 .icy-bank__list > li {
+    flex: none;
+  }
+}
+
+/* ============================================================
+   תנועה מופחתת
+   ============================================================ */
+@media (prefers-reduced-motion: reduce) {
+  .icy-ch2 *,
+  .icy-ch2 *::before,
+  .icy-ch2 *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .icy-learnCard:hover {
+    transform: none;
+  }
+}

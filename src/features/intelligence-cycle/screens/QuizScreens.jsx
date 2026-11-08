@@ -374,75 +374,113 @@ export function TrueFalseScreen({ screen: s }) {
 export function ClassifyScreen({ screen: s }) {
   const name = useId()
   const [head, ...rest] = s.title.split(s.titleSplit)
+  const total = s.questions.length
   const [values, setValues] = useState(() => s.questions.map(() => null))
   const [checked, setChecked] = useState(false)
   const [shown, setShown] = useState(false)
+  /* שאלה אחת בכל פעם; הבחירות נשמרות במעבר בין השאלות */
+  const [index, setIndex] = useState(0)
+  const refs = useStepFocus(index)
   const graded = s.questions.map((q, i) => (q.correct == null ? null : i)).filter((i) => i != null)
   const all = graded.every((i) => values[i] != null)
   const ok = checked && graded.every((i) => values[i] === s.questions[i].correct)
+  const missing = graded.filter((i) => values[i] == null).map((i) => i + 1)
 
   const set = (i, v) => setValues((prev) => prev.map((x, k) => (k === i ? v : x)))
   const again = () => {
     setValues(s.questions.map(() => null))
     setChecked(false)
     setShown(false)
+    setIndex(0)
   }
+
+  /* מצב כל שאלה — לשורת המספרים */
+  const stateOf = (i) => {
+    const q = s.questions[i]
+    if (q.correct == null) return shown || checked ? 'is-done' : ''
+    if (values[i] == null) return ''
+    if (!checked) return 'is-done'
+    return values[i] === q.correct ? 'is-ok' : 'is-off'
+  }
+  const stateText = (i) => {
+    const st = stateOf(i)
+    return st === 'is-ok' ? ui.correct : st === 'is-off' ? ui.incorrect : st === 'is-done' ? ui.answered : ui.unanswered
+  }
+
+  const q = s.questions[index]
+  const last = index === total - 1
 
   return (
     <Screen screen={s} titleId={tid(s)}>
       <ScreenHead id={tid(s)} title={head} sub={rest.join(s.titleSplit)} />
-      <div className="icy-quiz">
-        <ol className="icy-classify">
-          {s.questions.map((q, i) => {
-            const state = checked && q.correct != null ? (values[i] === q.correct ? 'is-ok' : 'is-off') : ''
-            return (
-              <li className={`icy-classify__row ${state}`} key={q.question}>
-                <p className="icy-classify__q" id={`${name}-${i}`}>
-                  <span className="icy-classify__num">{i + 1}.</span> {bidi(q.question)}
-                </p>
-                {q.correct == null ? (
-                  <div className="icy-classify__reveal">
-                    {shown || checked ? (
-                      <p className="icy-classify__answer">{bidi(s.answers[i])}</p>
-                    ) : (
-                      <button type="button" className="btn btn--ghost btn--sm" onClick={() => setShown(true)}>
-                        {ui.reveal}
-                      </button>
-                    )}
-                  </div>
-                ) : (
-                  <div className="icy-seg icy-seg--four" role="radiogroup" aria-labelledby={`${name}-${i}`}>
-                    {s.choices.map((c, k) => {
-                      const sel = values[i] === k
-                      const right = checked && q.correct === k
-                      return (
-                        <label
-                          key={c}
-                          className={`icy-seg__opt${sel ? ' is-selected' : ''}${right ? ' is-correct' : ''}${
-                            checked && sel && !right ? ' is-wrong' : ''
-                          }`}
-                        >
-                          <input
-                            type="radio"
-                            className="icy-seg__input"
-                            name={`${name}-${i}`}
-                            checked={sel}
-                            disabled={checked}
-                            onChange={() => set(i, k)}
-                          />
-                          {c}
-                          {right ? <span className="sr-only"> — {ui.correct}</span> : null}
-                        </label>
-                      )
-                    })}
-                  </div>
-                )}
+      <div className="icy-quiz icy-stepper">
+        <div className="icy-stepper__top">
+          <p className="icy-stepper__count">{ui.progressOf(index + 1, total)}</p>
+          <div className="icy-stepper__bar" aria-hidden="true">
+            <span style={{ width: `${((index + 1) / total) * 100}%` }} />
+          </div>
+          <ol className="icy-stepper__jump" aria-label={ui.questionsNav}>
+            {s.questions.map((_, i) => (
+              <li key={i}>
+                <button
+                  type="button"
+                  className={['icy-stepper__num', stateOf(i), i === index && 'is-current'].filter(Boolean).join(' ')}
+                  aria-current={i === index ? 'step' : undefined}
+                  aria-label={`${ui.progressOf(i + 1, total)} — ${stateText(i)}`}
+                  onClick={() => setIndex(i)}
+                >
+                  {i + 1}
+                </button>
               </li>
-            )
-          })}
-        </ol>
-        <Actions>
-          {!checked ? (
+            ))}
+          </ol>
+        </div>
+
+        <div className="icy-stepper__card" key={index}>
+          <p className="icy-stepper__q" id={`${name}-${index}`} tabIndex={-1} ref={(el) => (refs.current[index] = el)}>
+            <span className="icy-classify__num">{index + 1}.</span> {bidi(q.question)}
+          </p>
+          {q.correct == null ? (
+            <div className="icy-classify__reveal">
+              {shown || checked ? (
+                <p className="icy-classify__answer">{bidi(s.answers[index])}</p>
+              ) : (
+                <button type="button" className="btn btn--ghost" onClick={() => setShown(true)}>
+                  {ui.reveal}
+                </button>
+              )}
+            </div>
+          ) : (
+            <div className="icy-stepper__opts" role="radiogroup" aria-labelledby={`${name}-${index}`}>
+              {s.choices.map((c, k) => {
+                const sel = values[index] === k
+                const right = checked && q.correct === k
+                return (
+                  <label
+                    key={c}
+                    className={`icy-stepper__opt${sel ? ' is-selected' : ''}${right ? ' is-correct' : ''}${checked && sel && !right ? ' is-wrong' : ''}`}
+                  >
+                    <input type="radio" className="icy-seg__input" name={`${name}-${index}`} checked={sel} disabled={checked} onChange={() => set(index, k)} />
+                    <span className="icy-stepper__mark" aria-hidden="true" />
+                    {c}
+                    {right ? <span className="sr-only"> — {ui.correct}</span> : null}
+                  </label>
+                )
+              })}
+            </div>
+          )}
+          {checked && q.correct != null ? <Verdict ok={values[index] === q.correct} /> : null}
+        </div>
+
+        <div className="icy-stepper__nav">
+          <button type="button" className="btn btn--ghost" disabled={index === 0} onClick={() => setIndex(index - 1)}>
+            {ui.prev}
+          </button>
+          {!last ? (
+            <button type="button" className="btn" onClick={() => setIndex(index + 1)}>
+              {ui.next}
+            </button>
+          ) : !checked ? (
             <button
               type="button"
               className="btn"
@@ -459,7 +497,9 @@ export function ClassifyScreen({ screen: s }) {
               {ui.again}
             </button>
           )}
-        </Actions>
+        </div>
+        {last && !checked && missing.length ? <p className="icy-stepper__hint">{ui.answerAll(missing)}</p> : null}
+
         <div className="icy-quiz__result" aria-live="polite">
           {checked ? <Verdict ok={ok} /> : null}
         </div>

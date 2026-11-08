@@ -23,10 +23,11 @@ export function VideoFrame({ name }) {
   )
 }
 
-/* ---------- מסך סרטון (שקפים 2 ו-8) ---------- */
-export function VideoScreen({ screen: s }) {
+/* ---------- מסך סרטון (שקפים 2 ו-8) ----------
+   className — עיצוב לפי הקשר (בפרק 2: אזור מעבר כהה, או סרטון פתיחה גדול) */
+export function VideoScreen({ screen: s, className }) {
   return (
-    <Screen screen={s} titleId={tid(s)}>
+    <Screen screen={s} titleId={tid(s)} className={className}>
       <ScreenHead id={tid(s)} title={s.title} />
       <VideoFrame name={s.video} />
     </Screen>
