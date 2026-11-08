@@ -6,11 +6,15 @@
 
    פריסה לפי רוחב המסך עצמו (container):
      רחב (960px ומעלה) — הזירה משמאל (≈60%), לוח המשימה מימין; הזירה היא
-     רינדור של לוח המפה (assets/terrain-base.webp) ומעליו סמנים ושכבות SVG
+     רינדור של לוח המפה (assets/terrain-board.webp, רקע שקוף) ומעליו סמנים
+     ושכבות SVG
      צר                — הזירה למעלה, המשימה מתחתיה
+   הסימולטור עצמו נפתח במסך מלא (‎.icy-simFull, portal ל-body) — ראו
+   "מסך מלא" בסוף הקובץ. המשתנים מוגדרים גם שם, כי השכבה מחוץ לפרק.
    ============================================================ */
 
-.icy-screen--simulator {
+.icy-screen--simulator,
+.icy-simFull {
   container: sim / inline-size;
   --sim-navy: #061f34;
   --sim-petrol: #0b3550;
@@ -829,6 +833,14 @@
   color: var(--sim-gold-ink);
 }
 
+/* "התרגיל בעיצומו" — אחרי יציאה מן המסך המלא באמצע */
+.icy-sim-mission__status {
+  margin: 14px 0 0;
+  font-size: max(16px, 1rem);
+  font-weight: 700;
+  color: var(--sim-petrol);
+}
+
 /* כל משפט בשורה משלו */
 .icy-sim-mission__text span,
 .icy-sim-mission__scenario p span {
@@ -1405,19 +1417,120 @@
 }
 
 /* ---- שלב 3: כרטיסי ידיעות וקטגוריות ---- */
-.icy-sim-evlist {
+/* ---- שלב 3 א: מיון — ידיעה אחת בכל פעם ---- */
+
+/* שלוש הקטגוריות: כפתורים גדולים שהם גם אזורי שחרור — שם, הסבר ומונה */
+.icy-sim-bins {
   display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
+  margin-top: 4px;
 }
 
+.icy-sim-bin {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 60px;
+  padding: 8px 10px;
+  border: 1.5px dashed var(--sim-line);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.5);
+  font: inherit;
+  text-align: start;
+  color: var(--sim-navy);
+  cursor: pointer;
+  transition:
+    border-color var(--sim-dur) var(--sim-ease),
+    background-color var(--sim-dur) var(--sim-ease),
+    transform 200ms var(--sim-ease);
+}
+
+.icy-sim-bin.is-fact {
+  border-color: rgba(63, 183, 201, 0.75);
+}
+
+.icy-sim-bin.is-assessment {
+  border-color: rgba(201, 162, 75, 0.85);
+}
+
+.icy-sim-bin.is-gap {
+  border-color: rgba(154, 166, 176, 0.95);
+}
+
+.icy-sim-bin:hover:not(:disabled) {
+  border-style: solid;
+  transform: translateY(-1px);
+}
+
+.icy-sim-bin:focus-visible {
+  outline: var(--sim-focus);
+  outline-offset: 2px;
+}
+
+.icy-sim-bin.is-over,
+.icy-sim-bin.is-selected {
+  border-style: solid;
+  background: rgba(63, 183, 201, 0.14);
+}
+
+.icy-sim-bin:disabled {
+  cursor: default;
+}
+
+.icy-sim-bin__title {
+  display: grid;
+  min-width: 0;
+  font-family: var(--font-heading);
+  font-size: max(15px, 0.95rem);
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.icy-sim-bin__title small {
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--ink-soft);
+}
+
+.icy-sim-bin__count {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--sim-navy);
+  font-family: var(--font-heading);
+  font-size: 15px;
+  font-weight: 800;
+  color: #fff;
+}
+
+@container sim-panel (max-width: 420px) {
+  .icy-sim-bins {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .icy-sim-bin {
+    min-height: 48px;
+  }
+}
+
+/* הידיעה הנוכחית: כרטיס אחד, שאפשר לגרור */
 .icy-sim-ev {
-  padding: 10px 12px;
-  border: 1px solid var(--border);
-  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 10px;
+  padding: 12px 14px;
+  border: 1.5px solid var(--sim-teal);
+  border-radius: 12px;
   background: #fff;
+  box-shadow: 0 6px 16px rgba(7, 26, 45, 0.12);
+  animation: icy-sim-rise 220ms var(--sim-ease) both;
   transition: border-color var(--sim-dur) var(--sim-ease), opacity var(--sim-dur) var(--sim-ease);
 }
 
@@ -1439,125 +1552,98 @@
   background: var(--danger-soft);
 }
 
-.icy-sim-ev__head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: 8px 10px;
-}
-
 .icy-sim-ev__text {
   flex: 1;
   min-width: 0;
-  font-size: max(16px, 1.0625rem);
+  font-size: max(16px, 1.05rem);
   font-weight: 600;
   line-height: 1.45;
   color: var(--sim-navy);
 }
 
-.icy-sim-ev__cats {
+.icy-sim-ev__text .icy-sim-tag {
+  margin-inline-start: 8px;
+  vertical-align: middle;
+}
+
+/* כל הידיעות במספרים — הקטגוריה שנבחרה בצבע, הנוכחית מודגשת */
+.icy-sim-evnav {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-  margin-top: 8px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
 }
 
-.icy-sim-cat {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  min-height: 36px;
-  padding: 4px 12px;
-  border: 1.5px solid rgba(11, 53, 80, 0.3);
-  border-radius: 999px;
+.icy-sim-evchip {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 1.5px solid rgba(154, 166, 176, 0.7);
+  border-radius: 50%;
   background: #fff;
   font: inherit;
-  font-size: max(16px, 0.95rem);
-  font-weight: 700;
+  font-family: var(--font-heading);
+  font-size: 15px;
+  font-weight: 800;
   color: var(--sim-petrol);
   cursor: pointer;
+  transition: background-color 200ms var(--sim-ease), border-color 200ms var(--sim-ease), box-shadow 200ms var(--sim-ease);
 }
 
-.icy-sim-cat:hover {
-  border-color: var(--sim-teal-ink);
-}
-
-.icy-sim-cat:focus-visible {
+.icy-sim-evchip:focus-visible {
   outline: var(--sim-focus);
   outline-offset: 2px;
 }
 
-.icy-sim-cat.is-selected {
-  border-color: var(--sim-teal-ink);
-  background: rgba(63, 183, 201, 0.2);
+.icy-sim-evchip.is-fact {
+  border-color: var(--sim-teal);
+  background: var(--sim-teal);
   color: var(--sim-navy);
 }
 
-.icy-sim-cat:disabled {
-  cursor: default;
+.icy-sim-evchip.is-assessment {
+  border-color: var(--sim-gold);
+  background: var(--sim-gold);
+  color: var(--sim-navy);
 }
 
-.icy-sim-bins {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
-  margin-top: 12px;
+.icy-sim-evchip.is-gap {
+  border-color: #9aa6b0;
+  background: #9aa6b0;
+  color: var(--sim-navy);
 }
 
-.icy-sim-bin {
-  min-height: 120px;
-  padding: 10px;
-  border: 1.5px dashed var(--sim-line);
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.5);
-  transition: border-color var(--sim-dur) var(--sim-ease), background-color var(--sim-dur) var(--sim-ease);
+.icy-sim-evchip.is-current {
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.95), 0 0 0 5px var(--sim-teal);
 }
 
-.icy-sim-bin.is-fact {
-  border-color: rgba(63, 183, 201, 0.6);
+.icy-sim-evchip.is-off {
+  border-color: var(--danger);
+  box-shadow: 0 0 0 2px var(--danger);
 }
 
-.icy-sim-bin.is-assessment {
-  border-color: rgba(201, 162, 75, 0.7);
-}
-
-.icy-sim-bin.is-gap {
-  border-color: rgba(154, 166, 176, 0.9);
-}
-
-.icy-sim-bin.is-over {
+/* חלק שהושלם — שורה אחת עם ✓ */
+.icy-sim-done {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  max-width: none;
+  margin: 0 0 6px;
+  padding: 8px 12px;
+  border-radius: 10px;
   background: rgba(63, 183, 201, 0.14);
-  border-style: solid;
-}
-
-.icy-sim-bin__title {
-  display: grid;
-  margin: 0 0 8px;
-  font-family: var(--font-heading);
-  font-size: max(16px, 1.05rem);
-  font-weight: 700;
-  color: var(--sim-navy);
-}
-
-.icy-sim-bin__title small {
-  font-family: var(--font-body);
-  font-size: max(16px, 0.95rem);
-  font-weight: 400;
-  color: var(--ink-soft);
-}
-
-.icy-sim-bin__empty {
-  margin: 0;
-  padding: 14px 6px;
   font-size: max(16px, 1rem);
-  text-align: center;
-  color: var(--sim-gray-ink);
+  font-weight: 600;
+  color: var(--sim-text);
 }
 
-@container sim-panel (max-width: 560px) {
-  .icy-sim-bins {
-    grid-template-columns: minmax(0, 1fr);
-  }
+.icy-sim-done > svg {
+  flex: none;
+  color: var(--sim-teal-ink);
 }
 
 /* ---- בחירה יחידה ---- */
@@ -2002,6 +2088,766 @@
   .icy-screen--simulator *,
   .icy-screen--simulator *::before,
   .icy-screen--simulator *::after {
+    animation: none !important;
+    transition-property: color, background-color, border-color !important;
+  }
+}
+
+/* ============================================================
+   מסך מלא — הסימולטור עצמו
+   ------------------------------------------------------------
+   שכבה קבועה מתחת ל-Header (‎--sim-top — גובהו, נמדד ב-JS): זירה ~65% ולוח
+   משימה ~35%, על רקע נייבי קולנועי. הכרטיסים נשארים בהירים (שמנת) על
+   לוח זכוכית כהה; רק טקסט שיושב ישירות על הלוח עובר לגוון בהיר.
+   בלי גלילת עמוד: הלוח לבדו נגלל אם המסך נמוך מדי.
+   ============================================================ */
+.icy-simFull {
+  --sim-cream: #f6f2ea;
+  --sim-on-dark: #ece6d8;
+  --sim-on-dark-soft: #aebfcb;
+  --sim-gold-bright: #d9b866;
+  --sim-glass-line: rgba(160, 190, 210, 0.28);
+  container: sim / inline-size;
+  /* מתחילה מתחת ל-Header ולא מכסה אותו: ה-Header נמצא בתוך שורש האפליקציה,
+     שהוא stacking context משלו (z-index: 1), ולכן z-index לבדו לא היה מספיק */
+  position: fixed;
+  top: var(--sim-top, 0px);
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 95;
+  overflow: hidden;
+  background: #061627;
+  animation: icy-sim-full-in 300ms var(--sim-ease) both;
+}
+
+@keyframes icy-sim-full-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.icy-sim.is-full {
+  box-sizing: border-box;
+  height: 100%;
+  min-height: 0;
+  grid-template-rows: auto minmax(0, 1fr);
+  row-gap: clamp(12px, 2.2vh, 24px);
+  padding: clamp(12px, 2vh, 22px) clamp(16px, 2.2vw, 40px) clamp(14px, 2.4vh, 28px);
+  overflow: hidden;
+  border: 0;
+  border-radius: 0;
+  background:
+    radial-gradient(70% 60% at 34% 58%, rgba(30, 86, 120, 0.42) 0%, rgba(30, 86, 120, 0) 70%),
+    linear-gradient(180deg, #0a2236 0%, #071a2c 55%, #06192a 100%);
+  color: var(--sim-text);
+}
+
+.icy-sim.is-full::before {
+  opacity: 0.5;
+}
+
+@container sim (min-width: 960px) {
+  .icy-sim.is-full {
+    grid-template-columns: minmax(360px, 35fr) minmax(0, 65fr);
+    grid-template-areas:
+      'head head'
+      'panel arena';
+    column-gap: clamp(20px, 2.2vw, 40px);
+  }
+
+  .icy-sim.is-full .icy-sim-arena {
+    position: relative;
+    top: auto;
+    align-self: stretch;
+  }
+}
+
+/* ---- ראש: כותרת וסרגל השלבים במרכז, כלים בפינה ---- */
+.icy-sim.is-full .icy-sim-head {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  text-align: center;
+}
+
+.icy-sim.is-full .icy-sim-head__eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: max(15px, 0.95rem);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--sim-gold-bright);
+}
+
+.icy-sim.is-full .icy-sim-head__eyebrow::before,
+.icy-sim.is-full .icy-sim-head__eyebrow::after {
+  content: '';
+  width: clamp(36px, 8vw, 150px);
+  height: 1px;
+  background: linear-gradient(90deg, rgba(217, 184, 102, 0), rgba(217, 184, 102, 0.6));
+}
+
+.icy-sim.is-full .icy-sim-head__eyebrow::before {
+  transform: scaleX(-1);
+}
+
+.icy .icy-sim.is-full .icy-sim-head__title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: clamp(1.7rem, 2.5vw, 2.7rem);
+  font-weight: 800;
+  line-height: 1.1;
+  color: #fff;
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.35);
+}
+
+/* סרגל השלבים: ארבע "גלולות" — נוכחי זהב, הושלם טורקיז, הבא כחול כהה */
+.icy-sim.is-full .icy-sim-progress {
+  width: min(100%, 900px);
+  margin-top: 8px;
+}
+
+.icy-sim.is-full .icy-sim-progress ol {
+  gap: 10px;
+}
+
+.icy-sim.is-full .icy-sim-progress__item::before {
+  display: none;
+}
+
+.icy-sim.is-full .icy-sim-progress__item > button,
+.icy-sim.is-full .icy-sim-progress__item > span {
+  flex-direction: row;
+  justify-content: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 6px 14px;
+  border: 1px solid var(--sim-glass-line);
+  border-radius: 999px;
+  background: rgba(10, 34, 55, 0.7);
+  color: #c4d2dc;
+  transition:
+    background-color 300ms var(--sim-ease),
+    border-color 300ms var(--sim-ease),
+    color 300ms var(--sim-ease),
+    box-shadow 300ms var(--sim-ease);
+}
+
+.icy-sim.is-full .icy-sim-progress__mark {
+  width: 28px;
+  height: 28px;
+  border: 0;
+  background: rgba(236, 230, 216, 0.92);
+  color: #0a2236;
+}
+
+.icy-sim.is-full .icy-sim-progress__label {
+  white-space: nowrap;
+}
+
+.icy-sim.is-full .icy-sim-progress__item.is-current > * {
+  border-color: #e3c06c;
+  background: linear-gradient(180deg, #e2c171, #c9a24b);
+  color: #061f34;
+  box-shadow: 0 0 18px rgba(217, 184, 102, 0.3);
+}
+
+.icy-sim.is-full .icy-sim-progress__item.is-current .icy-sim-progress__mark {
+  background: #fff;
+  box-shadow: none;
+}
+
+.icy-sim.is-full .icy-sim-progress__item.is-done > * {
+  border-color: rgba(63, 183, 201, 0.75);
+  background: rgba(63, 183, 201, 0.16);
+  color: #bfe9f0;
+}
+
+.icy-sim.is-full .icy-sim-progress__item.is-done .icy-sim-progress__mark {
+  background: var(--sim-teal);
+  color: #061f34;
+}
+
+.icy-sim.is-full .icy-sim-progress__item > button:hover {
+  border-color: rgba(63, 183, 201, 0.95);
+}
+
+/* יציאה ואיפוס: כפתורי טקסט קטנים בפינה השמאלית העליונה */
+.icy-sim-tools {
+  display: none;
+}
+
+.icy-sim.is-full .icy-sim-tools {
+  position: absolute;
+  top: 0;
+  inset-inline-end: 0;
+  display: flex;
+  gap: 8px;
+}
+
+.icy-sim-tool {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 4px 14px;
+  border: 1px solid var(--sim-glass-line);
+  border-radius: 999px;
+  background: rgba(10, 34, 55, 0.6);
+  font: inherit;
+  font-size: max(15px, 0.95rem);
+  font-weight: 600;
+  color: var(--sim-on-dark);
+  cursor: pointer;
+  transition: border-color 200ms var(--sim-ease), background-color 200ms var(--sim-ease);
+}
+
+.icy-sim-tool:hover {
+  border-color: rgba(236, 230, 216, 0.6);
+  background: rgba(20, 52, 80, 0.8);
+}
+
+.icy-sim-tool:focus-visible {
+  outline: 3px solid var(--sim-teal);
+  outline-offset: 2px;
+}
+
+/* ---- הזירה: שולחן המצב, גדול ככל שהתא מאפשר ---- */
+.icy-sim.is-full .icy-sim-arena {
+  container-type: size;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+}
+
+.icy-sim.is-full .icy-sim-arena__stage {
+  flex: none;
+  width: min(100cqw, (100cqh - 58px) * 1.4238);
+}
+
+/* עומק: זוהר טורקיז עמום מתחת ללוח, וצל כבד יותר */
+.icy-sim.is-full .icy-sim-arena__stage::before {
+  content: '';
+  position: absolute;
+  inset: 18% 4% -4%;
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(63, 183, 201, 0.2), rgba(63, 183, 201, 0));
+  filter: blur(18px);
+  pointer-events: none;
+}
+
+.icy-sim.is-full .icy-sim-arena__img {
+  filter: drop-shadow(0 28px 34px rgba(0, 0, 0, 0.5));
+}
+
+.icy-sim.is-full .icy-sim-arena__caption {
+  margin-top: 10px;
+}
+
+.icy-sim.is-full .icy-sim-legend {
+  width: fit-content;
+  margin-inline: auto;
+  padding: 7px 22px;
+  border: 1px solid var(--sim-glass-line);
+  border-radius: 999px;
+  background: rgba(8, 28, 46, 0.72);
+  color: #d5e0e7;
+  opacity: 1;
+}
+
+/* ---- לוח המשימה: זכוכית נייבי ---- */
+.icy-sim.is-full .icy-sim-panel {
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
+  min-height: 0;
+  padding: clamp(14px, 2.2vh, 24px) clamp(16px, 1.5vw, 24px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--sim-glass-line);
+  border-radius: 20px;
+  background: linear-gradient(180deg, rgba(15, 44, 68, 0.88), rgba(8, 26, 43, 0.9));
+  box-shadow: 0 22px 50px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  backdrop-filter: blur(10px);
+  color: var(--sim-on-dark);
+  scrollbar-width: thin;
+  scrollbar-color: rgba(236, 230, 216, 0.3) transparent;
+}
+
+.icy-sim.is-full .icy-sim-panel__title {
+  margin: 0 0 12px;
+  padding: 9px 18px;
+  border: 1px solid rgba(217, 184, 102, 0.75);
+  border-radius: 14px;
+  background: rgba(217, 184, 102, 0.08);
+  font-size: clamp(1.25rem, 1.5vw, 1.55rem);
+  font-weight: 800;
+  color: var(--sim-gold-bright);
+}
+
+/* המשימה כהנחיה אחת ברורה; "למה זה חשוב" בשורה משנית */
+.icy-sim.is-full .icy-sim-brief {
+  gap: 4px;
+  margin: 0 0 14px;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.icy-sim.is-full .icy-sim-brief div {
+  display: block;
+}
+
+.icy-sim.is-full .icy-sim-brief div:first-child dt {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.icy-sim.is-full .icy-sim-brief div:first-child dd {
+  font-size: max(16px, 1.06rem);
+  font-weight: 600;
+  line-height: 1.5;
+  color: #f4efe3;
+}
+
+.icy-sim.is-full .icy-sim-brief div + div :is(dt, dd) {
+  display: inline;
+  font-size: max(15px, 0.95rem);
+  color: var(--sim-on-dark-soft);
+}
+
+.icy-sim.is-full .icy-sim-brief div + div dt {
+  margin-inline-end: 6px;
+  color: var(--sim-gold-bright);
+}
+
+/* טקסט שיושב ישירות על הלוח */
+.icy-sim.is-full :is(.icy-sim-part, .icy-sim-choices__legend, .icy-sim-pick__count) {
+  color: #fff;
+}
+
+.icy-sim.is-full :is(.icy-sim-part__todo, .icy-sim-actions__hint, .icy-sim-products > span:first-child) {
+  color: var(--sim-on-dark-soft);
+}
+
+.icy-sim.is-full .icy-sim-review {
+  background: rgba(236, 230, 216, 0.1);
+  color: #cfe0ea;
+}
+
+.icy-sim.is-full :is(.icy-sim-summary__loop, .icy-sim-summary__score, .icy-sim-summary__done) {
+  color: var(--sim-on-dark);
+}
+
+/* מונה הבחירה: במרכז, בין שני קווי זהב */
+.icy-sim.is-full .icy-sim-pick {
+  margin: 0 0 10px;
+}
+
+.icy-sim.is-full .icy-sim-pick__title {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.icy-sim.is-full .icy-sim-pick__count {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 14px;
+}
+
+.icy-sim.is-full .icy-sim-pick__count::before,
+.icy-sim.is-full .icy-sim-pick__count::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: rgba(217, 184, 102, 0.55);
+}
+
+/* ---- הכרטיסים: בהירים ואטומים על הלוח הכהה; כל מצב בגוון מלא ---- */
+.icy-sim.is-full :is(.icy-sim-qcard, .icy-sim-row, .icy-sim-pair, .icy-sim-ev, .icy-sim-bin, .icy-sim-carries, .icy-sim-summary__grid > div, .icy-sim-feedback__msg) {
+  color: var(--sim-text);
+}
+
+.icy-sim.is-full :is(.icy-sim-qcard, .icy-sim-row, .icy-sim-pair, .icy-sim-carries, .icy-sim-summary__grid > div) {
+  border-color: transparent;
+  background: var(--sim-cream);
+}
+
+.icy-sim.is-full .icy-sim-qcard__label {
+  padding: 10px 14px;
+}
+
+.icy-sim.is-full .icy-sim-qcard:hover {
+  border-color: rgba(63, 183, 201, 0.8);
+}
+
+.icy-sim.is-full :is(.icy-sim-qcard.is-selected, .icy-sim-row.is-selected) {
+  border-color: var(--sim-teal);
+  background: #dee8e1;
+}
+
+.icy-sim.is-full :is(.icy-sim-qcard.is-good, .icy-sim-row.is-good:hover) {
+  background: #d3e5df;
+}
+
+.icy-sim.is-full :is(.icy-sim-qcard.is-weak, .icy-sim-row.is-weak:hover) {
+  background: #eee4cf;
+}
+
+.icy-sim.is-full .icy-sim-row.is-off:hover,
+.icy-sim.is-full .icy-sim-ev.is-off {
+  background: #ede1d6;
+}
+
+.icy-sim.is-full .icy-sim-ev.is-good {
+  background: #dee8e1;
+}
+
+.icy-sim.is-full .icy-sim-bin {
+  border-color: rgba(236, 230, 216, 0.35);
+  background: #e9e3d6;
+}
+
+.icy-sim.is-full :is(.icy-sim-bin.is-over, .icy-sim-bin.is-selected) {
+  background: #dbe7e0;
+}
+
+.icy-sim.is-full .icy-sim-source.is-selected {
+  background: #d7e6e0;
+}
+
+.icy-sim.is-full .icy-sim-feedback__msg.is-good {
+  background: #d9ece9;
+}
+
+.icy-sim.is-full .icy-sim-feedback__msg.is-weak {
+  background: #eee4cf;
+}
+
+.icy-sim.is-full .icy-sim-feedback__msg.is-off {
+  background: #ede1d6;
+}
+
+.icy-sim.is-full .icy-sim-feedback__msg.is-info {
+  background: #e6e3dc;
+}
+
+/* ---- הכפתור הראשי: ברוחב הלוח, בתחתיתו; זהב כשהוא פעיל ----
+   דבוק לתחתית הלוח: גם כשמסך נמוך מחייב גלילה בתוך הלוח, הכפתור נשאר גלוי */
+.icy-sim.is-full .icy-sim-panel > .icy-sim-actions {
+  position: sticky;
+  bottom: calc(-1 * clamp(14px, 2.2vh, 24px));
+  z-index: 2;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  margin: auto calc(-1 * clamp(16px, 1.5vw, 24px)) calc(-1 * clamp(14px, 2.2vh, 24px));
+  padding: 14px clamp(16px, 1.5vw, 24px) clamp(14px, 2.2vh, 24px);
+  background: linear-gradient(180deg, rgba(8, 26, 43, 0) 0%, rgba(8, 26, 43, 0.96) 18%);
+}
+
+.icy-sim.is-full .icy-sim-actions__hint {
+  text-align: center;
+}
+
+.icy-sim.is-full .icy-sim-actions .btn {
+  justify-content: center;
+  min-height: 52px;
+  border-radius: 12px;
+}
+
+.icy-sim.is-full .icy-sim-primary,
+.icy-sim.is-full .icy-sim-actions a.btn:not(.btn--ghost) {
+  border-color: #e0bd69;
+  background: linear-gradient(180deg, #e2c171, #c9a24b);
+  color: #061f34;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+}
+
+.icy-sim.is-full .icy-sim-primary:hover:not(:disabled) {
+  border-color: #ecca7a;
+  background: linear-gradient(180deg, #ebcb7c, #d2ab55);
+  color: #061f34;
+}
+
+.icy-sim.is-full .icy-sim-primary:disabled,
+.icy-sim.is-full .icy-sim-primary:disabled:hover {
+  border-color: rgba(236, 230, 216, 0.25);
+  background: rgba(236, 230, 216, 0.14);
+  box-shadow: none;
+  color: rgba(236, 230, 216, 0.7);
+  opacity: 1;
+}
+
+.icy-sim.is-full .icy-sim-actions .btn--ghost {
+  border-color: rgba(236, 230, 216, 0.4);
+  background: transparent;
+  color: var(--sim-on-dark);
+}
+
+/* ---- מעבר בין שלבים: הלוח נכנס בעדינות ---- */
+.icy-sim.is-full .icy-sim-panel__title {
+  animation: icy-sim-rise 260ms var(--sim-ease) both;
+}
+
+/* ---- קיצור הלוח: מה שכבר נאמר בתג או בבורר אינו חוזר ---- */
+.icy-sim.is-full :is(.icy-sim-pair__note.is-good, .icy-sim-products) {
+  display: none;
+}
+
+.icy-sim.is-full .icy-sim-done {
+  background: rgba(63, 183, 201, 0.16);
+  color: #e3f2f4;
+}
+
+.icy-sim.is-full .icy-sim-done > svg {
+  color: var(--sim-teal);
+}
+
+.icy-sim.is-full .icy-sim-done .icy-sim-link {
+  color: #bfe9f0;
+}
+
+.icy-sim.is-full .icy-sim-part {
+  margin: 12px 0 6px;
+}
+
+.icy-sim.is-full .icy-sim-part:first-of-type {
+  margin-top: 0;
+}
+
+.icy-sim.is-full .icy-sim-choices {
+  gap: 6px;
+  margin-top: 14px;
+}
+
+.icy-sim.is-full .icy-sim-choices .icy-sim-row {
+  padding-block: 8px;
+}
+
+/* שלב האיסוף: שאלה בשורה, ולוח מקורות קומפקטי — סמל קטן ושם בשורה אחת */
+.icy-sim.is-full .icy-sim-pairs {
+  gap: 8px;
+}
+
+.icy-sim.is-full .icy-sim-pair {
+  padding: 10px 14px;
+}
+
+.icy-sim.is-full .icy-sim-sources {
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.icy-sim.is-full .icy-sim-source {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 4px 8px;
+  border-radius: 10px;
+  font-size: max(15px, 0.95rem);
+}
+
+.icy-sim.is-full .icy-sim-source__icon {
+  width: 26px;
+  height: 26px;
+  background: none;
+}
+
+/* שלב ההפצה: הצרכן, תג ההתאמה והבחירה — באותה שורה; ההסבר (רק כשלא מתאים) מתחת */
+.icy-sim.is-full .icy-sim-matchRow {
+  grid-template-columns: minmax(0, 1fr) auto minmax(160px, 0.85fr);
+  align-items: center;
+  column-gap: 10px;
+  padding-block: 8px;
+}
+
+.icy-sim.is-full .icy-sim-matchRow__consumer {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.icy-sim.is-full .icy-sim-matchRow .icy-sim-select {
+  grid-column: 3;
+  grid-row: 1;
+}
+
+.icy-sim.is-full .icy-sim-matchRow .icy-sim-tag {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.icy-sim.is-full .icy-sim-matchRow .icy-sim-pair__note {
+  grid-column: 1 / -1;
+}
+
+/* הסיכום: ארבע תיבות ב-2×2, צפופות; ליד כל מקור לא חוזרת השאלה — השאלות
+   רשומות ממש מעליו, באותו סדר */
+.icy-sim.is-full .icy-sim-summary__grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.icy-sim.is-full .icy-sim-summary__grid > div {
+  padding: 10px 12px;
+}
+
+.icy-sim.is-full .icy-sim-summary__grid > div:nth-child(2) .icy-sim-summary__for {
+  display: none;
+}
+
+.icy-sim.is-full .icy-sim-summary__loop {
+  margin-top: 10px;
+}
+
+.icy-sim.is-full .icy-sim-carries {
+  margin-bottom: 10px;
+  padding: 8px 12px;
+}
+
+/* ---- מסך נמוך (למשל 1366×768): ראש צפוף יותר, כדי שללוח יישאר גובה ---- */
+@media (max-height: 820px) {
+  .icy-sim.is-full {
+    row-gap: 12px;
+    padding-top: 10px;
+  }
+
+  /* הזירה כאן מוגבלת בגובה ולא ברוחב — את הרוחב העודף מקבל הלוח */
+  @container sim (min-width: 960px) {
+    .icy-sim.is-full {
+      grid-template-columns: minmax(380px, 42fr) minmax(0, 58fr);
+    }
+  }
+
+  .icy-sim.is-full .icy-sim-head__eyebrow {
+    display: none;
+  }
+
+  .icy .icy-sim.is-full .icy-sim-head__title {
+    font-size: clamp(1.4rem, 2vw, 1.9rem);
+  }
+
+  .icy-sim.is-full .icy-sim-progress {
+    margin-top: 4px;
+  }
+
+  .icy-sim.is-full .icy-sim-progress__item > button,
+  .icy-sim.is-full .icy-sim-progress__item > span {
+    min-height: 38px;
+    padding-block: 4px;
+  }
+
+  .icy-sim.is-full .icy-sim-progress__mark {
+    width: 24px;
+    height: 24px;
+  }
+
+  .icy-sim.is-full .icy-sim-panel__title {
+    padding-block: 6px;
+    font-size: 1.2rem;
+  }
+
+  .icy-sim.is-full .icy-sim-brief div + div {
+    display: none;
+  }
+
+  .icy-sim.is-full .icy-sim-qcard__label {
+    padding-block: 7px;
+  }
+
+  .icy-sim.is-full .icy-sim-qcard__target {
+    width: 24px;
+    height: 32px;
+  }
+}
+
+/* ---- מסך צר (טאבלט, מובייל): הזירה למעלה, הלוח מתחתיה; השכבה נגללת ---- */
+@container sim (max-width: 959px) {
+  .icy-simFull {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .icy-sim.is-full {
+    height: auto;
+    min-height: 100%;
+    grid-template-rows: auto auto auto;
+    overflow: visible;
+  }
+
+  .icy-sim.is-full .icy-sim-arena {
+    height: min(60vh, 76vw);
+  }
+
+  .icy-sim.is-full .icy-sim-panel {
+    overflow: visible;
+  }
+
+  /* הכלים עוברים לשורה מעל הכותרת */
+  .icy-sim.is-full .icy-sim-tools {
+    position: static;
+    order: -1;
+    align-self: flex-end;
+    margin-bottom: 4px;
+  }
+
+  .icy-sim.is-full .icy-sim-progress__label {
+    white-space: normal;
+  }
+}
+
+@container sim (max-width: 559px) {
+  .icy-sim.is-full .icy-sim-arena {
+    height: min(46vh, 78vw);
+  }
+
+  .icy-sim.is-full .icy-sim-progress ol {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  /* במסך צר: המספר לבדו בגלולה, השם מתחתיו */
+  .icy-sim.is-full .icy-sim-progress__item > button,
+  .icy-sim.is-full .icy-sim-progress__item > span {
+    flex-direction: column;
+    gap: 4px;
+    padding: 6px 4px;
+    border-radius: 14px;
+  }
+
+  .icy-sim.is-full .icy-sim-progress__label {
+    font-size: 14px;
+  }
+
+  /* המקרא נשבר לשתי שורות — פינות מעוגלות ולא גלולה */
+  .icy-sim.is-full .icy-sim-legend {
+    border-radius: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .icy-simFull,
+  .icy-simFull *,
+  .icy-simFull *::before,
+  .icy-simFull *::after {
     animation: none !important;
     transition-property: color, background-color, border-color !important;
   }

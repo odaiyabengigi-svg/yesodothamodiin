@@ -62,6 +62,9 @@ export const brief = {
   scenarioLabel: 'תמונת המצב הראשונית',
   scenario: ['התבוננו בזירה ובמוקדים המסומנים.', 'בשלב הבא תתחילו להגדיר מה אתם צריכים לדעת.'],
   start: 'התחלת המשימה',
+  /* אחרי יציאה מן המסך המלא באמצע התרגיל */
+  resume: 'חזרה לסימולטור',
+  inProgress: (label) => `התרגיל בעיצומו — השלב הנוכחי: ${label}.`,
 }
 
 /* ---------- ארבעת השלבים: מה המשימה, מה עושים, למה זה חשוב ---------- */
@@ -69,8 +72,8 @@ export const stages = [
   {
     id: 'planning',
     label: 'תכנון והכוונה',
-    title: 'מה אנחנו צריכים לדעת?',
-    task: 'בחרו 3 שאלות מרכזיות שיכוונו את האיסוף.',
+    title: 'המשימה שלכם',
+    task: 'בחרו 3 שאלות מרכזיות שיכוונו את האיסוף בשלב הבא.',
     todo: 'בחרו את שלוש השאלות המרכזיות שיעזרו לכם להבין את המצב ולכוון את המשך האיסוף.',
     why: 'השאלות שתבחרו ישפיעו על המידע שיוצג לכם בשלב הבא.',
   },
@@ -138,7 +141,6 @@ export const collection = {
     { id: 'human', title: 'מקור אנושי', icon: 'people', effect: 'pin', fit: { capability: 'good', next: 'good', change: 'weak' }, evidence: ['staffing', 'preparing'] },
     { id: 'open', title: 'מידע גלוי', icon: 'news', effect: 'outline', fit: { change: 'weak', capability: 'weak', next: 'weak', infra: 'weak', terrain: 'weak' }, evidence: ['expansion'] },
     { id: 'signals', title: 'תקשורת', icon: 'antenna', effect: 'rings', fit: { change: 'good', next: 'good', capability: 'weak' }, evidence: ['comms', 'preparing'] },
-    { id: 'document', title: 'מסמך', icon: 'file', effect: 'outline', fit: { capability: 'good', next: 'weak', infra: 'weak', terrain: 'weak' }, evidence: ['storage', 'preparing'] },
     { id: 'sensors', title: 'חיישנים', icon: 'radar', effect: 'grid', fit: { change: 'weak', terrain: 'weak' }, evidence: ['vehicles'] },
   ],
   pick: 'בחרו מקור לשאלה',
@@ -163,9 +165,9 @@ export const collection = {
    פער המידע על הכוונות. type — הסיווג הנכון. poi — הסמן על הזירה. */
 export const research = {
   categories: [
-    { id: 'fact', label: 'עובדה', hint: 'מה שנצפה, נמדד או דווח' },
-    { id: 'assessment', label: 'הערכה', hint: 'פרשנות של משמעות המידע' },
-    { id: 'gap', label: 'חוסר / פער מידע', hint: 'מה שעדיין לא ידוע' },
+    { id: 'fact', label: 'עובדה', short: 'עובדה', hint: 'מה שנצפה, נמדד או דווח' },
+    { id: 'assessment', label: 'הערכה', short: 'הערכה', hint: 'פרשנות של משמעות המידע' },
+    { id: 'gap', label: 'חוסר / פער מידע', short: 'פער מידע', hint: 'מה שעדיין לא ידוע' },
   ],
   evidence: {
     vehicles: { text: 'שלושה כלי רכב נצפו נכנסים לאזור הנמל במהלך הלילה.', type: 'fact', poi: 2 },
@@ -181,9 +183,15 @@ export const research = {
   alwaysShown: ['intent'],
   /* פער הדרכים נסגר רק בצילום אווירי */
   gapUnless: { access: ['aerial'] },
-  partA: { title: 'א. מיינו את הידיעות', todo: 'גררו כל ידיעה לקטגוריה המתאימה, או בחרו קטגוריה מתוך הכרטיס.', check: 'בדיקת המיון' },
+  partA: { title: 'א. מיינו את הידיעות', todo: 'לחצו על הקטגוריה המתאימה לידיעה, או גררו אותה אליה — והידיעה הבאה תופיע.', check: 'בדיקת המיון' },
+  /* שורת הסיכום של המיון, אחרי שהוא נכון — והכפתור שפותח אותו שוב */
+  sortDone: (fact, assessment, gap) =>
+    `המיון נכון: ${fact === 1 ? 'עובדה אחת' : `${fact} עובדות`}, ${assessment === 1 ? 'הערכה אחת' : `${assessment} הערכות`}, ${gap === 1 ? 'פער מידע אחד' : `${gap} פערי מידע`}.`,
+  showSort: 'הצגת המיון',
+  sortInto: (item) => `סיווג ${item}`,
+  chipLabel: (n, cat, mark) => `ידיעה ${n}: ${cat ?? 'טרם מוינה'}${mark === false ? ' — סווגה לא נכון' : ''}`,
   partB: {
-    title: 'ב. מהו השינוי המרכזי?',
+    title: 'ב. מהו השינוי המשמעותי ביותר?',
     options: [
       { id: 'pattern', text: 'שינוי בדפוס הפעילות באזור הנמל', fit: 'good' },
       { id: 'weather', text: 'שינוי במזג האוויר באזור', fit: 'off' },
@@ -203,7 +211,6 @@ export const research = {
        מספיקות להערכה; פחות מזה — ההערכה הישרה היא שאין מספיק מידע */
     strongMin: 2,
   },
-  dropHere: 'שחררו כאן',
   evidenceLabel: (n) => `ידיעה ${n}`,
   categoryFor: (text) => `קטגוריה עבור „${text}”`,
   needSort: (missing) => (missing === 1 ? 'מיינו עוד ידיעה אחת.' : `מיינו עוד ${missing} ידיעות.`),
@@ -225,17 +232,16 @@ export const research = {
 /* ---------- שלב 4 — הפצה והנגשה ---------- */
 export const dissemination = {
   consumers: [
-    { id: 'commander', text: 'מפקד שצריך החלטה מיידית', fit: { alert: 'good', message: 'weak' } },
+    { id: 'commander', text: 'מפקד שצריך החלטה מיידית', fit: { alert: 'good', picture: 'weak' } },
     { id: 'planners', text: 'צוות תכנון', fit: { map: 'good', picture: 'weak' } },
     { id: 'unit', text: 'יחידת מודיעין נוספת', fit: { report: 'good', picture: 'weak' } },
-    { id: 'field', text: 'כוח הפועל בשטח', fit: { brief: 'good', message: 'weak' } },
+    { id: 'field', text: 'כוח הפועל בשטח', fit: { brief: 'good', alert: 'weak' } },
   ],
   products: [
     { id: 'alert', text: 'התרעה קצרה' },
-    { id: 'picture', text: 'תמונת מצב' },
     { id: 'map', text: 'מפה מעודכנת' },
     { id: 'report', text: 'דו״ח' },
-    { id: 'message', text: 'מסר מיידי' },
+    { id: 'picture', text: 'תמונת מצב' },
     { id: 'brief', text: 'תדריך' },
   ],
   placeholder: 'בחרו תוצר',
@@ -284,6 +290,7 @@ export const simUi = {
   weak: 'חלקי',
   off: 'לא מתאים',
   reset: 'איפוס התרגיל',
+  exit: 'יציאה מהסימולטור',
   resetTitle: 'לאפס את התרגיל?',
   resetBody: 'כל הבחירות וההתקדמות בסימולטור יימחקו, והתרגיל יתחיל מחדש.',
   resetConfirm: 'כן, לאפס',

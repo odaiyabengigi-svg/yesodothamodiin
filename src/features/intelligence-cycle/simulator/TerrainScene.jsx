@@ -1,5 +1,6 @@
 import { useId } from 'react'
-import terrain from '../assets/terrain-base.webp'
+/* לוח המפה על רקע שקוף — מתאים גם לרקע הבהיר שבפרק וגם למסך המלא הכהה */
+import terrain from '../assets/terrain-board.webp'
 import { arena, pois, research, route, simUi, zones } from '../data/simulator'
 import { chosenSources, collectedEvidence, questionById, sourceById } from './state'
 
