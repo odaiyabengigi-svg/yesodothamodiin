@@ -65,8 +65,8 @@ export default function World({ reduced, view, state, onReady }) {
   useLayoutEffect(() => {
     scene.traverse((o) => {
       if (!(o instanceof Mesh)) return
-      o.castShadow = o.name === 'Terrain' || o.name === 'Board'
-      o.receiveShadow = o.name === 'Terrain' || o.name === 'Water' || o.name === 'Board'
+      o.castShadow = ['Terrain', 'Board', 'Buildings', 'Piers'].includes(o.name)
+      o.receiveShadow = ['Terrain', 'Water', 'Board', 'Buildings'].includes(o.name)
       if (ZONES.includes(o.name) || o.name === 'Route_Main') {
         o.material = o.material.clone()
         o.material.transparent = true

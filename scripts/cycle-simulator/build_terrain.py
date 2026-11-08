@@ -485,6 +485,56 @@ for i in range(n):
 rf = [(2 * i, 2 * ((i + 1) % n), 2 * ((i + 1) % n) + 1, 2 * i + 1) for i in range(n)]
 ring = mesh_obj("RingTemplate", rv, rf, material("M_Ring", color=(0.85, 0.7, 0.35, 1), emission=(1.0, 0.8, 0.4, 1), alpha=0.9))
 
+# --- בניינים: גושים נמוכים בעיר ובעיירה, ומזחים בנמל
+rng = np.random.default_rng(42)
+m_bld = material("M_Buildings", color=(0.70, 0.68, 0.64, 1), rough=0.75)
+m_pier = material("M_Pier", color=(0.42, 0.40, 0.37, 1), rough=0.7)
+
+
+def box(name, cx, cy, w, d, z0, h, mat, rot=0.0):
+    c, sn = math.cos(rot), math.sin(rot)
+    pts = []
+    for dx, dy in ((-w / 2, -d / 2), (w / 2, -d / 2), (w / 2, d / 2), (-w / 2, d / 2)):
+        pts.append((cx + dx * c - dy * sn, cy + dx * sn + dy * c))
+    vs = [(x, y, z0) for x, y in pts] + [(x, y, z0 + h) for x, y in pts]
+    fs = [(3, 2, 1, 0), (4, 5, 6, 7)] + [(i, (i + 1) % 4, 4 + (i + 1) % 4, 4 + i) for i in range(4)]
+    return mesh_obj(name, vs, fs, mat)
+
+
+blds = []
+for i in range(2600):
+    u, v = rng.random(), rng.random()
+    cm = float(1 - smoothstep(0.85, 1.05, math.hypot((u - 0.69) / 0.135, (v - 0.60) / 0.115)))
+    tm = float(1 - smoothstep(0.8, 1.1, math.hypot((u - POIS[1][0]) / 0.05, (v - POIS[1][1]) / 0.045)))
+    if max(cm, tm) < 0.55 or sea_mask(np.array([[u]]), np.array([[v]]))[0, 0] > 0.3:
+        continue
+    x, y = uv_xy(u, v)
+    z = height_at(u, v)
+    big = cm > 0.9 and rng.random() < 0.35
+    w = rng.uniform(0.012, 0.026) if big else rng.uniform(0.008, 0.016)
+    h = rng.uniform(0.028, 0.06) if big else rng.uniform(0.008, 0.02)
+    blds.append(box(f"tmp_b{i}", x, y, w, w * rng.uniform(0.7, 1.4), z - 0.002, h, m_bld, rng.uniform(0, 0.4)))
+    if len(blds) >= 170:
+        break
+bpy.ops.object.select_all(action="DESELECT")
+for o in blds:
+    o.select_set(True)
+bpy.context.view_layer.objects.active = blds[0]
+bpy.ops.object.join()
+bpy.context.active_object.name = "Buildings"
+bpy.ops.object.select_all(action="DESELECT")
+
+piers = []
+for k, (pu, pv, ang, ln) in enumerate(((0.805, 0.615, 0.0, 0.09), (0.80, 0.585, -0.25, 0.075), (0.81, 0.645, 0.2, 0.065))):
+    x, y = uv_xy(pu, pv)
+    piers.append(box(f"tmp_p{k}", x + math.cos(ang) * ln * 0.5, y + math.sin(ang) * ln * 0.5, ln, 0.014, SEA - 0.004, 0.012, m_pier, ang))
+for o in piers:
+    o.select_set(True)
+bpy.context.view_layer.objects.active = piers[0]
+bpy.ops.object.join()
+bpy.context.active_object.name = "Piers"
+bpy.ops.object.select_all(action="DESELECT")
+
 # --- נקודות עיגון למוקדים
 for k, (u, v) in POIS.items():
     e = bpy.data.objects.new(f"Anchor_POI_{k}", None)
