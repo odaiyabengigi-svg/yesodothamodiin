@@ -869,16 +869,36 @@
 }
 
 /* ---------- הידעת? (שקף 32) — טור אחד: הטקסט, ומתחתיו התצלום ממורכז ---------- */
-.icy-know {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: clamp(28px, 3.4vw, 44px);
+.icy-screen.icy-know {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.icy-know .icy-head,
+.icy-know .icy-p,
+.icy-know .icy-know__note {
+  width: 100%;
   max-width: 72ch;
 }
 
+.icy-know .icy-p + .icy-p {
+  margin-top: 1em;
+}
+
+.icy-know__note {
+  margin-top: 1.2em;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+  font-size: var(--font-small-size);
+  color: var(--muted);
+}
+
+/* התצלום: אחרי כל הטקסט, ממורכז, במסגרת הלבנה הקיימת (ההטיה — עיצוב
+   המסגרת, לא מיקום) */
 .icy-know__photo {
-  justify-self: center;
-  margin: 0;
+  align-self: center;
+  margin: clamp(32px, 3vw, 40px) 0 0;
   padding: 10px 10px 12px;
   border: 1px solid var(--border);
   background: var(--white);
@@ -888,16 +908,8 @@
 
 .icy-know__photo img {
   display: block;
-  width: clamp(150px, 15vw, 210px);
+  width: clamp(180px, 15vw, 220px);
   height: auto;
-}
-
-.icy-know__note {
-  margin-top: 1.2em;
-  padding-top: 12px;
-  border-top: 1px solid var(--border);
-  font-size: var(--font-small-size);
-  color: var(--muted);
 }
 
 /* ---------- בעידן המידע (שקף 28) ---------- */
