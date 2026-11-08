@@ -46,7 +46,6 @@ const SCREEN_TYPE = {
   statement: 'statement',
   didYouKnow: 'did-you-know',
   challenges: 'explanation',
-  machine: 'explanation',
   sourceType: 'explanation',
   method: 'comparison',
   components: 'explanation',

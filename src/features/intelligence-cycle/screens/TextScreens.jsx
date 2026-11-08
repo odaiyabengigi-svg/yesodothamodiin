@@ -105,24 +105,6 @@ export function ChallengesScreen({ screen: s }) {
   )
 }
 
-/* ---------- "האם מכונה יכולה...?" (שקף 30) ---------- */
-export function MachineScreen({ screen: s }) {
-  return (
-    <Screen screen={s} titleId={tid(s)}>
-      <ScreenHead id={tid(s)} title={s.title} />
-      <p className="icy-line">{bidi(s.lead)}</p>
-      <p className="icy-p icy-machine__intro">{s.intro}</p>
-      <ul className="icy-machine">
-        {s.questions.map((q) => (
-          <li className="icy-machine__q" key={q}>
-            {q}
-          </li>
-        ))}
-      </ul>
-    </Screen>
-  )
-}
-
 /* ---------- המקור לאיסוף (שקפים 36–38) ----------
    שלושת המקורות על רצף אחד — גלוי, חצי גלוי, חשאי — כפי ששלוש הכותרות
    מסדרות אותם. הרצף מסמן את המקור הנוכחי; התוויות שעליו הן החלק של כל

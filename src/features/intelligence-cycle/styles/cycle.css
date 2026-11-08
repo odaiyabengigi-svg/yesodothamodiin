@@ -958,46 +958,6 @@
   color: var(--text);
 }
 
-/* ---------- האם מכונה יכולה? (שקף 30) ---------- */
-.icy-machine__intro {
-  margin-top: 0.4em;
-  font-weight: 700;
-  color: var(--navy);
-}
-
-.icy-machine {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px clamp(14px, 2vw, 22px);
-  max-width: 1000px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.icy-machine__q {
-  position: relative;
-  padding: 14px 18px;
-  padding-inline-start: 40px;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  background: var(--white);
-  font-weight: 600;
-  color: var(--navy);
-}
-
-.icy-machine__q::before {
-  content: '';
-  position: absolute;
-  inset-inline-start: 20px;
-  top: 50%;
-  width: 7px;
-  height: 7px;
-  border-radius: 2px;
-  background: var(--gold);
-  transform: translateY(-50%);
-}
-
 /* ---------- המקור לאיסוף (שקפים 36–38) ---------- */
 .icy-source {
   display: grid;
@@ -3049,8 +3009,7 @@
   .icy-cols,
   .icy-proscons,
   .icy-examples,
-  .icy-challenges,
-  .icy-machine {
+  .icy-challenges {
     grid-template-columns: minmax(0, 1fr);
   }
 
