@@ -1,5 +1,4 @@
 import CycleDiagram from './CycleDiagram'
-import { CycleIndicator } from './ChapterCard'
 import { CLASSIFICATION } from '../data/course'
 
 /**
@@ -12,9 +11,9 @@ import { CLASSIFICATION } from '../data/course'
  * image — תמונת רקע לפרק: התמונה ממלאת את המסך במקום התרשים, והטקסט
  * יושב מעליה בצד ימין. קישוט בלבד (alt ריק) — שם הפרק כתוב בכותרת.
  *   image.layers — שמות שכבות שמוצגים כטקסט חי ליד השכבות שבתמונה
- *   (פרק 2). x/y הם מיקום הקצה של כל שכבה, באחוזים מן התמונה.
- *   image.cycle — סמן מעגל קטן מתחת לכותרת, ובו השלב של הפרק מודגש.
- * scrollTo — מזהה המסך הראשון אחרי הפתיחה: חץ גלילה בתחתית המסך.
+ *   (פרק 2). x/y הם מיקום הקצה של כל שכבה, באחוזים מן התמונה. במסך הזה
+ *   אין קו זהב מתחת לכותרת — הכותרת והשכבות לבדן.
+ * scrollTo — מזהה המסך הראשון אחרי הפתיחה: חץ גלילה אחד, גדול, בתחתית המסך.
  */
 export default function CycleHero({ chapter, slide, id, image, scrollTo }) {
   const layered = Boolean(image?.layers)
@@ -70,12 +69,7 @@ export default function CycleHero({ chapter, slide, id, image, scrollTo }) {
           <h1 className="icy-hero__title" id={`${id}-title`}>
             {chapter.title}
           </h1>
-          <span className="icy-hero__rule" aria-hidden="true" />
-          {image?.cycle ? (
-            <span className="icy-hero__cycle">
-              <CycleIndicator stage={chapter.stage} />
-            </span>
-          ) : null}
+          {layered ? null : <span className="icy-hero__rule" aria-hidden="true" />}
         </div>
         {image ? null : (
           <div className="icy-hero__art">
@@ -87,8 +81,7 @@ export default function CycleHero({ chapter, slide, id, image, scrollTo }) {
         <div className="icy-hero__scroll">
           <a className="icy-hero__scrollLink" href={`#${scrollTo}`} aria-label="גלילה לתוכן הפרק">
             <svg viewBox="0 0 24 24" focusable="false" aria-hidden="true">
-              <path d="M6 6.5l6 6 6-6" />
-              <path d="M6 12.5l6 6 6-6" />
+              <path d="M5 9l7 7 7-7" />
             </svg>
           </a>
         </div>

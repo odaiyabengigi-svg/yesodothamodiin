@@ -33,7 +33,6 @@ const HERO_IMAGES = {
     src: chapter2Hero,
     width: 1672,
     height: 941,
-    cycle: true,
     layers: [
       { label: 'מקורות פתוחים', x: 55.4, y: 20.6 },
       { label: 'צילום אווירי', x: 55.4, y: 31.6 },
