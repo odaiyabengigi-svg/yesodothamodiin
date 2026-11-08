@@ -1,12 +1,13 @@
 import Icon from '../../../components/Icons/Icons'
 import { collection, dissemination, PRACTICE_TARGET, research, summary } from '../data/simulator'
-import { questionById, TASKS } from './state'
+import { hypothesisById, itemById, questionById, TASKS } from './state'
 
 /* הסיכום: מה נבחר בכל שלב, המסקנה, התוצרים — וסגירת המעגל */
 export default function FinalSummary({ state, onFinish, onRetry }) {
   const src = (id) => collection.sources.find((s) => s.id === id)?.title
-  const change = research.partB.options.find((o) => o.id === state.analysis.centralChange)?.text
-  const assess = research.partC.options.find((o) => o.id === state.analysis.assessment)?.text
+  /* המסקנה: ההשערה המסכמת של "בניית תמונת המצב" ומספר הידיעות שתומכות בה */
+  const assess = hypothesisById(state.analysis.hypothesis)?.text
+  const change = research.complete.supportCount(state.analysis.supporting.filter((id) => itemById(id)?.supports).length)
   const prod = (id) => dissemination.products.find((p) => p.id === id)?.text
 
   return (

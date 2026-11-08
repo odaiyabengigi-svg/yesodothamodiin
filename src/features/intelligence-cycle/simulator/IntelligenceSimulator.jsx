@@ -15,7 +15,7 @@ import PlanningStage from './PlanningStage'
 import ResetDialog from './ResetDialog'
 import StageProgress from './StageProgress'
 import TerrainScene from './TerrainScene'
-import { clearLegacyStorage, collectedEvidence, correctAssessment, initialState, reducer } from './state'
+import { clearLegacyStorage, initialState, reducer, researchPhase } from './state'
 import '../styles/simulator.css'
 
 /* "בונים תמונה מודיעינית" — סימולטור אחד רציף: פתיחה → תכנון → איסוף →
@@ -41,19 +41,9 @@ function stageFeedback(state, view) {
       return r.planning ? fb(r.planning, planning.feedback[r.planning]) : null
     case 'collection':
       return r.collection ? fb(r.collection, collection.feedback[r.collection]) : null
-    case 'research': {
-      const f = research.feedback
-      if (r.sort === 'off') return fb('off', f.sortOff)
-      if (r.sort !== 'good') return null
-      if (r.change === 'off') return fb('off', f.changeOff)
-      if (r.change !== 'good') return fb('good', f.sortOk)
-      if (r.assess === 'good') return fb('good', correctAssessment(state) === 'more' ? f.assessStrong : f.assessWeak)
-      if (r.assess === 'off') {
-        const a = state.analysis.assessment
-        return fb('off', a === 'single' ? f.assessSingle : a === 'more' ? f.assessOverreach : f.assessUnder)
-      }
-      return fb('good', f.changeOk)
-    }
+    case 'research':
+      /* המשוב של "בניית תמונת המצב" מוצג בתוך הכרטיס (AnalysisStage) */
+      return null
     case 'dissemination':
       return r.products ? fb(r.products, dissemination.feedback[r.products]) : null
     default:
@@ -82,13 +72,21 @@ function primaryAction(state, view, readOnly) {
       return { label: collection.confirm, action: { type: 'checkCollection' }, blocked: missing ? collection.needAll(missing) : null }
     }
     case 'research': {
-      if (r.sort !== 'good') {
-        const missing = collectedEvidence(state).filter((id) => !state.classified[id]).length
-        return { label: research.partA.check, action: { type: 'checkSort' }, blocked: missing ? research.needSort(missing) : null }
+      /* "בניית תמונת המצב": בכל סבב — בדיקה, ואחרי הצלחה — לידיעה הבאה;
+         אחרי כל הידיעות — בדיקת תמונת המצב; ואז המשך להפצה */
+      const a = state.analysis
+      switch (researchPhase(state)) {
+        case 'locate':
+        case 'infer':
+          return { label: research.check, action: { type: 'checkRound' }, blocked: !a.location ? research.needLocation : !a.conclusion ? research.needConclusion : null }
+        case 'feedback':
+          if (r.round !== 'good') return { label: research.check, action: { type: 'checkRound' } }
+          return { label: a.index === research.items.length - 1 ? research.toFinal : research.next, action: { type: 'nextItem' } }
+        case 'finalHypothesis':
+          return { label: research.final.check, action: { type: 'checkPicture' }, blocked: !a.hypothesis ? research.final.needHypothesis : !a.supporting.length ? research.final.needSupport : null }
+        default:
+          return { label: research.complete.next, action: { type: 'advance' } }
       }
-      if (r.change !== 'good') return { label: research.partB.confirm, action: { type: 'checkChange' }, blocked: state.analysis.centralChange ? null : research.needChoice }
-      if (r.assess !== 'good') return { label: research.partC.confirm, action: { type: 'checkAssessment' }, blocked: state.analysis.assessment ? null : research.needChoice }
-      return advance('dissemination')
     }
     case 'dissemination': {
       if (passed('products')) return advance('summary')

@@ -1,13 +1,14 @@
 import Icon from '../../../components/Icons/Icons'
-import { dissemination, research } from '../data/simulator'
+import { dissemination } from '../data/simulator'
 import { FitTag } from './parts'
+import { hypothesisById } from './state'
 
 /* שלב 4 — לכל צרכן תוצר, ברשימה נפתחת אמיתית. התוצר נושא את ההערכה
    שגובשה בשלב 3. אחרי בדיקה: תג והסבר לכל צרכן. */
 export default function DisseminationStage({ state, dispatch, readOnly }) {
   const result = state.results.products
   const locked = readOnly || result === 'good' || result === 'weak'
-  const assessment = research.partC.options.find((o) => o.id === state.analysis.assessment)
+  const assessment = hypothesisById(state.analysis.hypothesis)
 
   return (
     <>
