@@ -2,15 +2,17 @@ import Icon from '../../../components/Icons/Icons'
 import { simUi, stages } from '../data/simulator'
 import { canView, isStageDone } from './state'
 
-/* ארבעת השלבים כחיצים (chevrons) — מימין לשמאל. הושלם: טורקיז ו-✓; נוכחי:
-   זהב; טרם נפתח: אפור. המצב נמסר גם בטקסט. שלב שהושלם לחיץ — צפייה. */
+/* ארבעת השלבים כ-progress — מימין לשמאל: מספר בעיגול קטן, שם השלב מתחתיו,
+   וקו מחבר עדין בין השלבים. הושלם: טורקיז ו-✓; נוכחי: זהב; טרם נפתח:
+   ניטרלי. במסך הפתיחה שלב 1 כבר נוכחי (בלי ✓) — הוא הבא בתור. המצב נמסר
+   גם בטקסט. שלב שהושלם לחיץ — צפייה. */
 export default function StageProgress({ state, onView }) {
   return (
     <nav className="icy-sim-progress" aria-label={simUi.progressLabel}>
       <ol>
         {stages.map((s, i) => {
           const done = isStageDone(state, s.id)
-          const current = !done && state.furthestStage === s.id
+          const current = !done && (state.furthestStage === s.id || (state.furthestStage === 'brief' && i === 0))
           const status = done ? 'done' : current ? 'current' : 'locked'
           const viewing = state.currentStage === s.id
           const inner = (

@@ -98,11 +98,15 @@ export default function IntelligenceSimulator({ screen }) {
   const [state, dispatch] = useReducer(reducer, initialState)
   const [notice, setNotice] = useState(null)
   const [resetOpen, setResetOpen] = useState(false)
+  /* מעבר הפתיחה: זום קטן בזירה ופעימה בסמנים, ~420ms (simulator.css) */
+  const [starting, setStarting] = useState(false)
+  const startTimer = useRef(0)
   const headingRef = useRef(null)
   const wantFocus = useRef(false)
   const titleId = `${screen.id}-title`
 
   useEffect(clearLegacyStorage, [])
+  useEffect(() => () => clearTimeout(startTimer.current), [])
   useEffect(() => {
     if (state.finished) markExercise(screen.id)
   }, [state.finished, screen.id])
@@ -119,14 +123,21 @@ export default function IntelligenceSimulator({ screen }) {
     if (focus) wantFocus.current = true
     dispatch(action)
   }
+  /* התחלת המשימה: הלוח עובר מיד לשלב התכנון, והזירה מסמנת את המעבר */
+  const start = () => {
+    clearTimeout(startTimer.current)
+    setStarting(true)
+    startTimer.current = setTimeout(() => setStarting(false), 420)
+    send({ type: 'start' }, true)
+  }
   const primary = view === 'brief' || view === 'summary' ? null : primaryAction(state, view, readOnly)
   const stage = stages.find((s) => s.id === view)
   const View = VIEWS[view]
-  const panelTitle = view === 'brief' ? brief.title : view === 'summary' ? summary.title : stage.title
+  const panelTitle = view === 'brief' ? brief.panelTitle : view === 'summary' ? summary.title : stage.title
 
   return (
     <section id={screen.id} className="icy-screen icy-screen--simulator" aria-labelledby={titleId}>
-      <div className={`icy-sim is-${view}`}>
+      <div className={`icy-sim is-${view}${starting ? ' is-starting' : ''}`}>
         <header className="icy-sim-head">
           <p className="icy-sim-head__eyebrow">{brief.eyebrow}</p>
           <h2 className="section-title icy-sim-head__title" id={titleId}>
@@ -149,7 +160,7 @@ export default function IntelligenceSimulator({ screen }) {
           </h3>
           {stage ? <StageBrief stage={stage} /> : null}
 
-          {view === 'brief' ? <MissionBrief onStart={() => send({ type: 'start' }, true)} /> : null}
+          {view === 'brief' ? <MissionBrief onStart={start} /> : null}
           {View ? <View state={state} dispatch={send} readOnly={readOnly} onNotice={(t) => setNotice({ tone: 'info', text: t })} /> : null}
           {view === 'summary' ? <FinalSummary state={state} onFinish={() => send({ type: 'finish' })} onRetry={() => send({ type: 'reset' }, true)} /> : null}
 
@@ -166,18 +177,19 @@ export default function IntelligenceSimulator({ screen }) {
           ) : null}
         </div>
 
-        <div className="icy-sim-foot">
-          <p className="icy-sim-foot__note">
-            <SimIcon name="info" size={22} />
-            {stage ? stage.why : view === 'brief' ? brief.scenarioLabel + ': ' + brief.scenario : summary.loop}
-          </p>
-          {view !== 'brief' ? (
+        {/* במסך הפתיחה אין שורה תחתונה: תמונת המצב כתובה בלוח המשימה */}
+        {view !== 'brief' ? (
+          <div className="icy-sim-foot">
+            <p className="icy-sim-foot__note">
+              <SimIcon name="info" size={22} />
+              {stage ? stage.why : summary.loop}
+            </p>
             <button type="button" className="icy-sim-reset" onClick={() => setResetOpen(true)}>
               <Icon name="cycle" size={18} />
               {simUi.reset}
             </button>
-          ) : null}
-        </div>
+          </div>
+        ) : null}
       </div>
       <ResetDialog
         open={resetOpen}

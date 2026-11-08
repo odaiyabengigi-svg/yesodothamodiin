@@ -65,7 +65,8 @@
 
 @container sim (min-width: 960px) {
   .icy-sim {
-    grid-template-columns: minmax(340px, 40fr) minmax(0, 60fr);
+    /* הזירה מעט רחבה יותר מן הלוח */
+    grid-template-columns: minmax(340px, 37fr) minmax(0, 63fr);
     grid-template-areas:
       'head head'
       'panel arena'
@@ -125,34 +126,56 @@
   }
 }
 
-/* ---------- חיווי השלבים: חיצים מימין לשמאל ---------- */
+/* ---------- חיווי השלבים: progress מימין לשמאל ----------
+   עיגול ממוספר, שם השלב מתחתיו, וקו מחבר עדין אל השלב הבא (משמאל). כל
+   התאים ברוחב שווה, ולכן הקו נמתח ממרכז עיגול אחד למרכז הבא */
 .icy-sim-progress ol {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 6px;
+  gap: 0;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
+.icy-sim-progress__item {
+  --mark: 32px;
+  position: relative;
+}
+
+/* הקו המחבר: מקצה העיגול הזה אל קצה העיגול הבא, משמאל (RTL) */
+.icy-sim-progress__item:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  top: calc(6px + var(--mark) / 2);
+  right: calc(50% + var(--mark) / 2 + 6px);
+  left: calc(-50% + var(--mark) / 2 + 6px);
+  height: 2px;
+  border-radius: 2px;
+  background: rgba(154, 166, 176, 0.45);
+  transition: background-color var(--sim-dur) var(--sim-ease);
+}
+
+.icy-sim-progress__item.is-done:not(:last-child)::before {
+  background: var(--sim-teal);
+}
+
 .icy-sim-progress__item > button,
 .icy-sim-progress__item > span {
-  position: relative;
   display: flex;
+  flex-direction: column;
   align-items: center;
   gap: 8px;
   box-sizing: border-box;
   width: 100%;
-  min-height: 52px;
-  padding: 8px 12px 8px 22px;
-  border: 1px solid var(--sim-line);
+  padding: 6px 4px;
+  border: 0;
   border-radius: 10px;
-  background: rgba(255, 255, 255, 0.7);
+  background: none;
   font: inherit;
   color: var(--sim-gray-ink);
-  text-align: start;
-  clip-path: polygon(0 50%, 12px 0, 100% 0, 100% 100%, 12px 100%);
-  transition: background-color var(--sim-dur) var(--sim-ease), color var(--sim-dur) var(--sim-ease);
+  text-align: center;
+  transition: color var(--sim-dur) var(--sim-ease);
 }
 
 .icy-sim-progress__item > button {
@@ -168,52 +191,84 @@
   flex: none;
   display: grid;
   place-items: center;
-  width: 28px;
-  height: 28px;
-  border: 1.5px solid currentColor;
+  box-sizing: border-box;
+  width: var(--mark);
+  height: var(--mark);
+  border: 1.5px solid rgba(154, 166, 176, 0.75);
   border-radius: 50%;
+  background: #fbf8f1;
   font-family: var(--font-heading);
   font-size: max(16px, 1rem);
   font-weight: 700;
   line-height: 1;
+  transition:
+    background-color var(--sim-dur) var(--sim-ease),
+    border-color var(--sim-dur) var(--sim-ease),
+    box-shadow var(--sim-dur) var(--sim-ease);
 }
 
 .icy-sim-progress__label {
   min-width: 0;
   font-family: var(--font-heading);
-  font-size: max(16px, 1.05rem);
+  font-size: max(16px, 1rem);
   font-weight: 600;
-  line-height: 1.2;
+  line-height: 1.25;
+  text-wrap: balance;
 }
 
-.icy-sim-progress__item.is-done > * {
-  border-color: transparent;
+.icy-sim-progress__item.is-done .icy-sim-progress__mark {
+  border-color: var(--sim-teal);
   background: var(--sim-teal);
   color: var(--sim-navy);
 }
 
-.icy-sim-progress__item.is-done .icy-sim-progress__mark {
-  border-color: var(--sim-navy);
-  background: rgba(255, 255, 255, 0.55);
-}
-
-.icy-sim-progress__item.is-current > * {
-  border-color: transparent;
-  background: var(--sim-gold);
-  color: var(--sim-navy);
+.icy-sim-progress__item.is-done > * {
+  color: var(--sim-teal-ink);
 }
 
 .icy-sim-progress__item.is-current .icy-sim-progress__mark {
-  background: rgba(255, 255, 255, 0.6);
+  border-color: var(--sim-gold);
+  background: var(--sim-gold);
+  color: var(--sim-navy);
+  box-shadow: 0 0 0 5px rgba(201, 162, 75, 0.2);
 }
 
-.icy-sim-progress__item.is-viewing > * {
-  box-shadow: inset 0 -3px 0 var(--sim-navy);
+.icy-sim-progress__item.is-current > * {
+  color: var(--sim-navy);
+}
+
+.icy-sim-progress__item.is-current .icy-sim-progress__label {
+  font-weight: 800;
+}
+
+/* השלב שבו צופים (חזרה לשלב שהושלם): קו תחתון מתחת לשם */
+.icy-sim-progress__item.is-viewing .icy-sim-progress__label {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+}
+
+/* מעבר הפתיחה: השלב הראשון "נדלק" — פעימה אחת של הטבעת הזהובה */
+.icy-sim.is-starting .icy-sim-progress__item.is-current .icy-sim-progress__mark {
+  animation: icy-sim-step-on 420ms var(--sim-ease) 1;
+}
+
+@keyframes icy-sim-step-on {
+  0% {
+    box-shadow: 0 0 0 0 rgba(201, 162, 75, 0.55);
+  }
+  100% {
+    box-shadow: 0 0 0 5px rgba(201, 162, 75, 0.2);
+  }
 }
 
 @container sim (max-width: 559px) {
-  .icy-sim-progress ol {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .icy-sim-progress__item {
+    --mark: 28px;
+  }
+
+  .icy-sim-progress__label {
+    font-size: 15px;
   }
 }
 
@@ -772,6 +827,86 @@
   margin: 0 0 4px !important;
   font-weight: 700;
   color: var(--sim-gold-ink);
+}
+
+/* כל משפט בשורה משלו */
+.icy-sim-mission__text span,
+.icy-sim-mission__scenario p span {
+  display: block;
+}
+
+/* כפתור ההתחלה: האלמנט המרכזי בלוח — רחב, 58px, נייבי, פינות 12px וצל קטן */
+.icy-sim-mission__actions {
+  justify-content: flex-start;
+  margin-top: 26px;
+}
+
+.icy-sim-actions .icy-sim-start {
+  min-width: min(100%, 300px);
+  min-height: 58px;
+  justify-content: center;
+  gap: 12px;
+  padding-inline: 32px;
+  border-radius: 12px;
+  font-size: max(17px, 1.125rem);
+  box-shadow: 0 6px 16px rgba(6, 31, 52, 0.18);
+  transition:
+    transform 220ms var(--sim-ease),
+    box-shadow 220ms var(--sim-ease),
+    background-color 220ms var(--sim-ease);
+}
+
+.icy-sim-actions .icy-sim-start:hover {
+  transform: translateY(-2px);
+  background: var(--sim-petrol);
+  box-shadow: 0 10px 22px rgba(6, 31, 52, 0.24);
+}
+
+.icy-sim-actions .icy-sim-start:active {
+  transform: translateY(0);
+}
+
+/* החץ זז מעט קדימה (שמאלה, RTL) ב-hover */
+.icy-sim-start .icy-sim-forward {
+  transition: transform 220ms var(--sim-ease);
+}
+
+.icy-sim-start:hover .icy-sim-forward {
+  transform: rotate(90deg) translateY(3px);
+}
+
+/* המקרא: במסך הפתיחה מעומעם — אין עדיין שכבה פעילה; חוזר למלוא עם תחילת המשימה */
+.icy-sim-legend {
+  transition: opacity 360ms var(--sim-ease);
+}
+
+.icy-sim.is-brief .icy-sim-legend {
+  opacity: 0.55;
+}
+
+/* ---- מעבר הפתיחה (~420ms): זום קטן בזירה, פעימה בסמנים, והלוח נכנס ---- */
+.icy-sim.is-starting .icy-sim-arena__stage {
+  animation: icy-sim-start-zoom 420ms var(--sim-ease) 1;
+}
+
+.icy-sim.is-starting .icy-sim-pin__ring {
+  animation: icy-sim-pin-pulse 420ms ease-out 1 both;
+}
+
+.icy-sim.is-starting .icy-sim-panel > * {
+  animation: icy-sim-rise 360ms var(--sim-ease) 1 both;
+}
+
+@keyframes icy-sim-start-zoom {
+  0% {
+    transform: scale(1);
+  }
+  55% {
+    transform: scale(1.03);
+  }
+  100% {
+    transform: scale(1);
+  }
 }
 
 /* ---- שורה: שאלה / תשובה / צרכן ---- */
