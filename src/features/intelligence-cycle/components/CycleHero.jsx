@@ -13,11 +13,18 @@ import CycleDiagram from './CycleDiagram'
  *   image.layers — שמות שכבות שמוצגים כטקסט חי ליד השכבות שבתמונה
  *   (פרק 2). x/y הם מיקום הקצה של כל שכבה, באחוזים מן התמונה. במסך הזה
  *   אין קו זהב מתחת לכותרת — הכותרת והשכבות לבדן.
+ *   image.tone — שם וריאנט עיצובי נוסף של תמונת הרקע (מחלקה icy-hero--<tone>);
+ *   'research' (פרק 3) — Hero קולנועי: הצללה כבדה יותר מימין, קו זהב קצר
+ *   מתחת לכותרת, משפט משנה אחד, וכניסה עדינה של התמונה והכיתוב.
+ *   image.titleLines — שבירת שם הפרק לשורות קבועות (תצוגה בלבד; הטקסט
+ *   של הכותרת נשאר אותו טקסט). image.rule — קו זהב מתחת לכותרת גם עם
+ *   תמונה. image.tagline — משפט משנה קצר מתחת לכותרת.
  * scrollTo — מזהה המסך הראשון אחרי הפתיחה: חץ גלילה אחד, גדול, בתחתית המסך.
  */
 export default function CycleHero({ chapter, slide, id, image, scrollTo }) {
   const layered = Boolean(image?.layers)
-  const variant = !image ? '' : layered ? ' icy-hero--layers' : ' icy-hero--image'
+  const variant = (!image ? '' : layered ? ' icy-hero--layers' : ' icy-hero--image') + (image?.tone ? ` icy-hero--${image.tone}` : '')
+  const lines = image?.titleLines
   return (
     <section className={`icy-hero${variant}`} id={id} data-source-slide={slide} aria-labelledby={`${id}-title`}>
       {layered ? (
@@ -66,9 +73,17 @@ export default function CycleHero({ chapter, slide, id, image, scrollTo }) {
         <div className="icy-hero__text">
           <p className="icy-hero__kicker">{chapter.kicker}</p>
           <h1 className="icy-hero__title" id={`${id}-title`}>
-            {chapter.title}
+            {lines
+              ? lines.map((line, i) => (
+                  <span key={line} className="icy-hero__titleLine">
+                    {line}
+                    {i < lines.length - 1 ? ' ' : null}
+                  </span>
+                ))
+              : chapter.title}
           </h1>
-          {image ? null : <span className="icy-hero__rule" aria-hidden="true" />}
+          {!image || image.rule ? <span className="icy-hero__rule" aria-hidden="true" /> : null}
+          {image?.tagline ? <p className="icy-hero__tagline">{image.tagline}</p> : null}
         </div>
         {image ? null : (
           <div className="icy-hero__art">

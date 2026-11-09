@@ -841,6 +841,96 @@
   text-align: right;
 }
 
+/* ---- מסך פתיחה "מחקר" (פרק 3) ----
+   Hero קולנועי: התמונה ממלאת את המסך כולו; סביבת הניתוח בצד שמאל, הצד
+   הימני מוכהה חזק יותר מאחורי הכותרת. קו זהב קצר, משפט משנה אחד, וכניסה
+   עדינה — התמונה מתקרבת מעט ונמוגה פנימה, הכיתוב עולה אחריה. בלי תנועה
+   מתמשכת מלבד חץ הגלילה */
+.icy-hero--research .icy-hero__bg {
+  object-position: 36% center;
+  animation: icy-hero-bg-in 1.8s var(--ease, ease) both;
+}
+
+.icy-hero--research .icy-hero__shade {
+  background:
+    linear-gradient(90deg, rgba(3, 18, 34, 0) 0%, rgba(3, 18, 34, 0.06) 40%, rgba(3, 18, 34, 0.58) 64%, rgba(3, 18, 34, 0.86) 86%, rgba(3, 18, 34, 0.92) 100%),
+    linear-gradient(180deg, rgba(3, 18, 34, 0.42) 0%, rgba(3, 18, 34, 0) 24%, rgba(3, 18, 34, 0) 72%, rgba(3, 18, 34, 0.45) 100%);
+}
+
+.icy-hero--research .icy-hero__text {
+  width: min(680px, 42vw);
+  animation: icy-hero-text-in 900ms var(--ease, ease) 350ms both;
+}
+
+.icy .icy-hero--research .icy-hero__title {
+  font-size: clamp(2.9rem, 6.4vw, 5.4rem);
+  line-height: 1.02;
+  letter-spacing: -0.01em;
+}
+
+.icy-hero__titleLine {
+  display: block;
+}
+
+.icy-hero--research .icy-hero__rule {
+  align-self: flex-start; /* עמודת flex ב-RTL: תחילת ציר הרוחב היא ימין */
+  width: 72px;
+  margin-top: 22px;
+}
+
+.icy-hero__tagline {
+  width: 100%;
+  max-width: 34ch;
+  margin: 20px 0 0;
+  font-size: clamp(1.05rem, 1.3vw, 1.3rem);
+  font-weight: 500;
+  line-height: 1.5;
+  text-align: right;
+  color: rgba(255, 255, 255, 0.86);
+  text-shadow: 0 1px 14px rgba(3, 20, 36, 0.6);
+}
+
+/* חץ גדול יותר מן הרגיל — רמז הגלילה היחיד במסך */
+.icy-hero--research .icy-hero__scrollLink {
+  width: 92px;
+  height: 92px;
+}
+
+.icy-hero--research .icy-hero__scrollLink svg {
+  width: 72px;
+  height: 72px;
+  stroke-width: 2;
+}
+
+@keyframes icy-hero-bg-in {
+  from {
+    opacity: 0;
+    transform: scale(1.045);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes icy-hero-text-in {
+  from {
+    opacity: 0;
+    translate: 0 18px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .icy-hero--research .icy-hero__bg,
+  .icy-hero--research .icy-hero__text {
+    animation: none;
+  }
+}
+
 /* ---- מסך פתיחה עם שכבות (פרק 2) ----
    התמונה ושמות השכבות בתיבה אחת (sceneArt) שגודלה כמו cover ונצמדת לשמאל,
    כך שכל שם נשאר בקצה השכבה שלו בכל יחס מסך. הטקסט — בשמיים שבצד ימין */
@@ -3522,6 +3612,44 @@
   .icy-hero--image .icy-hero__kicker,
   .icy-hero--image .icy-hero__title {
     text-align: center;
+  }
+
+  /* "מחקר": התמונה נשארת מלאה (לא רצועה), ממוקדת במרכז הסצנה; הצללה
+     כבדה יותר, והכיתוב באזור התחתון של התמונה, מיושר לימין */
+  .icy-hero--research .icy-hero__bg,
+  .icy-hero--research .icy-hero__shade {
+    bottom: 0;
+    height: 100%;
+  }
+
+  .icy-hero--research .icy-hero__bg {
+    object-position: 42% center;
+  }
+
+  .icy-hero--research .icy-hero__shade {
+    background:
+      linear-gradient(180deg, rgba(3, 18, 34, 0.55) 0%, rgba(3, 18, 34, 0.18) 22%, rgba(3, 18, 34, 0.3) 48%, rgba(3, 18, 34, 0.88) 74%, rgba(3, 18, 34, 0.96) 100%);
+  }
+
+  .icy-hero--research .icy-hero__inner {
+    justify-content: flex-end;
+    padding-top: clamp(40px, 8vh, 80px);
+    padding-bottom: clamp(96px, 16vh, 150px);
+  }
+
+  .icy-hero--research .icy-hero__text {
+    width: 100%;
+    align-items: flex-end;
+    text-align: right;
+  }
+
+  .icy-hero--research .icy-hero__kicker,
+  .icy-hero--research .icy-hero__title {
+    text-align: right;
+  }
+
+  .icy .icy-hero--research .icy-hero__title {
+    font-size: clamp(2.4rem, 10vw, 4rem);
   }
 }
 
