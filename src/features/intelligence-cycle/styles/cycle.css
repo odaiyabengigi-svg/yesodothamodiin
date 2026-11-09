@@ -2203,11 +2203,19 @@
 
 /* ---- שיבוץ מילים ---- */
 .icy-fill {
+  max-width: 1160px;
+}
+
+/* הטקסט והמאגר: שתי עמודות בהורה משותף שגובהו הוא גובה הטקסט. המאגר
+   sticky בתוך ההורה הזה בלבד — נע עם הגלילה כל עוד הטקסט במסך, ונעצר
+   בתחתיתו; הכפתורים שמתחת נמצאים מחוץ להורה ולכן המאגר לעולם אינו
+   חופף אותם */
+.icy-fill__layout {
+  position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(200px, 280px);
   gap: clamp(20px, 3vw, 40px);
   align-items: start;
-  max-width: 1160px;
 }
 
 .icy-fill__title {
@@ -2225,7 +2233,7 @@
 }
 
 .icy-fill__actions {
-  grid-column: 1 / -1;
+  margin-top: clamp(20px, 3vw, 40px);
 }
 
 .icy-sentences {
@@ -3247,7 +3255,7 @@
 /* מסך בינוני: המאגר עולה מעל הטקסט, ברוחב מלא — הטקסט מקבל את כל רוחב
    הכרטיס ואינו נשבר לשורות של שלוש מילים */
 @container (max-width: 900px) {
-  .icy-fill,
+  .icy-fill__layout,
   .icy-match__board {
     grid-template-columns: minmax(0, 1fr);
   }

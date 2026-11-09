@@ -88,6 +88,9 @@ export function WordFillScreen({ screen: s }) {
         </span>
       </div>
       <div className="icy-quiz icy-fill">
+        {/* הטקסט והמאגר באותו הורה, שמסתיים יחד עם הטקסט: כך ה-sticky של
+            המאגר נעצר בתחתית הטקסט ואינו יורד אל הכפתורים שמתחת */}
+        <div className="icy-fill__layout">
         {/* הטקסט כ"תיק משימה": כל מקום חסר הוא אזור שחרור ברור */}
         <div className="icy-fill__text icy-dossier" data-source-slide={s.slides[0]}>
           <h3 className="icy-fill__title">{s.textTitle}</h3>
@@ -108,6 +111,7 @@ export function WordFillScreen({ screen: s }) {
           ))}
         </div>
         <Bank title={s.bankTitle} items={words} fill={fill} slide={s.bankSlide} keep />
+        </div>
         <div className="icy-fill__actions">
           <FillActions fill={fill} ok={ok} onCheck={() => markExercise(s.id)} />
         </div>
@@ -128,6 +132,8 @@ export function SentenceFillScreen({ screen: s }) {
       <ScreenHead id={tid(s)} title={s.title} />
       <p className="lead icy-lead">{s.instructions}</p>
       <div className="icy-quiz icy-fill icy-fill--sentences">
+        {/* כמו בהשלמת הטקסט: הטקסט והמאגר באותו הורה, הכפתורים מחוצה לו */}
+        <div className="icy-fill__layout">
         <ol className="icy-fill__text icy-sentences">
           {s.sentences.map((st, i) => (
             <li className="icy-fill__line" key={st.number}>
@@ -138,6 +144,7 @@ export function SentenceFillScreen({ screen: s }) {
           ))}
         </ol>
         <Bank title={s.bankTitle} items={s.bank} fill={fill} />
+        </div>
         <div className="icy-fill__actions">
           <FillActions fill={fill} ok={ok} onCheck={() => markExercise(s.id)} />
         </div>
