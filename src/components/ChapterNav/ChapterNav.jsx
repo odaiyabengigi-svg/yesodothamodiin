@@ -15,8 +15,9 @@ const ACTIVE_LINE = 0.32
  * לפי פרק: אותו מבנה, אותו עיצוב ואותו רוחב בכל מקום, ורק רשימת
  * המקטעים משתנה.
  *
- * ברשימה מופיע שם המקטע בלבד — בלי מספור, בלי מונה התקדמות ובלי
- * ציר אנכי. המקטע הנוכחי נייבי ומודגש, ולצדו פס טורקיז דק.
+ * כל פריט ברשימה: עיגול ממוספר (לפי מקומו ברשימה — המספור אינו כתוב
+ * בתוכן) ולצדו שם המקטע; קו אנכי עדין מחבר בין העיגולים. המקטע הנוכחי
+ * נייבי ומודגש, העיגול שלו מתמלא טורקיז, ולצדו פס טורקיז דק.
  * sections: [{ id, label }] — המקטעים הקיימים בפרק, לפי סדר העמוד.
  */
 export default function ChapterNav({
@@ -129,7 +130,12 @@ export default function ChapterNav({
           <Icon name="menu" size={18} className="chnav__toggleIcon" />
           <span className="chnav__toggleText">
             <span className="chnav__toggleKicker">{title}</span>
-            <span className="chnav__toggleCurrent">{sections[activeIndex]?.label}</span>
+            <span className="chnav__toggleCurrent">
+              <span className="chnav__num" aria-hidden="true">
+                {activeIndex + 1}
+              </span>
+              <span className="chnav__toggleName">{sections[activeIndex]?.label}</span>
+            </span>
           </span>
         </button>
       </div>
@@ -172,23 +178,28 @@ export default function ChapterNav({
           {title}
         </span>
 
-        <ul className="chnav__list" ref={listRef}>
+        {/* רשימה ממוספרת: המספר נגזר מן המקום ברשימה (i + 1), ולכן פרק
+            עם חמישה מקטעים ופרק עם תשעה ממוספרים נכון מאליהם */}
+        <ol className="chnav__list" ref={listRef}>
           {sections.map((s, i) => {
             const isActive = i === activeIndex
             return (
-              <li key={s.id}>
+              <li key={s.id} className="chnav__item">
                 <a
                   className={`chnav__link${isActive ? ' is-active' : ''}`}
                   href={`#${s.id}`}
                   aria-current={isActive ? 'true' : undefined}
                   onClick={() => setOpen(false)}
                 >
+                  <span className="chnav__num" aria-hidden="true">
+                    {i + 1}
+                  </span>
                   <span className="chnav__label">{s.label}</span>
                 </a>
               </li>
             )
           })}
-        </ul>
+        </ol>
       </div>
     </nav>
   )

@@ -53,83 +53,10 @@
    ניווט: חמש תחנות
    ============================================================ */
 
-/* דסקטופ: תפריט הצד של הפרק — תחנות ממוספרות עם קו מחבר */
+/* דסקטופ: תפריט הצד של הפרק הוא הרכיב המשותף (ChapterNav) — תחנות
+   ממוספרות עם קו מחבר, כמו בכל פרקי האתר; אין לו כאן כללים משלו */
 .icy-stations {
   display: none;
-}
-
-@media (min-width: 1080px) {
-  .icy-ch2 .chnav__list {
-    counter-reset: icy-station;
-    gap: 0;
-  }
-
-  .icy-ch2 .chnav__list > li {
-    position: relative;
-    counter-increment: icy-station;
-  }
-
-  /* הקו המחבר: מתחתית העיגול הזה עד ראש העיגול הבא */
-  .icy-ch2 .chnav__list > li:not(:last-child)::after {
-    content: '';
-    position: absolute;
-    top: calc(50% + 17px);
-    inset-inline-start: 28px;
-    width: 2px;
-    height: calc(100% - 34px);
-    border-radius: 2px;
-    background: rgba(52, 69, 86, 0.18);
-  }
-
-  .icy-ch2 .chnav__link {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    min-height: 56px;
-    padding-block: 8px;
-    padding-inline: 14px 6px;
-    font-size: 18px;
-    color: var(--c2-text);
-  }
-
-  .icy-ch2 .chnav__link::before {
-    display: none;
-  }
-
-  /* העיגול הממוספר — לפני שם התחנה */
-  .icy-ch2 .chnav__link::after {
-    content: counter(icy-station);
-    order: -1;
-    flex: none;
-    display: grid;
-    place-items: center;
-    box-sizing: border-box;
-    width: 30px;
-    height: 30px;
-    border: 1.5px solid rgba(52, 69, 86, 0.35);
-    border-radius: 50%;
-    background: var(--c2-white);
-    font-family: var(--font-heading);
-    font-size: 15px;
-    font-weight: 700;
-    line-height: 1;
-    color: var(--c2-text);
-    transition:
-      background-color var(--c2-dur) var(--c2-ease),
-      border-color var(--c2-dur) var(--c2-ease),
-      box-shadow var(--c2-dur) var(--c2-ease);
-  }
-
-  .icy-ch2 .chnav__link.is-active {
-    color: var(--c2-navy);
-  }
-
-  .icy-ch2 .chnav__link.is-active::after {
-    border-color: var(--c2-teal);
-    background: var(--c2-teal);
-    color: var(--c2-navy);
-    box-shadow: 0 0 0 4px rgba(79, 183, 201, 0.2);
-  }
 }
 
 /* מסך צר: במקום המגירה — פס התקדמות אופקי, דביק מתחת ל-Header,

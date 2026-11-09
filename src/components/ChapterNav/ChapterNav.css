@@ -2,9 +2,10 @@
    רכיב אחד לשלושת הפרקים. בדסקטופ — עמודה קבועה בצד ימין שנשארת
    דביקה בזמן גלילה; במסך צר — פס פתיחה דביק ומגירה נפתחת, כדי שלא
    ייגזל רוחב קבוע מהתוכן.
-   העיצוב אחיד לשלושת הפרקים ואין לו גרסאות מקומיות: ברשימה מופיע
-   שם המקטע בלבד — בלי מספור, בלי מונה התקדמות ובלי ציר אנכי רציף.
-   הסימון היחיד הוא פס טורקיז דק לצד המקטע הנוכחי. */
+   העיצוב אחיד לכל הפרקים באתר ואין לו גרסאות מקומיות: כל פריט הוא
+   עיגול ממוספר (המספר נגזר ממקומו ברשימה) ולצדו שם המקטע, וקו אנכי
+   עדין מחבר בין העיגולים. המקטע הנוכחי: העיגול מתמלא טורקיז, השם
+   נייבי ומודגש, ולצדו פס טורקיז דק. */
 
 .chnav {
   /* רקע הנייר של העמוד — התפריט הוא רצועת ממשק, לא כרטיס */
@@ -132,25 +133,82 @@
 }
 
 /* ---------- הרשימה ---------- */
+/* מידות העיגול והקו המחבר במקום אחד: הקו נמתח מתחתית עיגול אחד לראש
+   העיגול הבא, ולכן הוא תלוי במיקום העיגול ובקוטרו */
 .chnav__list {
+  --chnav-num: 30px;
+  --chnav-bar: 14px;
   display: grid;
-  /* רווח אנכי אחיד בין הסעיפים; שאר המרווח מגיע מריפוד הפריט עצמו */
-  gap: 2px;
+  /* בלי רווח בין הפריטים, כדי שהקו המחבר יהיה רציף */
+  gap: 0;
+  margin: 0;
   padding-inline-start: 0;
+  list-style: none;
 }
 
-/* שם המקטע בלבד. העמוד כולו RTL (dir על ה-html), ולכן start הוא
-   הצד הימני והשמות מיושרים לימין בלי כלל ייעודי לכל פרק. */
+.chnav__item {
+  position: relative;
+}
+
+/* הקו האנכי העדין שמחבר בין העיגולים — מתחתית העיגול הזה עד ראש הבא */
+.chnav__item:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  top: calc(50% + var(--chnav-num) / 2 + 3px);
+  inset-inline-start: calc(var(--chnav-bar) + var(--chnav-num) / 2 - 1px);
+  width: 2px;
+  height: calc(100% - var(--chnav-num) - 6px);
+  border-radius: 2px;
+  background: rgba(59, 71, 87, 0.18);
+}
+
+/* עיגול ממוספר ואחריו שם המקטע. העמוד כולו RTL (dir על ה-html), ולכן
+   start הוא הצד הימני: העיגול מימין, השם משמאלו, והכול מיושר לימין
+   בלי כלל ייעודי לכל פרק. */
 .chnav__link {
   position: relative;
-  display: block;
-  padding-block: 9px;
-  padding-inline: 14px 6px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 54px;
+  padding-block: 8px;
+  padding-inline: var(--chnav-bar) 6px;
   font-size: 19px;
-  line-height: 1.45;
+  line-height: 1.35;
   text-align: start;
   color: var(--ink-soft);
   transition: color var(--dur) var(--ease);
+}
+
+/* העיגול: המספר במרכזו בדיוק; רוחב קבוע כדי שהשמות יתחילו על קו אחד */
+.chnav__num {
+  flex: none;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: var(--chnav-num);
+  height: var(--chnav-num);
+  border: 1.5px solid rgba(59, 71, 87, 0.35);
+  border-radius: 50%;
+  background: var(--white);
+  font-family: var(--font-heading);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-soft);
+  transition:
+    background-color var(--dur) var(--ease),
+    border-color var(--dur) var(--ease),
+    color var(--dur) var(--ease),
+    box-shadow var(--dur) var(--ease);
+}
+
+/* שם ארוך נשבר לשתי שורות ואינו גולש; העיגול נשאר שלם */
+.chnav__label {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 /* פס הסימון — יושב בצד ההתחלה של הפריט, כלומר מימין ב-RTL */
@@ -173,6 +231,19 @@
 .chnav__link.is-active {
   color: var(--navy);
   font-weight: 700;
+}
+
+.chnav__link:hover .chnav__num {
+  border-color: var(--teal);
+  color: var(--navy);
+}
+
+/* העיגול של המקטע הנוכחי מתמלא טורקיז, והמספר נשאר כהה וקריא */
+.chnav__link.is-active .chnav__num {
+  border-color: var(--teal);
+  background: var(--teal);
+  color: var(--white);
+  box-shadow: 0 0 0 4px var(--teal-soft);
 }
 
 /* המצב הפעיל: פס טורקיז דק לצד הסעיף */
@@ -240,10 +311,27 @@
     color: var(--teal-ink);
   }
 
+  /* המקטע הנוכחי בפס: העיגול הממוספר שלו ושמו */
   .chnav__toggleCurrent {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
     font-size: 20px;
     font-weight: 700;
     color: var(--navy);
+  }
+
+  .chnav__toggleCurrent .chnav__num {
+    width: 24px;
+    height: 24px;
+    border-color: var(--teal);
+    background: var(--teal);
+    font-size: 13px;
+    color: var(--white);
+  }
+
+  .chnav__toggleName {
     /* שם מקטע ארוך נחתך ולא שובר את גובה הפס */
     overflow: hidden;
     text-overflow: ellipsis;
@@ -307,8 +395,10 @@
     color: var(--navy);
   }
 
-  /* במגירה יש מקום — הפריטים גדולים יותר ליעד מגע נוח */
+  /* במגירה יש מקום — הפריטים גדולים יותר ליעד מגע נוח; העיגולים
+     והמרווח מהשם נשארים כמו בדסקטופ */
   .chnav__link {
+    min-height: 56px;
     padding-block: 10px;
     font-size: 20.5px;
   }
