@@ -1,6 +1,10 @@
 import sourceOpen from '../assets/source-open.webp'
 import sourceSemi from '../assets/source-semi.webp'
 import sourceCovert from '../assets/source-covert.webp'
+import methodSigint from '../assets/method-sigint.webp'
+import methodVisint from '../assets/method-visint.webp'
+import methodOsint from '../assets/method-osint.webp'
+import methodHumint from '../assets/method-humint.webp'
 
 /* פרק 2 — "מאמצי האיסוף" כמסע: מבנה התצוגה בלבד. הטקסט כולו נשאר
    ב-chapter-2.js כפי שהוא; כאן רק לאן כל דבר מוביל ואיך הוא מוצג.
@@ -29,12 +33,14 @@ export const SOURCE_SCALE = ['גלוי', 'חצי גלוי', 'חשאי']
    כאן בקידוד WebP ברוחב 1600 — אותו חיתוך, בלי עריכה */
 export const SOURCE_IMAGES = [sourceOpen, sourceSemi, sourceCovert]
 
-/* ארבע התחנות של שיטות האיסוף: הקוד והשם העברי כפי שהם בכותרת השיטה */
+/* ארבע התחנות של שיטות האיסוף: הקוד והשם העברי כפי שהם בכותרת השיטה,
+   סמל הלשונית, ותמונת הפאנל (המקור ב-src/assets/images, PNG; כאן WebP
+   ברוחב 1600 — אותו חיתוך, בלי עריכה) */
 export const METHODS = {
-  'icy2-s40': { code: 'SIGINT', name: 'מודיעין אותות', icon: 'sigint' },
-  'icy2-s41': { code: 'VISINT', name: 'מודיעין חזותי', icon: 'visint' },
-  'icy2-s42': { code: 'OSINT', name: 'מודיעין גלוי', icon: 'osint' },
-  'icy2-s43': { code: 'HUMINT', name: 'מודיעין אנושי', icon: 'humint' },
+  'icy2-s40': { code: 'SIGINT', name: 'מודיעין אותות', icon: 'sigint', image: methodSigint },
+  'icy2-s41': { code: 'VISINT', name: 'מודיעין חזותי', icon: 'visint', image: methodVisint },
+  'icy2-s42': { code: 'OSINT', name: 'מודיעין גלוי', icon: 'osint', image: methodOsint },
+  'icy2-s43': { code: 'HUMINT', name: 'מודיעין אנושי', icon: 'humint', image: methodHumint },
 }
 
 /* סרטון שמוצג פתוח על רקע העמוד — כותרת ונגן בלבד, בלי משטח סביבם */

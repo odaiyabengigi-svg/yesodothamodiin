@@ -472,72 +472,6 @@
   }
 }
 
-/* ---- המחשות ---- */
-.icy-visual {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-
-.icy-visual .v-panel {
-  fill: var(--v-surface);
-  stroke: var(--v-stroke);
-  stroke-width: 1.5;
-}
-
-.icy-visual .v-bar {
-  fill: var(--v-stroke);
-  opacity: 0.25;
-}
-
-.icy-visual .v-fill {
-  fill: var(--v-fill);
-}
-
-.icy-visual .v-line {
-  fill: none;
-  stroke: var(--v-stroke);
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  opacity: 0.75;
-}
-
-.icy-visual .v-line-box {
-  fill: none;
-  stroke: var(--v-stroke);
-  stroke-width: 1.5;
-  opacity: 0.7;
-}
-
-.icy-visual .v-accent {
-  fill: none;
-  stroke: var(--v-accent);
-  stroke-width: 2.2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.icy-visual .v-accent-fill {
-  fill: var(--v-accent);
-}
-
-.icy-visual .v-cone {
-  fill: var(--v-accent);
-  fill-opacity: 0.14;
-  stroke: var(--v-accent);
-  stroke-opacity: 0.45;
-  stroke-width: 1.5;
-}
-
-.icy-visual .v-wave {
-  fill: none;
-  stroke: var(--v-accent);
-  stroke-width: 2;
-  stroke-linecap: round;
-  opacity: 0.55;
-}
-
 /* ============================================================
    שיטות האיסוף: תחנת איסוף
    ============================================================ */
@@ -638,13 +572,9 @@
 
 /* האזור המרכזי: הטקסט בצד אחד, ההמחשה בצד השני, ויתרונות/חסרונות מתחת */
 .icy-methodPanel {
-  --v-bg: transparent;
-  --v-surface: rgba(255, 255, 255, 0.06);
-  --v-stroke: rgba(233, 238, 241, 0.6);
-  --v-fill: rgba(79, 183, 201, 0.28);
-  --v-accent: #4fb7c9;
   display: grid;
-  grid-template-columns: minmax(0, 1.5fr) minmax(220px, 0.8fr);
+  /* תמונה משמאל (~34% מרוחב התוכן), טקסט מימין */
+  grid-template-columns: minmax(0, 1.9fr) minmax(240px, 1fr);
   grid-template-areas:
     'body visual'
     'pc pc';
@@ -661,17 +591,34 @@
   outline-offset: 3px;
 }
 
+/* תמונת השיטה — אותה מסגרת בכל ארבע הלשוניות: 4:3 בדסקטופ, רדיוס 16px,
+   מסגרת זהובה דקה, צל עדין ושכבת נייבי קלה (0.02→0.12) שמאחדת את הסדרה */
 .icy-methodPanel__visual {
   grid-area: visual;
   align-self: start;
-  display: grid;
-  place-items: center;
+  position: relative;
+  overflow: hidden;
   aspect-ratio: 4 / 3;
-  padding: 14px;
+  border: 1px solid rgba(201, 162, 75, 0.55);
   border-radius: 16px;
-  background:
-    radial-gradient(80% 80% at 50% 20%, rgba(79, 183, 201, 0.14) 0%, rgba(79, 183, 201, 0) 70%),
-    var(--c2-navy);
+  background: var(--c2-navy);
+  box-shadow: 0 10px 26px rgba(6, 31, 52, 0.12), 0 2px 6px rgba(6, 31, 52, 0.06);
+}
+
+.icy-methodPanel__visual img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+.icy-methodPanel__visual::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(rgba(5, 31, 49, 0.02), rgba(5, 31, 49, 0.12));
 }
 
 .icy-methodPanel__body {
@@ -792,12 +739,9 @@
       'pc';
   }
 
+  /* מסך צר: התמונה מעל הטקסט, ברוחב מלא וביחס רחב יותר — חיתוך מתון */
   .icy-methodPanel__visual {
-    aspect-ratio: auto;
-  }
-
-  .icy-methodPanel__visual .icy-visual {
-    max-width: 260px;
+    aspect-ratio: 16 / 9;
   }
 }
 

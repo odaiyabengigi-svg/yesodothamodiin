@@ -246,7 +246,7 @@ function MethodStation({ screens }) {
         tabIndex={0}
       >
         <div className="icy-methodPanel__visual" aria-hidden="true">
-          <MethodVisual name={meta.icon} />
+          <img key={s.id} src={meta.image} alt="" width="1600" height="897" decoding="async" />
         </div>
         <div className="icy-methodPanel__body">
           <h3 className="icy-methodPanel__title">{bidi(s.title)}</h3>
@@ -343,61 +343,3 @@ function LineIcon({ name }) {
   )
 }
 
-/* ---------- המחשות השיטות (קישוט בלבד, בלי טקסט) ---------- */
-function MethodVisual({ name }) {
-  switch (name) {
-    case 'sigint':
-      return (
-        <svg viewBox="0 0 320 220" focusable="false" className="icy-visual">
-          <path d="M60 196h200" className="v-line" />
-          <path d="M160 70 128 196M160 70l32 126M140 120h40M134 150h52M130 176h60" className="v-line" />
-          <circle cx="160" cy="62" r="8" className="v-accent-fill" />
-          <path d="M138 40a30 30 0 0 0 0 44M182 40a30 30 0 0 1 0 44M118 22a56 56 0 0 0 0 80M202 22a56 56 0 0 1 0 80" className="v-accent" />
-          <path d="M226 132q12-14 24 0t24 0t24 0M22 132q12-14 24 0t24 0t24 0" className="v-wave" />
-        </svg>
-      )
-    case 'visint':
-      return (
-        <svg viewBox="0 0 320 220" focusable="false" className="icy-visual">
-          <path d="M18 196 110 150l60 22 70-40 62 28v36z" className="v-fill" />
-          <path d="M150 54 70 182h170z" className="v-cone" />
-          <rect x="112" y="30" width="76" height="36" rx="8" className="v-panel" />
-          <circle cx="150" cy="48" r="11" className="v-accent" />
-          <circle cx="150" cy="48" r="4" className="v-accent-fill" />
-          <path d="M188 40l18-8v32l-18-8" className="v-line" />
-          <rect x="138" y="120" width="12" height="9" rx="2" className="v-accent-fill" />
-          <rect x="168" y="146" width="12" height="9" rx="2" className="v-accent-fill" />
-        </svg>
-      )
-    case 'osint':
-      return (
-        <svg viewBox="0 0 320 220" focusable="false" className="icy-visual">
-          <rect x="40" y="26" width="240" height="148" rx="10" className="v-panel" />
-          <path d="M136 174v20M184 174v20M118 196h84" className="v-line" />
-          <path d="M92 70 160 108l70-46M160 108l-28 46M160 108l58 40M92 70l-18 64" className="v-line" />
-          <circle cx="92" cy="70" r="9" className="v-accent-fill" />
-          <circle cx="230" cy="62" r="9" className="v-fill" />
-          <circle cx="160" cy="108" r="12" className="v-accent" />
-          <circle cx="132" cy="154" r="8" className="v-fill" />
-          <circle cx="218" cy="148" r="8" className="v-fill" />
-          <circle cx="74" cy="134" r="8" className="v-fill" />
-        </svg>
-      )
-    case 'humint':
-      return (
-        <svg viewBox="0 0 320 220" focusable="false" className="icy-visual">
-          <circle cx="100" cy="96" r="24" className="v-fill" />
-          <path d="M52 200c0-34 20-56 48-56s48 22 48 56" className="v-fill" />
-          <circle cx="220" cy="96" r="24" className="v-panel" />
-          <path d="M172 200c0-34 20-56 48-56s48 22 48 56" className="v-panel" />
-          <rect x="114" y="22" width="80" height="40" rx="10" className="v-accent" />
-          <path d="M132 62l-10 14 22-14" className="v-accent" />
-          <path d="M130 38h48M130 48h30" className="v-line" />
-          <rect x="196" y="40" width="64" height="30" rx="9" className="v-panel" />
-          <path d="M240 70l10 12-20-12M210 55h36" className="v-line" />
-        </svg>
-      )
-    default:
-      return null
-  }
-}
