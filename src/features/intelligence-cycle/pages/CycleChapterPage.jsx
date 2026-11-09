@@ -61,7 +61,6 @@ const HERO_IMAGES = {
     height: 887,
     tone: 'research',
     titleLines: ['מאמצי המחקר', 'ויצירת ידע'],
-    rule: true,
     tagline: 'כיצד הופכים מידע שנאסף להבנה מודיעינית ולידע שתומך בקבלת החלטות.',
   },
 }

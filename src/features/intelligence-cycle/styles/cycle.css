@@ -872,16 +872,12 @@
   display: block;
 }
 
-.icy-hero--research .icy-hero__rule {
-  align-self: flex-start; /* עמודת flex ב-RTL: תחילת ציר הרוחב היא ימין */
-  width: 72px;
-  margin-top: 22px;
-}
-
+/* משפט המשנה — מתחת לכותרת, באותו קו יישור ימני, בלי קו זהב ביניהם */
 .icy-hero__tagline {
-  width: 100%;
-  max-width: 34ch;
-  margin: 20px 0 0;
+  align-self: flex-start; /* עמודת flex ב-RTL: תחילת ציר הרוחב היא ימין */
+  width: min(100%, 38ch);
+  margin: 14px 0 0;
+  direction: rtl;
   font-size: clamp(1.05rem, 1.3vw, 1.3rem);
   font-weight: 500;
   line-height: 1.5;
