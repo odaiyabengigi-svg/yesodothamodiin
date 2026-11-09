@@ -1,0 +1,988 @@
+/* ============================================================
+   פרק 3 — "מאמצי המחקר ויצירת ידע" כלומדה רציפה
+   ------------------------------------------------------------
+   כל בורר תחת ‎.icy-ch3 (ה-main של פרק 3) או בקידומת של רכיבי
+   ResearchJourney.jsx. הטוקנים (‎--jr-*), פס התחנות, הסרטון הפתוח ומדרג
+   השאלות (‎.icy-stepper) משותפים לפרקי המסע — collection.css.
+
+   מערכת ריווח אחת לכל הפרק:
+     כותרת ← תוכן      28px   (.icy-head)
+     פתיח ← גוף        24–32px (.icy-lead)
+     בין בלוקים        24px
+     בין מקטעים        56–96px (.icy-screen, משותף)
+   טקסט קריאה ברוחב נוח — ‎--jr-prose (820px); תרשימים ואינטראקציות
+   רחבים יותר. שלוש רמות טיפוגרפיה: H1 (Hero), H2 (.icy-title) ו-H3
+   (.icy-h3 — כל כותרות המשנה באותו גודל), וגוף.
+   ============================================================ */
+
+.icy-ch3 {
+  --jr-prose: 820px;
+  --jr-h3: clamp(1.2rem, 1.6vw, 1.4rem);
+}
+
+.icy-ch3 .icy-head {
+  margin-bottom: 28px;
+}
+
+.icy-ch3 .icy-lead,
+.icy-ch3 .icy-p {
+  max-width: var(--jr-prose);
+}
+
+.icy-ch3 .icy-lead {
+  margin: 0 0 clamp(24px, 2.6vw, 32px);
+}
+
+.icy-ch3 .icy-lead + .icy-p,
+.icy-ch3 .icy-p + .icy-p {
+  margin-top: 0;
+}
+
+/* כותרת משנה אחת לכל הפרק */
+.icy-ch3 .icy-split__name,
+.icy-ch3 .icy-stair__name,
+.icy-ch3 .icy-acc__term,
+.icy-ch3 .icy-ladder__name,
+.icy-ch3 .icy-tilePanel__term,
+.icy .icy-ch3 .icy-stepper__q {
+  font-family: var(--font-heading);
+  font-size: var(--jr-h3);
+  font-weight: 800;
+  line-height: 1.35;
+  color: var(--jr-navy);
+}
+
+/* ============================================================
+   מה נלמד: ארבע אבני דרך על קו אחד
+   ============================================================ */
+.icy-miles {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* הקו שמאחורי המספרים */
+.icy-miles::before {
+  content: '';
+  position: absolute;
+  inset-inline: 12%;
+  top: 24px;
+  height: 2px;
+  background: rgba(52, 69, 86, 0.18);
+}
+
+.icy-miles__item {
+  position: relative;
+}
+
+.icy-miles__link {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  text-align: center;
+  text-decoration: none;
+  color: var(--jr-navy);
+}
+
+.icy-miles__num {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 1.5px solid rgba(52, 69, 86, 0.35);
+  border-radius: 50%;
+  background: var(--jr-white);
+  font-family: var(--font-heading);
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--jr-navy);
+  transition: background-color var(--jr-dur) var(--jr-ease), border-color var(--jr-dur) var(--jr-ease), transform var(--jr-dur) var(--jr-ease);
+}
+
+.icy-miles__label {
+  font-family: var(--font-heading);
+  font-size: 1.02rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.icy-miles__link:hover .icy-miles__num,
+.icy-miles__link:focus-visible .icy-miles__num {
+  border-color: var(--jr-teal);
+  background: var(--jr-teal);
+  transform: translateY(-2px);
+}
+
+.icy-miles__link:focus-visible {
+  outline: 3px solid var(--jr-teal-ink);
+  outline-offset: 4px;
+  border-radius: 12px;
+}
+
+/* ============================================================
+   הפעולה המחקרית: שלושה מרכיבים שמתכנסים לנקודה אחת
+   ============================================================ */
+.icy-merge {
+  display: grid;
+  justify-items: center;
+  max-width: 980px;
+}
+
+.icy-merge__parts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.icy-merge__part {
+  display: grid;
+  gap: 10px;
+  padding: 0 0 18px;
+  border-bottom: 2px solid rgba(201, 162, 75, 0.55);
+}
+
+.icy-merge__num {
+  font-family: var(--font-heading);
+  font-size: clamp(2rem, 3vw, 2.6rem);
+  font-weight: 800;
+  line-height: 1;
+  color: var(--jr-gold-ink);
+}
+
+.icy .icy-merge__text {
+  max-width: none;
+  margin: 0;
+  color: var(--jr-text);
+}
+
+.icy-merge__lines {
+  display: block;
+  width: 100%;
+  height: 72px;
+  fill: none;
+  stroke: rgba(52, 69, 86, 0.3);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 5;
+}
+
+.icy-merge__node {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  margin-top: -4px;
+  padding: 12px;
+  box-sizing: border-box;
+  border-radius: 50%;
+  background: var(--jr-navy);
+  color: var(--jr-teal);
+  box-shadow: 0 0 0 6px rgba(79, 183, 201, 0.14);
+}
+
+/* משפט הסיום — callout */
+.icy .icy-callout {
+  max-width: var(--jr-prose);
+  margin: 28px auto 0;
+  padding: 18px 22px;
+  border-inline-start: 3px solid var(--jr-gold);
+  border-radius: 0 12px 12px 0;
+  background: rgba(255, 255, 255, 0.55);
+  font-weight: 600;
+  color: var(--jr-navy);
+}
+
+/* ============================================================
+   נתונים → מידע → ידע → חוכמה: ארבע מדרגות עולות
+   ============================================================ */
+.icy-stairs {
+  --step: 44px;
+  display: grid;
+  gap: 14px;
+  max-width: 980px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* כל שורה נכנסת פנימה (מימין) צעד אחד יותר מקודמתה */
+.icy-stair {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr);
+  gap: 18px;
+  margin-inline-start: calc(var(--i) * var(--step));
+}
+
+/* המדרגה: נייבי שמתבהר בגוון טורקיז עם העלייה ברמה, וקו זהב בבסיסה */
+.icy-stair__riser {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 6px;
+  min-height: 96px;
+  border-radius: 12px;
+  background: linear-gradient(180deg, rgba(79, 183, 201, calc(0.08 + var(--i) * 0.08)) 0%, rgba(79, 183, 201, 0) 100%), var(--jr-navy);
+  box-shadow: inset 0 -4px 0 rgba(201, 162, 75, 0.9);
+}
+
+.icy-stair__num {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: rgba(201, 162, 75, 0.9);
+  font-family: var(--font-heading);
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--jr-navy);
+}
+
+.icy-stair__code {
+  max-width: 100%;
+  overflow: hidden;
+  font-family: var(--font-heading);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: #cfe8ee;
+  direction: ltr;
+}
+
+.icy-stair__body {
+  display: grid;
+  gap: 6px;
+  align-content: center;
+}
+
+.icy-stair__name {
+  margin: 0;
+}
+
+.icy .icy-stair__text {
+  max-width: none;
+  margin: 0;
+  color: var(--jr-text);
+}
+
+/* הקו ושתי התוויות שבשקף — בין הרמה השלישית לרביעית */
+.icy-stairs__divide {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  margin-block: 2px;
+}
+
+.icy-stairs__line {
+  height: 0;
+  border-top: 1px dashed rgba(52, 69, 86, 0.45);
+}
+
+.icy-stairs__tag {
+  font-family: var(--font-heading);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  direction: ltr;
+  color: var(--jr-teal-ink);
+}
+
+.icy-stairs__tag.is-tacit {
+  color: var(--jr-gold-ink);
+}
+
+/* שאלה למחשבה: השאלה גלויה, הסיבות — אחרי לחיצה */
+.icy-reflect {
+  max-width: var(--jr-prose);
+  margin-top: clamp(32px, 4vw, 48px);
+  padding: 22px 24px;
+  border: 1px solid rgba(201, 162, 75, 0.45);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.5);
+}
+
+.icy .icy-reflect__q {
+  max-width: none;
+  margin: 0 0 16px;
+  font-family: var(--font-heading);
+  font-size: 1.1rem;
+  font-weight: 700;
+  line-height: 1.5;
+  color: var(--jr-navy);
+}
+
+.icy-reflect__label {
+  color: var(--jr-gold-ink);
+}
+
+.icy-reflect__answer {
+  animation: icy-jr-in var(--jr-dur) var(--jr-ease) both;
+}
+
+.icy .icy-reflect__lead {
+  max-width: none;
+  margin: 0 0 12px;
+  font-weight: 700;
+  color: var(--jr-navy);
+}
+
+.icy-reflect__list {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: reason;
+}
+
+.icy-reflect__list > li {
+  position: relative;
+  padding-inline-start: 34px;
+  color: var(--jr-text);
+}
+
+.icy-reflect__list > li::before {
+  counter-increment: reason;
+  content: counter(reason);
+  position: absolute;
+  inset-inline-start: 0;
+  top: 1px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--jr-teal);
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--jr-navy);
+}
+
+/* ============================================================
+   תהליך העבודה המחקרי: שתי הגישות זו מול זו
+   ============================================================ */
+.icy-split {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+
+/* הלשוניות — רק במסך צר (ראו למטה) */
+.icy-split__tabs {
+  display: none;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.icy-split__tab {
+  min-height: 52px;
+  padding: 10px 14px;
+  border: 1.5px solid var(--jr-line);
+  border-radius: 14px;
+  background: var(--jr-white);
+  font: inherit;
+  font-family: var(--font-heading);
+  font-size: 0.98rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--jr-navy);
+  cursor: pointer;
+  transition: border-color var(--jr-dur) var(--jr-ease), background-color var(--jr-dur) var(--jr-ease), color var(--jr-dur) var(--jr-ease);
+}
+
+.icy-split__tab.is-on {
+  border-color: var(--jr-navy);
+  background: var(--jr-navy);
+  color: var(--jr-white);
+}
+
+.icy-split__tab:focus-visible {
+  outline: 3px solid var(--jr-teal-ink);
+  outline-offset: 2px;
+}
+
+.icy-split__side {
+  min-width: 0;
+  padding: clamp(20px, 2.4vw, 28px);
+  border: 1px solid var(--jr-line);
+  border-top: 3px solid var(--jr-gold);
+  border-radius: 16px;
+  background: var(--jr-white);
+}
+
+.icy-split__side.is-data {
+  border-top-color: var(--jr-teal);
+}
+
+.icy-split__name {
+  margin: 0 0 12px;
+}
+
+.icy .icy-split__def {
+  max-width: none;
+  margin: 0 0 20px;
+  color: var(--jr-text);
+}
+
+.icy-split__examples {
+  display: grid;
+  gap: 16px;
+  padding-top: 18px;
+  border-top: 1px solid var(--jr-line);
+}
+
+.icy .icy-split__exLabel {
+  margin: 0 0 4px;
+  font-family: var(--font-heading);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--jr-gold-ink);
+}
+
+.icy .icy-split__exText {
+  max-width: none;
+  margin: 0;
+  font-size: 0.98rem;
+  color: var(--jr-text);
+}
+
+/* ============================================================
+   ההבדלים בין שתי גישות המחקר: השוואה במקום טבלה
+   ============================================================ */
+.icy-compare {
+  max-width: 980px;
+  border-top: 1px solid rgba(6, 31, 52, 0.18);
+}
+
+.icy-compare__row {
+  display: grid;
+  grid-template-columns: minmax(140px, 0.7fr) minmax(0, 1.4fr) minmax(0, 1.4fr);
+  gap: 20px;
+  padding: 18px 0;
+  border-bottom: 1px solid var(--jr-line);
+  color: var(--jr-text);
+}
+
+.icy-compare__row--head {
+  padding-block: 14px;
+  border-bottom-color: rgba(6, 31, 52, 0.18);
+  background: linear-gradient(to left, rgba(255, 255, 255, 0.45), transparent);
+}
+
+.icy-compare__col,
+.icy-compare__label {
+  font-family: var(--font-heading);
+  font-weight: 800;
+  color: var(--jr-navy);
+}
+
+.icy-compare__col {
+  font-size: 1.05rem;
+}
+
+.icy-compare__cellHead {
+  display: none;
+}
+
+/* ============================================================
+   מדרג שאלות: הכרטיס ואפשרויות התשובה כבשאר האתר
+   ============================================================ */
+.icy-ch3 .icy-stepper {
+  max-width: 880px;
+}
+
+.icy-ch3 .icy-stepper__card .icy-step__label {
+  margin-bottom: 8px;
+}
+
+.icy-ch3 .icy-stepper__card .icy-opts {
+  margin-top: 18px;
+}
+
+.icy-ch3 .icy-stepper__card .icy-actions {
+  margin-top: 18px;
+}
+
+.icy-ch3 .icy-stepper__card .icy-quiz__result:not(:empty) {
+  margin-top: 14px;
+}
+
+.icy-ch3 .icy-done {
+  padding: clamp(20px, 3vw, 32px);
+  border: 1px solid var(--jr-line);
+  border-radius: 18px;
+  background: var(--jr-white);
+  box-shadow: var(--jr-shadow);
+}
+
+/* ============================================================
+   כיצד מחלקים את שאלות המחקר? שלוש לשוניות־עוגן
+   ============================================================ */
+.icy-prose {
+  max-width: var(--jr-prose);
+}
+
+.icy-anchors {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  max-width: 980px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.icy-anchors__link {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  min-height: 64px;
+  padding: 12px 16px;
+  border: 1px solid var(--jr-line);
+  border-radius: 14px;
+  background: var(--jr-white);
+  font-family: var(--font-heading);
+  font-weight: 700;
+  color: var(--jr-navy);
+  text-decoration: none;
+  transition: border-color var(--jr-dur) var(--jr-ease), transform var(--jr-dur) var(--jr-ease), box-shadow var(--jr-dur) var(--jr-ease);
+}
+
+.icy-anchors__link:hover,
+.icy-anchors__link:focus-visible {
+  border-color: var(--jr-teal);
+  box-shadow: var(--jr-shadow);
+  transform: translateY(-2px);
+}
+
+.icy-anchors__link:focus-visible {
+  outline: 3px solid var(--jr-teal-ink);
+  outline-offset: 2px;
+}
+
+.icy-anchors__num {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--jr-navy);
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--jr-teal);
+}
+
+.icy-anchors__arrow {
+  width: 20px;
+  height: 20px;
+  color: var(--jr-teal-ink);
+}
+
+/* ============================================================
+   חלוקה בהתאם לסוג השאלה: אקורדיון
+   ============================================================ */
+.icy-acc {
+  max-width: 980px;
+  border-top: 1px solid rgba(6, 31, 52, 0.18);
+}
+
+.icy-acc__item {
+  border-bottom: 1px solid var(--jr-line);
+}
+
+.icy .icy-acc__head {
+  margin: 0;
+}
+
+.icy-acc__btn {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 18px 4px;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: start;
+  color: inherit;
+  cursor: pointer;
+}
+
+.icy-acc__btn:focus-visible {
+  outline: 3px solid var(--jr-teal-ink);
+  outline-offset: -3px;
+  border-radius: 10px;
+}
+
+.icy-acc__num {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 1.5px solid rgba(52, 69, 86, 0.3);
+  border-radius: 50%;
+  font-family: var(--font-heading);
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--jr-navy);
+  transition: background-color var(--jr-dur) var(--jr-ease), border-color var(--jr-dur) var(--jr-ease);
+}
+
+.icy-acc__item.is-open .icy-acc__num {
+  border-color: var(--jr-teal);
+  background: var(--jr-teal);
+}
+
+.icy-acc__chev {
+  width: 22px;
+  height: 22px;
+  color: var(--jr-text);
+  transition: transform var(--jr-dur) var(--jr-ease);
+}
+
+.icy-acc__item.is-open .icy-acc__chev {
+  transform: rotate(180deg);
+}
+
+.icy-acc__panel {
+  padding: 0 50px 22px;
+  animation: icy-jr-in var(--jr-dur) var(--jr-ease) both;
+}
+
+.icy .icy-acc__text {
+  max-width: var(--jr-prose);
+  margin: 0;
+  color: var(--jr-text);
+}
+
+/* ============================================================
+   חלוקה בהתאם לרמות העשייה: רצף אנכי
+   ============================================================ */
+.icy-ladder {
+  position: relative;
+  display: grid;
+  gap: 28px;
+  max-width: 880px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.icy-ladder__step {
+  position: relative;
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  column-gap: 18px;
+  row-gap: 8px;
+}
+
+/* הקו והחץ אל הרמה הבאה */
+.icy-ladder__step:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  inset-inline-start: 21px;
+  top: 48px;
+  bottom: -26px;
+  width: 2px;
+  background: linear-gradient(180deg, rgba(52, 69, 86, 0.3), rgba(52, 69, 86, 0.3) calc(100% - 10px), transparent calc(100% - 10px));
+}
+
+.icy-ladder__step:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: 16px;
+  bottom: -26px;
+  width: 8px;
+  height: 8px;
+  border-right: 2px solid rgba(52, 69, 86, 0.45);
+  border-bottom: 2px solid rgba(52, 69, 86, 0.45);
+  transform: rotate(45deg);
+}
+
+.icy-ladder__marker {
+  grid-row: 1 / span 2;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--jr-navy);
+  font-family: var(--font-heading);
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--jr-teal);
+}
+
+.icy-ladder__name {
+  align-self: center;
+  margin: 0;
+}
+
+.icy .icy-ladder__text {
+  max-width: var(--jr-prose);
+  margin: 0;
+  color: var(--jr-text);
+}
+
+/* ============================================================
+   חלוקה לפי סוג הנושא: חמישה אריחים ולוח אחד
+   ============================================================ */
+.icy-tiles {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+  max-width: 1080px;
+}
+
+.icy-tile {
+  display: grid;
+  gap: 10px;
+  min-height: 92px;
+  padding: 14px 16px;
+  border: 1.5px solid var(--jr-line);
+  border-radius: 14px;
+  background: var(--jr-white);
+  font: inherit;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.3;
+  text-align: start;
+  color: var(--jr-navy);
+  cursor: pointer;
+  transition: border-color var(--jr-dur) var(--jr-ease), background-color var(--jr-dur) var(--jr-ease), color var(--jr-dur) var(--jr-ease);
+}
+
+.icy-tile:hover {
+  border-color: var(--jr-teal);
+}
+
+.icy-tile:focus-visible {
+  outline: 3px solid var(--jr-teal-ink);
+  outline-offset: 2px;
+}
+
+.icy-tile__num {
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: var(--jr-gold-ink);
+}
+
+.icy-tile.is-on {
+  border-color: var(--jr-navy);
+  background: var(--jr-navy);
+  color: var(--jr-white);
+}
+
+.icy-tile.is-on .icy-tile__num {
+  color: var(--jr-teal);
+}
+
+.icy-tilePanel {
+  max-width: 1080px;
+  margin-top: 16px;
+  padding: clamp(20px, 2.4vw, 28px);
+  border: 1px solid var(--jr-line);
+  border-radius: 16px;
+  background: var(--jr-white);
+  animation: icy-jr-in var(--jr-dur) var(--jr-ease) both;
+}
+
+.icy .icy-tilePanel__text {
+  max-width: var(--jr-prose);
+  margin: 0;
+  color: var(--jr-text);
+}
+
+.icy-tilePanel__term {
+  display: block;
+  margin-bottom: 8px;
+}
+
+/* ============================================================
+   לסיכום: שלושה בלוקים
+   ============================================================ */
+.icy-wrap {
+  display: grid;
+  max-width: var(--jr-prose);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.icy-wrap__block {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  gap: 18px;
+  padding: 24px 0;
+  border-top: 1px solid var(--jr-line);
+}
+
+.icy-wrap__block:last-child {
+  border-bottom: 1px solid var(--jr-line);
+}
+
+.icy-wrap__num {
+  padding-top: 4px;
+  font-family: var(--font-heading);
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--jr-gold-ink);
+}
+
+.icy .icy-wrap__p {
+  max-width: none;
+  margin: 0;
+  color: var(--jr-text);
+}
+
+.icy-wrap__em {
+  display: block;
+  margin-top: 12px;
+  font-family: var(--font-heading);
+  font-size: 1.15rem;
+  font-weight: 800;
+  line-height: 1.5;
+  color: var(--jr-navy);
+}
+
+/* ============================================================
+   מסך צר (לפי רוחב עמודת התוכן, לא החלון)
+   ============================================================ */
+/* עד ~900px: שתי הגישות אינן נכנסות זו לצד זו — לשוניות ופאנל אחד */
+@container (max-width: 899px) {
+  .icy-split__tabs {
+    display: grid;
+  }
+
+  .icy-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .icy-split__side:not(.is-sel) {
+    display: none;
+  }
+
+  .icy-split__side {
+    animation: icy-jr-in var(--jr-dur) var(--jr-ease) both;
+  }
+
+  .icy-tiles {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  /* שלוש הלשוניות־עוגן — שורות מלאות, בלי שבירת תוויות לארבע שורות */
+  .icy-anchors {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@container (max-width: 620px) {
+  .icy-miles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px 12px;
+  }
+
+  .icy-miles::before {
+    display: none;
+  }
+
+  .icy-merge__parts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .icy-merge__lines {
+    display: none;
+  }
+
+  .icy-merge__node {
+    margin-top: 18px;
+  }
+
+  .icy-stairs {
+    --step: 0px;
+  }
+
+  .icy-stair {
+    grid-template-columns: 76px minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  .icy-stair__riser {
+    min-height: 84px;
+  }
+
+  .icy-stair__code {
+    font-size: 11px;
+    letter-spacing: 0.02em;
+  }
+
+  .icy-stairs__divide {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+
+  .icy-stairs__line {
+    display: none;
+  }
+
+  .icy-compare__row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  .icy-compare__row--head {
+    display: none;
+  }
+
+  .icy-compare__cell {
+    display: grid;
+    gap: 2px;
+  }
+
+  .icy-compare__cellHead {
+    display: block;
+    font-family: var(--font-heading);
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--jr-gold-ink);
+  }
+
+  .icy-acc__panel {
+    padding-inline: 0;
+  }
+
+  .icy-tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .icy-wrap__block {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+}
+
+@container (max-width: 420px) {
+  .icy-miles {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .icy-miles__link {
+    grid-template-columns: auto minmax(0, 1fr);
+    justify-items: start;
+    text-align: start;
+  }
+}

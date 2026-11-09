@@ -20,7 +20,7 @@ const answered = (value, multi) => (multi ? (value ?? []).length > 0 : value != 
 
 /* מעבר שלב: המיקוד עובר לראש השלב החדש, והכרטיס נגלל אליו אם יצא מן
    המסך — אחרת הלומד נשאר מתחת לשאלה שכבר אינה מוצגת */
-function useStepFocus(index) {
+export function useStepFocus(index) {
   const refs = useRef([])
   /* רק שינוי אמיתי של השלב מזיז מיקוד — לא הטעינה, וגם לא ההרצה הכפולה
      של אפקטים במצב StrictMode */

@@ -39,20 +39,20 @@ export default function CollectionBody({ screens }) {
    התחנות; כאן — אותו מצב "נוכחי" (אותו קו של שליש החלון), בפס קומפקטי */
 const ACTIVE_LINE = 0.32
 
-export function StationsBar() {
-  const [active, setActive] = useState(STATIONS[0].id)
+export function StationsBar({ stations = STATIONS }) {
+  const [active, setActive] = useState(stations[0].id)
   useEffect(() => {
     let frame = 0
     const measure = () => {
       frame = 0
       const line = window.innerHeight * ACTIVE_LINE
-      let current = STATIONS[0].id
-      for (const s of STATIONS) {
+      let current = stations[0].id
+      for (const s of stations) {
         const el = document.getElementById(s.id)
         if (el && el.getBoundingClientRect().top <= line) current = s.id
       }
       const doc = document.documentElement
-      if (window.scrollY + window.innerHeight >= doc.scrollHeight - 4) current = STATIONS[STATIONS.length - 1].id
+      if (window.scrollY + window.innerHeight >= doc.scrollHeight - 4) current = stations[stations.length - 1].id
       setActive(current)
     }
     const onScroll = () => {
@@ -66,16 +66,16 @@ export function StationsBar() {
       window.removeEventListener('scroll', onScroll)
       window.removeEventListener('resize', onScroll)
     }
-  }, [])
-  const index = STATIONS.findIndex((s) => s.id === active)
+  }, [stations])
+  const index = stations.findIndex((s) => s.id === active)
 
   return (
     <nav className="icy-stations" aria-label="התקדמות בפרק">
       <span className="icy-stations__current" aria-hidden="true">
-        {STATIONS[index]?.label}
+        {stations[index]?.label}
       </span>
       <ol className="icy-stations__list">
-        {STATIONS.map((s, i) => (
+        {stations.map((s, i) => (
           <li key={s.id} className={i < index ? 'is-past' : undefined}>
             <a className={`icy-stations__link${i === index ? ' is-active' : ''}`} href={`#${s.id}`} aria-current={i === index ? 'step' : undefined} aria-label={s.label}>
               {i + 1}

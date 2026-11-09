@@ -8,7 +8,9 @@ import { isolate } from '../components/Bidi'
 import ChapterEnd from '../components/ChapterEnd'
 import ScreenRenderer from '../screens/ScreenRenderer'
 import CollectionBody, { StationsBar } from '../screens/CollectionJourney'
-import { STATIONS } from '../data/collection-journey'
+import ResearchBody from '../screens/ResearchJourney'
+import { STATIONS as COLLECTION_STATIONS } from '../data/collection-journey'
+import { STATIONS as RESEARCH_STATIONS } from '../data/research-journey'
 import { chapters, COURSE_TITLE } from '../data/course'
 import { screens as chapter1 } from '../data/chapter-1.js'
 import { screens as chapter2 } from '../data/chapter-2.js'
@@ -24,6 +26,13 @@ import chapter3Hero from '../assets/chapter-3-hero.webp'
 import '../styles/cycle.css'
 
 const SCREENS = { 1: chapter1, 2: chapter2, 3: chapter3, 4: chapter4 }
+
+/* פרקי ה"מסע" — תחנות ספורות בתפריט במקום רשימת כל המקטעים, וגוף משלהם:
+   פרק 2 (מסע איסוף) ופרק 3 (לומדה רציפה של מחקר). הטקסט — מקובצי הפרקים */
+const JOURNEYS = {
+  2: { stations: COLLECTION_STATIONS, Body: CollectionBody, className: 'icy-ch2' },
+  3: { stations: RESEARCH_STATIONS, Body: ResearchBody, className: 'icy-ch3' },
+}
 
 /* תמונת הרקע של מסך הפתיחה, לפרק שיש לו תמונה (מקור: src/assets/images/
    "מעגל המודיעין תמונה 1.png", ב-webp באותן מידות). שאר הפרקים — התרשים */
@@ -119,10 +128,9 @@ export default function CycleChapterPage() {
 
   const [hero, ...sourceBody] = screens
   const body = withAdditions(n, sourceBody)
-  /* פרק 2 — מסע איסוף: חמש תחנות במקום רשימת כל המקטעים, וגוף משלו */
-  const journey = n === 2
+  const journey = JOURNEYS[n]
   const nav = journey
-    ? STATIONS.map((s) => ({ id: s.id, label: s.label }))
+    ? journey.stations.map((s) => ({ id: s.id, label: s.label }))
     : body.filter((s) => s.nav).map((s) => ({ id: s.id, label: isolate(s.display ?? s.nav) }))
   const next = chapters.find((c) => c.n === n + 1)
   const locked = !next && !progress.exercises['icy4-s86']?.done
@@ -132,7 +140,7 @@ export default function CycleChapterPage() {
       id="main"
       key={n}
       dir="rtl"
-      className={`chapterPage hasMotif icy${journey ? ' icy-ch2' : ''}`}
+      className={`chapterPage hasMotif icy${journey ? ` icy-journey ${journey.className}` : ''}`}
       style={{ '--page-motif': `url("${motifs[MOTIF[n]]}")` }}
     >
       <CycleHero
@@ -145,8 +153,8 @@ export default function CycleChapterPage() {
       <ChapterLayout sections={nav} label={ui.navLabel}>
         {journey ? (
           <>
-            <StationsBar />
-            <CollectionBody screens={body} />
+            <StationsBar stations={journey.stations} />
+            <journey.Body screens={body} />
           </>
         ) : (
           body.map((s) => <ScreenRenderer key={s.id} screen={s} />)
