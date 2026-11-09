@@ -53,77 +53,6 @@
 }
 
 /* ============================================================
-   מה נלמד: ארבע אבני דרך על קו אחד
-   ============================================================ */
-.icy-miles {
-  position: relative;
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 12px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-/* הקו שמאחורי המספרים */
-.icy-miles::before {
-  content: '';
-  position: absolute;
-  inset-inline: 12%;
-  top: 24px;
-  height: 2px;
-  background: rgba(52, 69, 86, 0.18);
-}
-
-.icy-miles__item {
-  position: relative;
-}
-
-.icy-miles__link {
-  display: grid;
-  justify-items: center;
-  gap: 12px;
-  text-align: center;
-  text-decoration: none;
-  color: var(--jr-navy);
-}
-
-.icy-miles__num {
-  display: grid;
-  place-items: center;
-  width: 48px;
-  height: 48px;
-  border: 1.5px solid rgba(52, 69, 86, 0.35);
-  border-radius: 50%;
-  background: var(--jr-white);
-  font-family: var(--font-heading);
-  font-size: 17px;
-  font-weight: 800;
-  color: var(--jr-navy);
-  transition: background-color var(--jr-dur) var(--jr-ease), border-color var(--jr-dur) var(--jr-ease), transform var(--jr-dur) var(--jr-ease);
-}
-
-.icy-miles__label {
-  font-family: var(--font-heading);
-  font-size: 1.02rem;
-  font-weight: 700;
-  line-height: 1.35;
-}
-
-.icy-miles__link:hover .icy-miles__num,
-.icy-miles__link:focus-visible .icy-miles__num {
-  border-color: var(--jr-teal);
-  background: var(--jr-teal);
-  transform: translateY(-2px);
-}
-
-.icy-miles__link:focus-visible {
-  outline: 3px solid var(--jr-teal-ink);
-  outline-offset: 4px;
-  border-radius: 12px;
-}
-
-/* ============================================================
    הפעולה המחקרית: שלושה מרכיבים שמתכנסים לנקודה אחת
    ============================================================ */
 .icy-merge {
@@ -532,63 +461,6 @@
   max-width: var(--jr-prose);
 }
 
-.icy-anchors {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 14px;
-  max-width: 980px;
-  margin: 8px 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.icy-anchors__link {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 12px;
-  min-height: 64px;
-  padding: 12px 16px;
-  border: 1px solid var(--jr-line);
-  border-radius: 14px;
-  background: var(--jr-white);
-  font-family: var(--font-heading);
-  font-weight: 700;
-  color: var(--jr-navy);
-  text-decoration: none;
-  transition: border-color var(--jr-dur) var(--jr-ease), transform var(--jr-dur) var(--jr-ease), box-shadow var(--jr-dur) var(--jr-ease);
-}
-
-.icy-anchors__link:hover,
-.icy-anchors__link:focus-visible {
-  border-color: var(--jr-teal);
-  box-shadow: var(--jr-shadow);
-  transform: translateY(-2px);
-}
-
-.icy-anchors__link:focus-visible {
-  outline: 3px solid var(--jr-teal-ink);
-  outline-offset: 2px;
-}
-
-.icy-anchors__num {
-  display: grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  background: var(--jr-navy);
-  font-size: 14px;
-  font-weight: 800;
-  color: var(--jr-teal);
-}
-
-.icy-anchors__arrow {
-  width: 20px;
-  height: 20px;
-  color: var(--jr-teal-ink);
-}
-
 /* ============================================================
    חלוקה בהתאם לסוג השאלה: אקורדיון
    ============================================================ */
@@ -884,22 +756,9 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
-  /* שלוש הלשוניות־עוגן — שורות מלאות, בלי שבירת תוויות לארבע שורות */
-  .icy-anchors {
-    grid-template-columns: minmax(0, 1fr);
-  }
 }
 
 @container (max-width: 620px) {
-  .icy-miles {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 18px 12px;
-  }
-
-  .icy-miles::before {
-    display: none;
-  }
-
   .icy-merge__parts {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -975,14 +834,3 @@
   }
 }
 
-@container (max-width: 420px) {
-  .icy-miles {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .icy-miles__link {
-    grid-template-columns: auto minmax(0, 1fr);
-    justify-items: start;
-    text-align: start;
-  }
-}

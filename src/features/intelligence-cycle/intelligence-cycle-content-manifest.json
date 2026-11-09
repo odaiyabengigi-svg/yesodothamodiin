@@ -7,8 +7,8 @@
   "generatedBy": "src/features/intelligence-cycle/qa/build-manifest.mjs",
   "totals": {
     "slides": 86,
-    "implemented": 80,
-    "removed": 6,
+    "implemented": 79,
+    "removed": 7,
     "perChapter": {
       "1": 32,
       "2": 15,
@@ -1647,9 +1647,9 @@
       "sourceSlide": 50,
       "chapter": 3,
       "chapterTitle": "מאמצי המחקר ויצירת ידע",
-      "screenId": "icy3-s50",
-      "title": "מה נלמד",
-      "screenType": "what-we-learn",
+      "screenId": null,
+      "title": null,
+      "screenType": null,
       "text": [
         "מה נלמד",
         "הפעולה המחקרית ,  תהליך העבודה המחקרי,  רמות מחקר,  תרגול מסכם"
@@ -1660,7 +1660,8 @@
       "correctAnswer": null,
       "answerSource": null,
       "feedback": null,
-      "status": "implemented"
+      "status": "removed",
+      "note": "\"מה נלמד\" של פרק 3 — הכותרת וארבעת הפריטים (הפעולה המחקרית, תהליך העבודה המחקרי, רמות מחקר, תרגול מסכם) — הוסר במכוון ב-2026-11-09"
     },
     {
       "sourceSlide": 51,

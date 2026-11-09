@@ -10,7 +10,7 @@ import { MatchStep } from './FillScreens'
 import OptionList from '../interactions/OptionList'
 import { Actions, Verdict } from '../interactions/Feedback'
 import { ui } from '../data/ui'
-import { DIVIDE_TARGETS, LEARN_TARGETS, levelHebrew, REFLECT_CTA, SUMMARY_EMPHASIS } from '../data/research-journey'
+import { DIVIDE_TARGETS, levelHebrew, REFLECT_CTA, SUMMARY_EMPHASIS } from '../data/research-journey'
 import '../styles/research.css'
 
 /* פרק 3 — "מאמצי המחקר ויצירת ידע" כלומדה רציפה אחת. אותם מסכים ואותו
@@ -29,7 +29,6 @@ export default function ResearchBody({ screens }) {
     const s = screens[i]
     const next = screens[i + 1]
     if (s.kind === 'video') out.push(<VideoScreen key={s.id} screen={s} className="icy-screen--videoPlain" />)
-    else if (s.kind === 'learn') out.push(<LearnMilestones key={s.id} screen={s} />)
     else if (s.kind === 'components') out.push(<Components key={s.id} screen={s} />)
     else if (s.kind === 'dikw' && next?.kind === 'reasons') {
       out.push(<Dikw key={s.id} screen={s} reasons={next} />)
@@ -49,29 +48,6 @@ export default function ResearchBody({ screens }) {
     else out.push(<ScreenRenderer key={s.id} screen={s} />)
   }
   return out
-}
-
-/* ---------- מה נלמד (שקף 50): ארבע אבני דרך ----------
-   תצוגה מקדימה קצרה של הפרק — ארבעת הנושאים כצעדים ממוספרים על קו אחד,
-   וכל צעד מוביל אל המקטע שלו */
-function LearnMilestones({ screen: s }) {
-  return (
-    <Screen screen={s} titleId={tid(s.id)} className="icy-learn3">
-      <ScreenHead id={tid(s.id)} title={s.title} />
-      <ol className="icy-miles">
-        {s.items.map((item, i) => (
-          <li className="icy-miles__item" key={item}>
-            <a className="icy-miles__link" href={`#${LEARN_TARGETS[item]}`}>
-              <span className="icy-miles__num" aria-hidden="true">
-                {i + 1}
-              </span>
-              <span className="icy-miles__label">{item}</span>
-            </a>
-          </li>
-        ))}
-      </ol>
-    </Screen>
-  )
 }
 
 /* ---------- הפעולה המחקרית (שקף 51): שלושה מרכיבים שמתכנסים ----------
@@ -430,9 +406,9 @@ function StepQuiz({ screen: s }) {
 }
 
 /* ---------- כיצד מחלקים את שאלות המחקר? (שקף 62) ----------
-   שלוש דרכי החלוקה כשלוש לשוניות־עוגן: לחיצה גוללת אל החלוקה המתאימה */
+   הפתיח והמשפט "שלוש דרכים לחלוקת שאלות המחקר:" בלבד; שלוש הדרכים הן
+   שלושת המסכים שבאים מיד אחריו (63–65), ולכן אין כאן רשימה או קיצורים */
 function Divide({ screen: s }) {
-  const list = s.body.find((b) => b.layout === 'tiles')
   return (
     <Screen screen={s} titleId={tid(s.id)} className="icy-divide3">
       <ScreenHead id={tid(s.id)} title={s.title} />
@@ -449,21 +425,6 @@ function Divide({ screen: s }) {
           ) : null,
         )}
       </div>
-      <ol className="icy-anchors">
-        {list.items.map((item, i) => (
-          <li key={item}>
-            <a className="icy-anchors__link" href={`#${DIVIDE_TARGETS[i]}`}>
-              <span className="icy-anchors__num" aria-hidden="true">
-                {i + 1}
-              </span>
-              <span className="icy-anchors__label">{item}</span>
-              <svg viewBox="0 0 24 24" className="icy-lineIcon icy-anchors__arrow" aria-hidden="true" focusable="false">
-                <path d="M12 5v14M12 19l-5-5M12 19l5-5" />
-              </svg>
-            </a>
-          </li>
-        ))}
-      </ol>
     </Screen>
   )
 }
