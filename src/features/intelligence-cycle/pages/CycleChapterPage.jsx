@@ -23,6 +23,7 @@ import { SIMULATOR_AFTER, simulatorScreen } from '../data/simulator'
 import chapter1Hero from '../assets/chapter-1-hero.webp'
 import chapter2Hero from '../assets/chapter-2-hero.webp'
 import chapter3Hero from '../assets/chapter-3-hero.webp'
+import chapter4Hero from '../assets/chapter-4-hero.webp'
 import '../styles/cycle.css'
 
 const SCREENS = { 1: chapter1, 2: chapter2, 3: chapter3, 4: chapter4 }
@@ -63,10 +64,22 @@ const HERO_IMAGES = {
     titleLines: ['מאמצי המחקר', 'ויצירת ידע'],
     tagline: 'כיצד הופכים מידע שנאסף להבנה מודיעינית ולידע שתומך בקבלת החלטות.',
   },
+  /* פרק 4 (מקור: "מעגל המודיעין - פרק 4 hero.png"): אנטנה שמשדרת שכבות
+     מידע החוצה — מפות, גרפים ותצלום — אל יעדים שונים, בצד שמאל; הצד הימני
+     כהה ונקי לכותרת. אותו וריאנט קולנועי של פרק 3. המשפט אינו מן השקף,
+     ולכן הוא כאן ולא בנתוני הפרק */
+  4: {
+    src: chapter4Hero,
+    width: 1783,
+    height: 882,
+    tone: 'research',
+    titleLines: ['מאמץ הפצה', 'והנגשה'],
+    tagline: 'כיצד הידע המודיעיני מגיע בזמן, בצורה הנכונה, אל מי שצריך אותו.',
+  },
 }
 
 /* פרקים שבמסך הפתיחה שלהם יש חץ גלילה אל המסך הראשון */
-const HERO_SCROLL = new Set([2, 3])
+const HERO_SCROLL = new Set([2, 3, 4])
 
 /* גיליון הרקע של כל פרק — מתוך ארבעת גיליונות הרקע של האתר, כל פרק
    בגיליון אחר */
