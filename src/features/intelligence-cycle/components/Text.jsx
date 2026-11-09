@@ -1,4 +1,5 @@
 import CycleDiagram from './CycleDiagram'
+import Icon from '../../../components/Icons/Icons'
 import { bidi } from './Bidi'
 
 /* פיצול מונח בתחילת שורה, לצורך הדגשה בלבד — הטקסט עצמו אינו משתנה.
@@ -10,6 +11,15 @@ export function splitTerm(text, sep) {
   if (i < 0) return [null, text]
   const keep = /^[:)]/.test(sep) ? 1 : 0
   return [text.slice(0, i + keep), text.slice(i + keep)]
+}
+
+/* הדגשת מונחים בתוך פסקה (marks) — תצוגה בלבד: הטקסט נשאר אותו טקסט,
+   רק המונחים שנמסרו עטופים ב-strong */
+export function Marked({ text, marks }) {
+  if (!marks?.length) return bidi(text)
+  const escape = (m) => m.replace(/[.*+?^${}()|[\]\\]/g, (c) => '\\' + c)
+  const re = new RegExp(`(${marks.map(escape).join('|')})`)
+  return text.split(re).map((part, i) => (marks.includes(part) ? <strong className="icy-mark" key={i}>{bidi(part)}</strong> : <span key={i}>{bidi(part)}</span>))
 }
 
 export function Term({ text, sep, className = 'icy-term' }) {
@@ -34,7 +44,7 @@ function Block({ block: b }) {
     case 'lead':
       return <p className="lead icy-lead">{bidi(b.text)}</p>
     case 'p':
-      return <p className="icy-p">{bidi(b.text)}</p>
+      return <p className="icy-p">{b.marks ? <Marked text={b.text} marks={b.marks} /> : bidi(b.text)}</p>
     case 'line':
       return <p className="icy-line">{bidi(b.text)}</p>
     case 'colHead':
@@ -50,8 +60,13 @@ function Block({ block: b }) {
       const Tag = b.t
       return (
         <Tag className={`icy-list icy-list--${b.t}${b.layout ? ` icy-list--${b.layout}` : ''}`}>
-          {b.items.map((item) => (
+          {b.items.map((item, i) => (
             <li key={item}>
+              {b.icons?.[i] ? (
+                <span className="icy-list__icon" aria-hidden="true">
+                  <Icon name={b.icons[i]} size={22} />
+                </span>
+              ) : null}
               <span className="icy-list__text">
                 <Term text={item} sep={b.term} />
               </span>

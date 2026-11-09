@@ -26,7 +26,8 @@ const bare = (s) => s.replace(/\s+/g, '')
 /* מפתחות שאינם טקסט מן המקור */
 /* display — כותרת כפי שהיא מוצגת כשהיא שונה מן המקור (למשל "הידעת?" במקום
    "הידעת? הידעת?"); title נשאר כבמקור ונבדק */
-const NOT_TEXT = new Set(['id', 'kind', 't', 'target', 'key', 'alt', 'answerSource', 'term', 'layout', 'highlight', 'a11yLabel', 'marker', 'type', 'display'])
+/* icons — שמות סמלים לפריטי רשימה; marks — מונחים מתוך הטקסט שמודגשים בתצוגה */
+const NOT_TEXT = new Set(['id', 'kind', 't', 'target', 'key', 'alt', 'answerSource', 'term', 'layout', 'highlight', 'a11yLabel', 'marker', 'type', 'display', 'icons', 'marks'])
 
 function collect(node, out, key = '') {
   if (typeof node === 'string') {

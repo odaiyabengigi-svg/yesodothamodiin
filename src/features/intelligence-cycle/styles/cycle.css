@@ -183,7 +183,51 @@
   content: none;
 }
 
-/* שלושה גורמים בשורה (שקף 6) — כרטיסים בלי מספור: הכותרת בראש הכרטיס */
+/* ארבעת השלבים כקו תהליך (שקף 5): מספר שלב בעיגול, קו אנכי עדין שמחבר
+   בין השלבים, שם השלב מודגש בשורה משלו וההסבר מתחתיו — קל לסריקה,
+   אותו טקסט ואותו סדר */
+.icy-list--stages {
+  --stage-num: 34px;
+  gap: 18px;
+  margin-block: 0.4em 0.2em;
+}
+
+.icy-list--stages > li {
+  padding-inline-start: calc(var(--stage-num) + 16px);
+}
+
+.icy-list--stages > li::before {
+  top: 0;
+  width: var(--stage-num);
+  height: var(--stage-num);
+  border: 1.5px solid var(--gold);
+  background: var(--white);
+  font-size: 0.85em;
+  color: var(--navy);
+}
+
+/* הקו המחבר: מתחתית העיגול הזה עד ראש העיגול הבא */
+.icy-list--stages > li:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  inset-inline-start: calc(var(--stage-num) / 2 - 1px);
+  top: calc(var(--stage-num) + 6px);
+  bottom: -12px;
+  width: 2px;
+  border-radius: 2px;
+  background: rgba(196, 163, 71, 0.38);
+}
+
+.icy-list--stages .icy-term {
+  display: block;
+  margin-bottom: 2px;
+  font-family: var(--font-heading);
+  font-size: var(--font-h4-size);
+  line-height: 1.3;
+}
+
+/* שלושה גורמים בשורה (שקף 6) — שלושה אזורים קלים: סמל, כותרת, הסבר.
+   משטח בהיר ועדין במקום כרטיס כבד */
 .icy-list--cards {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: clamp(14px, 1.6vw, 22px);
@@ -192,15 +236,29 @@
 }
 
 .icy-list--cards > li {
-  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  padding: 22px 22px 24px;
   border: 1px solid var(--border);
+  border-top: 3px solid var(--gold);
   border-radius: var(--radius-lg);
-  background: var(--white);
-  box-shadow: var(--shadow-card);
+  background: rgba(255, 255, 255, 0.72);
 }
 
 .icy-list--cards > li::before {
   content: none;
+}
+
+/* סמל הגורם: עיגול טורקיז רך */
+.icy-list__icon {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  margin-bottom: 14px;
+  border-radius: 50%;
+  background: var(--teal-soft);
+  color: var(--teal-ink);
 }
 
 .icy-list--cards .icy-term {
@@ -208,6 +266,12 @@
   margin-bottom: 6px;
   font-family: var(--font-heading);
   font-size: var(--font-h4-size);
+}
+
+/* מונח מודגש בתוך פסקה (marks) */
+.icy-mark {
+  font-weight: 700;
+  color: var(--navy);
 }
 
 /* תוויות קצרות בשורה (שקף 60) */
@@ -1232,6 +1296,16 @@
   display: flex;
   align-items: center;
   gap: clamp(28px, 4vw, 64px);
+  max-width: 1080px;
+  padding: clamp(22px, 2.8vw, 40px) clamp(22px, 3vw, 44px);
+  border: 1px solid var(--border);
+  border-inline-start: 4px solid var(--gold);
+  border-radius: var(--radius-lg);
+  background: rgba(255, 255, 255, 0.72);
+}
+
+.icy-know .icy-head {
+  margin-bottom: clamp(14px, 1.6vw, 20px);
 }
 
 .icy-know__content {
@@ -1297,15 +1371,25 @@
   color: var(--navy);
 }
 
+.icy-challenge {
+  display: flex;
+  flex-direction: column;
+}
+
 .icy-challenge__text {
-  margin-top: 10px;
+  margin-top: 12px;
+  padding-inline-start: 14px;
+  border-inline-start: 3px solid rgba(7, 26, 45, 0.22);
   color: var(--ink-soft);
 }
 
+/* "מה זה אומר?" — תווית טורקיז קטנה, אותה תבנית בארבעת האתגרים */
 .icy-challenge__label {
-  margin: 14px 0 4px;
-  padding-top: 12px;
-  border-top: 1px dashed rgba(196, 163, 71, 0.5);
+  align-self: flex-start;
+  margin: 18px 0 8px;
+  padding: 4px 12px;
+  border-radius: var(--radius-pill);
+  background: var(--teal-soft);
   font-size: var(--font-small-size);
   font-weight: 700;
   color: var(--teal-ink);
@@ -2034,6 +2118,23 @@
   transform: rotate(-0.2deg);
 }
 
+.icy-opts--notes .icy-opt {
+  line-height: 1.55;
+  transition:
+    border-color var(--dur-fast) var(--ease),
+    background-color var(--dur-fast) var(--ease),
+    transform var(--dur-fast) var(--ease),
+    box-shadow var(--dur-fast) var(--ease);
+}
+
+/* ריחוף על פתקית שעדיין אפשר לבחור: מתיישרת ומתרוממת מעט */
+.icy-opts--notes:not(.is-checked) .icy-opt:hover,
+.icy-opts--notes:not(.is-checked) .icy-opt:nth-of-type(n):hover {
+  border-color: var(--gold);
+  box-shadow: 0 1px 0 rgba(124, 100, 38, 0.12), 0 12px 24px rgba(7, 26, 45, 0.12);
+  transform: translateY(-3px);
+}
+
 .icy-opts--notes .icy-opt.is-selected {
   background: var(--white);
 }
@@ -2528,10 +2629,10 @@
 }
 
 .icy .icy-verses {
-  max-width: none;
+  max-width: 64ch;
   margin: 0;
   font-size: calc(var(--font-body-size) * 1.02);
-  line-height: 2.05;
+  line-height: 2.15;
   color: var(--ink-soft);
 }
 
@@ -3657,5 +3758,9 @@
   .icy-slot,
   .icy-dots__dot {
     transition: none;
+  }
+
+  .icy-opts--notes:not(.is-checked) .icy-opt:hover {
+    transform: none;
   }
 }
