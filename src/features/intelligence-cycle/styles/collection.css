@@ -246,12 +246,14 @@
   text-underline-offset: 6px;
 }
 
-/* שלושה אזורים בשורה; הפתוח רחב יותר */
+/* שלושה כרטיסים בשורה. כשרק אחד פתוח הוא מקבל את העמודה הרחבה;
+   כשכמה פתוחים (או אף אחד) — שלוש עמודות שוות. כל כרטיס בגובה של
+   עצמו: כרטיס סגור הוא שורת הכותרת בלבד */
 .icy-sources__row {
   display: grid;
   grid-template-columns: 1.9fr 1fr 1fr;
   gap: 14px;
-  align-items: stretch;
+  align-items: start;
   transition: grid-template-columns 300ms var(--c2-ease);
 }
 
@@ -261,6 +263,11 @@
 
 .icy-sources__row[data-open='2'] {
   grid-template-columns: 1fr 1fr 1.9fr;
+}
+
+.icy-sources__row[data-open='multi'],
+.icy-sources__row[data-open='none'] {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
 .icy-srcCard {
@@ -297,6 +304,11 @@
   color: #e6edf0;
 }
 
+/* כרטיס סגור: שורת הכותרת בלבד — בכל רוחב מסך */
+.icy-srcCard:not(.is-open) {
+  padding-block: 12px;
+}
+
 .icy-srcCard.is-open {
   box-shadow: 0 18px 40px rgba(6, 31, 52, 0.14);
 }
@@ -328,6 +340,11 @@
   text-align: start;
   color: inherit;
   cursor: pointer;
+}
+
+/* ריחוף: החץ מתבהר — אותה תגובה בשלושת הכרטיסים */
+.icy-srcCard__toggle:hover .icy-srcCard__chevron {
+  opacity: 1;
 }
 
 .icy-srcCard__toggle:focus-visible {
@@ -400,23 +417,17 @@
   background: linear-gradient(rgba(4, 30, 48, 0.05), rgba(4, 30, 48, 0.22));
 }
 
+/* האזור שנפתח ונסגר: המחשה, טקסט ודוגמה — אותה אנימציית כניסה
+   בשלושת הכרטיסים */
 .icy-srcCard__body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
   animation: icy-c2-in var(--c2-dur) var(--c2-ease) both;
 }
 
-/* תצוגה מקדימה באזור סגור — חמש שורות שנמוגות */
-.icy .icy-srcCard__preview {
-  display: -webkit-box;
-  max-width: none;
-  margin: 0;
-  overflow: hidden;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 5;
-  line-height: 1.6;
-  color: inherit;
-  opacity: 0.72;
-  -webkit-mask-image: linear-gradient(180deg, #000 55%, transparent);
-  mask-image: linear-gradient(180deg, #000 55%, transparent);
+.icy-srcCard__body[hidden] {
+  display: none;
 }
 
 .icy .icy-srcCard__body .icy-p {
@@ -434,7 +445,7 @@
   flex-wrap: wrap;
   gap: 4px 8px;
   max-width: none;
-  margin: auto 0 0;
+  margin: 0;
   padding-top: 12px;
   border-top: 1px solid currentColor;
   border-top-color: rgba(127, 140, 150, 0.3);
@@ -454,21 +465,11 @@
   font-weight: 700;
 }
 
-/* מסך צר: אקורדיון — אזור אחד מתחת לשני; אזור סגור הוא שורת הכותרת */
+/* מסך צר: הכרטיסים זה מתחת לזה */
 @container (max-width: 760px) {
   .icy-sources__row,
   .icy-sources__row[data-open] {
     grid-template-columns: minmax(0, 1fr);
-  }
-
-  .icy-srcCard:not(.is-open) .icy-srcCard__visual,
-  .icy-srcCard:not(.is-open) .icy-srcCard__preview,
-  .icy-srcCard:not(.is-open) .icy-srcCard__example {
-    display: none;
-  }
-
-  .icy-srcCard:not(.is-open) {
-    padding-block: 12px;
   }
 }
 
@@ -766,10 +767,11 @@
   max-width: 880px;
 }
 
+/* הכיתוב "שאלה X מתוך 10" ומיד מתחתיו שורת המספרים — היא חיווי ההתקדמות */
 .icy-stepper__top {
   display: grid;
-  gap: 10px;
-  margin-bottom: 18px;
+  gap: 8px;
+  margin-bottom: 20px;
 }
 
 .icy .icy-stepper__count {
@@ -781,26 +783,11 @@
   color: var(--c2-teal-ink);
 }
 
-.icy-stepper__bar {
-  height: 6px;
-  overflow: hidden;
-  border-radius: 999px;
-  background: rgba(6, 31, 52, 0.08);
-}
-
-.icy-stepper__bar > span {
-  display: block;
-  height: 100%;
-  border-radius: inherit;
-  background: var(--c2-teal);
-  transition: width var(--c2-dur) var(--c2-ease);
-}
-
 .icy-stepper__jump {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-  margin: 2px 0 0;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
