@@ -88,21 +88,14 @@ export function StationsBar() {
 }
 
 /* ---------- המקור לאיסוף: גלוי ← חצי גלוי ← חשאי ----------
-   שלושה כרטיסים בשורה, בגוון שמתכהה עם ירידת החשיפה. שלושתם אותו
-   כרטיס ואותו מנגנון: כל אחד נפתח ונסגר בנפרד (אפשר שכולם פתוחים או
-   כולם סגורים), וברירת המחדל — "גלוי" פתוח. כרטיס פתוח מציג המחשה,
-   את כל הטקסט ודוגמה; כרטיס סגור הוא שורת הכותרת בלבד. כשרק כרטיס
-   אחד פתוח הוא מקבל את העמודה הרחבה; אחרת שלוש עמודות שוות. במסך צר
-   הכרטיסים זה מתחת לזה. לכל כרטיס data-screen של המסך שלו, כך שהמעקב
-   אחרי מסכים שנצפו נשמר. */
+   שלושה כרטיסים זהים במבנה, בגוון שמתכהה עם ירידת החשיפה, פתוחים
+   תמיד — בלי פתיחה וסגירה ובלי state. בכל כרטיס אותו סדר: סיווג,
+   כותרת, המחשה, טקסט, קו מפריד ודוגמה בתחתית. בדסקטופ שלושתם זה לצד
+   זה באותו גובה (הגבוה שבהם קובע), והדוגמה נצמדת לקו התחתון המשותף;
+   במסך צר — זה מתחת לזה. לכל כרטיס data-screen של המסך שלו, כך
+   שהמעקב אחרי מסכים שנצפו נשמר. */
 function SourceSpectrum({ screens }) {
-  const [openIds, setOpenIds] = useState(() => [screens[0].id])
-  const uid = useId()
   const first = screens[0]
-  const isOpen = (id) => openIds.includes(id)
-  const toggle = (id) => setOpenIds((ids) => (ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id]))
-  /* העמודה הרחבה — רק כשבדיוק כרטיס אחד פתוח */
-  const wide = openIds.length === 1 ? screens.findIndex((s) => s.id === openIds[0]) : openIds.length ? 'multi' : 'none'
 
   return (
     <section id={first.id} className="icy-screen icy-sources" aria-labelledby={tid(first.id)}>
@@ -113,51 +106,37 @@ function SourceSpectrum({ screens }) {
         <span className="gold-rule" aria-hidden="true" />
         <ol className="icy-sources__scale" aria-hidden="true">
           {SOURCE_SCALE.map((name, i) => (
-            <li key={name} className={`is-tone-${i}${screens.some((s) => s.scale === i && isOpen(s.id)) ? ' is-on' : ''}`}>
+            <li key={name} className={`is-tone-${i}`}>
               {name}
             </li>
           ))}
         </ol>
       </header>
 
-      <div className="icy-sources__row" data-open={wide}>
-        {screens.map((s, i) => {
-          const expanded = isOpen(s.id)
-          const panel = `${uid}-panel-${i}`
+      <div className="icy-sources__row">
+        {screens.map((s) => {
           const [label, value] = splitExample(s.example)
           return (
-            <article
-              key={s.id}
-              className={`icy-srcCard is-tone-${s.scale}${expanded ? ' is-open' : ''}`}
-              data-screen={s.id}
-              data-source-slide={s.slide}
-            >
+            <article key={s.id} className={`icy-srcCard is-tone-${s.scale}`} data-screen={s.id} data-source-slide={s.slide}>
               <h3 className="icy-srcCard__head">
-                <button type="button" className="icy-srcCard__toggle" aria-expanded={expanded} aria-controls={panel} onClick={() => toggle(s.id)}>
-                  <span className="icy-srcCard__level">{SOURCE_SCALE[s.scale]}</span>
-                  <span className="icy-srcCard__title">{bidi(s.title)}</span>
-                  <svg className="icy-srcCard__chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                    <path d="m6 9 6 6 6-6" />
-                  </svg>
-                </button>
+                <span className="icy-srcCard__level">{SOURCE_SCALE[s.scale]}</span>
+                <span className="icy-srcCard__title">{bidi(s.title)}</span>
               </h3>
-              {/* התוכן כולו — המחשה, טקסט ודוגמה — בתוך האזור שנפתח ונסגר */}
-              <div className="icy-srcCard__body" id={panel} hidden={!expanded}>
-                <div className="icy-srcCard__visual" aria-hidden="true">
-                  <img src={SOURCE_IMAGES[s.scale]} alt="" width="1600" height="897" loading="lazy" decoding="async" />
-                </div>
-                <div className="icy-srcCard__text">
-                  {s.paragraphs.map((p) => (
-                    <p className="icy-p" key={p}>
-                      {bidi(p)}
-                    </p>
-                  ))}
-                </div>
-                <p className="icy-srcCard__example">
-                  <span className="icy-srcCard__exLabel">{label}</span>
-                  <span className="icy-srcCard__exValue">{bidi(value)}</span>
-                </p>
+              <div className="icy-srcCard__visual" aria-hidden="true">
+                <img src={SOURCE_IMAGES[s.scale]} alt="" width="1600" height="897" loading="lazy" decoding="async" />
               </div>
+              <div className="icy-srcCard__text">
+                {s.paragraphs.map((p) => (
+                  <p className="icy-p" key={p}>
+                    {bidi(p)}
+                  </p>
+                ))}
+              </div>
+              {/* הדוגמה נצמדת לתחתית — אותו קו תחתון בשלושת הכרטיסים */}
+              <p className="icy-srcCard__example">
+                <span className="icy-srcCard__exLabel">{label}</span>
+                <span className="icy-srcCard__exValue">{bidi(value)}</span>
+              </p>
             </article>
           )
         })}

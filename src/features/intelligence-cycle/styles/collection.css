@@ -246,40 +246,26 @@
   text-underline-offset: 6px;
 }
 
-/* שלושה כרטיסים בשורה. כשרק אחד פתוח הוא מקבל את העמודה הרחבה;
-   כשכמה פתוחים (או אף אחד) — שלוש עמודות שוות. כל כרטיס בגובה של
-   עצמו: כרטיס סגור הוא שורת הכותרת בלבד */
+/* שלושה כרטיסים שווים זה לצד זה, פתוחים תמיד, באותו גובה — הגבוה
+   שבהם קובע (stretch), והדוגמה נצמדת לקו התחתון המשותף */
 .icy-sources__row {
   display: grid;
-  grid-template-columns: 1.9fr 1fr 1fr;
-  gap: 14px;
-  align-items: start;
-  transition: grid-template-columns 300ms var(--c2-ease);
-}
-
-.icy-sources__row[data-open='1'] {
-  grid-template-columns: 1fr 1.9fr 1fr;
-}
-
-.icy-sources__row[data-open='2'] {
-  grid-template-columns: 1fr 1fr 1.9fr;
-}
-
-.icy-sources__row[data-open='multi'],
-.icy-sources__row[data-open='none'] {
   grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  align-items: stretch;
 }
 
 .icy-srcCard {
   display: flex;
   flex-direction: column;
   gap: 16px;
+  height: 100%;
   min-width: 0;
+  box-sizing: border-box;
   padding: clamp(16px, 1.8vw, 24px);
   border: 1px solid var(--c2-line);
   border-radius: 18px;
   box-shadow: var(--c2-shadow);
-  transition: box-shadow var(--c2-dur) var(--c2-ease), border-color var(--c2-dur) var(--c2-ease);
 }
 
 /* גלוי: בהיר ופתוח */
@@ -304,57 +290,20 @@
   color: #e6edf0;
 }
 
-/* כרטיס סגור: שורת הכותרת בלבד — בכל רוחב מסך */
-.icy-srcCard:not(.is-open) {
-  padding-block: 12px;
-}
-
-.icy-srcCard.is-open {
-  box-shadow: 0 18px 40px rgba(6, 31, 52, 0.14);
-}
-
-.icy-srcCard.is-tone-0.is-open {
+.icy-srcCard.is-tone-0 {
   border-color: rgba(79, 183, 201, 0.55);
 }
 
-/* הכותרת היא הכפתור שפותח את האזור */
+/* הכותרת: הסיווג הקטן ומתחתיו שם הכרטיס — טקסט בלבד, לא כפתור */
 .icy .icy-srcCard__head {
-  margin: 0;
-  color: inherit;
-}
-
-.icy-srcCard__toggle {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-areas:
-    'level chev'
-    'title chev';
-  align-items: center;
-  gap: 4px 12px;
-  width: 100%;
-  min-height: 44px;
-  padding: 0;
-  border: 0;
-  background: none;
-  font: inherit;
+  gap: 4px;
+  margin: 0;
   text-align: start;
   color: inherit;
-  cursor: pointer;
-}
-
-/* ריחוף: החץ מתבהר — אותה תגובה בשלושת הכרטיסים */
-.icy-srcCard__toggle:hover .icy-srcCard__chevron {
-  opacity: 1;
-}
-
-.icy-srcCard__toggle:focus-visible {
-  outline: 3px solid var(--c2-teal);
-  outline-offset: 6px;
-  border-radius: 8px;
 }
 
 .icy-srcCard__level {
-  grid-area: level;
   font-size: 14px;
   font-weight: 800;
   letter-spacing: 0.04em;
@@ -367,28 +316,10 @@
 }
 
 .icy-srcCard__title {
-  grid-area: title;
   font-family: var(--font-heading);
   font-size: clamp(1.15rem, 1.4vw, 1.35rem);
   font-weight: 800;
   line-height: 1.3;
-}
-
-.icy-srcCard__chevron {
-  grid-area: chev;
-  width: 26px;
-  height: 26px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  opacity: 0.7;
-  transition: transform var(--c2-dur) var(--c2-ease);
-}
-
-.icy-srcCard.is-open .icy-srcCard__chevron {
-  transform: rotate(180deg);
 }
 
 /* אזור התמונה — זהה בשלושת הכרטיסים: אותו יחס, אותו רדיוס, אותו חיתוך
@@ -417,20 +348,7 @@
   background: linear-gradient(rgba(4, 30, 48, 0.05), rgba(4, 30, 48, 0.22));
 }
 
-/* האזור שנפתח ונסגר: המחשה, טקסט ודוגמה — אותה אנימציית כניסה
-   בשלושת הכרטיסים */
-.icy-srcCard__body {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  animation: icy-c2-in var(--c2-dur) var(--c2-ease) both;
-}
-
-.icy-srcCard__body[hidden] {
-  display: none;
-}
-
-.icy .icy-srcCard__body .icy-p {
+.icy .icy-srcCard__text .icy-p {
   max-width: none;
   margin: 0 0 0.8em;
 }
@@ -445,7 +363,8 @@
   flex-wrap: wrap;
   gap: 4px 8px;
   max-width: none;
-  margin: 0;
+  /* תמיד בתחתית הכרטיס — גם כשהטקסט קצר יותר משל השכנים */
+  margin: auto 0 0;
   padding-top: 12px;
   border-top: 1px solid currentColor;
   border-top-color: rgba(127, 140, 150, 0.3);
@@ -467,8 +386,7 @@
 
 /* מסך צר: הכרטיסים זה מתחת לזה */
 @container (max-width: 760px) {
-  .icy-sources__row,
-  .icy-sources__row[data-open] {
+  .icy-sources__row {
     grid-template-columns: minmax(0, 1fr);
   }
 }
