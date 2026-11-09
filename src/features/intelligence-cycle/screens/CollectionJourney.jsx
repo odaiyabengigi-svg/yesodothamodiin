@@ -5,7 +5,7 @@ import { bidi } from '../components/Bidi'
 import { markSeen } from '../progress/progress'
 import ScreenRenderer from './ScreenRenderer'
 import { VideoScreen } from './MediaScreens'
-import { GROUP_TITLES, METHODS, PLAIN_VIDEOS, SOURCE_SCALE, STATIONS } from '../data/collection-journey'
+import { GROUP_TITLES, METHODS, PLAIN_VIDEOS, SOURCE_IMAGES, SOURCE_SCALE, STATIONS } from '../data/collection-journey'
 import '../styles/collection.css'
 
 /* פרק 2 — "מאמצי האיסוף" כמסע איסוף. אותם מסכים ואותו טקסט (chapter-2.js),
@@ -135,7 +135,7 @@ function SourceSpectrum({ screens }) {
                 </button>
               </h3>
               <div className="icy-srcCard__visual" aria-hidden="true">
-                <SourceVisual tone={s.scale} />
+                <img src={SOURCE_IMAGES[s.scale]} alt="" width="1600" height="897" loading="lazy" decoding="async" />
               </div>
               {/* אזור סגור: תחילת הטקסט כתצוגה מקדימה (אותו טקסט, חתוך חזותית) */}
               {!expanded ? (
@@ -343,62 +343,7 @@ function LineIcon({ name }) {
   )
 }
 
-/* ---------- המחשות (קישוט בלבד, בלי טקסט) ---------- */
-function SourceVisual({ tone }) {
-  if (tone === 0) {
-    /* גלוי: מסך חדשות, טלפון עם פיד רשת חברתית, ושידור */
-    return (
-      <svg viewBox="0 0 320 180" focusable="false" className="icy-visual">
-        <rect x="22" y="26" width="176" height="118" rx="8" className="v-panel" />
-        <rect x="22" y="26" width="176" height="18" rx="8" className="v-bar" />
-        <rect x="36" y="56" width="70" height="46" rx="4" className="v-fill" />
-        <path d="M116 60h66M116 72h58M116 84h66M116 96h40M36 116h146M36 128h112" className="v-line" />
-        <path d="M96 144v14M124 144v14M84 160h52" className="v-line" />
-        <rect x="214" y="44" width="80" height="128" rx="12" className="v-panel" />
-        <circle cx="232" cy="66" r="7" className="v-fill" />
-        <path d="M245 63h36M245 71h24" className="v-line" />
-        <rect x="226" y="82" width="56" height="30" rx="4" className="v-fill" />
-        <circle cx="232" cy="128" r="7" className="v-fill" />
-        <path d="M245 125h36M245 133h24M226 152h20" className="v-line" />
-        <path d="M268 18a14 14 0 0 1 0 20M276 12a22 22 0 0 1 0 32M260 24a6 6 0 0 1 0 8" className="v-accent" />
-      </svg>
-    )
-  }
-  if (tone === 1) {
-    /* חצי גלוי: שכבות מידע, פורום סגור ומסך גישה מוגבלת */
-    return (
-      <svg viewBox="0 0 320 180" focusable="false" className="icy-visual">
-        <path d="M30 120 110 92l80 28-80 28z" className="v-fill" />
-        <path d="M30 98 110 70l80 28-80 28z" className="v-panel" />
-        <path d="M30 76 110 48l80 28-80 28z" className="v-panel" />
-        <path d="M70 76h56M84 84h40" className="v-line" />
-        <rect x="186" y="34" width="112" height="118" rx="8" className="v-panel" />
-        <rect x="186" y="34" width="112" height="16" rx="8" className="v-bar" />
-        <rect x="226" y="62" width="32" height="26" rx="4" className="v-accent-fill" />
-        <path d="M232 62v-6a10 10 0 0 1 20 0v6" className="v-accent" />
-        <rect x="204" y="100" width="76" height="12" rx="3" className="v-line-box" />
-        <rect x="204" y="120" width="76" height="12" rx="3" className="v-line-box" />
-        <path d="M212 126h4M220 126h4M228 126h4M236 126h4" className="v-line" />
-      </svg>
-    )
-  }
-  /* חשאי: חלון תצפית מוצל, תקשורת מאובטחת ודמות כללית */
-  return (
-    <svg viewBox="0 0 320 180" focusable="false" className="icy-visual">
-      <rect x="20" y="22" width="150" height="104" rx="6" className="v-panel" />
-      <path d="M20 48h150M20 74h150M20 100h150" className="v-line" />
-      <circle cx="96" cy="74" r="24" className="v-accent" />
-      <path d="M96 44v60M66 74h60" className="v-accent" />
-      <path d="M210 160c0-26 16-42 40-42s40 16 40 42" className="v-fill" />
-      <circle cx="250" cy="92" r="20" className="v-fill" />
-      <path d="M226 84h48M232 84c0-14 8-22 18-22s18 8 18 22" className="v-line" />
-      <rect x="40" y="140" width="110" height="22" rx="11" className="v-panel" />
-      <rect x="54" y="146" width="14" height="10" rx="2" className="v-accent-fill" />
-      <path d="M78 151h58" className="v-line" />
-    </svg>
-  )
-}
-
+/* ---------- המחשות השיטות (קישוט בלבד, בלי טקסט) ---------- */
 function MethodVisual({ name }) {
   switch (name) {
     case 'sigint':

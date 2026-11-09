@@ -337,11 +337,6 @@
 }
 
 .icy-srcCard {
-  --v-bg: #e8eff1;
-  --v-surface: #fff;
-  --v-stroke: #0b3550;
-  --v-fill: rgba(79, 183, 201, 0.35);
-  --v-accent: #3fa3b5;
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -361,11 +356,6 @@
 
 /* חצי גלוי: כהה יותר, בשכבת שקיפות */
 .icy-srcCard.is-tone-1 {
-  --v-bg: rgba(255, 255, 255, 0.07);
-  --v-surface: rgba(255, 255, 255, 0.08);
-  --v-stroke: rgba(234, 241, 244, 0.78);
-  --v-fill: rgba(79, 183, 201, 0.3);
-  --v-accent: #d7b562;
   border-color: rgba(255, 255, 255, 0.08);
   background: linear-gradient(165deg, rgba(11, 53, 80, 0.86) 0%, rgba(11, 53, 80, 0.94) 100%);
   color: #eaf1f4;
@@ -373,11 +363,6 @@
 
 /* חשאי: נייבי עמוק וממוקד */
 .icy-srcCard.is-tone-2 {
-  --v-bg: rgba(0, 0, 0, 0.22);
-  --v-surface: rgba(255, 255, 255, 0.04);
-  --v-stroke: rgba(233, 238, 241, 0.5);
-  --v-fill: rgba(233, 238, 241, 0.16);
-  --v-accent: #4fb7c9;
   border-color: rgba(255, 255, 255, 0.06);
   background:
     radial-gradient(90% 70% at 50% 0%, rgba(79, 183, 201, 0.1) 0%, rgba(79, 183, 201, 0) 65%),
@@ -462,13 +447,30 @@
   transform: rotate(180deg);
 }
 
+/* אזור התמונה — זהה בשלושת הכרטיסים: אותו יחס, אותו רדיוס, אותו חיתוך
+   (cover ממורכז) ושכבת נייבי עדינה אחת שמאחדת את שלוש התמונות לסדרה */
 .icy-srcCard__visual {
-  display: grid;
-  place-items: center;
+  position: relative;
+  overflow: hidden;
   aspect-ratio: 16 / 9;
-  padding: 10px;
   border-radius: 12px;
-  background: var(--v-bg);
+  background: var(--c2-navy);
+}
+
+.icy-srcCard__visual img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+.icy-srcCard__visual::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(rgba(4, 30, 48, 0.05), rgba(4, 30, 48, 0.22));
 }
 
 .icy-srcCard__body {

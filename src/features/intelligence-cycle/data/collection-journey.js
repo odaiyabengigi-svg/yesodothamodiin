@@ -1,3 +1,7 @@
+import sourceOpen from '../assets/source-open.webp'
+import sourceSemi from '../assets/source-semi.webp'
+import sourceCovert from '../assets/source-covert.webp'
+
 /* פרק 2 — "מאמצי האיסוף" כמסע: מבנה התצוגה בלבד. הטקסט כולו נשאר
    ב-chapter-2.js כפי שהוא; כאן רק לאן כל דבר מוביל ואיך הוא מוצג.
    כל שם כאן הוא מחרוזת שכבר קיימת בתוכן הפרק (פריטי "מה נלמד" שבשקף
@@ -19,6 +23,11 @@ export const GROUP_TITLES = { sources: 'המקור לאיסוף', methods: 'שי
 
 /* רצף החשיפה של המקורות — לפי שדה scale שבכל מסך מקור */
 export const SOURCE_SCALE = ['גלוי', 'חצי גלוי', 'חשאי']
+
+/* תמונת הכרטיס של כל מקור, לפי scale: עמדת מידע גלוי בחדר מבצעים, דו"ח
+   מודיעין חצי גלוי, תיק צבאי סודי עם מנעול. המקור: src/assets/images (PNG);
+   כאן בקידוד WebP ברוחב 1600 — אותו חיתוך, בלי עריכה */
+export const SOURCE_IMAGES = [sourceOpen, sourceSemi, sourceCovert]
 
 /* ארבע התחנות של שיטות האיסוף: הקוד והשם העברי כפי שהם בכותרת השיטה */
 export const METHODS = {
