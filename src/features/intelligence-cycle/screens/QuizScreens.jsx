@@ -416,9 +416,6 @@ export function ClassifyScreen({ screen: s }) {
       <div className="icy-quiz icy-stepper">
         <div className="icy-stepper__top">
           <p className="icy-stepper__count">{ui.progressOf(index + 1, total)}</p>
-          <div className="icy-stepper__bar" aria-hidden="true">
-            <span style={{ width: `${((index + 1) / total) * 100}%` }} />
-          </div>
           <ol className="icy-stepper__jump" aria-label={ui.questionsNav}>
             {s.questions.map((_, i) => (
               <li key={i}>
