@@ -280,6 +280,127 @@
 }
 
 /* ============================================================
+   מה בעצם חוקרים? (שקף 60): תוכן מימין, ויזואל שכבות משמאל
+   (WhatResearch ב-ResearchJourney.jsx). האייקונים והוויזואל מקבלים כאן
+   מידות מפורשות — בלעדיהן SVG נמתח לרוחב המכל ומתמלא שחור
+   ============================================================ */
+.icy-what {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(260px, 42%);
+  grid-template-areas:
+    'head visual'
+    'lead visual'
+    'p visual'
+    'list visual'
+    'line visual';
+  column-gap: clamp(32px, 4vw, 72px);
+  align-items: start;
+}
+
+.icy-what__head {
+  grid-area: head;
+}
+
+.icy-ch3 .icy-what .icy-head {
+  margin-bottom: 24px;
+}
+
+.icy-ch3 .icy-what__lead {
+  grid-area: lead;
+  margin: 0 0 20px;
+}
+
+.icy-ch3 .icy-what__p {
+  grid-area: p;
+  margin: 0 0 24px;
+}
+
+/* שלושת הסיווגים — פקדים עדינים: מסגרת זהב דקה, רקע בהיר, סמל קו בזהב */
+.icy-what__list {
+  grid-area: list;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 0 0 32px;
+  padding: 0;
+  list-style: none;
+}
+
+.icy-what__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 10px 18px;
+  border: 1px solid rgba(201, 162, 75, 0.6);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.72);
+  font-weight: 700;
+  color: var(--jr-navy);
+  transition: border-color 250ms var(--jr-ease), box-shadow 250ms var(--jr-ease), transform 250ms var(--jr-ease);
+}
+
+.icy-what__item:hover {
+  border-color: var(--jr-gold);
+  box-shadow: 0 8px 20px rgba(6, 31, 52, 0.08);
+  transform: translateY(-1px);
+}
+
+/* סמל קו: 20px קבועים, outline בזהב — לעולם לא יורש רוחב מן המכל */
+.icy-what__icon {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: var(--jr-gold-ink);
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.icy .icy-what__line {
+  grid-area: line;
+  margin: 0;
+}
+
+/* הוויזואל: שכבות זכוכית על במה — יושב על רקע הקרם, בלי מלבן מאחוריו;
+   ריחוף איטי ועדין */
+.icy-what__visual {
+  grid-area: visual;
+  align-self: center;
+  justify-self: center;
+  width: min(100%, 520px);
+  margin: 0;
+  animation: icy-what-float 7s ease-in-out infinite alternate;
+}
+
+.icy-what__visual img {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 26px 40px rgba(6, 31, 52, 0.16));
+}
+
+@keyframes icy-what-float {
+  from {
+    translate: 0 0;
+  }
+  to {
+    translate: 0 -8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .icy-what__visual {
+    animation: none;
+  }
+
+  .icy-what__item {
+    transition: none;
+  }
+}
+
+/* ============================================================
    נתונים → מידע → ידע → חוכמה: הזירה — dikw-stage.css
    ============================================================ */
 /* הזירה צמודה יותר לכותרת ולמשפט הפתיחה שמעליה */
