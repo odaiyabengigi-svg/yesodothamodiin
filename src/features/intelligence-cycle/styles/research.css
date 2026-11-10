@@ -115,10 +115,12 @@
   box-shadow: 0 0 0 6px rgba(79, 183, 201, 0.14);
 }
 
-/* משפט הסיום — callout */
+/* משפט הסיום — callout: על אותו קו יישור ימני של הכותרת, המשפט הפותח
+   ושלושת המרכיבים (ב-RTL inline-end הוא שמאל: auto שם דוחף את התיבה לימין) */
 .icy .icy-callout {
   max-width: var(--jr-prose);
-  margin: 28px auto 0;
+  margin: 28px 0 0;
+  margin-inline-end: auto;
   padding: 18px 22px;
   border-inline-start: 3px solid var(--jr-gold);
   border-radius: 0 12px 12px 0;
