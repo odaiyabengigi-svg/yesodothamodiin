@@ -483,13 +483,89 @@ function Divide({ screen: s }) {
 
 /* ---------- חלוקה בהתאם לסוג השאלה (שקף 63): אקורדיון ----------
    שלושה סוגים — ידע, חידה, תעלומה. בכל אחד: המונח כראש, ההגדרה
-   והדוגמאות שבאותו משפט כגוף. הראשון פתוח כברירת מחדל. */
+   והדוגמאות שבאותו משפט כגוף. הראשון פתוח כברירת מחדל.
+   תצוגה: הכותרת בפס נייבי רוחבי (פינות חתוכות, אייקון שכבות, נגיעת זהב
+   בקצה), ומתחתיו שלוש שורות בהירות ומעוגלות — אייקון קווי בריבוע רך,
+   שם הסוג, ושברון. השורה הפתוחה נפרשת לכרטיס: ראש בטורקיז חיוור והטקסט
+   לצד פס אנכי טורקיז–זהב. משמאל — ויזואל עדין של זכוכית מגדלת על רשת
+   שטח, ברקע בלבד. */
+const TYPE_ICONS = [
+  /* ידע — ספר פתוח וזכוכית מגדלת */
+  <>
+    <path d="M3 5.5h5.5A3 3 0 0 1 11.5 8.5v10a2.3 2.3 0 0 0-2.3-2.3H3z" />
+    <path d="M11.5 8.5a3 3 0 0 1 3-3H20v5" />
+    <circle className="is-accent" cx="17.2" cy="15.2" r="3.1" />
+    <path className="is-accent" d="m19.5 17.5 2 2" />
+    <circle className="is-gold" cx="5.8" cy="9" r="0.9" />
+  </>,
+  /* חידה — מטרה ורשת צמתים */
+  <>
+    <circle cx="12" cy="12" r="8.2" />
+    <circle className="is-accent" cx="12" cy="12" r="4.2" />
+    <path className="is-accent" d="M12 3.8v2.4M12 17.8v2.4M3.8 12h2.4M17.8 12h2.4" />
+    <path d="m6.3 6.3 2.7 2.7M15 15l2.7 2.7" />
+    <circle className="is-gold" cx="12" cy="12" r="1.2" />
+  </>,
+  /* תעלומה — סימן שאלה בתוך עדשה */
+  <>
+    <circle cx="10.5" cy="10.5" r="6.8" />
+    <path className="is-accent" d="m15.4 15.4 4.8 4.8" />
+    <path d="M8.3 8.6a2.3 2.3 0 1 1 3.2 2.1c-.7.3-1 .8-1 1.5v.4" />
+    <circle className="is-gold" cx="10.5" cy="14.6" r="0.9" />
+  </>,
+]
+
+/* ויזואל רקע: זכוכית מגדלת מעל רשת שטח וקווי גובה — קווים בלבד, שקוף */
+function TypesVisual() {
+  return (
+    <svg className="icy-types3__visual" viewBox="0 0 320 320" aria-hidden="true" focusable="false">
+      <g className="icy-types3__grid">
+        {[40, 80, 120, 160, 200, 240, 280].map((v) => (
+          <path key={'h' + v} d={`M0 ${v}H320`} />
+        ))}
+        {[40, 80, 120, 160, 200, 240, 280].map((v) => (
+          <path key={'v' + v} d={`M${v} 0V320`} />
+        ))}
+      </g>
+      <g className="icy-types3__contours">
+        <path d="M20 250c40-60 90-70 130-40s70 20 120-30" />
+        <path d="M0 210c50-40 100-50 150-20s90 10 170-40" />
+        <path d="M40 300c40-30 80-40 130-20s90 0 150-40" />
+        <path d="M90 110c30-30 70-30 100-5s60 10 100-30" />
+      </g>
+      <g className="icy-types3__lens">
+        <circle cx="150" cy="140" r="62" />
+        <circle cx="150" cy="140" r="52" />
+        <path d="m194 184 52 52" />
+        <path d="M150 92v-10M150 198v-10M102 140h-10M208 140h-10" />
+      </g>
+      <g className="icy-types3__marks">
+        <circle cx="150" cy="140" r="4" />
+        <circle cx="236" cy="60" r="3" />
+        <circle cx="70" cy="246" r="3" />
+      </g>
+    </svg>
+  )
+}
+
 function QuestionTypes({ screen: s }) {
   const uid = useId()
   const [open, setOpen] = useState(0)
   return (
     <Screen screen={s} titleId={tid(s.id)} className="icy-types3">
-      <ScreenHead id={tid(s.id)} title={s.title} />
+      <TypesVisual />
+      <header className="icy-typesBand">
+        <span className="icy-typesBand__icon" aria-hidden="true">
+          <svg className="icy-lineIcon" viewBox="0 0 24 24" focusable="false">
+            <path d="M12 4 4 8l8 4 8-4-8-4Z" />
+            <path d="m4 12 8 4 8-4" />
+            <path d="m4 16 8 4 8-4" />
+          </svg>
+        </span>
+        <h2 className="icy-typesBand__title" id={tid(s.id)}>
+          {bidi(s.title)}
+        </h2>
+      </header>
       <div className="icy-acc">
         {s.items.map((item, i) => {
           const [term, rest] = splitTerm(item, s.term)
@@ -504,8 +580,10 @@ function QuestionTypes({ screen: s }) {
                   aria-controls={`${uid}-p${i}`}
                   onClick={() => setOpen(on ? -1 : i)}
                 >
-                  <span className="icy-acc__num" aria-hidden="true">
-                    {i + 1}
+                  <span className="icy-acc__icon" aria-hidden="true">
+                    <svg className="icy-lineIcon" viewBox="0 0 24 24" focusable="false">
+                      {TYPE_ICONS[i] ?? TYPE_ICONS[0]}
+                    </svg>
                   </span>
                   <span className="icy-acc__term">{bidi(term)}</span>
                   <svg className="icy-lineIcon icy-acc__chev" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
