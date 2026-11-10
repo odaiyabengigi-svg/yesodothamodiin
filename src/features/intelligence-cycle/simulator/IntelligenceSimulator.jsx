@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useReducer, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import Icon from '../../../components/Icons/Icons'
+import useFullScreen from '../components/useFullScreen'
 import { markExercise } from '../progress/progress'
 import { brief, collection, dissemination, planning, research, simUi, stages, summary } from '../data/simulator'
 import AnalysisStage from './AnalysisStage'
@@ -96,39 +97,6 @@ function primaryAction(state, view, readOnly) {
     default:
       return null
   }
-}
-
-/* מסך מלא: השכבה הקבועה שמתחת ל-Header. הדף מתחתיה נעול לגלילה ו-inert
-   (תוכן הפרק, תפריט הצד וה-footer), וה-Header נשאר גלוי ופעיל. onEscape
-   נקרא דרך ref — כשהוא null (חלון האיפוס פתוח) Escape שייך לחלון בלבד,
-   והנעילה עצמה נשארת */
-function useFullScreen(open, onEscape) {
-  const [top, setTop] = useState(0)
-  const escape = useRef(onEscape)
-  escape.current = onEscape
-  useEffect(() => {
-    if (!open) return undefined
-    /* הנעילה על body ולא על html: כך ה-overflow עובר ל-viewport, וה-Header
-       (sticky) נשאר במקומו */
-    const root = document.body
-    const header = document.querySelector('.hdr')
-    const hidden = [document.getElementById('main'), document.querySelector('.ftr')].filter(Boolean)
-    const measure = () => setTop(header ? header.getBoundingClientRect().height : 0)
-    const onKey = (e) => e.key === 'Escape' && escape.current?.()
-    const overflow = root.style.overflow
-    measure()
-    root.style.overflow = 'hidden'
-    hidden.forEach((el) => (el.inert = true))
-    window.addEventListener('resize', measure)
-    window.addEventListener('keydown', onKey)
-    return () => {
-      root.style.overflow = overflow
-      hidden.forEach((el) => (el.inert = false))
-      window.removeEventListener('resize', measure)
-      window.removeEventListener('keydown', onKey)
-    }
-  }, [open])
-  return top
 }
 
 export default function IntelligenceSimulator({ screen }) {

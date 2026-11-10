@@ -10,11 +10,12 @@ import { MatchStep } from './FillScreens'
 import OptionList from '../interactions/OptionList'
 import { Actions, Verdict } from '../interactions/Feedback'
 import { ui } from '../data/ui'
-import { DIVIDE_TARGETS, levelHebrew, REFLECT_CTA, SUMMARY_EMPHASIS } from '../data/research-journey'
+import { DIVIDE_TARGETS, REFLECT_CTA, SUMMARY_EMPHASIS } from '../data/research-journey'
+import DikwStage from './DikwStage'
 import '../styles/research.css'
 
 /* פרק 3 — "מאמצי המחקר ויצירת ידע" כלומדה רציפה אחת. אותם מסכים ואותו
-   טקסט (chapter-3.js), בתצוגה אחרת: ארבע הרמות כמדרגות, "שאלה למחשבה"
+   טקסט (chapter-3.js), בתצוגה אחרת: ארבע הרמות כזירה תלת־ממדית, "שאלה למחשבה"
    שנפתחת בלחיצה, שתי הגישות זו מול זו, השוואה במקום טבלה, שלוש החלוקות
    כאקורדיון / רצף / אריחים, ושני התרגולים באותו מדרג של שאלות כמו בשאר
    האתר. הסרטונים ומסך המעבר — דרך הרכיבים המשותפים. */
@@ -86,14 +87,10 @@ function Components({ screen: s }) {
 }
 
 /* ---------- נתונים → מידע → ידע → חוכמה (שקף 52) ו"שאלה למחשבה" (53) ----------
-   ארבע רמות כמדרגות: שורה לכל רמה, וכל שורה נכנסת פנימה וכהה מעט יותר
-   מקודמתה — מהבסיסית (נתונים) לגבוהה (חוכמה). בכל מדרגה: המספר והקוד
-   הלועזי על המדרגה, השם העברי והתוכן לצדה. בין הרמה השלישית לרביעית —
-   אותו קו שחוצה את הפירמידה בשקף, ושתי התוויות משני צידיו (Explicit
-   מימין, Tacit משמאל). השאלה למחשבה נשארת שאלה: הסיבות (שקף 53)
-   נחשפות רק בלחיצה. */
-const DIVIDE_AFTER = 2
-
+   ארבע הרמות כזירה אחת (DikwStage): ארבע במות מנתונים מפוזרים ועד תבונה,
+   הרמה הפעילה מוארת והטקסט שלה — כפי שהוא בשקף — לצדה. כיתובי הפירמידה
+   (Data … Wisdom) על הבמות, ו-Explicit / Tacit Knowledge מתחתיהן. השאלה
+   למחשבה נשארת שאלה: הסיבות (שקף 53) נחשפות רק בלחיצה. */
 function Dikw({ screen: s, reasons }) {
   const [open, setOpen] = useState(false)
   const reveal = () => {
@@ -105,37 +102,7 @@ function Dikw({ screen: s, reasons }) {
       <ScreenHead id={tid(s.id)} title={s.title} />
       <p className="lead icy-lead">{s.lead}</p>
 
-      <ol className="icy-stairs">
-        {s.levels.flatMap((lvl, i) => {
-          const row = (
-            <li className="icy-stair" style={{ '--i': i }} key={lvl.name}>
-              {/* המדרגה נושאת את המספר ואת כיתוב הפירמידה שבשקף (Data … Wisdom —
-                  הפירמידה בשקף מסודרת מלמעלה למטה, ולכן הפוך); השם העברי בכותרת,
-                  והשם המלא כפי שהוא בשקף — לקוראי מסך */}
-              <span className="icy-stair__riser" aria-hidden="true">
-                <span className="icy-stair__num">{i + 1}</span>
-                <span className="icy-stair__code">{s.pyramid[s.pyramid.length - 1 - i]}</span>
-              </span>
-              <div className="icy-stair__body">
-                <h3 className="icy-stair__name">
-                  <span aria-hidden="true">{levelHebrew(lvl.name)}</span>
-                  <span className="sr-only">{bidi(lvl.name)}</span>
-                </h3>
-                <p className="icy-stair__text">{lvl.text}</p>
-              </div>
-            </li>
-          )
-          if (i !== DIVIDE_AFTER) return [row]
-          return [
-            row,
-            <li className="icy-stairs__divide" role="presentation" aria-hidden="true" key="divide">
-              <span className="icy-stairs__tag is-explicit">{s.explicit}</span>
-              <span className="icy-stairs__line" />
-              <span className="icy-stairs__tag is-tacit">{s.tacit}</span>
-            </li>,
-          ]
-        })}
-      </ol>
+      <DikwStage screen={s} labelledBy={tid(s.id)} />
 
       <div className="icy-reflect">
         <p className="icy-reflect__q">
