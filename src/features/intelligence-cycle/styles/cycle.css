@@ -1981,28 +1981,6 @@
   color: var(--teal);
 }
 
-/* צורות התשובה של "אני רק שאלונת" */
-.icy-opt__glyph {
-  flex: none;
-  width: 1.2em;
-  font-size: 1.05em;
-  line-height: 1.5;
-  text-align: center;
-}
-
-.icy-opt__glyph[data-glyph='●'] {
-  color: var(--teal);
-}
-
-.icy-opt__glyph[data-glyph='▲'] {
-  color: var(--navy-secondary);
-}
-
-.icy-opt__glyph[data-glyph='◆'],
-.icy-opt__glyph[data-glyph='◇'] {
-  color: var(--gold-ink);
-}
-
 /* בחירה מרובה בארבע אפשרויות קצרות (שקף 29) — שני טורים */
 .icy-opts--grid {
   grid-template-columns: repeat(2, minmax(0, 1fr));

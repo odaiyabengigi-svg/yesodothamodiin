@@ -4,7 +4,8 @@ import { ui } from '../data/ui'
 import { bidi } from '../components/Bidi'
 
 /* צורות התשובה של "אני רק שאלונת" (◇ ● ▲ ◆) כתובות במקור בתחילת האפשרות
-   או בסופה. הצורה מוצגת כסמן קבוע לצד האפשרות, והטקסט — בלעדיה. */
+   או בסופה. הן סימון של השקף ולא תוכן: האפשרות מוצגת בלעדיהן — טקסט
+   וכפתור בחירה בלבד. */
 const GLYPH = /^([◇◆●▲■])\s+|\s+([◇◆●▲■])$/
 
 export function splitGlyph(text) {
@@ -54,7 +55,7 @@ export default function OptionList({
         const right = checked && correctSet.has(i) && (sel || !multi)
         const wrong = checked && sel && !correctSet.has(i)
         const missed = checked && multi && !sel && correctSet.has(i)
-        const [glyph, text] = glyphs ? splitGlyph(opt) : [null, opt]
+        const text = glyphs ? splitGlyph(opt)[1] : opt
         const cls = ['icy-opt', sel && 'is-selected', right && 'is-correct', wrong && 'is-wrong', missed && 'is-missed']
           .filter(Boolean)
           .join(' ')
@@ -72,11 +73,6 @@ export default function OptionList({
               {right || missed ? <Icon name="check" size={14} /> : wrong ? <Icon name="close" size={13} /> : null}
             </span>
             {numbered ? <span className="icy-opt__num">{i + 1}.</span> : null}
-            {glyph ? (
-              <span className="icy-opt__glyph" data-glyph={glyph} aria-hidden="true">
-                {glyph}
-              </span>
-            ) : null}
             <span className="icy-opt__text">{bidi(text)}</span>
             {right || missed ? <span className="sr-only"> — {ui.correct}</span> : null}
             {wrong ? <span className="sr-only"> — {ui.incorrect}</span> : null}
