@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useId, useRef, useState } from 'react'
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { bidi } from '../components/Bidi'
 import useFullScreen from '../components/useFullScreen'
@@ -16,10 +16,15 @@ import '../styles/dikw-stage.css'
      wide  (‎≥1100px) — הזירה כולה, והטקסט בכרטיס בצד ימין שלה
      row   (560–1099) — רק אזור הבמות, והטקסט מתחת
      close (‎<560)    — מבט קרוב על הבמה הפעילה, מדרג של ארבע הרמות, הטקסט מתחת
-   ובכל מצב אפשר לפתוח את הזירה במסך מלא (מתחת ל-Header). */
+   גודל: הזירה יוצאת מעמודת התוכן אל השוליים (useBleed) — כמעט כל רוחב
+   המסך, ועד 1600px; תפריט הצד, כשהוא גלוי, נשאר. הגדלים בתוכה (תוויות,
+   כרטיס, כפתורים, טקסט) גדלים עם הרוחב (cqw ב-CSS). כפתור ההגדלה פותח מסך
+   מלא אמיתי (Fullscreen API) שמכסה גם את ה-Header ואת תפריט הצד; Escape
+   או לחיצה נוספת — יציאה. */
 
 const WIDE = 1100
 const NARROW = 560
+const MAX_W = 1600
 const ZOOM = 1.08
 const PULL = 0.3
 
@@ -29,6 +34,10 @@ const CLOSE_AR = DIKW_LAYOUT.close.width / DIKW_LAYOUT.close.height
 /* החלק של התמונה שבו הבמות (משמאל עד הקצה הימני של במת הנתונים) — מה
    שמוצג במצב row. מימינו בתמונה — רקע כהה, ובמצב wide עליו כרטיס הטקסט */
 const CROP = Math.min(1, (Math.max(...PLATFORMS.map((p) => p.right[0])) + 3.5) / 100)
+const LABEL_X = PLATFORMS.map((p) => p.label[0] / 100)
+const LABEL_Y = Math.max(...PLATFORMS.map((p) => p.label[1] / 100))
+
+const clamp = (lo, v, hi) => Math.min(hi, Math.max(lo, v))
 
 function useWidth(el) {
   const [width, setWidth] = useState(0)
@@ -40,6 +49,16 @@ function useWidth(el) {
     return () => ro.disconnect()
   }, [el])
   return width
+}
+
+function useViewportHeight() {
+  const [vh, setVh] = useState(() => (typeof window === 'undefined' ? 800 : window.innerHeight))
+  useEffect(() => {
+    const on = () => setVh(window.innerHeight)
+    window.addEventListener('resize', on)
+    return () => window.removeEventListener('resize', on)
+  }, [])
+  return vh
 }
 
 function useReducedMotion() {
@@ -55,28 +74,82 @@ function useReducedMotion() {
   return reduce
 }
 
+/* יציאה מעמודת התוכן: שוליים שליליים, עד שוליים קטנים בקצה המסך. כשתפריט
+   הצד גלוי (מימין) — הקצה הימני נשאר בקצה עמודת התוכן. רוחב מרבי MAX_W */
+function useBleed(el, off) {
+  const [margins, setMargins] = useState(null)
+  useLayoutEffect(() => {
+    if (!el || off) return undefined
+    const host = el.parentElement
+    const measure = () => {
+      const r = host.getBoundingClientRect()
+      const vw = document.documentElement.clientWidth
+      const gutter = vw < 600 ? 10 : Math.round(clamp(16, vw * 0.016, 32))
+      const nav = document.querySelector('.chnav')?.getBoundingClientRect()
+      const navOn = nav && nav.width > 0 && nav.left >= r.right - 1
+      let left = Math.min(r.left, gutter)
+      let right = Math.max(r.right, navOn ? r.right : vw - gutter)
+      const extra = right - left - Math.max(MAX_W, r.width)
+      if (extra > 0) {
+        left += navOn ? extra : extra / 2
+        right -= navOn ? 0 : extra / 2
+      }
+      setMargins({ marginLeft: Math.round(left - r.left), marginRight: Math.round(r.right - right) })
+    }
+    measure()
+    window.addEventListener('resize', measure)
+    return () => window.removeEventListener('resize', measure)
+  }, [el, off])
+  return off ? null : margins
+}
+
+/* מידות התצוגה, בפיקסלים. שכבת המצלמה שומרת תמיד על יחס התמונה, כך
+   שהתוויות (באחוזים ממנה) צמודות לבמות:
+     wide  — המצלמה ברוחב הזירה, והגובה לפי יחס התמונה
+     row   — המצלמה רחבה מן הזירה (‎1/CROP) וצמודה לשמאל; אם היא גבוהה
+             מדי למסך, החלון נחתך מלמעלה (שמיים) ולא בתוויות שלמטה
+     close — מבט קרוב, ביחס התמונה הקרובה
+   tabH — גובה תווית, halves — חצי רוחב התווית השמאלית (תבונה) והימנית
+   (נתונים), edge — עד היכן מותר לתוויות להגיע (במצב wide — עד הכרטיס).
+   אותם מספרים כמו ב-dikw-stage.css */
+function geometry(W, mode, compact, vh, full) {
+  if (!W) return null
+  if (mode === 'close') return { mode, W, H: W / CLOSE_AR, camW: W, camH: W / CLOSE_AR, offY: 0 }
+  const f = mode === 'wide' ? clamp(1, W / 1262, 1.32) : 1
+  const tabH = mode === 'wide' ? clamp(48, W * 0.038, 62) : compact ? 44 : 48
+  const halves = compact ? [64, 40] : [94 * f, 64 * f]
+  const ext = tabH + 50
+  if (mode === 'wide') {
+    const card = clamp(290, W * 0.25, 460) + clamp(20, W * 0.024, 40) + 14
+    return { mode, W, H: W / FRAME_AR, camW: W, camH: W / FRAME_AR, offY: 0, tabH, halves, ext, edge: W - card }
+  }
+  const camW = W / CROP
+  const camH = camW / FRAME_AR
+  /* הזירה והטקסט שמתחתיה — בתוך גובה המסך (בערך: Header וכרטיס של ~280px) */
+  const H = Math.min(camH, Math.max(300, vh - (full ? 290 : 380)))
+  const offY = Math.min(0, Math.max(H - camH, H - (LABEL_Y * camH + ext + 10)))
+  return { mode, W, H, camW, camH, offY, tabH, halves, ext, edge: W }
+}
+
 /* המצלמה: זום קטן, והבמה הפעילה נמשכת חלק מן הדרך אל מרכז אזור הבמות.
-   הכול באחוזים מן התמונה. התזוזה נעצרת לפני שקצה התמונה נחשף, ולפני
-   שהתוויות של שתי הבמות הקיצוניות יוצאות מן החלון — או, במצב wide,
-   נכנסות מתחת לכרטיס הטקסט. camPx — רוחב שכבת המצלמה; halves — חצי רוחב
-   התווית השמאלית (תבונה) והימנית (נתונים), בפיקסלים; edge — הקצה הימני
-   המותר לתוויות, באחוזים */
-function camera(k, mode, reduce, camPx, halves, edge) {
-  if (mode === 'close' || reduce) return 'none'
-  const [cx, cy] = PLATFORMS[k].center
+   התזוזה נעצרת לפני שקצה התמונה נחשף, לפני שהתוויות של שתי הבמות
+   הקיצוניות יוצאות מן החלון (או נכנסות מתחת לכרטיס), ולפני שהסוגר
+   Explicit / Tacit שמתחת לתוויות נחתך */
+function camera(k, g, reduce) {
+  if (!g || g.mode === 'close' || reduce) return 'none'
   const s = ZOOM
-  const visible = mode === 'wide' ? 1 : CROP
-  const at = (x) => 50 + (x - 50) * s
-  const [halfL, halfR] = halves.map((px) => (camPx ? (px / camPx) * 100 : 7))
-  const xs = PLATFORMS.map((p) => p.label[0])
-  const lo = Math.max(visible * 100 - 50 - 50 * s, halfL - at(Math.min(...xs)))
-  const hi = Math.min(50 * (s - 1), Math.min(visible * 100, edge) - halfR - at(Math.max(...xs)))
-  const px = cx + (CROP * 50 - cx) * PULL
-  const want = px - at(cx)
-  const tx = lo <= hi ? Math.min(hi, Math.max(lo, want)) : (lo + hi) / 2
-  const py = cy + (50 - cy) * PULL * 0.5
-  const ty = Math.min(50 * (s - 1), Math.max(-50 * (s - 1), py - 50 - (cy - 50) * s))
-  return `translate(${tx.toFixed(2)}%, ${ty.toFixed(2)}%) scale(${s})`
+  const { W, H, camW, camH, offY, halves, ext, edge } = g
+  const mx = (fx) => camW * (0.5 + (fx - 0.5) * s)
+  const my = (fy) => offY + camH * (0.5 + (fy - 0.5) * s)
+  const [cx, cy] = PLATFORMS[k].center.map((v) => v / 100)
+  const lo = Math.max(W - mx(1), halves[0] + 4 - mx(Math.min(...LABEL_X)))
+  const hi = Math.min(-mx(0), Math.min(W, edge) - halves[1] - 4 - mx(Math.max(...LABEL_X)))
+  const want = ((camW * CROP) / 2 - mx(cx)) * PULL
+  const tx = lo <= hi ? clamp(lo, want, hi) : (lo + hi) / 2
+  const tlo = H - my(1)
+  const thi = Math.min(-my(0), H - 6 - (my(LABEL_Y) + ext * s))
+  const ty = tlo <= thi ? clamp(tlo, (H / 2 - my(cy)) * PULL * 0.5, thi) : (tlo + thi) / 2
+  return `translate(${tx.toFixed(1)}px, ${ty.toFixed(1)}px) scale(${s})`
 }
 
 const ICONS = {
@@ -120,6 +193,8 @@ export default function DikwStage({ screen: s, labelledBy }) {
   const [full, setFull] = useState(false)
   const [rootEl, setRootEl] = useState(null)
   const width = useWidth(rootEl)
+  const vh = useViewportHeight()
+  const bleed = useBleed(rootEl, full)
   const reduce = useReducedMotion()
   const mode = !width ? 'row' : width >= WIDE ? 'wide' : width >= NARROW ? 'row' : 'close'
   /* אזור במות צר: תוויות בלי סמל, ובלי החצים שביניהן */
@@ -136,18 +211,30 @@ export default function DikwStage({ screen: s, labelledBy }) {
     setActive(next)
   }
 
+  /* מסך מלא אמיתי: Fullscreen API על המסמך (מסתיר את דפדפן), והשכבה
+     הקבועה מכסה את ה-Header ואת תפריט הצד. בלי תמיכה ב-API (למשל iOS) —
+     השכבה לבדה. Escape של הדפדפן יוצא מן ה-API, ו-fullscreenchange סוגר
+     גם את השכבה */
   const exit = useCallback(() => {
     setFull(false)
+    if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {})
     requestAnimationFrame(() => toggleRef.current?.focus({ preventScroll: true }))
   }, [])
-  const top = useFullScreen(full, exit)
+  useFullScreen(full, exit, { cover: true })
   const enter = () => {
     placeholder.current = rootEl?.offsetHeight || 0
     setFull(true)
+    document.documentElement.requestFullscreen?.().catch(() => {})
   }
   useEffect(() => {
-    if (full) requestAnimationFrame(() => toggleRef.current?.focus({ preventScroll: true }))
-  }, [full])
+    if (!full) return undefined
+    requestAnimationFrame(() => toggleRef.current?.focus({ preventScroll: true }))
+    const onChange = () => {
+      if (!document.fullscreenElement) exit()
+    }
+    document.addEventListener('fullscreenchange', onChange)
+    return () => document.removeEventListener('fullscreenchange', onChange)
+  }, [full, exit])
 
   /* לשוניות: החצים בכיוון הקריאה — שמאלה היא הרמה הבאה */
   const onKey = (e) => {
@@ -175,13 +262,8 @@ export default function DikwStage({ screen: s, labelledBy }) {
   const level = s.levels[active]
   const close = mode === 'close'
   const frameClass = (i) => `icy-dikwStage__frame${i === active ? ' is-on' : i === prev ? ' is-prev' : ''}`
-  const camWidth = mode === 'wide' ? width : width / CROP
-  /* במצב wide — הקצה השמאלי של כרטיס הטקסט (אותם ערכים כמו ב-CSS:
-     רוחב clamp(290px, 24.5%, 380px), מרחק מן הקצה clamp(20px, 2.4%, 36px)),
-     ועוד מרווח קטן */
-  const clamp = (lo, v, hi) => Math.min(hi, Math.max(lo, v))
-  const cardEdge = mode === 'wide' && width ? 100 - ((clamp(290, width * 0.245, 380) + clamp(20, width * 0.024, 36) + 14) / width) * 100 : 100
-  const sizes = width ? `${Math.round(camWidth)}px` : '100vw'
+  const g = geometry(width, mode, compact, vh, full)
+  const sizes = g ? `${Math.round(g.camW)}px` : '100vw'
 
   const tablist = (
     <div className="icy-dikwStage__tabs" role="tablist" aria-labelledby={labelledBy} onKeyDown={onKey}>
@@ -240,8 +322,8 @@ export default function DikwStage({ screen: s, labelledBy }) {
       <span
         className={`icy-dikwStage__bracket is-${tone}`}
         style={{
-          left: `${PLATFORMS[to].left[0] + 0.6}%`,
-          width: `${PLATFORMS[from].right[0] - PLATFORMS[to].left[0] - 1.2}%`,
+          left: `${PLATFORMS[to].left[0] + 1.4}%`,
+          width: `${PLATFORMS[from].right[0] - PLATFORMS[to].left[0] - 2.8}%`,
           top: `${Math.max(...PLATFORMS.map((p) => p.label[1]))}%`,
         }}
       >
@@ -263,10 +345,19 @@ export default function DikwStage({ screen: s, labelledBy }) {
       className={`icy-dikwStage${full ? ' is-full' : ''}`}
       data-mode={mode}
       data-compact={compact || undefined}
-      style={{ '--crop': CROP, '--frame-ar': FRAME_AR, '--close-ar': CLOSE_AR }}
+      style={{ '--crop': CROP, '--frame-ar': FRAME_AR, '--close-ar': CLOSE_AR, ...bleed }}
     >
-      <div className="icy-dikwStage__view" onPointerDown={onPointerDown} onPointerUp={onPointerUp} onPointerCancel={() => (swipe.current = null)}>
-        <div className="icy-dikwStage__cam" style={{ transform: camera(active, mode, reduce, camWidth, compact ? [64, 40] : [94, 64], cardEdge) }}>
+      <div
+        className="icy-dikwStage__view"
+        style={g ? { height: Math.round(g.H), aspectRatio: 'auto' } : undefined}
+        onPointerDown={onPointerDown}
+        onPointerUp={onPointerUp}
+        onPointerCancel={() => (swipe.current = null)}
+      >
+        <div
+          className="icy-dikwStage__cam"
+          style={{ transform: camera(active, g, reduce), ...(g ? { width: g.camW, height: g.camH, top: g.offY } : null) }}
+        >
           {DIKW_FRAMES.map((f, i) =>
             close ? (
               <img key={`c${i}`} className={frameClass(i)} src={f.close} alt="" loading="lazy" decoding="async" draggable={false} />
@@ -361,7 +452,7 @@ export default function DikwStage({ screen: s, labelledBy }) {
     <>
       <div className="icy-dikwStage__placeholder" style={{ height: placeholder.current }} aria-hidden="true" />
       {createPortal(
-        <div className="icy-dikwFull" style={{ top, '--top': `${top}px`, '--frame-ar': FRAME_AR }} role="dialog" aria-modal="true" aria-labelledby={`${uid}-full`}>
+        <div className="icy-dikwFull" style={{ '--frame-ar': FRAME_AR }} role="dialog" aria-modal="true" aria-labelledby={`${uid}-full`}>
           <p className="sr-only" id={`${uid}-full`}>
             {s.title}
           </p>

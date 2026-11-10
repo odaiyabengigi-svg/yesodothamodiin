@@ -20,10 +20,18 @@
   --dk-ease: cubic-bezier(0.22, 0.61, 0.36, 1);
   --dk-cam: 480ms;
   --dk-fade: 420ms;
+  /* גדלים שמשתנים עם רוחב הזירה (cqw — אחוז מרוחב הרכיב). אותם ערכים
+     בחישוב המצלמה שב-DikwStage.jsx (geometry) */
+  --dk-tab-h: 48px;
+  --dk-tab-font: 16px;
+  --dk-code-font: 11px;
+  --dk-icon: 22px;
+  --dk-chev: 24px;
+  container-type: inline-size;
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  margin-top: clamp(4px, 1vw, 12px);
+  margin-top: 0;
   border-radius: 20px;
   background: var(--dk-bg);
   color: var(--dk-ink);
@@ -129,10 +137,10 @@
   top: var(--y);
   display: inline-flex;
   align-items: center;
-  gap: 10px;
-  min-height: 48px;
+  gap: calc(var(--dk-tab-font) * 0.62);
+  min-height: var(--dk-tab-h);
   margin-top: -6px;
-  padding: 7px 16px 7px 14px;
+  padding: 7px calc(var(--dk-tab-font) * 1) 7px calc(var(--dk-tab-font) * 0.88);
   border: 1px solid var(--dk-gold-soft);
   border-radius: 12px;
   background: rgba(4, 14, 26, 0.74);
@@ -170,8 +178,8 @@
 
 .icy-dikwTab__icon {
   flex: none;
-  width: 22px;
-  height: 22px;
+  width: var(--dk-icon);
+  height: var(--dk-icon);
   color: var(--dk-teal);
 }
 
@@ -186,12 +194,12 @@
 }
 
 .icy-dikwTab__name {
-  font-size: 16px;
+  font-size: var(--dk-tab-font);
   font-weight: 800;
 }
 
 .icy-dikwTab__code {
-  font-size: 11px;
+  font-size: var(--dk-code-font);
   font-weight: 600;
   letter-spacing: 0.06em;
   color: rgba(111, 208, 224, 0.82);
@@ -205,17 +213,17 @@
 .icy-dikwStage__chev {
   position: absolute;
   display: grid;
-  width: 24px;
-  height: 24px;
-  margin-top: 6px;
+  width: var(--dk-chev);
+  height: var(--dk-chev);
+  margin-top: calc((var(--dk-tab-h) - var(--dk-chev)) / 2 - 6px);
   color: rgba(224, 180, 92, 0.42);
   transform: translateX(-50%);
   transition: color 260ms var(--dk-ease);
 }
 
 .icy-dikwStage__chev .icy-dikwGlyph {
-  width: 24px;
-  height: 24px;
+  width: 100%;
+  height: 100%;
   stroke-width: 2;
 }
 
@@ -227,7 +235,7 @@
 .icy-dikwStage__bracket {
   position: absolute;
   height: 9px;
-  margin-top: 54px;
+  margin-top: var(--dk-tab-h);
   border: 1px solid rgba(111, 208, 224, 0.42);
   border-top: 0;
   border-radius: 0 0 6px 6px;
@@ -238,7 +246,7 @@
   top: 13px;
   left: 50%;
   font-family: var(--font-heading);
-  font-size: 11.5px;
+  font-size: calc(var(--dk-code-font) + 0.5px);
   font-weight: 600;
   letter-spacing: 0.08em;
   color: rgba(111, 208, 224, 0.86);
@@ -255,9 +263,12 @@
 }
 
 /* אזור במות צר: שם בלבד בתווית */
+.icy-dikwStage[data-compact] {
+  --dk-tab-h: 44px;
+}
+
 .icy-dikwStage[data-compact] .icy-dikwTab {
   gap: 0;
-  min-height: 44px;
   padding: 5px 11px;
 }
 
@@ -278,9 +289,6 @@
   font-size: 10px;
 }
 
-.icy-dikwStage[data-compact] .icy-dikwStage__bracket {
-  margin-top: 46px;
-}
 
 /* ---------- מסך מלא ---------- */
 .icy-dikwStage__toggle {
@@ -290,8 +298,8 @@
   z-index: 5;
   display: grid;
   place-items: center;
-  width: 44px;
-  height: 44px;
+  width: var(--dk-toggle, 44px);
+  height: var(--dk-toggle, 44px);
   padding: 0;
   border: 1px solid rgba(245, 241, 232, 0.22);
   border-radius: 12px;
@@ -329,9 +337,9 @@
 .icy-dikwStage[data-mode='wide'] .icy-dikwStage__panel {
   position: absolute;
   top: 50%;
-  right: clamp(20px, 2.4%, 36px);
-  width: clamp(290px, 24.5%, 380px);
-  padding: 24px 24px 20px;
+  right: clamp(20px, 2.4cqw, 40px);
+  width: clamp(290px, 25cqw, 460px);
+  padding: clamp(24px, 2.2cqw, 38px) clamp(24px, 2.2cqw, 38px) clamp(20px, 1.9cqw, 32px);
   border: 1px solid rgba(224, 180, 92, 0.26);
   border-radius: 16px;
   background: linear-gradient(180deg, rgba(8, 24, 40, 0.84), rgba(4, 14, 26, 0.9));
@@ -400,6 +408,7 @@
 }
 
 .icy-dikwStage__btn {
+  flex: none;
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -443,8 +452,12 @@
   cursor: default;
 }
 
+/* הנקודות מתכווצות לפני שהכפתורים יוצאים מן הכרטיס */
 .icy-dikwStage__dots {
   display: flex;
+  flex: 0 1 auto;
+  justify-content: center;
+  min-width: 0;
   gap: 6px;
   margin: 0;
   padding: 0;
@@ -452,6 +465,8 @@
 }
 
 .icy-dikwStage__dots > li {
+  flex: 0 1 auto;
+  min-width: 6px;
   width: 20px;
   height: 4px;
   border-radius: 2px;
@@ -466,6 +481,61 @@
 .icy-dikwStage__dots > li.is-on {
   width: 34px;
   background: var(--dk-gold);
+}
+
+/* ---------- גדלים לפי רוחב הזירה ----------
+   wide: התוויות, החצים, הכרטיס, הכפתורים והטקסט גדלים עם הרוחב — מ-1100px
+   ועד זירה של 1600px ומעלה (מסך מלא). row: מעט גדול יותר מן הבסיס */
+.icy-dikwStage[data-mode='wide'] {
+  --dk-tab-h: clamp(48px, 3.8cqw, 62px);
+  --dk-tab-font: clamp(16px, 1.27cqw, 21px);
+  --dk-code-font: clamp(11px, 0.87cqw, 14px);
+  --dk-icon: clamp(22px, 1.75cqw, 29px);
+  --dk-chev: clamp(24px, 1.9cqw, 32px);
+  --dk-toggle: clamp(44px, 3.3cqw, 52px);
+}
+
+.icy-dikwStage[data-mode='wide'] .icy-dikwStage__count {
+  font-size: clamp(13px, 1cqw, 16px);
+}
+
+.icy-dikwStage[data-mode='wide'] .icy-dikwStage__name {
+  font-size: clamp(1.3rem, 2.05cqw, 2.15rem);
+}
+
+.icy-dikwStage[data-mode='wide'] .icy-dikwStage__text {
+  font-size: clamp(16px, 1.3cqw, 20px);
+}
+
+.icy-dikwStage[data-mode='wide'] .icy-dikwStage__nav {
+  margin-top: clamp(22px, 2cqw, 32px);
+}
+
+.icy-dikwStage[data-mode='wide'] .icy-dikwStage__btn {
+  min-height: clamp(44px, 3.4cqw, 54px);
+  padding: 0 clamp(16px, 1.4cqw, 22px);
+  font-size: clamp(15px, 1.15cqw, 18px);
+}
+
+.icy-dikwStage[data-mode='wide'] .icy-dikwStage__dots > li {
+  width: clamp(20px, 1.6cqw, 26px);
+  height: clamp(4px, 0.32cqw, 5px);
+}
+
+.icy-dikwStage[data-mode='wide'] .icy-dikwStage__dots > li.is-on {
+  width: clamp(34px, 2.7cqw, 44px);
+}
+
+.icy-dikwStage[data-mode='row'] .icy-dikwStage__panel {
+  padding: 22px clamp(20px, 3.4cqw, 40px) 26px;
+}
+
+.icy-dikwStage[data-mode='row'] .icy-dikwStage__name {
+  font-size: clamp(1.25rem, 3cqw, 1.75rem);
+}
+
+.icy-dikwStage[data-mode='row'] .icy-dikwStage__text {
+  font-size: clamp(16px, 2.2cqw, 19px);
 }
 
 /* ---------- טלפון: מבט קרוב ומדרג של ארבע הרמות ---------- */
@@ -555,21 +625,21 @@
 
 /* ---------- השכבה של המסך המלא ---------- */
 .icy-dikwStage__placeholder {
-  margin-top: clamp(4px, 1vw, 12px);
+  margin-top: 0;
   border-radius: 20px;
   background: #040d18;
   opacity: 0.4;
 }
 
+/* מסך מלא: מכסה הכול — גם את ה-Header ואת תפריט הצד */
 .icy-dikwFull {
   position: fixed;
-  inset-inline: 0;
-  bottom: 0;
-  z-index: 60;
+  inset: 0;
+  z-index: 1000;
   display: grid;
   place-items: center;
   overflow: auto;
-  padding: clamp(10px, 1.6vw, 24px);
+  padding: 0;
   background: #02080f;
   overscroll-behavior: contain;
   animation: icy-dk-full 260ms var(--jr-ease, ease-out) both;
@@ -582,13 +652,25 @@
 }
 
 .icy-dikwFull__inner {
-  width: min(100%, calc((100dvh - var(--top, 0px) - 2 * clamp(10px, 1.6vw, 24px)) * var(--frame-ar)));
+  width: min(100%, calc(100dvh * var(--frame-ar)));
 }
 
 .icy-dikwFull .icy-dikwStage {
   margin: 0;
-  border-radius: 14px;
+  border-radius: 0;
   box-shadow: none;
+}
+
+/* הזירה במסך מלא יושבת על רקע כהה — קצוות רכים למעלה ולמטה */
+.icy-dikwFull .icy-dikwStage[data-mode='wide'] .icy-dikwStage__shade {
+  background:
+    linear-gradient(180deg, #02080f 0%, rgba(2, 8, 15, 0) 9%),
+    linear-gradient(270deg, rgba(4, 13, 24, 0.66) 0%, rgba(4, 13, 24, 0) 30%),
+    linear-gradient(0deg, #02080f 0%, rgba(2, 8, 15, 0) 14%);
+}
+
+.icy-dikwFull .icy-dikwStage[data-mode='wide'] {
+  background: #02080f;
 }
 
 @media (prefers-reduced-motion: reduce) {
