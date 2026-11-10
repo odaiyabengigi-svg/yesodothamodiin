@@ -546,7 +546,6 @@
   min-width: 0;
   padding: 6px 8px 6px 10px;
   border-radius: 14px;
-  transition: background-color 250ms var(--ease);
 }
 
 .icy-intro__stageIcon {
@@ -560,7 +559,6 @@
   border-radius: 50%;
   background: #0f3553;
   color: #d3b45c;
-  transition: box-shadow 250ms var(--ease), border-color 250ms var(--ease);
 }
 
 /* כשהפס צר מעט, שם השלב נשבר לשתי שורות במקום לדחוק את השכנים */
@@ -572,7 +570,6 @@
   line-height: 1.25;
   color: rgba(255, 255, 255, 0.88);
   text-wrap: balance;
-  transition: color 250ms var(--ease);
 }
 
 /* החץ — באמצע המרווח עד השלב הבא */
@@ -587,21 +584,14 @@
   transform: rotate(90deg);
 }
 
-/* ריחוף: זוהר זהב עדין לאייקון, טקסט מעט חזק יותר ורקע מעט בהיר — בלי
-   שינוי גודל או מקום */
-.icy-intro__stage:hover .icy-intro__stageBody {
-  background: rgba(255, 255, 255, 0.06);
-}
-
-.icy-intro__stage:hover .icy-intro__stageIcon {
-  border-color: #d3b45c;
-  box-shadow:
-    0 0 0 4px rgba(196, 163, 71, 0.16),
-    0 0 16px rgba(196, 163, 71, 0.4);
-}
-
-.icy-intro__stage:hover .icy-intro__stageName {
-  color: #fff;
+/* הפס הוא אינפוגרפיקה סטטית: אין בו אינטראקציה, ולכן אין ריחוף ואין
+   סמן לחיצה — העיגולים, האייקונים והשמות אינם משתנים במעבר עכבר */
+.icy-intro__stages,
+.icy-intro__stage,
+.icy-intro__stageBody,
+.icy-intro__stageIcon,
+.icy-intro__stageName {
+  cursor: default;
 }
 
 /* פס צר (פחות מ-720px): שני שלבים בכל שורה (ב-RTL — 1 ו-2, ומתחתם 3 ו-4); החץ נשאר
@@ -719,12 +709,6 @@
   .icy-intro .icy-intro__anim {
     animation: none;
     opacity: 1;
-  }
-
-  .icy-intro__stageBody,
-  .icy-intro__stageIcon,
-  .icy-intro__stageName {
-    transition: none;
   }
 }
 
