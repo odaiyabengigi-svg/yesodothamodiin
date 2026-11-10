@@ -52,81 +52,234 @@
 }
 
 /* ============================================================
-   הפעולה המחקרית: שלושה מרכיבים שמתכנסים לנקודה אחת
+   הפעולה המחקרית: שלושה מרכיבים מחוברים, בלי מספור
+   ------------------------------------------------------------
+   שלושה כרטיסים בהירים בשורה (מימין לשמאל), עיגול סמל בראש כל כרטיס עם
+   קשת טורקיז, וחיבור זהוב דק (קו + שברון כפול) מכרטיס לכרטיס. מתחת — פס
+   הסיכום. בעמודה צרה: הכרטיסים זה מתחת לזה, והחיבור פונה למטה.
    ============================================================ */
-.icy-merge {
-  display: grid;
-  justify-items: center;
-  max-width: 980px;
-}
-
-.icy-merge__parts {
+.icy-trio {
+  --trio-gap: clamp(40px, 5cqw, 72px);
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 24px;
-  width: 100%;
-  margin: 0;
+  gap: var(--trio-gap);
+  max-width: 1120px;
+  margin: clamp(52px, 5cqw, 64px) 0 0;
   padding: 0;
   list-style: none;
 }
 
-.icy-merge__part {
+.icy-trio__item {
+  position: relative;
   display: grid;
-  gap: 10px;
-  padding: 0 0 18px;
-  border-bottom: 2px solid rgba(201, 162, 75, 0.55);
+  justify-items: center;
+  align-content: start;
+  gap: 18px;
+  padding: 0 clamp(18px, 2.2cqw, 30px) clamp(26px, 2.6cqw, 34px);
+  border: 1px solid rgba(201, 162, 75, 0.38);
+  border-radius: 26px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.92) 0%, rgba(250, 247, 240, 0.86) 100%);
+  box-shadow: 0 14px 34px rgba(6, 31, 52, 0.07), 0 2px 6px rgba(6, 31, 52, 0.04);
+  text-align: center;
+  transition:
+    transform var(--jr-dur) var(--jr-ease),
+    border-color var(--jr-dur) var(--jr-ease),
+    box-shadow var(--jr-dur) var(--jr-ease);
 }
 
-.icy-merge__num {
-  font-family: var(--font-heading);
-  font-size: clamp(2rem, 3vw, 2.6rem);
-  font-weight: 800;
-  line-height: 1;
-  color: var(--jr-gold-ink);
+.icy-trio__item:hover {
+  border-color: rgba(201, 162, 75, 0.72);
+  box-shadow: 0 18px 40px rgba(6, 31, 52, 0.1), 0 2px 6px rgba(6, 31, 52, 0.05);
+  transform: translateY(-3px);
 }
 
-.icy .icy-merge__text {
-  max-width: none;
-  margin: 0;
-  color: var(--jr-text);
-}
-
-.icy-merge__lines {
-  display: block;
-  width: 100%;
-  height: 72px;
-  fill: none;
-  stroke: rgba(52, 69, 86, 0.3);
-  stroke-width: 1.5;
-  stroke-dasharray: 4 5;
-}
-
-.icy-merge__node {
+/* עיגול הסמל: יושב על הקצה העליון של הכרטיס, וקשת טורקיז סביבו */
+.icy-trio__icon {
+  position: relative;
   display: grid;
   place-items: center;
-  width: 48px;
-  height: 48px;
-  margin-top: -4px;
-  padding: 12px;
-  box-sizing: border-box;
+  width: clamp(92px, 9cqw, 116px);
+  aspect-ratio: 1;
+  margin-top: calc(clamp(92px, 9cqw, 116px) / -2);
   border-radius: 50%;
-  background: var(--jr-navy);
-  color: var(--jr-teal);
-  box-shadow: 0 0 0 6px rgba(79, 183, 201, 0.14);
+  background: radial-gradient(circle at 35% 30%, #ffffff 0%, var(--jr-white) 62%, #ece6d8 100%);
+  box-shadow:
+    0 0 0 6px rgba(255, 255, 255, 0.85),
+    0 0 0 7px rgba(201, 162, 75, 0.3),
+    0 10px 22px rgba(6, 31, 52, 0.1);
+  color: var(--jr-navy);
+  transition: box-shadow var(--jr-dur) var(--jr-ease);
 }
 
-/* משפט הסיום — callout: על אותו קו יישור ימני של הכותרת, המשפט הפותח
-   ושלושת המרכיבים (ב-RTL inline-end הוא שמאל: auto שם דוחף את התיבה לימין) */
-.icy .icy-callout {
-  max-width: var(--jr-prose);
-  margin: 28px 0 0;
-  margin-inline-end: auto;
-  padding: 18px 22px;
-  border-inline-start: 3px solid var(--jr-gold);
-  border-radius: 0 12px 12px 0;
-  background: rgba(255, 255, 255, 0.55);
+.icy-trio__icon::before {
+  content: '';
+  position: absolute;
+  inset: -13px;
+  border: 3px solid transparent;
+  border-top-color: rgba(79, 183, 201, 0.75);
+  border-left-color: rgba(79, 183, 201, 0.75);
+  border-radius: 50%;
+  transform: rotate(-12deg);
+}
+
+.icy-trio__item:hover .icy-trio__icon {
+  box-shadow:
+    0 0 0 6px rgba(255, 255, 255, 0.85),
+    0 0 0 7px rgba(201, 162, 75, 0.45),
+    0 0 26px rgba(79, 183, 201, 0.38),
+    0 10px 22px rgba(6, 31, 52, 0.1);
+}
+
+.icy-trio__glyph {
+  width: 46%;
+  height: 46%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.icy .icy-trio__text {
+  max-width: 26ch;
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: clamp(1.05rem, 1.45cqw, 1.3rem);
   font-weight: 600;
+  line-height: 1.6;
   color: var(--jr-navy);
+}
+
+/* החיבור לכרטיס הבא — בצד ה-inline-end (שמאל ב-RTL), בגובה מרכז הכרטיס */
+.icy-trio__link {
+  position: absolute;
+  top: 50%;
+  inset-inline-end: calc(var(--trio-gap) * -1);
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  width: var(--trio-gap);
+  color: var(--jr-gold);
+  transform: translateY(-50%);
+}
+
+.icy-trio__link::before,
+.icy-trio__link::after {
+  content: '';
+  height: 1.5px;
+  background: rgba(201, 162, 75, 0.7);
+}
+
+.icy-trio__link svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* פס הסיכום */
+.icy .icy-trio__sum {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  max-width: 1120px;
+  margin: clamp(32px, 3.6cqw, 48px) 0 0;
+  padding: 18px clamp(20px, 2.4cqw, 32px);
+  border-radius: 16px;
+  background: rgba(79, 183, 201, 0.12);
+  box-shadow: inset 0 0 0 1px rgba(79, 183, 201, 0.16);
+}
+
+.icy-trio__sumIcon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  padding-inline-end: 18px;
+  border-inline-end: 2px solid var(--jr-gold);
+  color: var(--jr-navy);
+}
+
+.icy-trio__sumIcon svg {
+  width: 30px;
+  height: 30px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+
+.icy-trio__sumText {
+  font-family: var(--font-heading);
+  font-size: clamp(1rem, 1.3cqw, 1.15rem);
+  font-weight: 700;
+  line-height: 1.55;
+  color: var(--jr-navy);
+}
+
+/* עמודה צרה: הכרטיסים זה מתחת לזה, הסמל בצד, והחיבור פונה למטה */
+@container (max-width: 640px) {
+  .icy-trio {
+    --trio-gap: 34px;
+    grid-template-columns: minmax(0, 1fr);
+    margin-top: 8px;
+  }
+
+  .icy-trio__item {
+    grid-template-columns: auto minmax(0, 1fr);
+    justify-items: start;
+    align-items: center;
+    gap: 18px;
+    padding: 18px 18px 18px 22px;
+    text-align: start;
+  }
+
+  .icy-trio__icon {
+    width: 76px;
+    margin-top: 0;
+  }
+
+  .icy-trio__icon::before {
+    inset: -9px;
+  }
+
+  .icy .icy-trio__text {
+    max-width: none;
+    font-size: 1.05rem;
+  }
+
+  .icy-trio__link {
+    top: auto;
+    bottom: calc(var(--trio-gap) * -1);
+    inset-inline-end: auto;
+    inset-inline-start: 50px;
+    grid-template-columns: auto;
+    width: auto;
+    height: var(--trio-gap);
+    transform: translateX(50%);
+  }
+
+  .icy-trio__link::before,
+  .icy-trio__link::after {
+    display: none;
+  }
+
+  .icy-trio__link svg {
+    transform: rotate(-90deg);
+  }
+
+  .icy .icy-trio__sum {
+    align-items: flex-start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .icy-trio__item,
+  .icy-trio__item:hover {
+    transform: none;
+  }
 }
 
 /* ============================================================
@@ -667,19 +820,32 @@
 
 }
 
-@container (max-width: 620px) {
-  .icy-merge__parts {
+/* מסך צר: טור אחד — כותרת, טקסט, הוויזואל, שלושת הסיווגים זה מתחת לזה,
+   משפט המעבר */
+@container (max-width: 640px) {
+  .icy-what {
     grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'head'
+      'lead'
+      'p'
+      'visual'
+      'list'
+      'line';
   }
 
-  .icy-merge__lines {
-    display: none;
+  .icy-what__visual {
+    width: min(100%, 360px);
+    margin: 4px 0 28px;
   }
 
-  .icy-merge__node {
-    margin-top: 18px;
+  .icy-what__list {
+    flex-direction: column;
+    align-items: stretch;
   }
+}
 
+@container (max-width: 620px) {
   .icy-compare__row {
     grid-template-columns: minmax(0, 1fr);
     gap: 10px;

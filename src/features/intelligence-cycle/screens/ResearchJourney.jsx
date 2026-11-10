@@ -12,6 +12,7 @@ import { Actions, Verdict } from '../interactions/Feedback'
 import { ui } from '../data/ui'
 import { DIVIDE_TARGETS, REFLECT_CTA, SUMMARY_EMPHASIS } from '../data/research-journey'
 import DikwStage from './DikwStage'
+import questionLayers from '../assets/research-question-layers.webp'
 import '../styles/research.css'
 
 /* פרק 3 — "מאמצי המחקר ויצירת ידע" כלומדה רציפה אחת. אותם מסכים ואותו
@@ -42,6 +43,7 @@ export default function ResearchBody({ screens }) {
     } else if (s.kind === 'table') out.push(<Comparison key={s.id} screen={s} />)
     else if (s.kind === 'quizSteps' || s.kind === 'exam') out.push(<StepQuiz key={s.id} screen={s} />)
     else if (s.kind === 'content' && s.body.some((b) => b.layout === 'tiles')) out.push(<Divide key={s.id} screen={s} />)
+    else if (s.kind === 'content' && s.body.some((b) => b.layout === 'chips')) out.push(<WhatResearch key={s.id} screen={s} />)
     else if (s.kind === 'definitions' && s.id === DIVIDE_TARGETS[0]) out.push(<QuestionTypes key={s.id} screen={s} />)
     else if (s.kind === 'definitions' && s.id === DIVIDE_TARGETS[1]) out.push(<Levels key={s.id} screen={s} />)
     else if (s.kind === 'definitions' && s.id === DIVIDE_TARGETS[2]) out.push(<Topics key={s.id} screen={s} />)
@@ -51,37 +53,67 @@ export default function ResearchBody({ screens }) {
   return out
 }
 
-/* ---------- הפעולה המחקרית (שקף 51): שלושה מרכיבים שמתכנסים ----------
-   שלושת המרכיבים בשלושה טורים, קווים שמתכנסים לנקודה אחת מתחתיהם —
-   שילוב — ומשפט הסיום כ-callout */
+/* ---------- הפעולה המחקרית (שקף 51): שלושה מרכיבים מחוברים ----------
+   שלושה כרטיסים בהירים בשורה, מימין לשמאל, וחיבור זהוב דק ביניהם. בלי
+   מספור: כל מרכיב מזוהה בסמל שלו (מסמך — מידע, ספר — ניסיון וידע, ראש
+   חושב — שיקול דעת), במיקום ובטקסט. משפט הסיום — פס רוחבי מתחתיהם */
+const TRIO_ICONS = [
+  /* מידע — מסמך ושכבה מאחוריו */
+  <>
+    <path d="M8.5 6V4.5A1.5 1.5 0 0 1 10 3h6l4 4v10.5a1.5 1.5 0 0 1-1.5 1.5h-2" />
+    <path d="M16 3v4h4" />
+    <path d="M4.5 7.5A1.5 1.5 0 0 1 6 6h6.5l4 4v10.5a1.5 1.5 0 0 1-1.5 1.5H6a1.5 1.5 0 0 1-1.5-1.5z" />
+    <path d="M12.5 6v4h4M7.5 13.5h6M7.5 16.5h6M7.5 19.5h4" />
+  </>,
+  /* ניסיון וידע — ספר פתוח */
+  <>
+    <path d="M2.5 5.5h6a3.5 3.5 0 0 1 3.5 3.5v11a2.6 2.6 0 0 0-2.6-2.6H2.5z" />
+    <path d="M21.5 5.5h-6A3.5 3.5 0 0 0 12 9v11a2.6 2.6 0 0 1 2.6-2.6h6.9z" />
+    <path d="M5 9h4M5 12h4M15 9h4M15 12h4" />
+  </>,
+  /* שיקול דעת — ראש וגלגל שיניים */
+  <>
+    <path d="M15.5 21.5v-3.2a7 7 0 0 0 3.6-6.2A7.6 7.6 0 0 0 11.4 4.5a7.4 7.4 0 0 0-7.3 6.6l-1.6 3a.6.6 0 0 0 .5.9h1.4v2.6a1.8 1.8 0 0 0 1.8 1.8h2.3v2.1" />
+    <circle cx="12" cy="11" r="1.7" />
+    <path d="M12 7.6v1.2M12 13.2v1.2M8.6 11h1.2M14.2 11h1.2M9.6 8.6l.85.85M13.55 12.55l.85.85M9.6 13.4l.85-.85M13.55 9.45l.85-.85" />
+  </>,
+]
+
 function Components({ screen: s }) {
   return (
     <Screen screen={s} titleId={tid(s.id)} className="icy-comp3">
       <ScreenHead id={tid(s.id)} title={s.title} />
       <p className="lead icy-lead">{s.lead}</p>
-      <div className="icy-merge">
-        <ol className="icy-merge__parts">
-          {s.items.map((item, i) => (
-            <li className="icy-merge__part" key={item}>
-              <span className="icy-merge__num" aria-hidden="true">
-                {i + 1}
+      <ul className="icy-trio">
+        {s.items.map((item, i) => (
+          <li className="icy-trio__item" key={item}>
+            <span className="icy-trio__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" className="icy-trio__glyph" focusable="false">
+                {TRIO_ICONS[i]}
+              </svg>
+            </span>
+            <p className="icy-trio__text">{item}</p>
+            {i < s.items.length - 1 ? (
+              <span className="icy-trio__link" aria-hidden="true">
+                <svg viewBox="0 0 24 24" focusable="false">
+                  <path d="M11 6 5 12l6 6M18 6l-6 6 6 6" />
+                </svg>
               </span>
-              <p className="icy-merge__text">{item}</p>
-            </li>
-          ))}
-        </ol>
-        <svg className="icy-merge__lines" viewBox="0 0 600 72" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-          <path d="M100 0 C100 40 300 30 300 72" />
-          <path d="M300 0 V72" />
-          <path d="M500 0 C500 40 300 30 300 72" />
-        </svg>
-        <span className="icy-merge__node" aria-hidden="true">
-          <svg viewBox="0 0 24 24" className="icy-lineIcon" focusable="false">
-            <path d="M12 3v18M12 21l-4-4M12 21l4-4" />
+            ) : null}
+          </li>
+        ))}
+      </ul>
+      <p className="icy-trio__sum">
+        <span className="icy-trio__sumIcon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" focusable="false">
+            <path d="M3 6.5h11M18 6.5h3M3 12h4M11 12h10M3 17.5h9M16 17.5h5" />
+            <circle cx="16" cy="6.5" r="2" />
+            <circle cx="9" cy="12" r="2" />
+            <circle cx="14" cy="17.5" r="2" />
           </svg>
         </span>
-      </div>
-      <p className="icy-callout">{s.closing}</p>
+        <span className="icy-trio__sumText">{s.closing}</span>
+      </p>
     </Screen>
   )
 }
@@ -367,6 +399,59 @@ function StepQuiz({ screen: s }) {
             {last && checked && missing.length ? <p className="icy-stepper__hint">{ui.answerAll(missing)}</p> : null}
           </>
         )}
+      </div>
+    </Screen>
+  )
+}
+
+/* ---------- מה בעצם חוקרים? (שקף 60) ----------
+   התוכן מימין, בסדר השקף: כותרת, פתיח, "ניתן לסווג…", שלושת הסיווגים
+   כשלושה פקדים עדינים (מסגרת זהב, סמל קו), ומשפט המעבר כ-callout מינימלי.
+   משמאל ויזואל אחד: שכבות זכוכית — סימן שאלה, מסמכים ונתונים, מפת קשרים,
+   ותמונת מצב מאוחדת על הבמה (מתוך המוקאפ, בלי טקסט). במסך צר הוויזואל
+   נכנס בין הטקסט לפקדים. אותו טקסט, אותו סדר. */
+const WHAT_ICONS = {
+  0: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm-2.3 6.6a2.4 2.4 0 0 1 4.7.6c0 1.6-2.4 2-2.4 3.6M12 17h.01',
+  1: 'm12 4 8 4.5-8 4.5-8-4.5L12 4Zm-8 8.5 8 4.5 8-4.5M4 16.5 12 21l8-4.5',
+  2: 'M12 3v3m0 12v3M3 12h3m12 0h3M12 7.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9Zm0 3a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3Z',
+}
+
+function WhatResearch({ screen: s }) {
+  return (
+    <Screen screen={s} titleId={tid(s.id)} className="icy-what3">
+      <div className="icy-what">
+        <div className="icy-what__head">
+          <ScreenHead id={tid(s.id)} title={s.title} />
+        </div>
+        {s.body.map((b, i) =>
+          b.t === 'lead' ? (
+            <p className="lead icy-lead icy-what__lead" key={i}>
+              {bidi(b.text)}
+            </p>
+          ) : b.t === 'p' ? (
+            <p className="icy-p icy-what__p" key={i}>
+              {bidi(b.text)}
+            </p>
+          ) : b.t === 'line' ? (
+            <p className="icy-line icy-what__line" key={i}>
+              {bidi(b.text)}
+            </p>
+          ) : b.layout === 'chips' ? (
+            <ul className="icy-what__list" key={i}>
+              {b.items.map((item, k) => (
+                <li className="icy-what__item" key={item}>
+                  <svg className="icy-what__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <path d={WHAT_ICONS[k]} />
+                  </svg>
+                  <span>{bidi(item)}</span>
+                </li>
+              ))}
+            </ul>
+          ) : null,
+        )}
+        <figure className="icy-what__visual" aria-hidden="true">
+          <img src={questionLayers} alt="" width="640" height="640" loading="lazy" decoding="async" />
+        </figure>
       </div>
     </Screen>
   )
