@@ -16,9 +16,10 @@
   margin-block: 0;
 }
 
+/* מרווח אחיד בין מסכים: 64–96px */
 .icy-screen {
   position: relative;
-  padding-block: clamp(56px, 6.5vw, 96px);
+  padding-block: clamp(64px, 6vw, 96px);
 }
 
 /* במסך צר יושב פס תפריט הפרק מתחת ל-Header, והעוגן עוצר גם מתחתיו */
@@ -1292,16 +1293,15 @@
 /* ---------- הידעת? (שקף 32) ----------
    שורה אחת: הטקסט מימין (ראשון ב-RTL) והתצלום משמאל, מיושרים אנכית למרכז.
    במסך צר (icy-know__inner, למטה) — התצלום מתחת לטקסט. */
+/* הפסקת ידע בתוך הפרק: פריסה מפוצלת (טקסט | תצלום) עם פס זהב בצד
+   ההתחלה — בלי כרטיס */
 .icy-know__inner {
   display: flex;
   align-items: center;
   gap: clamp(28px, 4vw, 64px);
   max-width: 1080px;
-  padding: clamp(22px, 2.8vw, 40px) clamp(22px, 3vw, 44px);
-  border: 1px solid var(--border);
+  padding-inline-start: clamp(20px, 2.4vw, 32px);
   border-inline-start: 4px solid var(--gold);
-  border-radius: var(--radius-lg);
-  background: rgba(255, 255, 255, 0.72);
 }
 
 .icy-know .icy-head {
@@ -2186,7 +2186,15 @@
   color: var(--ink-soft);
 }
 
+.icy-dots__label {
+  margin-inline-end: 6px;
+  font-size: var(--font-small-size);
+  font-weight: 700;
+  color: var(--teal-ink);
+}
+
 .icy-dots {
+  align-items: center;
   display: flex;
   flex-wrap: wrap;
   gap: 6px;

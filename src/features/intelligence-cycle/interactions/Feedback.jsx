@@ -14,11 +14,13 @@ export function Verdict({ ok }) {
   )
 }
 
-/* נקודות ההתקדמות של תרגול מדורג — בלי מספרים גלויים (אין מספור מסכים
-   שאינו במקור); המיקום נמסר לקוראי מסך בלבד. */
+/* התקדמות של תרגול מדורג: מונה גלוי ("שאלה 3 מתוך 10") ולצדו נקודות —
+   הנוכחית מודגשת, שנענו נכון/לא נכון צבועות. אותו רכיב בכל התרגולים. */
 export function StepDots({ index, total, results = [] }) {
+  const label = ui.progressOf(Math.min(index + 1, total), total)
   return (
-    <div className="icy-dots" role="img" aria-label={ui.progressOf(index + 1, total)}>
+    <div className="icy-dots" role="group" aria-label={label}>
+      <span className="icy-dots__label">{label}</span>
       {Array.from({ length: total }, (_, i) => (
         <span
           key={i}
