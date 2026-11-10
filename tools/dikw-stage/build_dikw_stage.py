@@ -35,6 +35,7 @@ from mathutils import Vector, noise
 from bpy_extras.object_utils import world_to_camera_view
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.dont_write_bytecode = True  # בלי __pycache__ בתיקיית הכלי
 sys.path.insert(0, HERE)
 import textures as TX  # noqa: E402
 
