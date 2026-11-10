@@ -566,7 +566,7 @@
 /* הכרטיס: טקסט מימין, ויזואל משמאל, הדוגמאות לרוחב מתחת */
 .icy-appr__card {
   display: grid;
-  grid-template-columns: minmax(0, 70fr) minmax(0, 30fr);
+  grid-template-columns: minmax(0, 65fr) minmax(0, 35fr);
   grid-template-areas:
     'main media'
     'examples media';
@@ -612,8 +612,8 @@
 .icy .icy-appr__def {
   max-width: 62ch;
   margin: 0;
-  font-size: calc(var(--font-body-size) * 0.98);
-  line-height: 1.7;
+  font-size: calc(var(--font-body-size) * 0.98 + 1px);
+  line-height: 1.75;
   color: var(--jr-text);
 }
 
@@ -623,10 +623,7 @@
   grid-area: media;
   position: relative;
   align-self: center;
-  width: 100%;
-  height: min(420px, 100%);
-  max-height: 420px;
-  min-height: 300px;
+  min-width: 0;
   margin: 0;
   padding: clamp(20px, 2.6vw, 32px);
 }
@@ -634,37 +631,35 @@
 .icy-appr__media img {
   display: block;
   width: 100%;
-  height: 100%;
+  height: 360px;
+  max-height: 380px;
   border: 1px solid var(--jr-line);
-  border-radius: 22px;
-  box-shadow: 0 6px 18px rgba(6, 31, 52, 0.08);
+  border-radius: 20px;
+  box-shadow: 0 4px 14px rgba(6, 31, 52, 0.06);
   object-fit: cover;
-  object-position: 50% 45%;
-}
-
-.icy-appr__card.is-scenario .icy-appr__media img {
-  object-position: 55% 40%;
+  object-position: center;
 }
 
 .icy-appr__media::after {
   content: '';
   position: absolute;
   inset: clamp(20px, 2.6vw, 32px);
-  border-radius: 22px;
-  background: linear-gradient(to right, var(--jr-white) 0%, rgba(247, 244, 237, 0.35) 12%, rgba(247, 244, 237, 0) 30%);
+  border-radius: 20px;
+  background: linear-gradient(to right, rgba(247, 244, 237, 0.55) 0%, rgba(247, 244, 237, 0.2) 10%, rgba(247, 244, 237, 0) 26%);
   pointer-events: none;
 }
 
 [dir='ltr'] .icy-appr__media::after {
   inset: clamp(20px, 2.6vw, 32px);
-  background: linear-gradient(to left, var(--jr-white) 0%, rgba(247, 244, 237, 0.35) 12%, rgba(247, 244, 237, 0) 30%);
+  background: linear-gradient(to left, rgba(247, 244, 237, 0.55) 0%, rgba(247, 244, 237, 0.2) 10%, rgba(247, 244, 237, 0) 26%);
 }
 
 /* שתי הדוגמאות — זו לצד זו, רקע בהיר מעט שונה */
 .icy-appr__examples {
   grid-area: examples;
   display: grid;
-  gap: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+  gap: 14px;
   margin: 0 clamp(24px, 3vw, 40px) clamp(24px, 3vw, 40px);
   padding-top: clamp(20px, 2.4vw, 28px);
   border-top: 1px solid var(--jr-line);
@@ -672,7 +667,7 @@
 
 .icy-appr__ex {
   min-width: 0;
-  padding: clamp(16px, 2vw, 22px) clamp(18px, 2.2vw, 24px);
+  padding: clamp(12px, 1.5vw, 16px) clamp(18px, 2.2vw, 24px) clamp(14px, 1.7vw, 18px);
   border-radius: 16px;
   background: var(--jr-ivory);
 }
@@ -685,7 +680,7 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  margin: 0 0 10px;
+  margin: 0 0 8px;
   font-family: var(--font-heading);
   font-size: 1rem;
   font-weight: 800;
@@ -707,8 +702,8 @@
 .icy .icy-appr__exText {
   max-width: none;
   margin: 0;
-  font-size: calc(var(--font-body-size) * 0.92);
-  line-height: 1.7;
+  font-size: calc(var(--font-body-size) * 0.92 + 2px);
+  line-height: 1.75;
   color: var(--jr-text);
 }
 
@@ -1337,9 +1332,8 @@
     grid-template-columns: minmax(0, 68fr) minmax(170px, 32fr);
   }
 
-  .icy-appr__media {
-    min-height: 240px;
-    max-height: 340px;
+  .icy-appr__media img {
+    height: 300px;
   }
 
   /* סוגי הנושא: ניווט צר יותר */
@@ -1380,10 +1374,11 @@
   }
 
   .icy-appr__media {
-    min-height: 0;
-    height: 200px;
-    max-height: none;
     padding: clamp(16px, 4vw, 24px) clamp(16px, 4vw, 24px) 0;
+  }
+
+  .icy-appr__media img {
+    height: 190px;
   }
 
   .icy-appr__media::after {
