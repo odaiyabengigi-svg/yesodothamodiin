@@ -18,6 +18,8 @@ import topicMilitary from '../assets/topic-military.webp'
 import topicTech from '../assets/topic-tech.webp'
 import topicWarning from '../assets/topic-warning.webp'
 import topicTargets from '../assets/topic-targets.webp'
+import approachScenario from '../assets/approach-scenario.webp'
+import approachData from '../assets/approach-data.webp'
 import '../styles/research.css'
 
 /* פרק 3 — "מאמצי המחקר ויצירת ידע" כלומדה רציפה אחת. אותם מסכים ואותו
@@ -172,8 +174,8 @@ function Dikw({ screen: s, reasons }) {
 
 /* ---------- תהליך העבודה המחקרי (שקפים 54–55): שתי גישות, אחת בכל רגע ----------
    שתי לשוניות גדולות זו לצד זו (תרחיש, מידע) ומתחתן כרטיס אחד רחב של
-   הגישה שנבחרה: מימין שם הגישה, קו זהב וההגדרה; משמאל ויזואל קווי של
-   הגישה; מתחת — שתי הדוגמאות זו לצד זו. הטקסט כבמקור. בחירת גישה מסמנת
+   הגישה שנבחרה: מימין שם הגישה, קו זהב, ההגדרה ושתי הדוגמאות; משמאל,
+   לכל גובה הכרטיס, תמונת הגישה. הטקסט כבמקור. בחירת גישה מסמנת
    גם את השקף שלה כנצפה (שקף 55 נושא data-screen משלו). */
 const APPROACH_ICONS = [
   /* תרחיש — מסלול שמסתעף לשני ענפים */
@@ -192,75 +194,9 @@ const APPROACH_ICONS = [
   </>,
 ]
 
-/* ויזואל הכרטיס — קווים בלבד, נייבי/טורקיז/זהב על רקע בהיר */
-function ApproachVisual({ kind }) {
-  return (
-    <svg className="icy-appr__visual" viewBox="0 0 320 260" aria-hidden="true" focusable="false">
-      <g className="icy-appr__grid">
-        {[52, 104, 156, 208].map((v) => (
-          <path key={'h' + v} d={`M0 ${v}H320`} />
-        ))}
-        {[64, 128, 192, 256].map((v) => (
-          <path key={'v' + v} d={`M${v} 0V260`} />
-        ))}
-      </g>
-      {kind === 'scenario' ? (
-        <>
-          <g className="icy-appr__contours">
-            <path d="M0 200c50-50 100-60 150-30s100 10 170-40" />
-            <path d="M0 160c60-40 110-40 160-10s90 0 160-40" />
-            <path d="M40 260c50-40 100-40 150-20s80 0 130-30" />
-          </g>
-          <g className="icy-appr__route">
-            <path d="M48 196c30-40 64-44 96-20s62 14 96-30c16-20 30-26 48-30" />
-          </g>
-          <g className="icy-appr__nodes">
-            <circle cx="48" cy="196" r="4" />
-            <circle cx="144" cy="176" r="4" />
-            <circle cx="240" cy="146" r="4" />
-          </g>
-          <g className="icy-appr__pins">
-            <path d="M104 118c0-8 6-14 14-14s14 6 14 14c0 10-14 24-14 24s-14-14-14-24Z" />
-            <circle cx="118" cy="118" r="4" />
-            <path d="M210 74c0-8 6-14 14-14s14 6 14 14c0 10-14 24-14 24s-14-14-14-24Z" />
-            <circle cx="224" cy="74" r="4" />
-          </g>
-          <g className="icy-appr__cross">
-            <circle cx="288" cy="116" r="16" />
-            <circle cx="288" cy="116" r="5" />
-            <path d="M288 92v8M288 132v8M264 116h8M304 116h8" />
-          </g>
-        </>
-      ) : (
-        <>
-          <g className="icy-appr__layers">
-            <path d="M60 150 160 100l100 50-100 50Z" />
-            <path d="M60 180 160 130l100 50-100 50Z" />
-            <path d="M60 120 160 70l100 50-100 50Z" />
-          </g>
-          <g className="icy-appr__bars">
-            <path d="M236 232v-40M254 232v-62M272 232v-28M290 232v-52" />
-            <path d="M226 232h74" />
-          </g>
-          <g className="icy-appr__route">
-            <path d="M40 92c20-20 36-28 56-22s30 20 50 8 28-30 50-34" />
-          </g>
-          <g className="icy-appr__nodes">
-            <circle cx="40" cy="92" r="4" />
-            <circle cx="96" cy="70" r="4" />
-            <circle cx="146" cy="78" r="4" />
-            <circle cx="196" cy="44" r="4" />
-          </g>
-          <g className="icy-appr__db">
-            <ellipse cx="78" cy="208" rx="26" ry="9" />
-            <path d="M52 208v26c0 5 11.6 9 26 9s26-4 26-9v-26" />
-            <path d="M52 221c0 5 11.6 9 26 9s26-4 26-9" />
-          </g>
-        </>
-      )}
-    </svg>
-  )
-}
+/* תמונת הכרטיס לכל גישה (תרחיש, מידע) — בצדו השמאלי של הכרטיס, לכל
+   גובהו, cover; נמהלת אל אזור הטקסט במעבר רך */
+const APPROACH_IMAGES = [approachScenario, approachData]
 
 const EX_ICONS = [
   /* מהיומיום — עלה/נבט */
@@ -337,7 +273,9 @@ function Approaches({ screens }) {
             <span className="icy-appr__rule" aria-hidden="true" />
             <p className="icy-appr__def">{s.definition}</p>
           </div>
-          <ApproachVisual kind={i ? 'data' : 'scenario'} />
+          <figure className="icy-appr__media" aria-hidden="true">
+            <img src={APPROACH_IMAGES[i]} alt="" width="1200" height="800" loading="lazy" decoding="async" />
+          </figure>
           <div className="icy-appr__examples">
             {s.examples.map((ex, k) => (
               <div className="icy-appr__ex" key={ex.label}>

@@ -566,18 +566,18 @@
 /* הכרטיס: טקסט מימין, ויזואל משמאל, הדוגמאות לרוחב מתחת */
 .icy-appr__card {
   display: grid;
-  grid-template-columns: minmax(0, 60fr) minmax(0, 40fr);
+  grid-template-columns: minmax(0, 62fr) minmax(0, 38fr);
   grid-template-areas:
-    'main visual'
-    'examples examples';
-  column-gap: clamp(24px, 3vw, 44px);
-  row-gap: clamp(24px, 2.8vw, 34px);
+    'main media'
+    'examples media';
+  column-gap: 0;
+  row-gap: clamp(24px, 2.8vw, 32px);
   max-width: 1080px;
-  padding: clamp(24px, 3vw, 40px);
   border: 1px solid var(--jr-line);
   border-radius: 22px;
   background: var(--jr-white);
   box-shadow: var(--jr-shadow);
+  overflow: hidden;
   animation: icy-jr-in var(--jr-dur) var(--jr-ease) both;
 }
 
@@ -587,8 +587,8 @@
 
 .icy-appr__main {
   grid-area: main;
-  align-self: center;
   min-width: 0;
+  padding: clamp(24px, 3vw, 40px) clamp(24px, 3vw, 40px) 0;
 }
 
 .icy .icy-appr__name {
@@ -617,75 +617,43 @@
   color: var(--jr-text);
 }
 
-/* הוויזואל: קווים בלבד */
-.icy-appr__visual {
-  grid-area: visual;
-  align-self: center;
-  justify-self: center;
-  width: min(100%, 360px);
-  height: auto;
-  fill: none;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+/* התמונה: כ-38% מרוחב הכרטיס, לכל גובהו, cover; הפינות השמאליות הן
+   פינות הכרטיס (overflow); מעבר רך אל רקע הטקסט */
+.icy-appr__media {
+  grid-area: media;
+  position: relative;
+  margin: 0;
+  min-height: 320px;
+  overflow: hidden;
 }
 
-.icy-appr__grid {
-  stroke: rgba(6, 31, 52, 0.07);
-  stroke-width: 1;
+.icy-appr__media img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
 }
 
-.icy-appr__contours,
-.icy-appr__layers {
-  stroke: rgba(29, 106, 128, 0.35);
-  stroke-width: 1.4;
+.icy-appr__media::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to right, var(--jr-white) 0%, rgba(247, 244, 237, 0.5) 16%, rgba(247, 244, 237, 0) 42%);
+  pointer-events: none;
 }
 
-.icy-appr__layers {
-  fill: rgba(79, 183, 201, 0.06);
-}
-
-.icy-appr__route {
-  stroke: var(--jr-gold);
-  stroke-width: 1.6;
-  stroke-dasharray: 5 6;
-}
-
-.icy-appr__nodes {
-  fill: var(--jr-gold);
-}
-
-.icy-appr__pins,
-.icy-appr__cross,
-.icy-appr__db,
-.icy-appr__bars {
-  stroke: var(--jr-navy);
-  stroke-width: 1.6;
-}
-
-.icy-appr__pins {
-  fill: rgba(247, 244, 237, 0.9);
-}
-
-.icy-appr__cross circle:last-of-type {
-  fill: rgba(201, 162, 75, 0.35);
-}
-
-.icy-appr__bars {
-  stroke: var(--jr-teal-ink);
-  stroke-width: 3;
-}
-
-.icy-appr__bars path:last-child {
-  stroke: rgba(6, 31, 52, 0.3);
-  stroke-width: 1.2;
+[dir='ltr'] .icy-appr__media::after {
+  background: linear-gradient(to left, var(--jr-white) 0%, rgba(247, 244, 237, 0.5) 16%, rgba(247, 244, 237, 0) 42%);
 }
 
 /* שתי הדוגמאות — זו לצד זו, רקע בהיר מעט שונה */
 .icy-appr__examples {
   grid-area: examples;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 18px;
+  gap: 16px;
+  margin: 0 clamp(24px, 3vw, 40px) clamp(24px, 3vw, 40px);
   padding-top: clamp(20px, 2.4vw, 28px);
   border-top: 1px solid var(--jr-line);
 }
@@ -1354,15 +1322,7 @@
 
   /* שתי הגישות: ויזואל קטן יותר, הדוגמאות זו מתחת לזו */
   .icy-appr__card {
-    grid-template-columns: minmax(0, 64fr) minmax(0, 36fr);
-  }
-
-  .icy-appr__visual {
-    width: min(100%, 260px);
-  }
-
-  .icy-appr__examples {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: minmax(0, 66fr) minmax(0, 34fr);
   }
 
   /* סוגי הנושא: ניווט צר יותר */
@@ -1396,13 +1356,19 @@
   .icy-appr__card {
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas:
-      'visual'
+      'media'
       'main'
       'examples';
+    row-gap: 20px;
   }
 
-  .icy-appr__visual {
-    width: min(100%, 240px);
+  .icy-appr__media {
+    min-height: 0;
+    height: 200px;
+  }
+
+  .icy-appr__media::after {
+    background: linear-gradient(to top, var(--jr-white) 0%, rgba(247, 244, 237, 0) 40%);
   }
 
   .icy-what {
