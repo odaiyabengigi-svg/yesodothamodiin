@@ -13,6 +13,11 @@ import { ui } from '../data/ui'
 import { DIVIDE_TARGETS, REFLECT_CTA, SUMMARY_EMPHASIS } from '../data/research-journey'
 import DikwStage from './DikwStage'
 import questionLayers from '../assets/research-question-layers.webp'
+import topicPolitical from '../assets/topic-political.webp'
+import topicMilitary from '../assets/topic-military.webp'
+import topicTech from '../assets/topic-tech.webp'
+import topicWarning from '../assets/topic-warning.webp'
+import topicTargets from '../assets/topic-targets.webp'
 import '../styles/research.css'
 
 /* פרק 3 — "מאמצי המחקר ויצירת ידע" כלומדה רציפה אחת. אותם מסכים ואותו
@@ -628,8 +633,8 @@ function Levels({ screen: s }) {
 
 /* ---------- חלוקה לפי סוג הנושא (שקף 65): ניווט אנכי ולוח תוכן ----------
    חמשת התחומים כרשימת ניווט אנכית מימין (אייקון, שם, מספר קטן); משמאל
-   לוח תוכן אחד שמתחלף: שם התחום, קו זהב, הטקסט כבמקור, וויזואל קווי
-   עדין של התחום בצדו השמאלי (רשת שטח, קווי גובה, הסמל מוגדל). בעמודה
+   לוח תוכן אחד שמתחלף: שם התחום, קו זהב, הטקסט כבמקור, ותמונת התחום
+   בצדו השמאלי. בעמודה
    צרה הרשימה הופכת ללשוניות אופקיות מעל הלוח. אותה לוגיקה: tablist,
    בחירה בלחיצה ובחיצים (ימין/שמאל, וגם מעלה/מטה ברשימה האנכית). */
 const TOPIC_ICONS = [
@@ -667,33 +672,9 @@ const TOPIC_ICONS = [
   </>,
 ]
 
-/* ויזואל הלוח: רשת שטח, קווי גובה, סימון כוונת קטן והסמל של התחום מוגדל */
-function TopicVisual({ index }) {
-  return (
-    <svg className="icy-topicPanel__visual" viewBox="0 0 240 240" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
-      <g className="icy-topicPanel__grid">
-        {[40, 80, 120, 160, 200].map((v) => (
-          <path key={'h' + v} d={`M0 ${v}H240`} />
-        ))}
-        {[40, 80, 120, 160, 200].map((v) => (
-          <path key={'v' + v} d={`M${v} 0V240`} />
-        ))}
-      </g>
-      <g className="icy-topicPanel__contours">
-        <path d="M0 190c40-40 80-50 120-25s80 15 120-25" />
-        <path d="M0 150c50-30 90-30 130-5s70 5 110-30" />
-        <path d="M30 240c40-30 80-30 120-10s60 5 90-20" />
-      </g>
-      <g className="icy-topicPanel__cross">
-        <circle cx="186" cy="54" r="14" />
-        <path d="M186 34v8M186 66v8M166 54h8M198 54h8" />
-      </g>
-      <g className="icy-topicPanel__glyph" transform="translate(60 60) scale(5)">
-        {TOPIC_ICONS[index] ?? TOPIC_ICONS[0]}
-      </g>
-    </svg>
-  )
-}
+/* תמונת הלוח לכל תחום — באותו סדר של הפריטים; מוצגת בצדו השמאלי של
+   הלוח, נחתכת אחיד (cover) ונמהלת אל אזור הטקסט במעבר רך */
+const TOPIC_IMAGES = [topicPolitical, topicMilitary, topicTech, topicWarning, topicTargets]
 
 function Topics({ screen: s }) {
   const uid = useId()
@@ -742,7 +723,9 @@ function Topics({ screen: s }) {
               <Term text={s.items[sel]} sep={s.term} className="icy-tilePanel__term" />
             </p>
           </div>
-          <TopicVisual index={sel} />
+          <figure className="icy-topicPanel__media" aria-hidden="true">
+            <img src={TOPIC_IMAGES[sel] ?? TOPIC_IMAGES[0]} alt="" width="960" height="720" loading="lazy" decoding="async" />
+          </figure>
         </div>
       </div>
     </Screen>

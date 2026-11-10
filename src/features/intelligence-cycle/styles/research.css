@@ -1058,12 +1058,10 @@
 .icy-topicPanel {
   position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) clamp(150px, 26%, 230px);
+  grid-template-columns: minmax(0, 62fr) minmax(0, 38fr);
   border: 1px solid var(--jr-line);
   border-radius: 18px;
-  background:
-    linear-gradient(100deg, var(--jr-white) 0%, var(--jr-white) 58%, rgba(79, 183, 201, 0.1) 100%),
-    var(--jr-white);
+  background: var(--jr-white);
   box-shadow: var(--jr-shadow);
   overflow: hidden;
   animation: icy-jr-in var(--jr-dur) var(--jr-ease) both;
@@ -1100,37 +1098,34 @@
   background: var(--jr-gold);
 }
 
-.icy-topicPanel__visual {
-  display: block;
+/* התמונה: כ-38% מרוחב הלוח, cover באותו גובה לכל התחומים, הפינות של
+   הלוח; מעבר רך מן התמונה אל רקע הטקסט */
+.icy-topicPanel__media {
+  position: relative;
+  margin: 0;
+  min-height: 240px;
+  overflow: hidden;
+}
+
+.icy-topicPanel__media img {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
-  min-height: 200px;
-  fill: none;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+  object-fit: cover;
+  object-position: center;
+}
+
+.icy-topicPanel__media::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to right, var(--jr-white) 0%, rgba(247, 244, 237, 0.55) 18%, rgba(247, 244, 237, 0) 45%);
   pointer-events: none;
 }
 
-.icy-topicPanel__grid {
-  stroke: rgba(6, 31, 52, 0.07);
-  stroke-width: 1;
-}
-
-.icy-topicPanel__contours {
-  stroke: rgba(29, 106, 128, 0.25);
-  stroke-width: 1.2;
-}
-
-.icy-topicPanel__cross {
-  stroke: rgba(201, 162, 75, 0.7);
-  stroke-width: 1.2;
-}
-
-.icy-topicPanel__glyph {
-  stroke: var(--jr-navy);
-  stroke-width: 0.32;
-  opacity: 0.55;
-  filter: drop-shadow(0 0 6px rgba(201, 162, 75, 0.35));
+[dir='ltr'] .icy-topicPanel__media::after {
+  background: linear-gradient(to left, var(--jr-white) 0%, rgba(247, 244, 237, 0.55) 18%, rgba(247, 244, 237, 0) 45%);
 }
 
 /* ============================================================
@@ -1217,7 +1212,7 @@
   }
 
   .icy-topicPanel {
-    grid-template-columns: minmax(0, 1fr) clamp(110px, 24%, 170px);
+    grid-template-columns: minmax(0, 64fr) minmax(0, 36fr);
   }
 
 }
@@ -1324,9 +1319,13 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .icy-topicPanel__visual {
-    height: 120px;
+  .icy-topicPanel__media {
     min-height: 0;
+    height: 170px;
+  }
+
+  .icy-topicPanel__media::after {
+    background: linear-gradient(to bottom, var(--jr-white) 0%, rgba(247, 244, 237, 0) 40%);
   }
 
   .icy-wrap__block {
