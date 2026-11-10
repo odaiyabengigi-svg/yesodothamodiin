@@ -952,78 +952,185 @@
 }
 
 /* ============================================================
-   חלוקה לפי סוג הנושא: חמישה אריחים ולוח אחד
+   חלוקה לפי סוג הנושא: ניווט אנכי מימין ולוח תוכן משמאל
    ============================================================ */
-.icy-tiles {
+.icy-topics {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 12px;
+  grid-template-columns: minmax(230px, 30%) minmax(0, 1fr);
+  gap: clamp(16px, 2vw, 28px);
+  align-items: stretch;
   max-width: 1080px;
 }
 
-.icy-tile {
+.icy-topicNav {
   display: grid;
+  align-content: start;
   gap: 10px;
-  min-height: 92px;
-  padding: 14px 16px;
-  border: 1.5px solid var(--jr-line);
+}
+
+.icy-topicTab {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--jr-line);
   border-radius: 14px;
   background: var(--jr-white);
+  box-shadow: 0 1px 3px rgba(6, 31, 52, 0.04);
   font: inherit;
   font-family: var(--font-heading);
+  font-size: 1.05rem;
   font-weight: 700;
   line-height: 1.3;
   text-align: start;
   color: var(--jr-navy);
   cursor: pointer;
-  transition: border-color var(--jr-dur) var(--jr-ease), background-color var(--jr-dur) var(--jr-ease), color var(--jr-dur) var(--jr-ease);
+  overflow: hidden;
+  transition: border-color var(--jr-dur) var(--jr-ease), background-color var(--jr-dur) var(--jr-ease),
+    color var(--jr-dur) var(--jr-ease), box-shadow var(--jr-dur) var(--jr-ease);
 }
 
-.icy-tile:hover {
-  border-color: var(--jr-teal);
+@media (hover: hover) {
+  .icy-topicTab:not(.is-on):hover {
+    border-color: rgba(29, 106, 128, 0.4);
+    box-shadow: 0 6px 16px rgba(6, 31, 52, 0.07);
+  }
 }
 
-.icy-tile:focus-visible {
+.icy-topicTab:focus-visible {
   outline: 3px solid var(--jr-teal-ink);
   outline-offset: 2px;
 }
 
-.icy-tile__num {
-  font-size: 13px;
+.icy-topicTab__icon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 7px;
+  border: 1px solid rgba(6, 31, 52, 0.1);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--jr-navy);
+  transition: border-color var(--jr-dur) var(--jr-ease), background-color var(--jr-dur) var(--jr-ease), color var(--jr-dur) var(--jr-ease);
+}
+
+.icy-topicTab__num {
+  font-size: 12px;
   font-weight: 800;
   letter-spacing: 0.06em;
   color: var(--jr-gold-ink);
+  transition: color var(--jr-dur) var(--jr-ease);
 }
 
-.icy-tile.is-on {
+/* נבחר: נייבי, טקסט ואייקון לבנים, המספר בטורקיז, פס הדגשה בקצה ההתחלה */
+.icy-topicTab.is-on {
   border-color: var(--jr-navy);
-  background: var(--jr-navy);
-  color: var(--jr-white);
+  background: linear-gradient(100deg, var(--jr-navy), var(--jr-deep));
+  box-shadow: 0 10px 24px rgba(6, 31, 52, 0.16);
+  color: #fff;
 }
 
-.icy-tile.is-on .icy-tile__num {
+.icy-topicTab.is-on::before {
+  content: '';
+  position: absolute;
+  inset-block: 10px;
+  inset-inline-start: 0;
+  width: 3px;
+  border-radius: 0 2px 2px 0;
+  background: linear-gradient(to bottom, var(--jr-teal), var(--jr-gold));
+}
+
+.icy-topicTab.is-on .icy-topicTab__icon {
+  border-color: rgba(79, 183, 201, 0.5);
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+}
+
+.icy-topicTab.is-on .icy-topicTab__num {
   color: var(--jr-teal);
 }
 
-.icy-tilePanel {
-  max-width: 1080px;
-  margin-top: 16px;
-  padding: clamp(20px, 2.4vw, 28px);
+/* הלוח: יחידה אחת — טקסט מימין, ויזואל קווי משמאל שנמהל ברקע באלכסון רך */
+.icy-topicPanel {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(150px, 26%, 230px);
   border: 1px solid var(--jr-line);
-  border-radius: 16px;
-  background: var(--jr-white);
+  border-radius: 18px;
+  background:
+    linear-gradient(100deg, var(--jr-white) 0%, var(--jr-white) 58%, rgba(79, 183, 201, 0.1) 100%),
+    var(--jr-white);
+  box-shadow: var(--jr-shadow);
+  overflow: hidden;
   animation: icy-jr-in var(--jr-dur) var(--jr-ease) both;
+}
+
+.icy-topicPanel__body {
+  align-self: center;
+  padding: clamp(22px, 2.6vw, 34px) clamp(22px, 2.6vw, 32px) clamp(24px, 2.8vw, 36px);
 }
 
 .icy .icy-tilePanel__text {
   max-width: var(--jr-prose);
   margin: 0;
+  line-height: 1.75;
   color: var(--jr-text);
 }
 
+/* שם התחום, ומתחתיו קו זהב קצר */
 .icy-tilePanel__term {
+  position: relative;
   display: block;
-  margin-bottom: 8px;
+  margin-bottom: 20px;
+  padding-bottom: 12px;
+}
+
+.icy-tilePanel__term::after {
+  content: '';
+  position: absolute;
+  inset-inline-start: 0;
+  bottom: 0;
+  width: 44px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--jr-gold);
+}
+
+.icy-topicPanel__visual {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 200px;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.icy-topicPanel__grid {
+  stroke: rgba(6, 31, 52, 0.07);
+  stroke-width: 1;
+}
+
+.icy-topicPanel__contours {
+  stroke: rgba(29, 106, 128, 0.25);
+  stroke-width: 1.2;
+}
+
+.icy-topicPanel__cross {
+  stroke: rgba(201, 162, 75, 0.7);
+  stroke-width: 1.2;
+}
+
+.icy-topicPanel__glyph {
+  stroke: var(--jr-navy);
+  stroke-width: 0.32;
+  opacity: 0.55;
+  filter: drop-shadow(0 0 6px rgba(201, 162, 75, 0.35));
 }
 
 /* ============================================================
@@ -1099,8 +1206,18 @@
     animation: icy-jr-in var(--jr-dur) var(--jr-ease) both;
   }
 
-  .icy-tiles {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+  /* סוגי הנושא: ניווט צר יותר */
+  .icy-topics {
+    grid-template-columns: minmax(190px, 27%) minmax(0, 1fr);
+  }
+
+  .icy-topicTab {
+    padding: 10px 12px;
+    font-size: 1rem;
+  }
+
+  .icy-topicPanel {
+    grid-template-columns: minmax(0, 1fr) clamp(110px, 24%, 170px);
   }
 
 }
@@ -1174,8 +1291,42 @@
     padding: 12px 16px;
   }
 
-  .icy-tiles {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  /* סוגי הנושא: לשוניות אופקיות נגללות מעל הלוח; הוויזואל כרצועה תחתונה */
+  .icy-topics {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .icy-topicNav {
+    display: flex;
+    gap: 8px;
+    margin-inline: -4px;
+    padding: 4px 4px 8px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: thin;
+  }
+
+  .icy-topicTab {
+    flex: none;
+    width: auto;
+    max-width: 78%;
+    padding: 9px 12px;
+    font-size: 0.95rem;
+  }
+
+  .icy-topicTab__icon {
+    width: 30px;
+    height: 30px;
+    padding: 6px;
+  }
+
+  .icy-topicPanel {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .icy-topicPanel__visual {
+    height: 120px;
+    min-height: 0;
   }
 
   .icy-wrap__block {

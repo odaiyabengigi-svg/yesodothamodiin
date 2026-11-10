@@ -626,14 +626,81 @@ function Levels({ screen: s }) {
   )
 }
 
-/* ---------- חלוקה לפי סוג הנושא (שקף 65): חמישה אריחים ----------
-   שמות התחומים כאריחים קומפקטיים; התוכן של התחום שנבחר מוצג מתחתיהם */
+/* ---------- חלוקה לפי סוג הנושא (שקף 65): ניווט אנכי ולוח תוכן ----------
+   חמשת התחומים כרשימת ניווט אנכית מימין (אייקון, שם, מספר קטן); משמאל
+   לוח תוכן אחד שמתחלף: שם התחום, קו זהב, הטקסט כבמקור, וויזואל קווי
+   עדין של התחום בצדו השמאלי (רשת שטח, קווי גובה, הסמל מוגדל). בעמודה
+   צרה הרשימה הופכת ללשוניות אופקיות מעל הלוח. אותה לוגיקה: tablist,
+   בחירה בלחיצה ובחיצים (ימין/שמאל, וגם מעלה/מטה ברשימה האנכית). */
+const TOPIC_ICONS = [
+  /* מדיני — בניין מוסד עם עמודים */
+  <>
+    <path d="M3.5 20.5h17M5 20.5V10M9.5 20.5V10M14.5 20.5V10M19 20.5V10" />
+    <path d="M3.5 10 12 4l8.5 6z" />
+    <path d="M4.5 7.8h15" />
+  </>,
+  /* צבאי טהור — טנק */
+  <>
+    <path d="M4.5 15.5h15a2.5 2.5 0 0 1 0 5h-15a2.5 2.5 0 0 1 0-5Z" />
+    <path d="M7 15.5v-2.2a2 2 0 0 1 2-2h5.5a2 2 0 0 1 2 2v2.2" />
+    <path d="M14.5 12.3 20 9" />
+    <path d="M6.5 18h.01M9.5 18h.01M12.5 18h.01M15.5 18h.01M18.5 18h.01" />
+  </>,
+  /* טכנולוגי — שבב */
+  <>
+    <rect x="7" y="7" width="10" height="10" rx="1.5" />
+    <rect x="10" y="10" width="4" height="4" rx="0.6" />
+    <path d="M9.5 7V4M12 7V4M14.5 7V4M9.5 20v-3M12 20v-3M14.5 20v-3M7 9.5H4M7 12H4M7 14.5H4M20 9.5h-3M20 12h-3M20 14.5h-3" />
+  </>,
+  /* התרעה — מכ"ם */
+  <>
+    <path d="M4.2 12a7.8 7.8 0 1 0 2.3-5.5" />
+    <path d="M7.8 12a4.2 4.2 0 1 0 1.2-3" />
+    <path d="M12 12 18.5 5.5" />
+    <path d="M12 12h.01" />
+  </>,
+  /* יעדים/מטרות — כוונת */
+  <>
+    <circle cx="12" cy="12" r="7.5" />
+    <circle cx="12" cy="12" r="2.8" />
+    <path d="M12 2.5v4M12 17.5v4M2.5 12h4M17.5 12h4" />
+  </>,
+]
+
+/* ויזואל הלוח: רשת שטח, קווי גובה, סימון כוונת קטן והסמל של התחום מוגדל */
+function TopicVisual({ index }) {
+  return (
+    <svg className="icy-topicPanel__visual" viewBox="0 0 240 240" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+      <g className="icy-topicPanel__grid">
+        {[40, 80, 120, 160, 200].map((v) => (
+          <path key={'h' + v} d={`M0 ${v}H240`} />
+        ))}
+        {[40, 80, 120, 160, 200].map((v) => (
+          <path key={'v' + v} d={`M${v} 0V240`} />
+        ))}
+      </g>
+      <g className="icy-topicPanel__contours">
+        <path d="M0 190c40-40 80-50 120-25s80 15 120-25" />
+        <path d="M0 150c50-30 90-30 130-5s70 5 110-30" />
+        <path d="M30 240c40-30 80-30 120-10s60 5 90-20" />
+      </g>
+      <g className="icy-topicPanel__cross">
+        <circle cx="186" cy="54" r="14" />
+        <path d="M186 34v8M186 66v8M166 54h8M198 54h8" />
+      </g>
+      <g className="icy-topicPanel__glyph" transform="translate(60 60) scale(5)">
+        {TOPIC_ICONS[index] ?? TOPIC_ICONS[0]}
+      </g>
+    </svg>
+  )
+}
+
 function Topics({ screen: s }) {
   const uid = useId()
   const [sel, setSel] = useState(0)
   const parts = s.items.map((item) => splitTerm(item, s.term))
   const onKey = (e) => {
-    const map = { ArrowLeft: sel + 1, ArrowRight: sel - 1, Home: 0, End: parts.length - 1 }
+    const map = { ArrowLeft: sel + 1, ArrowRight: sel - 1, ArrowDown: sel + 1, ArrowUp: sel - 1, Home: 0, End: parts.length - 1 }
     if (!(e.key in map)) return
     e.preventDefault()
     const n = (map[e.key] + parts.length) % parts.length
@@ -643,30 +710,40 @@ function Topics({ screen: s }) {
   return (
     <Screen screen={s} titleId={tid(s.id)} className="icy-topics3">
       <ScreenHead id={tid(s.id)} title={s.title} />
-      <div className="icy-tiles" role="tablist" aria-labelledby={tid(s.id)} onKeyDown={onKey}>
-        {parts.map(([term], i) => (
-          <button
-            key={term}
-            type="button"
-            role="tab"
-            id={`${uid}-t${i}`}
-            className={`icy-tile${sel === i ? ' is-on' : ''}`}
-            aria-selected={sel === i}
-            aria-controls={`${uid}-panel`}
-            tabIndex={sel === i ? 0 : -1}
-            onClick={() => setSel(i)}
-          >
-            <span className="icy-tile__num" aria-hidden="true">
-              {i + 1}
-            </span>
-            <span className="icy-tile__name">{bidi(term.replace(/:$/, ''))}</span>
-          </button>
-        ))}
-      </div>
-      <div className="icy-tilePanel" role="tabpanel" id={`${uid}-panel`} aria-labelledby={`${uid}-t${sel}`} key={sel}>
-        <p className="icy-tilePanel__text">
-          <Term text={s.items[sel]} sep={s.term} className="icy-tilePanel__term" />
-        </p>
+      <div className="icy-topics">
+        <div className="icy-topicNav" role="tablist" aria-labelledby={tid(s.id)} onKeyDown={onKey}>
+          {parts.map(([t], i) => (
+            <button
+              key={t}
+              type="button"
+              role="tab"
+              id={`${uid}-t${i}`}
+              className={`icy-topicTab${sel === i ? ' is-on' : ''}`}
+              aria-selected={sel === i}
+              aria-controls={`${uid}-panel`}
+              tabIndex={sel === i ? 0 : -1}
+              onClick={() => setSel(i)}
+            >
+              <span className="icy-topicTab__icon" aria-hidden="true">
+                <svg className="icy-lineIcon" viewBox="0 0 24 24" focusable="false">
+                  {TOPIC_ICONS[i] ?? TOPIC_ICONS[0]}
+                </svg>
+              </span>
+              <span className="icy-topicTab__name">{bidi(t.replace(/:$/, ''))}</span>
+              <span className="icy-topicTab__num" aria-hidden="true">
+                {i + 1}
+              </span>
+            </button>
+          ))}
+        </div>
+        <div className="icy-topicPanel" role="tabpanel" id={`${uid}-panel`} aria-labelledby={`${uid}-t${sel}`} key={sel}>
+          <div className="icy-topicPanel__body">
+            <p className="icy-tilePanel__text">
+              <Term text={s.items[sel]} sep={s.term} className="icy-tilePanel__term" />
+            </p>
+          </div>
+          <TopicVisual index={sel} />
+        </div>
       </div>
     </Screen>
   )
