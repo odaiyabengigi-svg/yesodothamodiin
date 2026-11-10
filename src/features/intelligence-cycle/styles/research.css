@@ -566,12 +566,12 @@
 /* הכרטיס: טקסט מימין, ויזואל משמאל, הדוגמאות לרוחב מתחת */
 .icy-appr__card {
   display: grid;
-  grid-template-columns: minmax(0, 65fr) minmax(0, 35fr);
+  grid-template-columns: minmax(0, 67fr) minmax(0, 33fr);
   grid-template-areas:
     'main media'
     'examples media';
   column-gap: 0;
-  row-gap: clamp(24px, 2.8vw, 32px);
+  row-gap: clamp(20px, 2.4vw, 28px);
   max-width: 1080px;
   border: 1px solid var(--jr-line);
   border-radius: 22px;
@@ -588,7 +588,7 @@
 .icy-appr__main {
   grid-area: main;
   min-width: 0;
-  padding: clamp(24px, 3vw, 40px) clamp(24px, 3vw, 40px) 0;
+  padding: clamp(22px, 2.6vw, 32px) clamp(22px, 2.6vw, 32px) 0;
 }
 
 .icy .icy-appr__name {
@@ -610,7 +610,7 @@
 }
 
 .icy .icy-appr__def {
-  max-width: 62ch;
+  max-width: none;
   margin: 0;
   font-size: calc(var(--font-body-size) * 0.98 + 1px);
   line-height: 1.75;
@@ -625,14 +625,18 @@
   align-self: center;
   min-width: 0;
   margin: 0;
-  padding: clamp(20px, 2.6vw, 32px);
+  padding: clamp(18px, 2.2vw, 26px) clamp(18px, 2.2vw, 26px) clamp(18px, 2.2vw, 26px) clamp(20px, 2.6vw, 32px);
+}
+
+[dir='ltr'] .icy-appr__media {
+  padding: clamp(18px, 2.2vw, 26px) clamp(20px, 2.6vw, 32px) clamp(18px, 2.2vw, 26px) clamp(18px, 2.2vw, 26px);
 }
 
 .icy-appr__media img {
   display: block;
   width: 100%;
-  height: 360px;
-  max-height: 380px;
+  height: 340px;
+  max-height: 360px;
   border: 1px solid var(--jr-line);
   border-radius: 20px;
   box-shadow: 0 4px 14px rgba(6, 31, 52, 0.06);
@@ -643,14 +647,14 @@
 .icy-appr__media::after {
   content: '';
   position: absolute;
-  inset: clamp(20px, 2.6vw, 32px);
+  inset: clamp(18px, 2.2vw, 26px) clamp(18px, 2.2vw, 26px) clamp(18px, 2.2vw, 26px) clamp(20px, 2.6vw, 32px);
   border-radius: 20px;
   background: linear-gradient(to right, rgba(247, 244, 237, 0.55) 0%, rgba(247, 244, 237, 0.2) 10%, rgba(247, 244, 237, 0) 26%);
   pointer-events: none;
 }
 
 [dir='ltr'] .icy-appr__media::after {
-  inset: clamp(20px, 2.6vw, 32px);
+  inset: clamp(18px, 2.2vw, 26px) clamp(20px, 2.6vw, 32px) clamp(18px, 2.2vw, 26px) clamp(18px, 2.2vw, 26px);
   background: linear-gradient(to left, rgba(247, 244, 237, 0.55) 0%, rgba(247, 244, 237, 0.2) 10%, rgba(247, 244, 237, 0) 26%);
 }
 
@@ -658,16 +662,16 @@
 .icy-appr__examples {
   grid-area: examples;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
-  gap: 14px;
-  margin: 0 clamp(24px, 3vw, 40px) clamp(24px, 3vw, 40px);
-  padding-top: clamp(20px, 2.4vw, 28px);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  margin: 0 clamp(22px, 2.6vw, 32px) clamp(22px, 2.6vw, 32px);
+  padding-top: clamp(18px, 2.2vw, 24px);
   border-top: 1px solid var(--jr-line);
 }
 
 .icy-appr__ex {
   min-width: 0;
-  padding: clamp(12px, 1.5vw, 16px) clamp(18px, 2.2vw, 24px) clamp(14px, 1.7vw, 18px);
+  padding: 14px 18px 16px;
   border-radius: 16px;
   background: var(--jr-ivory);
 }
@@ -682,7 +686,7 @@
   gap: 10px;
   margin: 0 0 8px;
   font-family: var(--font-heading);
-  font-size: 1rem;
+  font-size: 1.1rem;
   font-weight: 800;
   color: var(--jr-gold-ink);
 }
@@ -702,8 +706,8 @@
 .icy .icy-appr__exText {
   max-width: none;
   margin: 0;
-  font-size: calc(var(--font-body-size) * 0.92 + 2px);
-  line-height: 1.75;
+  font-size: 1.2rem;
+  line-height: 1.7;
   color: var(--jr-text);
 }
 
@@ -1336,6 +1340,10 @@
     height: 300px;
   }
 
+  .icy-appr__examples {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   /* סוגי הנושא: ניווט צר יותר */
   .icy-topics {
     grid-template-columns: minmax(190px, 27%) minmax(0, 1fr);
@@ -1373,7 +1381,8 @@
     row-gap: 20px;
   }
 
-  .icy-appr__media {
+  .icy-appr__media,
+  [dir='ltr'] .icy-appr__media {
     padding: clamp(16px, 4vw, 24px) clamp(16px, 4vw, 24px) 0;
   }
 
