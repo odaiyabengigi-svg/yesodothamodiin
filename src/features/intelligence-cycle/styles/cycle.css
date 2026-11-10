@@ -183,31 +183,173 @@
   content: none;
 }
 
-/* שלושה גורמים בשורה (שקף 6) — כרטיסים בלי מספור: הכותרת בראש הכרטיס */
-.icy-list--cards {
+/* ---------- שלושת הגורמים (שקף 6) ----------
+   אינפוגרפיקה שקטה: שלושה אזורים פתוחים בשורה אחת, בלי רקע ובלי מסגרת,
+   ושברון זהב דק ביניהם (הזרימה מימין לשמאל, ככיוון הקריאה). בכל אזור —
+   אייקון קווי בתוך קשת דקה, הכותרת, קו זהב קצר, והטקסט. */
+.icy-flow > .icy-factors {
+  margin-top: clamp(30px, 3.4vw, 46px);
+}
+
+.icy-factors {
+  display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(14px, 1.6vw, 22px);
-  max-width: none;
-  margin-block: 1.4em;
+  gap: clamp(28px, 4vw, 60px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-.icy-list--cards > li {
-  padding: 22px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
+.icy-factor {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  padding-inline: clamp(4px, 1vw, 14px);
+  text-align: center;
+}
+
+/* שברון זהב באמצע הרווח שבין אזור לקודמו, בגובה האייקון. ב-RTL הקודם
+   נמצא מימין ולכן השברון יושב בצד ההתחלה ומצביע שמאלה — כיוון הזרימה */
+.icy-factor + .icy-factor::before {
+  content: '';
+  position: absolute;
+  top: 31px;
+  inset-inline-start: calc(-0.5 * clamp(28px, 4vw, 60px));
+  width: 9px;
+  height: 9px;
+  border-right: 1.5px solid var(--gold);
+  border-bottom: 1.5px solid var(--gold);
+  transform: translate(50%, 0) rotate(135deg);
+  opacity: 0.8;
+}
+
+[dir='ltr'] .icy-factor + .icy-factor::before {
+  transform: translate(-50%, 0) rotate(-45deg);
+}
+
+/* האייקון: עיגול 72px עם קשת טורקיז דקה שנפתחת בפינה (הקשת נוצרת מגבול
+   שקוף בצד אחד) ונקודת זהב קטנה בפסגתה */
+.icy-factor__icon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  margin-bottom: 18px;
+  border-radius: 50%;
   background: var(--white);
-  box-shadow: var(--shadow-card);
+  color: var(--navy-secondary);
+  transition: filter 220ms ease;
 }
 
-.icy-list--cards > li::before {
-  content: none;
+.icy-factor__icon::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1.5px solid rgba(23, 152, 154, 0.5);
+  border-inline-start-color: transparent;
+  transform: rotate(-30deg);
+  transition: border-color 220ms ease;
 }
 
-.icy-list--cards .icy-term {
-  display: block;
-  margin-bottom: 6px;
+.icy-factor__icon::after {
+  content: '';
+  position: absolute;
+  top: -2px;
+  inset-inline-start: 50%;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--gold);
+  transform: translateX(-50%);
+}
+
+[dir='ltr'] .icy-factor__icon::after {
+  transform: translateX(-50%);
+}
+
+.icy-factor__icon svg {
+  width: 36px;
+  height: 36px;
+}
+
+.icy-factor__accent {
+  color: var(--teal);
+}
+
+.icy-factor__dot {
+  fill: var(--gold);
+}
+
+.icy-factor__title {
   font-family: var(--font-heading);
   font-size: var(--font-h4-size);
+  font-weight: 700;
+  line-height: var(--lh-heading);
+  color: var(--navy);
+}
+
+.icy-factor__rule {
+  width: 36px;
+  height: 2px;
+  margin-block: 12px 14px;
+  border-radius: 1px;
+  background: var(--gold);
+  transition: width 220ms ease;
+}
+
+.icy-factor__text {
+  max-width: 30ch;
+  color: var(--ink-soft);
+}
+
+@media (hover: hover) {
+  .icy-factor:hover .icy-factor__icon {
+    filter: drop-shadow(0 0 7px rgba(23, 152, 154, 0.35));
+  }
+
+  .icy-factor:hover .icy-factor__icon::before {
+    border-color: rgba(23, 152, 154, 0.85);
+    border-inline-start-color: transparent;
+  }
+
+  .icy-factor:hover .icy-factor__rule {
+    width: 52px;
+  }
+}
+
+/* פס הסיכום של המסך: רקע טורקיז חיוור, קו זהב בצד ההתחלה, אייקון המעגל */
+.icy-flow > .icy-band {
+  margin-top: clamp(34px, 3.8vw, 52px);
+}
+
+.icy-band {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  max-width: none;
+  padding: clamp(16px, 1.8vw, 22px) clamp(22px, 2.6vw, 34px);
+  border-inline-start: 3px solid var(--gold);
+  border-radius: 24px;
+  background: rgba(23, 152, 154, 0.07);
+  font-family: var(--font-heading);
+  font-size: calc(var(--font-body-size) * 1.04);
+  font-weight: 600;
+  line-height: 1.6;
+  color: var(--navy);
+}
+
+.icy-band__icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border: 1px solid rgba(23, 152, 154, 0.35);
+  border-radius: 50%;
+  color: var(--teal-ink);
 }
 
 /* תוויות קצרות בשורה (שקף 60) */
@@ -3447,6 +3589,24 @@
     border-radius: 20px;
     text-align: start;
   }
+
+  /* שלושת הגורמים — זה מתחת לזה, בלי שברונים; הפס בלי אייקון כשצר */
+  .icy-factors {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 30px;
+  }
+
+  .icy-factor + .icy-factor::before {
+    content: none;
+  }
+
+  .icy-factor__text {
+    max-width: 46ch;
+  }
+
+  .icy-band {
+    border-radius: 18px;
+  }
 }
 
 @container (max-width: 660px) {
@@ -3460,7 +3620,6 @@
     align-self: center;
   }
 
-  .icy-list--cards,
   .icy-list--tiles,
   .icy-parts,
   .icy-content--aside,
