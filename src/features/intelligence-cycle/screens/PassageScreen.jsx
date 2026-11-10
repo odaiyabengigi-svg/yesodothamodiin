@@ -6,8 +6,10 @@ import { Actions, StepDots, Verdict } from '../interactions/Feedback'
 import { Done } from './QuizScreens'
 import { markExercise } from '../progress/progress'
 import { ui } from '../data/ui'
+import { PASSAGE_AUDIO } from '../data/passage-audio'
+import AudioPlayer from '../components/AudioPlayer'
 
-/* קטע קולי — אינו בקובץ המקור; מוצג כ-placeholder ברור בלבד */
+/* קטע קולי לשאלה שעדיין אין לה קובץ — placeholder ברור בלבד */
 function AudioClip() {
   return (
     <div className="icy-audio" role="img" aria-label={`${ui.audioName} — ${ui.audioPending}`} data-missing-media="audio">
@@ -26,7 +28,7 @@ function AudioClip() {
  *
  * בצד אחד הקטע המלא מספר במדבר, ובצד השני התרגול: ההנחיות (שקף 18), ואז
  * שש שאלות (שקפים 19–24). בכל שאלה הפסוקים שהיא עוסקת בהם מודגשים בקטע,
- * ומעליה הקטע הקולי. אחרי הבדיקה מוצג המשוב שבמקור. בסוף התרגול נחשף
+ * ומעליה הקטע הקולי (data/passage-audio.js — נגן אחד, רק בשאלה הפעילה). אחרי הבדיקה מוצג המשוב שבמקור. בסוף התרגול נחשף
  * "תשובה:" — מפתח התשובות שבשקף 18.
  */
 export default function PassageScreen({ screen: s }) {
@@ -108,7 +110,7 @@ export default function PassageScreen({ screen: s }) {
             return (
               <div className="icy-step" data-source-slide={st.slide} hidden={index !== i || done} key={st.slide}>
                 <h3 className="icy-step__title">{st.title}</h3>
-                <AudioClip />
+                {!PASSAGE_AUDIO[st.slide] ? <AudioClip /> : index === i ? <AudioPlayer src={PASSAGE_AUDIO[st.slide]} key={st.slide} /> : null}
                 {st.summary.map((p) => (
                   <p className="icy-p icy-passage__summary" key={p}>
                     {p}

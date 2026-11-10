@@ -2563,6 +2563,123 @@
   font-size: var(--font-small-size);
 }
 
+/* ---- הנגן עצמו (AudioPlayer.jsx), באותו פס navy ----
+   מימין לשמאל: כפתור עגול, "קטע קולי" והנחיה קצרה, פס התקדמות, זמן */
+.icy-audio.is-live {
+  gap: 14px;
+  max-width: 620px;
+  padding: 8px 20px 8px 8px;
+  box-shadow: 0 8px 22px rgba(6, 31, 52, 0.14);
+}
+
+.icy-audio.is-live .icy-audio__play {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: var(--teal, #4fb7c9);
+  color: var(--navy);
+  cursor: pointer;
+  transition: background-color 220ms ease-out, box-shadow 220ms ease-out;
+}
+
+.icy-audio.is-live .icy-audio__play svg {
+  width: 20px;
+  height: 20px;
+  fill: currentColor;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.icy-audio.is-live:not(.is-playing) .icy-audio__play svg {
+  margin-inline-end: -2px;
+}
+
+.icy-audio.is-live .icy-audio__play:hover {
+  box-shadow: 0 0 0 3px rgba(201, 162, 75, 0.55);
+}
+
+.icy-audio.is-live .icy-audio__play:focus-visible,
+.icy-audio__seek:focus-visible {
+  outline: 3px solid var(--gold, #c9a24b);
+  outline-offset: 3px;
+}
+
+.icy-audio__label {
+  flex: none;
+  display: grid;
+  line-height: 1.25;
+}
+
+.icy-audio__hint {
+  font-size: 12.5px;
+  color: rgba(198, 225, 224, 0.8);
+}
+
+/* פס ההתקדמות: input range בעיצוב שלנו. מה שהושמע — טורקיז, השאר — כחול
+   אפרפר; ב-RTL הפס מתמלא מימין */
+.icy-audio__seek {
+  flex: 1;
+  min-width: 48px;
+  height: 24px;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.icy-audio__seek:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.icy-audio__seek::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(to left, var(--teal, #4fb7c9) var(--p, 0%), rgba(198, 225, 224, 0.22) var(--p, 0%));
+}
+
+.icy-audio__seek::-moz-range-track {
+  height: 4px;
+  border-radius: 2px;
+  background: rgba(198, 225, 224, 0.22);
+}
+
+.icy-audio__seek::-moz-range-progress {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--teal, #4fb7c9);
+}
+
+.icy-audio__seek::-webkit-slider-thumb {
+  width: 14px;
+  height: 14px;
+  margin-top: -5px;
+  border: 2px solid var(--navy);
+  border-radius: 50%;
+  background: var(--white);
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.icy-audio__seek::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--navy);
+  border-radius: 50%;
+  background: var(--white);
+}
+
+.icy-audio__time {
+  flex: none;
+  font-size: 13.5px;
+  font-variant-numeric: tabular-nums;
+  color: rgba(255, 255, 255, 0.85);
+}
+
 /* ---- תרגול התמונה הנחשפת (שקפים 25–27) ---- */
 .icy-reveal {
   display: grid;
@@ -3421,13 +3538,38 @@
     min-width: 92px;
   }
 
-  .icy-audio {
+  .icy-audio:not(.is-live) {
     flex-wrap: wrap;
     border-radius: var(--radius);
   }
 
   .icy-audio__bar {
     display: none;
+  }
+
+  /* הנגן במסך צר: הכפתור נשאר מימין, הפס מתקצר, ההנחיה עוברת לשורה
+     משלה מתחת לפס */
+  .icy-audio.is-live {
+    flex-wrap: wrap;
+    row-gap: 2px;
+    column-gap: 10px;
+    padding: 8px 14px 8px 8px;
+    border-radius: 26px;
+  }
+
+  .icy-audio.is-live .icy-audio__label {
+    display: contents;
+  }
+
+  .icy-audio.is-live .icy-audio__hint {
+    order: 9;
+    flex-basis: 100%;
+    padding-inline-start: 54px;
+    padding-bottom: 2px;
+  }
+
+  .icy-audio__time {
+    font-size: 12.5px;
   }
 
   /* טבלת ההשוואה נפרשת לכרטיס לכל שורה; שם העמודה בתוך התא */
