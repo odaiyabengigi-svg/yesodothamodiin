@@ -170,17 +170,123 @@ function Dikw({ screen: s, reasons }) {
   )
 }
 
-/* ---------- תהליך העבודה המחקרי (שקפים 54–55): שתי הגישות זו מול זו ----------
-   כותרת אחת ומשפט הפתיחה (זהה בשני השקפים) פעם אחת; מתחתיהם שני
-   פאנלים — תרחיש ומידע — באותו מבנה: שם, הגדרה, דוגמה מהיומיום ודוגמה
-   מודיעינית. ברוחב מלא זה לצד זה; במסך צר — לשוניות. לכל פאנל
-   data-screen של השקף שלו (במסך צר המעבר ללשונית מסמן את השקף כנצפה). */
+/* ---------- תהליך העבודה המחקרי (שקפים 54–55): שתי גישות, אחת בכל רגע ----------
+   שתי לשוניות גדולות זו לצד זו (תרחיש, מידע) ומתחתן כרטיס אחד רחב של
+   הגישה שנבחרה: מימין שם הגישה, קו זהב וההגדרה; משמאל ויזואל קווי של
+   הגישה; מתחת — שתי הדוגמאות זו לצד זו. הטקסט כבמקור. בחירת גישה מסמנת
+   גם את השקף שלה כנצפה (שקף 55 נושא data-screen משלו). */
+const APPROACH_ICONS = [
+  /* תרחיש — מסלול שמסתעף לשני ענפים */
+  <>
+    <circle cx="5" cy="12" r="2.2" />
+    <circle cx="19" cy="6.5" r="2.2" />
+    <circle cx="19" cy="17.5" r="2.2" />
+    <path d="M7.2 12h3.3c1.6 0 2.4-.6 3.2-1.8l1.4-2.1c.6-.9 1.2-1.3 2.3-1.3" />
+    <path d="M7.2 12h3.3c1.6 0 2.4.6 3.2 1.8l1.4 2.1c.6.9 1.2 1.3 2.3 1.3" />
+  </>,
+  /* מידע — מאגר נתונים ושכבות */
+  <>
+    <ellipse cx="12" cy="6" rx="7" ry="2.6" />
+    <path d="M5 6v6c0 1.4 3.1 2.6 7 2.6s7-1.2 7-2.6V6" />
+    <path d="M5 12v6c0 1.4 3.1 2.6 7 2.6s7-1.2 7-2.6v-6" />
+  </>,
+]
+
+/* ויזואל הכרטיס — קווים בלבד, נייבי/טורקיז/זהב על רקע בהיר */
+function ApproachVisual({ kind }) {
+  return (
+    <svg className="icy-appr__visual" viewBox="0 0 320 260" aria-hidden="true" focusable="false">
+      <g className="icy-appr__grid">
+        {[52, 104, 156, 208].map((v) => (
+          <path key={'h' + v} d={`M0 ${v}H320`} />
+        ))}
+        {[64, 128, 192, 256].map((v) => (
+          <path key={'v' + v} d={`M${v} 0V260`} />
+        ))}
+      </g>
+      {kind === 'scenario' ? (
+        <>
+          <g className="icy-appr__contours">
+            <path d="M0 200c50-50 100-60 150-30s100 10 170-40" />
+            <path d="M0 160c60-40 110-40 160-10s90 0 160-40" />
+            <path d="M40 260c50-40 100-40 150-20s80 0 130-30" />
+          </g>
+          <g className="icy-appr__route">
+            <path d="M48 196c30-40 64-44 96-20s62 14 96-30c16-20 30-26 48-30" />
+          </g>
+          <g className="icy-appr__nodes">
+            <circle cx="48" cy="196" r="4" />
+            <circle cx="144" cy="176" r="4" />
+            <circle cx="240" cy="146" r="4" />
+          </g>
+          <g className="icy-appr__pins">
+            <path d="M104 118c0-8 6-14 14-14s14 6 14 14c0 10-14 24-14 24s-14-14-14-24Z" />
+            <circle cx="118" cy="118" r="4" />
+            <path d="M210 74c0-8 6-14 14-14s14 6 14 14c0 10-14 24-14 24s-14-14-14-24Z" />
+            <circle cx="224" cy="74" r="4" />
+          </g>
+          <g className="icy-appr__cross">
+            <circle cx="288" cy="116" r="16" />
+            <circle cx="288" cy="116" r="5" />
+            <path d="M288 92v8M288 132v8M264 116h8M304 116h8" />
+          </g>
+        </>
+      ) : (
+        <>
+          <g className="icy-appr__layers">
+            <path d="M60 150 160 100l100 50-100 50Z" />
+            <path d="M60 180 160 130l100 50-100 50Z" />
+            <path d="M60 120 160 70l100 50-100 50Z" />
+          </g>
+          <g className="icy-appr__bars">
+            <path d="M236 232v-40M254 232v-62M272 232v-28M290 232v-52" />
+            <path d="M226 232h74" />
+          </g>
+          <g className="icy-appr__route">
+            <path d="M40 92c20-20 36-28 56-22s30 20 50 8 28-30 50-34" />
+          </g>
+          <g className="icy-appr__nodes">
+            <circle cx="40" cy="92" r="4" />
+            <circle cx="96" cy="70" r="4" />
+            <circle cx="146" cy="78" r="4" />
+            <circle cx="196" cy="44" r="4" />
+          </g>
+          <g className="icy-appr__db">
+            <ellipse cx="78" cy="208" rx="26" ry="9" />
+            <path d="M52 208v26c0 5 11.6 9 26 9s26-4 26-9v-26" />
+            <path d="M52 221c0 5 11.6 9 26 9s26-4 26-9" />
+          </g>
+        </>
+      )}
+    </svg>
+  )
+}
+
+const EX_ICONS = [
+  /* מהיומיום — עלה/נבט */
+  <path d="M6 18c0-6 4-10 12-10 0 8-4 12-12 10ZM6 18c2-3 5-5 8-6" />,
+  /* מודיעינית — עין */
+  <>
+    <path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z" />
+    <circle cx="12" cy="12" r="2.6" />
+  </>,
+]
+
 function Approaches({ screens }) {
   const [first] = screens
+  const uid = useId()
   const [sel, setSel] = useState(0)
   const pick = (i) => {
     setSel(i)
     markSeen(CH, screens[i].id)
+  }
+  const onKey = (e) => {
+    const map = { ArrowLeft: sel + 1, ArrowRight: sel - 1, Home: 0, End: screens.length - 1 }
+    if (!(e.key in map)) return
+    e.preventDefault()
+    const n = (map[e.key] + screens.length) % screens.length
+    pick(n)
+    document.getElementById(`${uid}-tab${n}`)?.focus()
   }
   return (
     <section
@@ -192,46 +298,63 @@ function Approaches({ screens }) {
     >
       <ScreenHead id={tid(first.id)} title={first.title} />
       <p className="lead icy-lead">{first.lead}</p>
-      {/* במסך צר שני הפאנלים אינם נכנסים זה לצד זה — לשוניות, ורק הגישה
-          שנבחרה מוצגת; ברוחב מלא הלשוניות נעלמות ושני הפאנלים גלויים */}
-      <div className="icy-split__tabs" aria-hidden="true">
+      <div className="icy-appr__tabs" role="tablist" aria-labelledby={tid(first.id)} onKeyDown={onKey}>
         {screens.map((s, i) => (
           <button
             type="button"
             key={s.id}
-            className={`icy-split__tab is-${i ? 'data' : 'scenario'}${sel === i ? ' is-on' : ''}`}
-            aria-pressed={sel === i}
-            tabIndex={-1}
+            role="tab"
+            id={`${uid}-tab${i}`}
+            className={`icy-appr__tab is-${i ? 'data' : 'scenario'}${sel === i ? ' is-on' : ''}`}
+            aria-selected={sel === i}
+            aria-controls={`${uid}-panel${i}`}
+            tabIndex={sel === i ? 0 : -1}
             onClick={() => pick(i)}
           >
-            {bidi(s.name)}
+            <span className="icy-appr__tabIcon" aria-hidden="true">
+              <svg className="icy-lineIcon" viewBox="0 0 24 24" focusable="false">
+                {APPROACH_ICONS[i]}
+              </svg>
+            </span>
+            <span className="icy-appr__tabName">{bidi(s.name)}</span>
           </button>
         ))}
       </div>
-      <div className="icy-split">
-        {screens.map((s, i) => (
-          <article
-            key={s.id}
-            id={i ? s.id : undefined}
-            className={`icy-split__side is-${i ? 'data' : 'scenario'}${sel === i ? ' is-sel' : ''}`}
-            {...(i ? { 'data-screen': s.id, 'data-source-slide': s.slide } : {})}
-            aria-labelledby={`${s.id}-name`}
-          >
-            <h3 className="icy-split__name" id={`${s.id}-name`}>
+      {screens.map((s, i) => (
+        <article
+          key={s.id}
+          id={i ? s.id : undefined}
+          role="tabpanel"
+          className={`icy-appr__card is-${i ? 'data' : 'scenario'}`}
+          {...(i ? { 'data-screen': s.id, 'data-source-slide': s.slide } : {})}
+          aria-labelledby={`${uid}-tab${i}`}
+          hidden={sel !== i}
+        >
+          <div className="icy-appr__main">
+            <h3 className="icy-appr__name" id={`${s.id}-name`}>
               {bidi(s.name)}
             </h3>
-            <p className="icy-split__def">{s.definition}</p>
-            <div className="icy-split__examples">
-              {s.examples.map((ex) => (
-                <div className="icy-split__ex" key={ex.label}>
-                  <p className="icy-split__exLabel">{ex.label}</p>
-                  <p className="icy-split__exText">{bidi(ex.text)}</p>
-                </div>
-              ))}
-            </div>
-          </article>
-        ))}
-      </div>
+            <span className="icy-appr__rule" aria-hidden="true" />
+            <p className="icy-appr__def">{s.definition}</p>
+          </div>
+          <ApproachVisual kind={i ? 'data' : 'scenario'} />
+          <div className="icy-appr__examples">
+            {s.examples.map((ex, k) => (
+              <div className="icy-appr__ex" key={ex.label}>
+                <p className="icy-appr__exLabel">
+                  <span className="icy-appr__exIcon" aria-hidden="true">
+                    <svg className="icy-lineIcon" viewBox="0 0 24 24" focusable="false">
+                      {EX_ICONS[k] ?? EX_ICONS[0]}
+                    </svg>
+                  </span>
+                  {ex.label}
+                </p>
+                <p className="icy-appr__exText">{bidi(ex.text)}</p>
+              </div>
+            ))}
+          </div>
+        </article>
+      ))}
     </section>
   )
 }

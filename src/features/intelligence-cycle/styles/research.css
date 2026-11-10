@@ -39,7 +39,6 @@
 }
 
 /* כותרת משנה אחת לכל הפרק */
-.icy-ch3 .icy-split__name,
 .icy-ch3 .icy-acc__term,
 .icy-ch3 .icy-ladder__name,
 .icy-ch3 .icy-tilePanel__term,
@@ -476,92 +475,260 @@
 }
 
 /* ============================================================
-   תהליך העבודה המחקרי: שתי הגישות זו מול זו
+   תהליך העבודה המחקרי: שתי לשוניות גדולות וכרטיס אחד של הגישה שנבחרה
    ============================================================ */
-.icy-split {
+.icy-ch3 .icy-appr3 .icy-lead {
+  margin-bottom: clamp(28px, 3vw, 36px);
+}
+
+.icy-appr__tabs {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 24px;
+  gap: 14px;
+  max-width: 1080px;
+  margin-bottom: clamp(20px, 2.4vw, 28px);
 }
 
-/* הלשוניות — רק במסך צר (ראו למטה) */
-.icy-split__tabs {
-  display: none;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-  margin-bottom: 14px;
-}
-
-.icy-split__tab {
-  min-height: 52px;
-  padding: 10px 14px;
-  border: 1.5px solid var(--jr-line);
-  border-radius: 14px;
+.icy-appr__tab {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 72px;
+  padding: 14px clamp(16px, 2vw, 24px);
+  border: 1px solid var(--jr-line);
+  border-radius: 16px;
   background: var(--jr-white);
+  box-shadow: 0 1px 3px rgba(6, 31, 52, 0.04);
   font: inherit;
   font-family: var(--font-heading);
-  font-size: 0.98rem;
+  font-size: clamp(1.05rem, 1.4vw, 1.25rem);
   font-weight: 700;
   line-height: 1.3;
+  text-align: start;
   color: var(--jr-navy);
   cursor: pointer;
-  transition: border-color var(--jr-dur) var(--jr-ease), background-color var(--jr-dur) var(--jr-ease), color var(--jr-dur) var(--jr-ease);
+  overflow: hidden;
+  transition: border-color var(--jr-dur) var(--jr-ease), background-color var(--jr-dur) var(--jr-ease),
+    color var(--jr-dur) var(--jr-ease), box-shadow var(--jr-dur) var(--jr-ease);
 }
 
-.icy-split__tab.is-on {
-  border-color: var(--jr-navy);
-  background: var(--jr-navy);
-  color: var(--jr-white);
+@media (hover: hover) {
+  .icy-appr__tab:not(.is-on):hover {
+    border-color: rgba(29, 106, 128, 0.4);
+    box-shadow: 0 6px 16px rgba(6, 31, 52, 0.07);
+  }
 }
 
-.icy-split__tab:focus-visible {
+.icy-appr__tab:focus-visible {
   outline: 3px solid var(--jr-teal-ink);
   outline-offset: 2px;
 }
 
-.icy-split__side {
-  min-width: 0;
-  padding: clamp(20px, 2.4vw, 28px);
+.icy-appr__tabIcon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  padding: 8px;
+  border: 1px solid rgba(6, 31, 52, 0.1);
+  border-radius: 11px;
+  background: #fff;
+  color: var(--jr-navy);
+  transition: border-color var(--jr-dur) var(--jr-ease), background-color var(--jr-dur) var(--jr-ease), color var(--jr-dur) var(--jr-ease);
+}
+
+/* פעילה: נייבי, טקסט ואייקון לבנים, פס טורקיז–זהב בקצה ההתחלה */
+.icy-appr__tab.is-on {
+  border-color: var(--jr-navy);
+  background: linear-gradient(100deg, var(--jr-navy), var(--jr-deep));
+  box-shadow: 0 10px 24px rgba(6, 31, 52, 0.16);
+  color: #fff;
+}
+
+.icy-appr__tab.is-on::before {
+  content: '';
+  position: absolute;
+  inset-block: 12px;
+  inset-inline-start: 0;
+  width: 3px;
+  border-radius: 0 2px 2px 0;
+  background: linear-gradient(to bottom, var(--jr-teal), var(--jr-gold));
+}
+
+.icy-appr__tab.is-on .icy-appr__tabIcon {
+  border-color: rgba(79, 183, 201, 0.55);
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--jr-teal);
+}
+
+/* הכרטיס: טקסט מימין, ויזואל משמאל, הדוגמאות לרוחב מתחת */
+.icy-appr__card {
+  display: grid;
+  grid-template-columns: minmax(0, 60fr) minmax(0, 40fr);
+  grid-template-areas:
+    'main visual'
+    'examples examples';
+  column-gap: clamp(24px, 3vw, 44px);
+  row-gap: clamp(24px, 2.8vw, 34px);
+  max-width: 1080px;
+  padding: clamp(24px, 3vw, 40px);
   border: 1px solid var(--jr-line);
-  border-top: 3px solid var(--jr-gold);
-  border-radius: 16px;
+  border-radius: 22px;
   background: var(--jr-white);
+  box-shadow: var(--jr-shadow);
+  animation: icy-jr-in var(--jr-dur) var(--jr-ease) both;
 }
 
-.icy-split__side.is-data {
-  border-top-color: var(--jr-teal);
+.icy-appr__card[hidden] {
+  display: none;
 }
 
-.icy-split__name {
-  margin: 0 0 12px;
+.icy-appr__main {
+  grid-area: main;
+  align-self: center;
+  min-width: 0;
 }
 
-.icy .icy-split__def {
-  max-width: none;
-  margin: 0 0 20px;
+.icy .icy-appr__name {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: clamp(1.7rem, 2.2vw, 2rem);
+  font-weight: 800;
+  line-height: 1.3;
+  color: var(--jr-navy);
+}
+
+.icy-appr__rule {
+  display: block;
+  width: 48px;
+  height: 2px;
+  margin: 14px 0 18px;
+  border-radius: 1px;
+  background: var(--jr-gold);
+}
+
+.icy .icy-appr__def {
+  max-width: 62ch;
+  margin: 0;
+  font-size: calc(var(--font-body-size) * 0.98);
+  line-height: 1.7;
   color: var(--jr-text);
 }
 
-.icy-split__examples {
+/* הוויזואל: קווים בלבד */
+.icy-appr__visual {
+  grid-area: visual;
+  align-self: center;
+  justify-self: center;
+  width: min(100%, 360px);
+  height: auto;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.icy-appr__grid {
+  stroke: rgba(6, 31, 52, 0.07);
+  stroke-width: 1;
+}
+
+.icy-appr__contours,
+.icy-appr__layers {
+  stroke: rgba(29, 106, 128, 0.35);
+  stroke-width: 1.4;
+}
+
+.icy-appr__layers {
+  fill: rgba(79, 183, 201, 0.06);
+}
+
+.icy-appr__route {
+  stroke: var(--jr-gold);
+  stroke-width: 1.6;
+  stroke-dasharray: 5 6;
+}
+
+.icy-appr__nodes {
+  fill: var(--jr-gold);
+}
+
+.icy-appr__pins,
+.icy-appr__cross,
+.icy-appr__db,
+.icy-appr__bars {
+  stroke: var(--jr-navy);
+  stroke-width: 1.6;
+}
+
+.icy-appr__pins {
+  fill: rgba(247, 244, 237, 0.9);
+}
+
+.icy-appr__cross circle:last-of-type {
+  fill: rgba(201, 162, 75, 0.35);
+}
+
+.icy-appr__bars {
+  stroke: var(--jr-teal-ink);
+  stroke-width: 3;
+}
+
+.icy-appr__bars path:last-child {
+  stroke: rgba(6, 31, 52, 0.3);
+  stroke-width: 1.2;
+}
+
+/* שתי הדוגמאות — זו לצד זו, רקע בהיר מעט שונה */
+.icy-appr__examples {
+  grid-area: examples;
   display: grid;
-  gap: 16px;
-  padding-top: 18px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  padding-top: clamp(20px, 2.4vw, 28px);
   border-top: 1px solid var(--jr-line);
 }
 
-.icy .icy-split__exLabel {
-  margin: 0 0 4px;
+.icy-appr__ex {
+  min-width: 0;
+  padding: clamp(16px, 2vw, 22px) clamp(18px, 2.2vw, 24px);
+  border-radius: 16px;
+  background: var(--jr-ivory);
+}
+
+.icy-appr__card.is-data .icy-appr__ex {
+  background: rgba(79, 183, 201, 0.08);
+}
+
+.icy .icy-appr__exLabel {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 10px;
   font-family: var(--font-heading);
-  font-size: 14px;
-  font-weight: 700;
-  letter-spacing: 0.02em;
+  font-size: 1rem;
+  font-weight: 800;
   color: var(--jr-gold-ink);
 }
 
-.icy .icy-split__exText {
+.icy-appr__exIcon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  padding: 5px;
+  border: 1px solid rgba(122, 93, 23, 0.35);
+  border-radius: 8px;
+  color: var(--jr-gold-ink);
+}
+
+.icy .icy-appr__exText {
   max-width: none;
   margin: 0;
-  font-size: 0.98rem;
+  font-size: calc(var(--font-body-size) * 0.92);
+  line-height: 1.7;
   color: var(--jr-text);
 }
 
@@ -1185,20 +1352,17 @@
     display: none;
   }
 
-  .icy-split__tabs {
-    display: grid;
+  /* שתי הגישות: ויזואל קטן יותר, הדוגמאות זו מתחת לזו */
+  .icy-appr__card {
+    grid-template-columns: minmax(0, 64fr) minmax(0, 36fr);
   }
 
-  .icy-split {
+  .icy-appr__visual {
+    width: min(100%, 260px);
+  }
+
+  .icy-appr__examples {
     grid-template-columns: minmax(0, 1fr);
-  }
-
-  .icy-split__side:not(.is-sel) {
-    display: none;
-  }
-
-  .icy-split__side {
-    animation: icy-jr-in var(--jr-dur) var(--jr-ease) both;
   }
 
   /* סוגי הנושא: ניווט צר יותר */
@@ -1220,6 +1384,27 @@
 /* מסך צר: טור אחד — כותרת, טקסט, הוויזואל, שלושת הסיווגים זה מתחת לזה,
    משפט המעבר */
 @container (max-width: 640px) {
+  .icy-appr__tabs {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  .icy-appr__tab {
+    min-height: 60px;
+  }
+
+  .icy-appr__card {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'visual'
+      'main'
+      'examples';
+  }
+
+  .icy-appr__visual {
+    width: min(100%, 240px);
+  }
+
   .icy-what {
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas:
