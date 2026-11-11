@@ -1,0 +1,29 @@
+/* ---------- "שלוש הזיקות להתרעה" — תמונת רקע ----------
+   הכללים חלים על המקטע הזה בלבד (‎#c1-affinities). התמונה היא רקע CSS
+   של המקטע כולו — לא <img> בתוכן, בלי מסגרת, פינות, פייד או שכפול.
+   העין והטופוגרפיה בצד שמאל, והאזור הכחול הנקי בצד ימין — שם הטקסט
+   והתרשים (RTL).
+
+   מעל התמונה גרדיאנט עדין בלבד, שמתחזק לכיוון ימין, מאחורי התוכן; בצד
+   שמאל הוא כמעט שקוף ואינו מכהה את העין. הגרדיאנט הוא שכבת רקע ראשונה
+   של אותו אלמנט, ולכן הוא תמיד מתחת לתוכן ואין צורך ב-z-index. */
+.wrn-c1 #c1-affinities.c1-sec--navy {
+  background-color: #061d31;
+  background-image:
+    linear-gradient(to right, rgba(5, 25, 44, 0.02) 0%, rgba(5, 25, 44, 0.12) 48%, rgba(5, 25, 44, 0.42) 100%),
+    url('/images/three-links-warning-background.png');
+  background-size: cover, cover;
+  background-position: center, left center;
+  background-repeat: no-repeat, no-repeat;
+}
+
+/* מסך צר: התמונה ממוקמת כך שהעין נשארת בתוך המסך, והשכבה הכהה מעט
+   חזקה יותר — הטקסט יושב שם גם מעל אזור העין */
+@media (max-width: 760px) {
+  .wrn-c1 #c1-affinities.c1-sec--navy {
+    background-image:
+      linear-gradient(to bottom, rgba(5, 25, 44, 0.5) 0%, rgba(5, 25, 44, 0.62) 100%),
+      url('/images/three-links-warning-background.png');
+    background-position: center, 25% center;
+  }
+}

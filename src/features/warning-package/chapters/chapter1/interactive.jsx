@@ -4,6 +4,7 @@ import { markDone, useSaved } from '../../progress/progress'
 import { ui } from '../../data/ui'
 import { Paras } from './base'
 import { CasePlate, GapFigure, LensGlyph } from './figures'
+import '../../styles/c1-affinities-bg.css'
 
 /* הרכיבים האינטראקטיביים של פרק 1. בכולם: כפתורי button אמיתיים, לוח
    קריאה קבוע שאינו משנה את גובה העמוד בהחלפה (כל הלוחות יושבים באותו תא
