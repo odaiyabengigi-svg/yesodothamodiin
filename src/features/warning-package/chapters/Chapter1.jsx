@@ -9,6 +9,7 @@ import { Oct7Tasks, StatementStepper } from './chapter1/exercises'
    "מבוא למודיעין_ מפת ישראל זוהרת.png"), 576×790, בלי שינוי בתוכן התמונה */
 import introArt from '../assets/intro-israel-map.webp'
 import '../styles/chapter-1.css'
+import '../styles/c1-principles-video.css'
 
 /* פרק 1 — "מבוא להתרעה" (שקפים 1–28). כאן רק ההרכבה: איזה שקף מוצג
    באיזה מקטע ובאיזה רכיב. כל הטקסט בא מ-data/chapter-1.js, מילה במילה;
@@ -79,8 +80,34 @@ export default function Chapter1() {
       </Sec>
 
       {/* שקפים 4–5: הסרטון, ואחריו ארבעת העקרונות סביב מוקד */}
-      <Sec id="c1-principles" slides={[4, 5]} title={d.principlesVideo.title}>
-        <VideoArea title={d.principlesVideo.title} slide={4} />
+      {/* שקף 4 — מסך נפרד לסרטון: הכותרת, הנגן וחיווי גלילה בלבד. המזהה
+          c1-principles נשאר כאן, כי אליו מפנה הנושא בתפריט הצד. */}
+      <Sec
+        id="c1-principles"
+        slides={4}
+        titleInside
+        className="c1-vscreen"
+        after={
+          <a className="c1-vscreen__more" href="#c1-principles-content" aria-label={ui.toPrinciplesContent}>
+            <span aria-hidden="true">{ui.scrollOn}</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </a>
+        }
+      >
+        <div className="c1-vscreen__in">
+          <h2 className="c1-title" id="c1-principles-title">
+            {d.principlesVideo.title}
+          </h2>
+          <div className="c1-vscreen__player">
+            <VideoArea title={d.principlesVideo.title} slide={4} />
+          </div>
+        </div>
+      </Sec>
+
+      {/* שקף 5 — ארבעת העקרונות סביב מוקד, במסך שאחרי הסרטון */}
+      <Sec id="c1-principles-content" slides={5} label={d.principlesVideo.title} className="c1-principles-content">
         <PrincipleRing label={d.principlesVideo.title} center={d.learn.items[3].text} items={d.principles.items} />
       </Sec>
 

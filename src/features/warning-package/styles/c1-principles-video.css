@@ -1,0 +1,176 @@
+/* ---------- "ארבעת עקרונות הביטחון של ישראל" — מסך סרטון נפרד ----------
+   המקטע ‎#c1-principles מכיל רק את הכותרת, נגן הסרטון וחיווי גלילה, וממלא
+   את גובה החלון שמתחת ל-Header (ובמסך צר — גם מתחת לפס "תוכן הפרק").
+   מעגל העקרונות עבר למקטע הבא (‎#c1-principles-content), ולכן אינו מציץ
+   בתחתית מסך הסרטון.
+
+   גודל הנגן נקבע ברוחב, מתוך הגובה הפנוי (16:9): כך היחס נשמר תמיד, וגם
+   במסך נמוך הנגן, הכותרת והחיווי נכנסים במסך אחד. */
+
+.wrn-c1 {
+  /* כל מה שתופס את ראש החלון: ה-Header, ומתחת ל-1080px גם פס התפריט */
+  --c1-top-h: var(--header-h);
+}
+
+@media (max-width: 1079px) {
+  .wrn-c1 {
+    --c1-top-h: calc(var(--header-h) + var(--chnav-bar-h));
+  }
+}
+
+.wrn-c1 .c1-sec.c1-vscreen {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  /* 16px — הקיזוז של scroll-padding-top ב-html: כשמגיעים למקטע מן
+     התפריט ראשו יושב 16px מתחת ל-Header, ותחתיתו בדיוק בתחתית החלון */
+  min-height: calc(100svh - var(--c1-top-h) - 16px);
+  /* הריפוד התחתון שומר מקום לחיווי הגלילה */
+  padding-block: clamp(24px, 3vh, 42px) 76px;
+  overflow: hidden;
+}
+
+/* יחידת המקטע ממלאת את הרוחב (margin-inline:auto בתוך flex היה מצמצם
+   אותה לרוחב התוכן שלה, והנגן היה מתכווץ איתה) */
+.wrn-c1 .c1-vscreen > .c1-sec__in {
+  width: 100%;
+}
+
+/* יחידת התוכן: הכותרת מעל הנגן, שניהם מיושרים לימין עמודת התוכן */
+.wrn-c1 .c1-vscreen__in {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: clamp(22px, 3vh, 34px);
+  width: min(100%, 1050px);
+  margin-inline: auto;
+}
+
+.wrn-c1 .c1-vscreen .c1-title {
+  max-width: none;
+  margin: 0;
+  font-size: clamp(34px, 3vw, 52px);
+  font-weight: 700;
+  line-height: 1.15;
+  color: #071f33;
+  text-align: right;
+}
+
+/* הנגן עצמו (VideoArea) נשאר כמות שהוא; כאן רק רוחבו. הרקע הכחול הוא של
+   מסגרת הנגן בלבד — בלי רקע או מסגרת נוספים סביבו. */
+.wrn-c1 .c1-vscreen__player {
+  width: 100%;
+}
+
+.wrn-c1 .c1-vscreen__player .wrn-video {
+  /* הגובה הפנוי לנגן = החלון פחות ה-Header (והפס), הריפוד, הכותרת,
+     הרווח והחיווי (כ-250px) — ומכאן הרוחב לפי 16:9 */
+  width: min(100%, calc(min(64vh, 650px) * 16 / 9), calc((100svh - var(--c1-top-h) - 250px) * 16 / 9));
+  margin-inline: 0;
+}
+
+.wrn-c1 .c1-vscreen__player .wrn-video__frame {
+  border-radius: 14px;
+}
+
+/* ---------- חיווי הגלילה ---------- */
+.wrn-c1 .c1-vscreen__more {
+  position: absolute;
+  left: 50%;
+  bottom: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  min-height: 44px;
+  padding: 2px 8px;
+  font-size: 14px;
+  color: #647382;
+  text-decoration: none;
+  transform: translateX(-50%);
+}
+
+.wrn-c1 .c1-vscreen__more:hover {
+  color: #071f33;
+  text-decoration: none;
+}
+
+.wrn-c1 .c1-vscreen__more:focus-visible {
+  outline: 3px solid var(--teal);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+.wrn-c1 .c1-vscreen__more svg {
+  width: 18px;
+  height: 18px;
+  animation: c1-vscreen-nudge 2.4s ease-in-out infinite;
+}
+
+@keyframes c1-vscreen-nudge {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(3px);
+  }
+}
+
+/* ---------- התוכן שאחרי הסרטון ---------- */
+.wrn-c1 .c1-sec.c1-principles-content {
+  min-height: calc(100svh - var(--c1-top-h));
+  padding-block: clamp(64px, 8vh, 110px);
+}
+
+/* ---------- מסך נמוך ---------- */
+@media (max-height: 800px) and (min-width: 768px) {
+  .wrn-c1 .c1-sec.c1-vscreen {
+    justify-content: flex-start;
+    padding-top: 24px;
+  }
+
+  .wrn-c1 .c1-vscreen__in {
+    gap: 18px;
+  }
+
+  .wrn-c1 .c1-vscreen__player .wrn-video {
+    width: min(100%, 900px, calc(58vh * 16 / 9), calc((100svh - var(--c1-top-h) - 230px) * 16 / 9));
+  }
+}
+
+/* ---------- טלפון וטאבלט צר ---------- */
+@media (max-width: 767px) {
+  /* בלי למלא גובה בכוח: הכותרת, הנגן ברוחב מלא והחיווי בזרימה רגילה */
+  .wrn-c1 .c1-sec.c1-vscreen {
+    justify-content: flex-start;
+    min-height: 0;
+    padding-block: 32px 20px;
+  }
+
+  .wrn-c1 .c1-vscreen__player .wrn-video {
+    width: 100%;
+  }
+
+  .wrn-c1 .c1-vscreen__more {
+    position: static;
+    align-self: center;
+    margin-top: 18px;
+    transform: none;
+  }
+
+  .wrn-c1 .c1-sec.c1-principles-content {
+    min-height: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .wrn-c1 .c1-vscreen__more svg {
+    animation: none;
+  }
+}

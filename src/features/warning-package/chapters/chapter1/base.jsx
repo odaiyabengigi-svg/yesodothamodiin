@@ -44,8 +44,10 @@ function useReveal() {
  * ומסומן למעקב ההתקדמות (data-section), כמו המקטעים של הפרקים האחרים.
  * titleInside — הכותרת אינה מוצגת כאן; הרכיב הפנימי מציג אותה בעצמו
  * (עם המזהה ‎`${id}-title`), למשל בתוך עמודת הטקסט של המבוא.
+ * label — שם נגיש למקטע שאין לו כותרת גלויה משלו (aria-label).
+ * after — תוכן שיושב במקטע עצמו, מחוץ ליחידת התוכן (למשל חיווי גלילה).
  */
-export function Sec({ id, slides, title, tone = 'cream', className = '', titleInside = false, children }) {
+export function Sec({ id, slides, title, label, tone = 'cream', className = '', titleInside = false, after = null, children }) {
   const ref = useReveal()
   return (
     <section
@@ -54,7 +56,8 @@ export function Sec({ id, slides, title, tone = 'cream', className = '', titleIn
       className={`wrn-sec c1-sec c1-sec--${tone}${className ? ` ${className}` : ''}`}
       data-section={id}
       data-source-slides={[].concat(slides).join(',')}
-      aria-labelledby={`${id}-title`}
+      aria-labelledby={label ? undefined : `${id}-title`}
+      aria-label={label}
     >
       <div className="c1-sec__in">
         {title && !titleInside ? (
@@ -64,6 +67,7 @@ export function Sec({ id, slides, title, tone = 'cream', className = '', titleIn
         ) : null}
         {children}
       </div>
+      {after}
     </section>
   )
 }
