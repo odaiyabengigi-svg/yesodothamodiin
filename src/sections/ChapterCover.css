@@ -175,105 +175,17 @@
   animation-delay: 420ms;
 }
 
-/* חץ הגלילה — רמז להמשך, לא קריאה לפעולה. העוגן עצמו רק ממקם ומרכז;
-   כל העיצוב והתנועה יושבים על העיגול והחץ שבתוכו, כך ששום שתי
-   אנימציות אינן נאבקות על אותו transform. */
-.cover__down {
-  position: absolute;
-  bottom: clamp(28px, 3.8vh, 38px);
-  left: 50%;
-  transform: translateX(-50%);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 10px;
-  color: var(--cover-ink);
-  text-decoration: none;
-}
-
-/* הכיתוב מתחת לחץ — קריאה שקטה להמשך. עומם מהכותרת בכוונה:
-   הוא מסביר את החץ, לא מתחרה בו. */
-.cover__downLabel {
-  color: rgba(247, 243, 232, 0.78);
-  font-family: var(--font-body);
-  font-size: 19px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  line-height: 1;
-  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
-  transition: color 220ms ease;
-}
-
-.cover__downCircle {
-  display: grid;
-  place-items: center;
-  width: 48px;
-  height: 48px;
-  border-radius: 50%;
-  border: 1px solid rgba(255, 255, 255, 0.7);
-  background: rgba(255, 255, 255, 0.06);
-  -webkit-backdrop-filter: blur(4px);
-  backdrop-filter: blur(4px);
-  transition:
-    transform 220ms ease,
-    border-color 220ms ease,
-    background-color 220ms ease,
-    color 220ms ease;
-}
-
-/* התנועה יושבת על החץ עצמו ולא על העיגול, כדי שהרמת ה-hover
-   תוכל לפעול על העיגול בלי להתנגש בה */
-.cover__down svg {
-  display: block;
-  animation: coverBob 3.4s ease-in-out infinite;
-}
-
-/* תנועה קטנה ואיטית בכוונה: רמז, לא הנפשה שמושכת את העין */
-@keyframes coverBob {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(6px);
-  }
-}
-
-.cover__down:hover .cover__downLabel,
-.cover__down:focus-visible .cover__downLabel {
-  color: var(--cover-gold);
-}
-
-.cover__down:hover .cover__downCircle,
-.cover__down:focus-visible .cover__downCircle {
-  transform: translateY(-4px);
-  border-color: var(--cover-gold);
-  background: rgba(201, 165, 82, 0.12);
-  color: var(--cover-gold);
-}
-
-/* טבעת הפוקוס יושבת על העיגול, לא על תיבת העוגן הריבועית */
-.cover__down:focus-visible {
-  outline: none;
-}
-
-.cover__down:focus-visible .cover__downCircle {
-  outline: 3px solid var(--teal);
-  outline-offset: 3px;
-}
+/* חץ הגלילה עצמו — המיקום, העיגול, הכיתוב והתנועה — הוא הרכיב
+   המשותף ScrollIndicator (src/components/ScrollIndicator). כאן נשארה
+   רק אנימציית הכניסה שלו, שהיא חלק ממהלך הכניסה של המסך הזה. */
 
 @media (prefers-reduced-motion: reduce) {
   .cover__title,
   .cover__rule,
   .cover__tagline,
   .cover__step,
-  .cover__down,
-  .cover__down svg {
+  .cover__down {
     animation: none;
-  }
-  .cover__downCircle,
-  .cover__downLabel {
-    transition: none;
   }
 }
 
