@@ -7,8 +7,8 @@
    השכבות, מלמטה למעלה:
    - הרקע של המקטע עצמו: הכחול, התמונה והגרדיאנט העדין שמעליה — בלי
      מסכה, בלי שקיפות ובלי טשטוש; התמונה נשארת כהה, חדה ורוויה.
-   - ‎::before / ‎::after — שני פסי מעבר קצרים (40px), בראש המקטע
-     ובתחתיתו בלבד: שמנת באטימות של 28% לכל היותר בקצה עצמו, שנמוגה לאפס
+   - ‎::before / ‎::after — שני פסי מעבר קצרים (36px), בראש המקטע
+     ובתחתיתו בלבד: שמנת באטימות של 22% בקצה עצמו, שנמוגה לאפס
      בסוף הפס. אין פייד בצדדים ואין שכבה על כל המסך.
    - ‎.c1-sec__in — התוכן, מעל הפסים (z-index), באטימות מלאה.
 
@@ -36,7 +36,7 @@
   /* ‎.wrn-sec + .wrn-sec::before (warning.css) הוא קו המעבר הכללי בין
      מקטעים — גובה 13px, translateY ורקע משלו. כאן הערכים נקבעים מחדש */
   width: auto;
-  height: 40px;
+  height: 36px;
   transform: none;
   -webkit-mask-image: none;
   mask-image: none;
@@ -46,13 +46,13 @@
 .wrn-c1 #c1-affinities.c1-sec--navy::before {
   top: 0;
   bottom: auto;
-  background: linear-gradient(to bottom, rgba(247, 243, 234, 0.28) 0%, rgba(247, 243, 234, 0.1) 42%, rgba(247, 243, 234, 0) 100%);
+  background: linear-gradient(to bottom, rgba(247, 243, 234, 0.22) 0%, rgba(247, 243, 234, 0.08) 42%, rgba(247, 243, 234, 0) 100%);
 }
 
 .wrn-c1 #c1-affinities.c1-sec--navy::after {
   top: auto;
   bottom: 0;
-  background: linear-gradient(to top, rgba(247, 243, 234, 0.28) 0%, rgba(247, 243, 234, 0.1) 42%, rgba(247, 243, 234, 0) 100%);
+  background: linear-gradient(to top, rgba(247, 243, 234, 0.22) 0%, rgba(247, 243, 234, 0.08) 42%, rgba(247, 243, 234, 0) 100%);
 }
 
 /* בתפר עצמו: מקטע לבן (‎.c1-sec--paper) נושא קו גבול דק, והוא היה
