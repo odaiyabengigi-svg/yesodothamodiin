@@ -1254,33 +1254,57 @@
 }
 
 /* התצלום — מפת ישראל והאזור עם קווי הקישור — בלי כרטיסייה, מסגרת,
-   רקע, פינות מעוגלות או צל, ובלי כיתוב מעליו. הוא ממלא את כל האזור
-   שלו (object-fit: cover — בלי מתיחה ובלי עיוות), וה-object-position
-   שומר את ישראל ואת מוקדי האור במרכז האזור הנראה.
+   רקע, פינות מעוגלות או צל, ובלי כיתוב מעליו.
 
-   ‏‎.natl__art הוא האזור; מידותיו נקבעות בכל פריסה למטה. */
+   הוא מוצג כולו (object-fit: contain): בלי חיתוך ובלי מתיחה, ביחס
+   המקורי של הקובץ (1122×1402), וכל ישראל גלויה. הרוחב מלא עד 560
+   פיקסלים והגובה עד ‎min(72vh, 720px)‎ — ולכן אינו נוגע ב-Header או
+   בתחתית המסך. סביבו נשמר ריפוד של 32 פיקסלים.
+
+   בטור אחד (ברירת המחדל) הוא בא אחרי הכותרת והתוכן, ממורכז, ברוחב
+   של עד 520 פיקסלים. */
 .natl__art {
-  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   min-width: 0;
-  overflow: hidden;
+  padding: 32px;
 }
 
 .natl__img {
-  position: absolute;
-  inset: 0;
   display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  /* ישראל נמצאת מעט מימין למרכז הקובץ ומעט מעל אמצעו */
-  object-position: 56% 44%;
+  /* רוחב וגובה auto עם שתי תקרות: הקופסה נשארת ביחס הקובץ בדיוק, ולכן
+     ריכוך השפות שלמטה יושב על שפות התצלום עצמו */
+  width: auto;
+  max-width: min(100%, 520px);
+  height: auto;
+  max-height: min(72vh, 720px);
+  object-fit: contain;
+  object-position: center;
   background: none;
   border: 0;
   border-radius: 0;
   box-shadow: none;
+  /* שולי הקובץ נמוגים אל לבן, ורקע העמוד שמנת; ריכוך קצר של ארבע
+     השפות ממשיך את הדעיכה אל רקע העמוד, כך שלא נראה מלבן */
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 9%, #000 91%, transparent 100%),
+    linear-gradient(to bottom, transparent 0, #000 7%, #000 93%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to right, transparent 0, #000 9%, #000 91%, transparent 100%),
+    linear-gradient(to bottom, transparent 0, #000 7%, #000 93%, transparent 100%);
+  mask-composite: intersect;
 }
 
-@container natl (min-width: 640px) {
+/* הטקסט של חמשת הסעיפים: רוחב קריאה של עד 820 פיקסלים וגובה שורה 1.7 */
+#ch2-national .idcard__rows {
+  max-width: 820px;
+  line-height: 1.7;
+}
+
+/* שני טורים — רק כשיש לאזור התוכן רוחב לשניהם: 680 לטקסט, 360 לתצלום
+   ו-48 למרווח (1088). במסך 1920 אזור התוכן רחב מזה; במסך צר יותר, או
+   במחשב נייד שתפריט הצד שלו פתוח, נשאר טור אחד. */
+@container natl (min-width: 1088px) {
   .natl {
     /* 30% לתצלום והשאר לטקסט (24% באזור תוכן של 640–759, ראו למטה). באחוזים ולא ב-fr: ב-fr המרווח נגרע
        משני הטורים יחד, והתצלום היה יוצא פחות מ-30% מן המקטע.
@@ -1292,7 +1316,8 @@
        עמוד הפרק, וב-30% היא אינה נוגעת עוד באף רוחב שבו נפתחים שני
        הטורים: גם בגבול התחתון שלהם — אזור תוכן של 760 — נשארים
        לטקסט יותר מ-470 פיקסלים. */
-    grid-template-columns: minmax(0, 1fr) 30%;
+    /* הטור הראשון הוא הימני (RTL) — הטקסט, כ-65%; השני — התצלום, כ-35% */
+    grid-template-columns: minmax(680px, 1fr) minmax(360px, 0.55fr);
     /* שלוש שורות: הכותרת בראשונה; ארבעת סעיפי הכרטיס והתצלום חולקים
        את השנייה — כך התצלום מתחיל בדיוק בגובה הסעיף הראשון ("מה
        מטרתו?") ולא בגובה הכותרת או מתחתיה; ושלוש השאלות בשלישית, על
@@ -1300,7 +1325,7 @@
        הוא שוליה התחתונים של הכותרת, כפי שהיה, והמרווח שמעל השאלות הוא
        שוליהן העליונים. */
     grid-template-rows: auto auto auto;
-    column-gap: 60px;
+    column-gap: clamp(48px, 5vw, 88px);
     row-gap: 0;
     align-items: start;
   }
@@ -1339,72 +1364,19 @@
     grid-area: 3 / 1 / 4 / 3;
   }
 
-  /* אזור התצלום — מראש המקטע ועד סוף חמשת הסעיפים, מן השפה השמאלית של
-     החלון ועד המסדרון שלפני הטקסט. שלוש השאלות שמתחת לסעיפים נפרשות
-     על כל רוחב אזור התוכן, ולכן התצלום נגמר מעליהן.
-
-     לגובה: הוא תופס את שורת הכותרת ואת שורת הסעיפים, ונמשך אל תוך
-     הריפוד העליון של המקטע (‎--section-y) ו-44 פיקסלים אל הרווח שמעל
-     השאלות, ולכן אינו מגביה את המקטע. לרוחב: הטור נשאר 30% — עמודת הטקסט אינה מצטמצמת
-     והמלל אינו זז — והאזור גולש ממנו שמאלה על פני כל מסגרת ה-5 ס״מ
-     (‎--ch-frame) עד שפת החלון. יחד זה כ-40% מרוחב אזור התוכן ויותר.
-     ב-RTL ‏justify-self: start הוא הקצה הימני, והעודף נשפך שמאלה. */
+  /* אזור התצלום — בטור השמאלי, לצד הכותרת וחמשת הסעיפים, וממורכז
+     אנכית מולם. התצלום צמוד לשמאל האזור ורוחבו עד 560 פיקסלים. */
   .natl__art {
     grid-area: 1 / 2 / 3 / 3;
-    justify-self: start;
-    /* הגובה מוגבל ל-880 פיקסלים: באזור תוכן צר הסעיפים נערמים והשורה
-       גבוהה מאוד, ואזור גבוה וצר היה חותך את המפה לרצועה. כשהתקרה
-       פועלת, התצלום ממורכז אנכית מול הכותרת וחמשת הסעיפים. */
     align-self: center;
-    width: calc(100% + var(--ch-frame, 0px));
-    height: min(100% + var(--section-y) + 44px, 880px);
-    margin-block: calc(-1 * var(--section-y)) -44px;
-
-    /* הדעיכה: בצד ימין בלבד — הצד שפונה אל הטקסט — מעבר הדרגתי ורך אל
-       רקע העמוד; שני שלישים מן התצלום נשארים מלאים וברורים. למעלה
-       ולמטה ריכוך קצר בלבד (56 פיקסלים), כדי ששפת המקטע לא תיקרא כקו
-       ישר של מלבן. בצד שמאל אין דעיכה: שם שפת החלון. */
-    --natl-fade-x: linear-gradient(
-      to right,
-      #000 0,
-      #000 64%,
-      rgba(0, 0, 0, 0.78) 76%,
-      rgba(0, 0, 0, 0.36) 88%,
-      rgba(0, 0, 0, 0) 100%
-    );
-    --natl-fade-y: linear-gradient(
-      to bottom,
-      rgba(0, 0, 0, 0) 0,
-      rgba(0, 0, 0, 0.55) 26px,
-      #000 56px,
-      #000 calc(100% - 56px),
-      rgba(0, 0, 0, 0.55) calc(100% - 26px),
-      rgba(0, 0, 0, 0) 100%
-    );
-    -webkit-mask-image: var(--natl-fade-x), var(--natl-fade-y);
-    -webkit-mask-composite: source-in;
-    mask-image: var(--natl-fade-x), var(--natl-fade-y);
-    mask-composite: intersect;
+    justify-content: flex-start;
+    direction: ltr;
+    padding: 32px 0 32px 32px;
   }
-}
 
-/* אזור תוכן של 640–759 (מחשב נייד עם תפריט צד פתוח): טור התצלום צר
-   יותר, 24%, כדי שלטקסט יישארו יותר מ-420 פיקסלים. התצלום עצמו אינו
-   קטן: הוא גולש שמאלה על פני מסגרת ה-5 ס״מ. */
-@container natl (min-width: 640px) and (max-width: 759px) {
-  .natl {
-    grid-template-columns: minmax(0, 1fr) 24%;
-  }
-}
-
-/* טאבלט (חלון עד 900): מסגרת אזור התוכן שם 24 פיקסלים בלבד, ואין
-   לתצלום לאן לגלוש — ולכן הטור עצמו רחב יותר. */
-@media (max-width: 900px) {
-  @container natl (min-width: 640px) {
-    .natl {
-      grid-template-columns: minmax(0, 1fr) 36%;
-      column-gap: 40px;
-    }
+  .natl__img {
+    max-width: min(100%, 560px);
+    object-position: center left;
   }
 }
 
@@ -1414,26 +1386,6 @@
 @container natl (min-width: 1500px) {
   .natl__main > .idcard > .idcard__questions {
     grid-area: 3 / 1;
-  }
-}
-
-/* מסך צר: התצלום עולה אל מעל הטקסט ונפרש על רוחב אזור התוכן.
-   ‏order ולא שינוי בסדר המקור: במסך רחב הטקסט חייב להישאר ראשון, כי
-   ב-RTL הטור הראשון בגריד הוא הימני. */
-@container natl (max-width: 639px) {
-  .natl__art {
-    order: -1;
-    /* על רוחב המסך המלא, משפה אל שפה, ובגובה מאוזן. החלק הנראה ממורכז
-       על ישראל ועל מוקדי האור; התחתית נמוגה אל הרקע שמעל הטקסט. */
-    width: calc(100% + 2 * var(--ch-frame, 0px));
-    margin-inline: calc(-1 * var(--ch-frame, 0px));
-    aspect-ratio: 5 / 4;
-    -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0) 0, #000 28px, #000 80%, rgba(0, 0, 0, 0) 100%);
-    mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0) 0, #000 28px, #000 80%, rgba(0, 0, 0, 0) 100%);
-  }
-
-  .natl__img {
-    object-position: 56% 40%;
   }
 }
 
