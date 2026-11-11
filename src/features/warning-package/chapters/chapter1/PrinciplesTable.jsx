@@ -1,17 +1,18 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Icon from '../../../../components/Icons/Icons'
-import { markDone, useSaved } from '../../progress/progress'
+import { markDone } from '../../progress/progress'
 import { ui } from '../../data/ui'
 import '../../styles/c1-principles-table.css'
 
 /* "תרגול מסכם – ארבעת עקרונות הביטחון של ישראל" (שקף 6) כטבלה אחת:
    ההיגדים בשורות, ארבעת העקרונות בעמודות, וכל הסימונים גלויים יחד.
 
-   הלוגיקה היא זו של התרגול הקיים: אותו מזהה שמירה, אותו מבנה מצב
-   ({ values: { [שורה]: [אינדקסי עקרונות] }, checked }) ואותו כלל השלמה
-   (markDone אחרי בדיקה של טבלה מלאה) — כך שתשובות שכבר נשמרו נטענות
-   כפי שהן. התשובה הנכונה של כל שורה מגיעה מן הנתונים (row.correct),
-   ושורה נכונה רק כשהבחירה זהה לה בדיוק.
+   התרגול מתחיל ריק בכל כניסה: בחירות המשתמש ({ values: { [שורה]:
+   [אינדקסי עקרונות] }, checked }) הן מצב מקומי של הרכיב בלבד — אינן
+   נטענות מן האחסון ואינן נשמרות בו, ולכן ניסיון קודם אינו מופיע שוב
+   כסימונים. נשמר רק שהתרגול הושלם (markDone אחרי בדיקה של טבלה מלאה),
+   לצורך מצב הפרק. התשובה הנכונה של כל שורה (row.correct) משמשת לבדיקה
+   בלבד, ושורה נכונה רק כשהבחירה זהה לה בדיוק.
 
    מבנה אחד לכל המסכים: טבלת HTML אמיתית בדסקטופ, ובמסך צר אותה טבלה
    מוצגת (ב-CSS) כבלוק לכל היגד עם ארבע אפשרויות בגריד 2×2 — אותם
@@ -23,7 +24,7 @@ import '../../styles/c1-principles-table.css'
 const same = (a, b) => a.length === b.length && a.every((x) => b.includes(x))
 
 export default function PrinciplesTable({ id, caption, statementLabel, principles, rows }) {
-  const [state, setState] = useSaved(id, { values: {}, checked: false })
+  const [state, setState] = useState({ values: {}, checked: false })
   const rowRefs = useRef([])
   const valueOf = (r) => state.values[r] ?? []
   const answered = rows.filter((_, r) => valueOf(r).length > 0).length
