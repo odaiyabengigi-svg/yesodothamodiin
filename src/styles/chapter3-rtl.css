@@ -86,12 +86,6 @@
   text-align: center;
 }
 
-/* כיתובי התרשימים מיושרים לימין כמו כל טקסט אחר בפרק */
-.ch3 .opstop__title,
-.ch3 .opstop__text {
-  text-align: right;
-}
-
 /* תוויות של פקדים קומפקטיים נשארות ממורכזות בתוך הפקד עצמו */
 .ch3 .btn,
 .ch3 .sortx__chip,
