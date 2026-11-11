@@ -7,13 +7,12 @@
    המבנה:
    - המקטע עצמו שקוף: רקע השמנת של העמוד נראה דרכו.
    - ‎::before — שכבת הרקע: הכחול, התמונה והגרדיאנט העדין שמעליה. רק
-     עליה חלה מסכת הפייד האנכית, ולכן בראש המקטע ובתחתיתו הכחול נמוג
-     בהדרגה אל השמנת — בלי קו חיתוך ובלי פס.
+     עליה חלה מסכת הפייד האנכית, ולכן בראש המקטע ובתחתיתו הכחול מתרכך
+     מעט אל השמנת — בלי קו חיתוך, בלי פס לבן ובלי ערפל.
    - ‎.c1-sec__in — התוכן, מעל השכבה (z-index), בלי מסכה ובלי שקיפות.
 
    גובה המקטע ומיקום התוכן לא השתנו: השכבה ממוקמת במוחלט ואינה תופסת
-   מקום. אזורי הפייד (90 / 100 פיקסלים) קטנים מן הריפוד האנכי של
-   המקטע, ולכן הם אינם נוגעים בכותרת או בתוכן. */
+   מקום. הפייד עדין ומשתרע רק על 6% העליונים והתחתונים. */
 .wrn-c1 #c1-affinities.c1-sec--navy {
   position: relative;
   isolation: isolate;
@@ -40,22 +39,10 @@
   background-size: cover, cover;
   background-position: center, left center;
   background-repeat: no-repeat, no-repeat;
-  /* הפייד: ארבע עצירות בכל קצה, כדי שהמעבר יהיה רך ולא ייקרא כקו */
-  --c1-aff-fade: linear-gradient(
-    to bottom,
-    transparent 0,
-    rgba(0, 0, 0, 0.35) calc(var(--c1-aff-top) * 0.35),
-    rgba(0, 0, 0, 0.8) calc(var(--c1-aff-top) * 0.7),
-    #000 var(--c1-aff-top),
-    #000 calc(100% - var(--c1-aff-bottom)),
-    rgba(0, 0, 0, 0.8) calc(100% - var(--c1-aff-bottom) * 0.7),
-    rgba(0, 0, 0, 0.35) calc(100% - var(--c1-aff-bottom) * 0.35),
-    transparent 100%
-  );
-  --c1-aff-top: 90px;
-  --c1-aff-bottom: 100px;
-  -webkit-mask-image: var(--c1-aff-fade);
-  mask-image: var(--c1-aff-fade);
+  /* הפייד: עדין וקצר — רק ב-6% העליונים והתחתונים, והתמונה נשארת גלויה
+     ב-72% גם בקצה עצמו. מסכה בלבד (בלי שכבת overlay), ובלי פייד בצדדים */
+  -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.72) 0%, #000 6%, #000 94%, rgba(0, 0, 0, 0.72) 100%);
+  mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.72) 0%, #000 6%, #000 94%, rgba(0, 0, 0, 0.72) 100%);
 }
 
 /* בתפר עצמו: מקטע לבן (‎.c1-sec--paper) נושא קו גבול דק, והוא היה
@@ -76,16 +63,12 @@
 }
 
 /* מסך צר: התמונה ממוקמת כך שהעין נשארת בתוך המסך, השכבה הכהה מעט
-   חזקה יותר (הטקסט יושב שם גם מעל אזור העין), והפייד קצר יותר */
+   חזקה יותר (הטקסט יושב שם גם מעל אזור העין). הפייד זהה לדסקטופ */
 @media (max-width: 760px) {
   .wrn-c1 #c1-affinities.c1-sec--navy::before {
     background-image:
       linear-gradient(to bottom, rgba(5, 25, 44, 0.5) 0%, rgba(5, 25, 44, 0.62) 100%),
       url('/images/three-links-warning-background.png');
     background-position: center, 25% center;
-    /* קטן מן הריפוד של המקטע בטלפון (56px), כדי שהטקסט הלבן שבקצוות
-       לא ישב על אזור שכבר נמוג אל השמנת */
-    --c1-aff-top: 50px;
-    --c1-aff-bottom: 52px;
   }
 }
