@@ -1,11 +1,11 @@
 import IdentityCard from '../../components/IdentityCard/IdentityCard'
 import { national } from '../../data/chapter2'
-import nationalImage from '../../assets/images/מודיעין לאומיי.png'
+import nationalImage from '../../assets/images/national-intelligence-map.webp'
 import './chapter2.css'
 
 /* שני טורים: מימין כל תוכן המסך — הכותרת וכרטיס הזהות — ומשמאל התצלום:
-   מבט אווירי על מרחב לאומי שלם — עיר, נהר, תשתיות ורכס — והקשרים
-   שנמתחים בין נקודותיו. ב-RTL הטור הראשון בגריד הוא הימני, ולכן סדר
+   מפת ישראל והאזור ממבט אווירי, קווי הקישור שנמתחים בין מוקדי האור,
+   ועיר בתחתיתה. התצלום ממלא את כל האזור השמאלי של המקטע. ב-RTL הטור הראשון בגריד הוא הימני, ולכן סדר
    המקור בלבד קובע ואין צורך בכלל היפוך.
 
    האיור דקורטיבי: כל מה שהוא מראה כתוב ממילא בטקסט שלצידו, ולכן הוא
@@ -30,7 +30,7 @@ export default function StationNational() {
         </div>
 
         <div className="natl__art" aria-hidden="true">
-          <img className="natl__img" src={nationalImage} alt="" />
+          <img className="natl__img" src={nationalImage} alt="" width="1122" height="1402" decoding="async" />
         </div>
       </div>
     </section>
