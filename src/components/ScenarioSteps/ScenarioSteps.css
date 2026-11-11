@@ -1,119 +1,275 @@
-/* ---------- רצועת התרחיש ----------
-   רצועה אופקית פתוחה בגוון טורקיז בהיר: בלי צל, בלי פינות מעוגלות
-   ובלי מסגרת מסביב. הסימן היחיד הוא קו טורקיז אנכי בצד הפונה אל
-   תחילת השורה — ב-RTL זהו inline-start, כלומר הצד הימני. */
-.sstrip__bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 32px;
-  padding: 24px 28px;
-  background: var(--teal-soft);
-  border-inline-start: 3px solid var(--teal);
-  border-radius: 0;
-  box-shadow: none;
+/* ---------- תרגול "המערכה והקשר הייחודי" ----------
+   הרכיב משמש במסך אחד בלבד (פרק 3, S4Context). ההיררכיה: כותרת ← תרחיש
+   ← התקדמות ← כרטיס שאלה (שאלה, תשובות, פעולה, משוב).
+   הצבעים כולם טוקנים קיימים; "נכון" מסומן בטורקיז — צבע ההצלחה של
+   האתר (--success), שאין בפלטה שלו ירוק — ו"לא מדויק" ב---danger. */
+
+.sstrip {
+  position: relative;
+  display: grid;
+  gap: clamp(18px, 2vw, 26px);
+  isolation: isolate;
+  direction: rtl;
+  text-align: right;
 }
 
-.sstrip__intro {
-  min-width: 0;
+/* ינומת שמנת רכה מאחורי אזור התרגול: איורי הרקע של העמוד (המפה
+   והמצפן) נשארים, אבל בשקיפות נמוכה מאוד, ואינם מפריעים לקריאה.
+   הינומה נמוגה בשוליה, ולכן אינה נקראת כמסגרת. */
+.sstrip::before {
+  content: '';
+  position: absolute;
+  inset: -36px -28px;
+  z-index: -1;
+  border-radius: 40px;
+  background: rgba(248, 245, 238, 0.88);
+  box-shadow: 0 0 36px 30px rgba(248, 245, 238, 0.88);
+  pointer-events: none;
 }
 
 .sstrip__title {
-  margin: 0;
   font-size: var(--font-h3-size);
+  line-height: var(--font-h3-line-height);
+  color: var(--navy);
 }
 
-.sstrip__text {
-  margin: 10px 0 0;
+/* התרחיש: אזור פתיחה בהיר וקומפקטי — תכלת-אפור עדין מאוד ופס טורקיז
+   דק בצד ימין, בלי כרטיס, צל או מסגרת */
+.sstrip__scenario {
+  display: grid;
+  gap: 8px;
+  max-width: 880px;
+  padding: 18px 22px;
+  border-inline-start: 3px solid var(--teal);
+  border-radius: var(--radius-sm);
+  background: rgba(198, 225, 224, 0.26);
+}
+
+.sstrip .sstrip__text {
+  max-width: none;
+  margin: 0;
   font-size: var(--font-body-size);
   line-height: var(--font-body-line-height);
   color: var(--text);
 }
 
-/* הכפתור יושב בקצה השמאלי של הרצועה ואינו מצטמצם */
-.sstrip__action {
-  flex: none;
+/* ---------- התקדמות ---------- */
+.sstep__progress {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  width: min(100%, 800px);
+  margin-inline: auto;
+  margin-top: clamp(8px, 1.2vw, 16px);
 }
 
-/* ---------- שאלה בודדת ---------- */
+.sstrip .sstep__count {
+  flex: none;
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: var(--font-small-size);
+  font-weight: 700;
+  color: var(--navy);
+}
+
+.sstep__bar {
+  flex: 1;
+  height: 6px;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: var(--navy-12);
+}
+
+.sstep__bar span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--teal);
+  transition: inline-size var(--dur-slow) var(--ease);
+}
+
+/* ---------- כרטיס השאלה ---------- */
 .sstep {
-  margin-top: 28px;
-  padding-inline-start: 28px;
-  border-inline-start: 2px solid var(--border);
+  width: min(100%, 800px);
+  margin-inline: auto;
+  padding: clamp(22px, 3vw, 40px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--white);
+  box-shadow: var(--shadow-card);
 }
 
 .sstep:focus {
   outline: none;
 }
 
-.sstep__count {
+.sstep__field {
+  min-width: 0;
   margin: 0;
-  font-size: var(--font-label-size);
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  color: var(--teal-ink);
+  padding: 0;
+  border: 0;
 }
 
 .sstep__question {
-  margin: 12px 0 0;
-  font-size: var(--font-body-size);
-  line-height: var(--font-body-line-height);
-  font-weight: 600;
+  padding: 0;
+  font-family: var(--font-heading);
+  font-size: var(--font-h4-size);
+  font-weight: 700;
+  line-height: 1.5;
   color: var(--navy);
 }
 
-.sstep__prompt {
-  margin: 10px 0 0;
+.sstrip .sstep__prompt {
+  margin: 8px 0 0;
   font-size: var(--font-small-size);
   color: var(--muted);
 }
 
+/* התשובות: שורות בחירה רחבות, זו מתחת לזו */
 .sstep__choices {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
   gap: 12px;
-  margin-top: 16px;
+  margin-top: clamp(18px, 2vw, 24px);
 }
 
-/* בחירה — טקסט עם מסגרת דקה, בלי מילוי ובלי צל */
 .sstep__choice {
-  padding: 10px 22px;
-  background: none;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  font: inherit;
-  font-size: var(--font-small-size);
-  font-weight: 700;
-  color: var(--navy);
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 56px;
+  padding: 12px 18px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--white);
+  font-size: var(--font-body-size);
+  line-height: 1.4;
+  color: var(--text);
   cursor: pointer;
-  transition: border-color 0.16s ease, color 0.16s ease;
+  transition:
+    border-color var(--dur) var(--ease),
+    background-color var(--dur) var(--ease);
+}
+
+/* הקלט האמיתי מכסה את כל השורה: כל שטחה לחיץ, והמקלדת עובדת כרגיל */
+.sstep__choice input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
 }
 
 .sstep__choice:hover {
-  border-color: var(--teal);
+  background: rgba(198, 225, 224, 0.28);
 }
 
+.sstep__choice:has(input:focus-visible) {
+  outline: 3px solid var(--teal);
+  outline-offset: 2px;
+}
+
+.sstep__radio {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 2px solid rgba(59, 71, 87, 0.55);
+  border-radius: 50%;
+  background: var(--white);
+}
+
+.sstep__choiceText {
+  flex: 1;
+  min-width: 0;
+}
+
+/* נבחרה: גבול טורקיז, רקע טורקיז בהיר ונקודה בעיגול */
 .sstep__choice.is-picked {
   border-color: var(--teal);
-  color: var(--teal-ink);
+  background: var(--teal-soft);
+  font-weight: 600;
+  color: var(--navy);
 }
 
-/* ההסבר — טקסט פתוח עם קו צבע בצדו, לא כרטיס */
+.sstep__choice.is-picked .sstep__radio {
+  border-color: var(--teal-ink);
+}
+
+.sstep__choice.is-picked .sstep__radio::after {
+  content: '';
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--teal-ink);
+}
+
+/* אחרי הבדיקה הבחירה נעולה */
+.sstep__field:disabled .sstep__choice,
+.sstep__field:disabled .sstep__choice input {
+  cursor: default;
+}
+
+.sstep__field:disabled .sstep__choice:not(.is-picked) {
+  background: var(--white);
+  color: var(--muted);
+}
+
+/* הסימון על התשובה שנבחרה: צבע הגבול, וסימן וי / איקס בקצה השורה */
+.sstep__choice.is-wrong {
+  border-color: var(--danger);
+  background: var(--danger-soft);
+}
+
+.sstep__choice.is-wrong .sstep__radio {
+  border-color: var(--danger);
+}
+
+.sstep__choice.is-wrong .sstep__radio::after {
+  background: var(--danger);
+}
+
+.sstep__mark {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--teal-ink);
+  color: var(--white);
+}
+
+.sstep__choice.is-wrong .sstep__mark {
+  background: var(--danger);
+}
+
+.sstep__actions {
+  margin-top: clamp(18px, 2vw, 24px);
+}
+
+/* ---------- המשוב: אזור פתוח מתחת לתשובות, בלי רקע על כל הכרטיס ---------- */
 .sstep__why {
-  margin-top: 18px;
-  padding-inline-start: 16px;
-  border-inline-start: 2px solid var(--teal);
+  margin-top: clamp(18px, 2vw, 24px);
+  padding: 12px 18px;
+  border-inline-start: 3px solid var(--success);
+  border-radius: var(--radius-sm);
+  background: var(--success-soft);
 }
 
 .sstep__why.is-wrong {
   border-inline-start-color: var(--danger);
+  background: var(--danger-soft);
 }
 
 .sstep__whyHead {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-size: var(--font-small-size);
+  font-size: var(--font-body-size);
   font-weight: 700;
   color: var(--teal-ink);
 }
@@ -122,67 +278,83 @@
   color: var(--danger);
 }
 
-.sstep__whyText {
+.sstrip .sstep__whyText {
   margin: 8px 0 0;
   font-size: var(--font-body-size);
   line-height: var(--font-body-line-height);
   color: var(--text);
 }
 
+/* ---------- ניווט: "הבאה" ראשי, "הקודמת" משני וקטן ---------- */
 .sstep__nav {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
-  margin-top: 22px;
+  gap: 12px 18px;
+  margin-top: clamp(18px, 2vw, 24px);
 }
 
-.sstep__navBtn {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 0;
-  background: none;
+.sstep__prev {
+  min-height: 44px;
+  margin-inline-start: auto;
+  padding: 8px 6px;
   border: 0;
-  font: inherit;
+  background: transparent;
   font-size: var(--font-small-size);
   font-weight: 700;
   color: var(--navy-secondary);
-  cursor: pointer;
 }
 
-.sstep__navBtn:disabled {
-  opacity: 0.4;
-  cursor: default;
+.sstep__prev:hover {
+  color: var(--navy);
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 
-.sstep__navBtn:not(:disabled):hover {
-  color: var(--teal-ink);
-}
-
-.sstep__score {
-  margin: 22px 0 0;
+.sstrip .sstep__score {
+  margin: clamp(18px, 2vw, 24px) 0 0;
+  padding-top: 18px;
+  border-top: 1px solid var(--border);
   font-size: var(--font-body-size);
-  line-height: var(--font-body-line-height);
   font-weight: 700;
   color: var(--navy);
 }
 
-/* ---------- מובייל ----------
-   הרצועה נערמת והכפתור עובר לשורה משלו, אחרת הוא נדחק והטקסט נחנק */
-@media (max-width: 820px) {
-  .sstrip__bar {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 18px;
+/* ---------- טלפון: הכול ברוחב מלא ---------- */
+@media (max-width: 640px) {
+  .sstrip::before {
+    inset: -24px -12px;
   }
 
-  .sstrip__action {
-    display: flex;
+  .sstep__progress {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .sstep {
+    padding: 20px 16px;
+  }
+
+  .sstep__check,
+  .sstep__next {
+    width: 100%;
+  }
+
+  .sstep__nav {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .sstep__prev {
+    margin-inline-start: 0;
+    text-align: center;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .sstep__bar span,
   .sstep__choice {
     transition: none;
   }
