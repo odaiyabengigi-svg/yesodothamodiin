@@ -1,15 +1,14 @@
 import { useCallback, useLayoutEffect, useRef, useState } from 'react'
 
 /* "ניתוח מקיף של האויב" — תרשים עגול בן חמישה מקטעים שווים ולצדו רשימת
-   חמשת רכיבי הניתוח. שניהם נשענים על אותו state: לחיצה על מקטע או על
-   שורה מדגישה את המקטע, את השורה ואת הקו שמחבר ביניהם.
+   חמשת רכיבי הניתוח. זהו תוכן מידע בלבד: אין לחיצה, אין מצב בחירה,
+   ואף מקטע או שורה אינם מודגשים יותר מהאחרים.
 
    אין כאן מספרים: ההתאמה בין מקטע לשורה נמסרת באייקון המשותף ובקו
    המחבר. הרכיבים עצמם (שם ומזהה) מגיעים מן הנתונים כמות שהם.
 
-   נגישות: הפקדים הם כפתורי הרשימה (aria-pressed, Tab ומקשי החצים).
-   התרשים הוא כפילות חזותית של אותם פקדים, ולכן הוא מוסתר מקורא המסך
-   ונלחץ בעכבר ובמגע בלבד — כך אין שני פקדים זהים ברצף ה-Tab. */
+   נגישות: הרשימה היא רשימה רגילה שקורא המסך מקריא. התרשים הוא כפילות
+   חזותית שלה, ולכן הוא מוסתר מקורא המסך (aria-hidden). */
 
 const S = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.6, strokeLinecap: 'round', strokeLinejoin: 'round' }
 
@@ -106,23 +105,12 @@ function sectorPath(center) {
   return `M${f(x0)} ${f(y0)}A${R_OUT} ${R_OUT} 0 0 1 ${f(x1)} ${f(y1)}L${f(x2)} ${f(y2)}A${R_IN} ${R_IN} 0 0 0 ${f(x3)} ${f(y3)}Z`
 }
 
-/* קשת דקה מחוץ למקטע הפעיל — סימון שאינו נשען על צבע בלבד */
-function rimPath(center) {
-  const r = R_OUT + 5
-  const [x0, y0] = polar(center - 36 + PAD, r)
-  const [x1, y1] = polar(center + 36 - PAD, r)
-  return `M${f(x0)} ${f(y0)}A${r} ${r} 0 0 1 ${f(x1)} ${f(y1)}`
-}
-
 const SEGMENTS = CENTERS.map((center, i) => {
   const [ix, iy] = polar(center, R_ICON)
   return {
     d: sectorPath(center),
-    rim: rimPath(center),
     ix: ix - ICON / 2,
     iy: iy - ICON / 2,
-    /* הרמה של 2px לאורך ציר המקטע */
-    lift: `translate(${f(2 * Math.sin(rad(center)))}px, ${f(-2 * Math.cos(rad(center)))}px)`,
     ...SEG_COLORS[i],
   }
 })
@@ -144,7 +132,6 @@ const CONTOURS = Array.from({ length: 10 }, (_, k) => {
 })
 
 export default function AnalysisWheel({ items, children }) {
-  const [activeId, setActiveId] = useState(items[0].id)
   const [links, setLinks] = useState([])
   const layoutRef = useRef(null)
   const chartRef = useRef(null)
@@ -200,24 +187,11 @@ export default function AnalysisWheel({ items, children }) {
     return () => ro.disconnect()
   }, [measure])
 
-  const onKeyDown = (e, i) => {
-    const last = items.length - 1
-    let to = null
-    if (e.key === 'ArrowDown' || e.key === 'ArrowLeft') to = i === last ? 0 : i + 1
-    else if (e.key === 'ArrowUp' || e.key === 'ArrowRight') to = i === 0 ? last : i - 1
-    else if (e.key === 'Home') to = 0
-    else if (e.key === 'End') to = last
-    if (to === null) return
-    e.preventDefault()
-    setActiveId(items[to].id)
-    rowRefs.current[to]?.focus({ preventScroll: true })
-  }
-
   return (
     <div className="anl" ref={layoutRef}>
       <svg className="anl__links" aria-hidden="true" focusable="false">
         {links.map((d, i) => (
-          <path key={items[i].id} className={items[i].id === activeId ? 'is-active' : undefined} d={d} />
+          <path key={items[i].id} d={d} />
         ))}
       </svg>
 
@@ -249,15 +223,8 @@ export default function AnalysisWheel({ items, children }) {
           {/* חמשת המקטעים */}
           {SEGMENTS.map((seg, i) => {
             const id = items[i].id
-            const on = id === activeId
             return (
-              <g
-                key={id}
-                className={on ? 'anl__seg is-active' : 'anl__seg'}
-                style={{ '--anl-lift': seg.lift }}
-                onClick={() => setActiveId(id)}
-              >
-                <path className="anl__segRim" d={seg.rim} />
+              <g key={id} className="anl__seg">
                 <path className="anl__segFill" d={seg.d} fill={seg.fill} />
                 <svg x={seg.ix} y={seg.iy} width={ICON} height={ICON} viewBox="0 0 24 24" color={seg.ink}>
                   {GLYPHS[id]}
@@ -269,28 +236,20 @@ export default function AnalysisWheel({ items, children }) {
       </div>
 
       <ul className="anl__list">
-        {items.map((item, i) => {
-          const on = item.id === activeId
-          return (
-            <li key={item.id}>
-              <button
-                type="button"
-                className={on ? 'anl__row is-active' : 'anl__row'}
-                aria-pressed={on}
-                ref={(el) => {
-                  rowRefs.current[i] = el
-                }}
-                onClick={() => setActiveId(item.id)}
-                onKeyDown={(e) => onKeyDown(e, i)}
-              >
-                <svg className="anl__rowIcon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                  {GLYPHS[item.id]}
-                </svg>
-                <span className="anl__rowTitle">{item.title}</span>
-              </button>
-            </li>
-          )
-        })}
+        {items.map((item, i) => (
+          <li
+            key={item.id}
+            className="anl__row"
+            ref={(el) => {
+              rowRefs.current[i] = el
+            }}
+          >
+            <svg className="anl__rowIcon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              {GLYPHS[item.id]}
+            </svg>
+            <span className="anl__rowTitle">{item.title}</span>
+          </li>
+        ))}
       </ul>
     </div>
   )

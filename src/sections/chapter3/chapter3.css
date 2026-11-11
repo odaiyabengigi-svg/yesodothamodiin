@@ -1704,20 +1704,13 @@
   display: none;
 }
 
+/* כל חמשת הקווים באותה עוצמה — אף אחד אינו מודגש */
 .anl__links path {
   fill: none;
   stroke: var(--an-gold);
   stroke-width: 1;
   stroke-linecap: round;
-  opacity: 0.5;
-  transition:
-    opacity 200ms ease-out,
-    stroke-width 200ms ease-out;
-}
-
-.anl__links path.is-active {
-  stroke-width: 1.6;
-  opacity: 1;
+  opacity: 0.7;
 }
 
 /* ---------- התרשים ---------- */
@@ -1757,36 +1750,9 @@
   stroke: none;
 }
 
+/* חמשת המקטעים בעוצמה מלאה ושווה. התרשים אינו לחיץ: בלי סמן יד,
+   בלי מעבר עכבר ובלי מצב פעיל. */
 .anl__seg {
-  cursor: pointer;
-  opacity: 0.62;
-  transition:
-    opacity 200ms ease-out,
-    fill 200ms ease-out,
-    transform 200ms ease-out;
-}
-
-.anl__seg:hover {
-  opacity: 0.85;
-}
-
-/* המקטע הפעיל: אטום, מורם ב-2px לאורך צירו, ועם קשת דקה מחוצה לו —
-   כך המצב אינו נמסר בצבע בלבד */
-.anl__seg.is-active {
-  opacity: 1;
-  transform: var(--anl-lift);
-}
-
-.anl__segRim {
-  fill: none;
-  stroke: var(--an-navy);
-  stroke-width: 1.6;
-  stroke-linecap: round;
-  opacity: 0;
-  transition: opacity 200ms ease-out;
-}
-
-.anl__seg.is-active .anl__segRim {
   opacity: 1;
 }
 
@@ -1799,45 +1765,22 @@
   list-style: none;
 }
 
-.anl__list li {
-  margin: 0;
-}
-
-.anl__row {
-  position: relative;
+/* חמש שורות מידע זהות — אותו משקל, אותו צבע, בלי רקע ובלי מצב פעיל.
+   רק קו הפרדה עדין בין שורה לשורה. */
+.anl__list .anl__row {
   display: flex;
   align-items: center;
   gap: 14px;
-  width: 100%;
   min-height: 52px;
+  margin: 0;
   padding: 10px 18px;
-  border: 0;
   border-bottom: 1px solid rgba(7, 31, 51, 0.14);
-  background: transparent;
   font-family: var(--font-heading);
   font-size: var(--font-body-size);
   font-weight: 500;
   line-height: 1.35;
-  color: var(--an-navy-soft);
+  color: var(--an-navy);
   text-align: right;
-  cursor: pointer;
-  transition:
-    background-color 200ms ease-out,
-    color 200ms ease-out,
-    box-shadow 200ms ease-out;
-}
-
-/* הפס שבצד ימין — מוסתר עד שהשורה פעילה */
-.anl__row::before {
-  content: "";
-  position: absolute;
-  inset-block: 8px;
-  inset-inline-start: 0;
-  width: 3px;
-  border-radius: 2px;
-  background: var(--an-cyan);
-  opacity: 0;
-  transition: opacity 200ms ease-out;
 }
 
 .anl__rowIcon {
@@ -1845,35 +1788,6 @@
   width: 26px;
   height: 26px;
   color: var(--an-blue-gray);
-  transition: color 200ms ease-out;
-}
-
-/* מעבר עכבר: רקע עדין בלבד — בלי הגדלה ובלי תזוזה */
-.anl__row:hover {
-  background: rgba(247, 243, 234, 0.6);
-  color: var(--an-navy);
-}
-
-.anl__row.is-active,
-.anl__row.is-active:hover {
-  background: #fdfbf5;
-  box-shadow: 0 2px 10px rgba(7, 31, 51, 0.06);
-  font-weight: 700;
-  color: var(--an-navy);
-}
-
-.anl__row.is-active::before {
-  opacity: 1;
-}
-
-.anl__row.is-active .anl__rowIcon {
-  color: var(--teal-ink);
-}
-
-.anl__row:focus-visible {
-  outline: 3px solid var(--teal);
-  outline-offset: 2px;
-  border-radius: 4px;
 }
 
 /* ---------- שני טורים ---------- */
@@ -1911,7 +1825,7 @@
     .anl {
       grid-template-columns: minmax(430px, 0.9fr) minmax(560px, 1.1fr);
     }
-    .anl__row {
+    .anl__list .anl__row {
       min-height: 56px;
     }
   }
