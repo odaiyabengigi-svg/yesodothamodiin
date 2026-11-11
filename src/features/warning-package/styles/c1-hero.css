@@ -38,3 +38,9 @@
     background: linear-gradient(180deg, rgba(5, 22, 38, 0.3) 0%, rgba(5, 22, 38, 0.5) 45%, rgba(5, 22, 38, 0.82) 100%);
   }
 }
+
+/* הקו הזהוב הקצר שמתחת לכותרת אינו מוצג במסך הזה. visibility ולא
+   display: המקום שהוא תופס נשמר, ולכן הכותרת אינה זזה */
+#c1-hero .wrn-hero__rule {
+  visibility: hidden;
+}
