@@ -11,10 +11,13 @@ import { ui } from '../data/ui'
 import Chapter1, { meta as meta1 } from '../chapters/Chapter1'
 import Chapter2, { meta as meta2 } from '../chapters/Chapter2'
 import Chapter3, { meta as meta3 } from '../chapters/Chapter3'
-import chapter1Hero from '../assets/chapter-1.webp'
+/* מסך הפתיחה של פרק 1 — תמונה משלו (מגדל תצפית ושיירה מסומנת); כרטיס
+   הפרק בעמוד הלומדה ממשיך להשתמש ב-chapter-1.webp */
+import chapter1Hero from '../assets/intro-hero.webp'
 import chapter2Hero from '../assets/chapter-2.webp'
 import chapter3Hero from '../assets/chapter-3.webp'
 import '../styles/warning.css'
+import '../styles/c1-hero.css'
 
 /* לכל פרק: גוף הפרק (Body), ו-meta — נתוני מסך הפתיחה, נושאי התפריט
    (topics) והתרגולים הנדרשים להשלמה (exercises). מעטפת העמוד אחת לכולם. */
