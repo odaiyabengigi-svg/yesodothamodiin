@@ -5,6 +5,7 @@ import { Paras, Sec, goldQuotes, splitFirstSentence } from './chapter1/base'
 import { GapFigure } from './chapter1/figures'
 import { AffinityMap, CaseTimeline, DialogueLine, LanirModel, PrincipleRing, SurpriseLenses, TypeRows } from './chapter1/interactive'
 import { Oct7Tasks, StatementStepper } from './chapter1/exercises'
+import PrinciplesTable from './chapter1/PrinciplesTable'
 /* מפת ישראל הזוהרת — חיתוך מן התמונה שהמשתמש צירף (src/assets/images/
    "מבוא למודיעין_ מפת ישראל זוהרת.png"), 576×790, בלי שינוי בתוכן התמונה */
 import introArt from '../assets/intro-israel-map.webp'
@@ -111,17 +112,17 @@ export default function Chapter1() {
         <PrincipleRing label={d.principlesVideo.title} center={d.learn.items[3].text} items={d.principles.items} />
       </Sec>
 
-      {/* שקף 6 — היגד אחד בכל פעם */}
+      {/* שקף 6 — כל שמונת ההיגדים בטבלה אחת, ארבעת העקרונות כעמודות */}
       <Sec id="c1-principles-quiz" slides={6} title={d.principlesQuiz.title} tone="paper" className="c1-quiz">
         <Paras paras={d.principlesQuiz.intro} className="c1-instr" />
-        <StatementStepper
+        <PrinciplesTable
           id="c1-principles-quiz"
-          title={d.principlesQuiz.title}
-          label={d.principlesQuiz.rowHead}
-          multi
-          rows={d.principlesQuiz.rows.map((r) => ({
-            text: r.text,
-            options: d.principlesQuiz.options,
+          caption={d.principlesQuiz.title}
+          statementLabel={d.principlesQuiz.rowHead}
+          principles={d.principlesQuiz.options.map((label, i) => ({ id: ['deterrence', 'warning', 'decision', 'defense'][i], label }))}
+          rows={d.principlesQuiz.rows.map((r, i) => ({
+            id: `s${i + 1}`,
+            statement: r.text,
             correct: r.answers.map((a) => d.principlesQuiz.options.indexOf(a)),
           }))}
         />

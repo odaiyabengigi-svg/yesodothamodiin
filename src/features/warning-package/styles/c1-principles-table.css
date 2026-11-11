@@ -1,0 +1,412 @@
+/* ---------- "תרגול מסכם – ארבעת עקרונות הביטחון של ישראל" — טבלה ----------
+   הכללים חלים על הטבלה של פרק 1 בלבד (‎.wrn-c1 .pt). הצבעים הם צבעי
+   הלומדה: שנהב, נייבי, טורקיז וזהב מעומעם; אדום מעומעם רק לסימון טעות
+   אחרי בדיקה, ותמיד יחד עם סימן (× / ✓) ולא כצבע בלבד.
+
+   מעל 1100px — הטבלה במלואה. 768–1100px — אותה טבלה; אם היא רחבה מן
+   האזור, היא נגללת לרוחב בתוך המעטפת בלבד ועמודת ההיגד קפואה בצד ימין.
+   מתחת ל-768px — אותה טבלה מוצגת כבלוק לכל היגד, וארבע האפשרויות
+   בגריד 2×2. */
+.wrn-c1 .pt {
+  --pt-navy: #071f33;
+  --pt-ivory: #f7f3ea;
+  --pt-row: #f9f6ef;
+  --pt-row-alt: #fdfcf8;
+  --pt-gold: #c5a044;
+  --pt-teal: #168e98;
+  --pt-teal-ink: #167b74;
+  --pt-text: #14263a;
+  --pt-muted: #647382;
+  --pt-error: #b45b4f;
+  --pt-error-ink: #a64d42;
+  --pt-line: rgba(20, 38, 58, 0.12);
+  max-width: 1100px;
+}
+
+.wrn-c1 .pt__progress {
+  max-width: none;
+  margin: 0;
+  font-size: max(15px, 0.9375rem);
+  font-weight: 600;
+  color: var(--pt-muted);
+}
+
+.wrn-c1 .exercise-table-wrapper {
+  width: 100%;
+  margin-top: 14px;
+  overflow-x: auto;
+  border: 1px solid rgba(20, 38, 58, 0.14);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.52);
+  box-shadow: 0 10px 28px rgba(7, 31, 51, 0.07);
+}
+
+.wrn-c1 .security-principles-table {
+  width: 100%;
+  min-width: 820px;
+  border-collapse: separate;
+  border-spacing: 0;
+  table-layout: fixed;
+  direction: rtl;
+}
+
+.wrn-c1 .security-principles-table th:first-child {
+  width: 44%;
+}
+
+.wrn-c1 .security-principles-table th:not(:first-child),
+.wrn-c1 .security-principles-table td {
+  width: 14%;
+}
+
+/* שורת הכותרות: נייבי, וקו זהב דק מתחתיה */
+.wrn-c1 .security-principles-table thead th {
+  height: 72px;
+  padding: 14px 12px;
+  border-bottom: 2px solid var(--pt-gold);
+  background: var(--pt-navy);
+  font-family: var(--font-heading);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--pt-ivory);
+  text-align: center;
+  vertical-align: middle;
+}
+
+.wrn-c1 .security-principles-table thead th:first-child {
+  padding-inline: 24px;
+  text-align: right;
+}
+
+/* השורות: קווי הפרדה דקים בלבד — בלי כרטיס ובלי צל לשורה. הרקעים אטומים,
+   כדי שעמודת ההיגד הקפואה לא תראה את התאים שנגללים מתחתיה */
+.wrn-c1 .security-principles-table tbody th,
+.wrn-c1 .security-principles-table tbody td {
+  height: 68px;
+  padding: 12px;
+  border-bottom: 1px solid var(--pt-line);
+  background: var(--pt-row);
+  vertical-align: middle;
+}
+
+.wrn-c1 .security-principles-table tbody tr:nth-child(even) th,
+.wrn-c1 .security-principles-table tbody tr:nth-child(even) td {
+  background: var(--pt-row-alt);
+}
+
+.wrn-c1 .security-principles-table tbody tr:last-child th,
+.wrn-c1 .security-principles-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+/* תא הבחירה בלי ריפוד: התווית ממלאת אותו, ולכן כל התא לחיץ */
+.wrn-c1 .security-principles-table tbody td {
+  padding: 0;
+}
+
+.wrn-c1 .security-principles-table tbody th {
+  padding-inline: 24px;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--pt-text);
+  text-align: right;
+}
+
+.wrn-c1 .security-principles-table tbody th:focus {
+  outline: none;
+}
+
+.wrn-c1 .security-principles-table tbody th:focus-visible {
+  outline: 3px solid rgba(22, 142, 152, 0.45);
+  outline-offset: -3px;
+}
+
+.wrn-c1 .pt__statement {
+  display: block;
+}
+
+/* ---------- תא הבחירה: לחיץ במלואו ---------- */
+.wrn-c1 .answer-cell {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  min-height: 68px;
+  border-radius: 0;
+  cursor: pointer;
+  transition: background-color 180ms ease-out;
+}
+
+.wrn-c1 .answer-cell:hover {
+  background: rgba(22, 142, 152, 0.07);
+}
+
+.wrn-c1 .is-checked .answer-cell {
+  cursor: default;
+}
+
+.wrn-c1 .is-checked .answer-cell:hover {
+  background: transparent;
+}
+
+.wrn-c1 .answer-cell input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.wrn-c1 .answer-cell__control {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 2px solid #9aa9b4;
+  border-radius: 7px;
+  background: #fff;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1;
+  transition:
+    background-color 180ms ease-out,
+    border-color 180ms ease-out,
+    box-shadow 180ms ease-out;
+}
+
+.wrn-c1 .answer-cell input:checked + .answer-cell__control {
+  border-color: var(--pt-teal);
+  background: var(--pt-teal);
+  box-shadow: 0 0 0 4px rgba(22, 142, 152, 0.12);
+}
+
+.wrn-c1 .answer-cell input:checked + .answer-cell__control::after {
+  content: '✓';
+  color: #fff;
+}
+
+.wrn-c1 .answer-cell input:focus-visible + .answer-cell__control {
+  outline: 3px solid rgba(22, 142, 152, 0.35);
+  outline-offset: 3px;
+}
+
+/* שם העיקרון — רק בתצוגת המסך הצר */
+.wrn-c1 .answer-cell__name {
+  display: none;
+}
+
+/* ---------- משוב אחרי בדיקה, בתוך הטבלה ---------- */
+/* נבחר ונכון: מילוי טורקיז ו-✓ */
+.wrn-c1 .answer-cell.is-correct .answer-cell__control {
+  border-color: var(--pt-teal);
+  background: var(--pt-teal);
+  box-shadow: none;
+}
+
+/* נבחר ושגוי: רקע ורדרד חיוור, מסגרת אדומה מעומעמת ו-× */
+.wrn-c1 .answer-cell.is-incorrect input:checked + .answer-cell__control {
+  border-color: var(--pt-error);
+  background: #fff2ee;
+  box-shadow: none;
+}
+
+.wrn-c1 .answer-cell.is-incorrect input:checked + .answer-cell__control::after {
+  content: '×';
+  font-size: 22px;
+  color: var(--pt-error);
+}
+
+/* נכון ולא נבחר: מסגרת טורקיז מקווקוות ו-✓ קטן בטורקיז */
+.wrn-c1 .answer-cell.is-missed .answer-cell__control {
+  border: 2px dashed var(--pt-teal);
+  background: rgba(22, 142, 152, 0.06);
+}
+
+.wrn-c1 .answer-cell.is-missed .answer-cell__control::after {
+  content: '✓';
+  font-size: 14px;
+  color: var(--pt-teal);
+}
+
+/* תגית קטנה בתוך תא ההיגד */
+.wrn-c1 .row-feedback {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 6px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: max(14px, 0.875rem);
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.wrn-c1 .row-feedback.is-correct {
+  color: var(--pt-teal-ink);
+  background: rgba(22, 142, 152, 0.1);
+}
+
+.wrn-c1 .row-feedback.is-incorrect {
+  color: var(--pt-error-ink);
+  background: rgba(180, 91, 79, 0.09);
+}
+
+/* ---------- כפתור הבדיקה ---------- */
+.wrn-c1 .pt__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 18px;
+  margin-top: 24px;
+}
+
+.wrn-c1 .pt__btn {
+  min-height: 50px;
+  padding-inline: 34px;
+  border-color: var(--pt-navy);
+  background: var(--pt-navy);
+  color: #fff;
+}
+
+.wrn-c1 .pt__hint {
+  font-size: max(15px, 0.9375rem);
+  color: var(--pt-muted);
+}
+
+.wrn-c1 .pt__result {
+  max-width: none;
+  margin: 0;
+}
+
+.wrn-c1 .pt__result:empty {
+  display: none;
+}
+
+.wrn-c1 .pt__success {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  color: var(--pt-teal-ink);
+}
+
+/* ---------- 768–1100px: עמודת ההיגד קפואה בצד ימין ---------- */
+@media (max-width: 1100px) {
+  .wrn-c1 .security-principles-table tbody th,
+  .wrn-c1 .security-principles-table thead th:first-child {
+    position: sticky;
+    right: 0;
+    z-index: 2;
+  }
+
+  /* צל דק בקצה העמודה הקפואה — רמז שהטבלה ממשיכה */
+  .wrn-c1 .security-principles-table tbody th,
+  .wrn-c1 .security-principles-table thead th:first-child {
+    box-shadow: -6px 0 8px -6px rgba(7, 31, 51, 0.22);
+  }
+}
+
+/* ---------- מתחת ל-768px: בלוק לכל היגד, ארבע אפשרויות בגריד 2×2 ---------- */
+@media (max-width: 767px) {
+  .wrn-c1 .exercise-table-wrapper {
+    overflow: visible;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .wrn-c1 .security-principles-table,
+  .wrn-c1 .security-principles-table tbody {
+    display: block;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .wrn-c1 .security-principles-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  .wrn-c1 .security-principles-table tbody tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    padding-block: 16px;
+    border-top: 1px solid var(--pt-line);
+  }
+
+  .wrn-c1 .security-principles-table tbody tr:last-child {
+    border-bottom: 1px solid var(--pt-line);
+  }
+
+  .wrn-c1 .security-principles-table tbody th,
+  .wrn-c1 .security-principles-table tbody td,
+  .wrn-c1 .security-principles-table tbody tr:nth-child(even) th,
+  .wrn-c1 .security-principles-table tbody tr:nth-child(even) td {
+    position: static;
+    width: auto;
+    height: auto;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .wrn-c1 .security-principles-table tbody th {
+    grid-column: 1 / -1;
+    margin-bottom: 2px;
+    font-weight: 700;
+  }
+
+  .wrn-c1 .answer-cell {
+    grid-template-columns: auto minmax(0, 1fr);
+    justify-items: start;
+    gap: 10px;
+    height: auto;
+    min-height: 52px;
+    padding: 8px 12px;
+    border: 1.5px solid rgba(20, 38, 58, 0.18);
+    border-radius: 12px;
+    background: #fff;
+  }
+
+  .wrn-c1 .answer-cell:hover {
+    background: #fff;
+    border-color: var(--pt-teal);
+  }
+
+  .wrn-c1 .answer-cell.is-on {
+    border-color: var(--pt-teal);
+    background: rgba(22, 142, 152, 0.06);
+  }
+
+  .wrn-c1 .answer-cell.is-incorrect.is-on {
+    border-color: var(--pt-error);
+    background: #fff8f6;
+  }
+
+  .wrn-c1 .answer-cell__control {
+    width: 26px;
+    height: 26px;
+  }
+
+  .wrn-c1 .answer-cell__name {
+    display: block;
+    font-weight: 600;
+    color: var(--pt-text);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wrn-c1 .answer-cell,
+  .wrn-c1 .answer-cell__control {
+    transition: none;
+  }
+}
