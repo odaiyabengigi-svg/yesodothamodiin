@@ -30,7 +30,7 @@ const strip = (title) => title.replace(/^מודיעין\s+/, '')
 const facets = (list) => list.map((x) => strip(x.title)).join(' · ')
 
 /* חמש השורות, מלמעלה למטה, בסדר שבו חמשת המסכים מופיעים בהמשך הפרק:
-   ייעוד, רמה, תחום, תהליך ותפוקה. לכל שורה אייקון ותמונה משלה.
+   ייעוד, רמה, תחום, תהליך ותפוקה. לכל שורה תמונה משלה (בלי אייקון).
 
    התמונות הן חיתוכים רוחביים (720×260) מנכסים קיימים בפרויקט
    (src/assets/images/whole-intelligence) — קישוט בלבד, alt ריק:
@@ -41,11 +41,11 @@ const facets = (list) => list.map((x) => strip(x.title)).join(' · ')
      תפוקה  — תצלומי אוויר וסימון מטרה   ("מעגל המודיעין - פרק 3")
    רקע המעגל המרכזי — כדור הארץ בלילה ("תמונה פרק 2"). */
 const ROWS = [
-  { id: 'd1', icon: 'target', list: byPurpose.items, image: purposeImage },
-  { id: 'd2', icon: 'ladder', list: byLevel.levels, image: levelImage },
-  { id: 'd5', icon: 'grid', list: byDomain.domains, image: domainImage },
-  { id: 'd4', icon: 'cycle', list: intelligenceCycle.stages, image: processImage },
-  { id: 'd3', icon: 'report', list: byOutput.items, image: outputImage },
+  { id: 'd1', list: byPurpose.items, image: purposeImage },
+  { id: 'd2', list: byLevel.levels, image: levelImage },
+  { id: 'd5', list: byDomain.domains, image: domainImage },
+  { id: 'd4', list: intelligenceCycle.stages, image: processImage },
+  { id: 'd3', list: byOutput.items, image: outputImage },
 ]
   .map((row) => {
     const item = wholeIntelligence.divisions.find((d) => d.id === row.id)
@@ -53,8 +53,8 @@ const ROWS = [
   })
   .filter((row) => row.title)
 
-/* המרחק של כל שורה מן השורה האמצעית (0, 1 או 2) — לפיו הגיליון מזיז את
-   השורה לאורך הקשת שמקיפה את המעגל המרכזי */
+/* המרחק של כל שורה מן השורה האמצעית (0, 1 או 2) — לפיו הגיליון קובע את
+   אורך קו החיבור שלה אל הקשת שמקיפה את המעגל המרכזי */
 const MIDDLE = (ROWS.length - 1) / 2
 
 export default function WholeIntelligence() {
@@ -100,9 +100,6 @@ export default function WholeIntelligence() {
                   <span className="wint__media">
                     <img src={row.image} alt="" width="720" height="260" loading="lazy" decoding="async" />
                   </span>
-                </span>
-                <span className="wint__dot" aria-hidden="true">
-                  <Icon name={row.icon} size={26} />
                 </span>
                 <span className="wint__body">
                   <span className="wint__label">{row.title}</span>

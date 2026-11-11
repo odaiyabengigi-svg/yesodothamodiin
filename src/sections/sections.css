@@ -1740,7 +1740,10 @@
      עד 659px    — טור אחד: הכותרת, המוקד, וחמש השורות ברוחב מלא
      660–1099px  — שתי עמודות: מוקד קטן, שורות ישרות וקו חיבור אנכי
      מ-1100px    — הקומפוזיציה המלאה: מוקד גדול, קשת זהב שמקיפה אותו,
-                   וחמש השורות מוזזות לאורך הקשת */
+                   וקו חיבור מכל נקודה שעל הקשת אל השורה שלה
+
+   חמש השורות מתחילות ומסתיימות באותו קו. בשתי העמודות הן נמשכות ימינה
+   אל מעבר לשולי אזור התוכן, עד כ-70px מתפריט הצד. */
 
 .wint__inner {
   display: grid;
@@ -1897,12 +1900,12 @@
   min-width: 0;
 }
 
-/* השורה: אייקון בעיגול בהיר מימין, הכותרת וההסבר משמאלו, ואזור התמונה
-   בקצה השמאלי. הצורה עצמה (‎.wint__shape) היא שכבה נפרדת מתחת לטקסט. */
+/* השורה: הכותרת וההסבר בצד ימין, ואזור התמונה בקצה השמאלי. הצורה
+   עצמה (‎.wint__shape) היא שכבה נפרדת מתחת לטקסט. */
 .wint__row {
   position: relative;
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
   align-items: center;
   column-gap: clamp(12px, 1.6cqi, 20px);
   min-height: var(--wint-h);
@@ -1959,29 +1962,6 @@
   transform: skewX(var(--wint-skew));
 }
 
-/* האייקון — אותו עיגול ואותו סגנון קו בכל החמישה */
-.wint__dot {
-  display: grid;
-  place-items: center;
-  width: clamp(46px, 5.4cqi, 62px);
-  aspect-ratio: 1 / 1;
-  border: 1px solid var(--gold-soft);
-  border-radius: 50%;
-  background: var(--white);
-  box-shadow: 0 2px 8px rgba(7, 26, 45, 0.06);
-  color: var(--navy);
-}
-
-.wint__dot svg {
-  width: 46%;
-  height: auto;
-  aspect-ratio: 1 / 1;
-}
-
-.wint__dot svg * {
-  stroke-width: 1.4;
-}
-
 .wint__body {
   display: grid;
   gap: 4px;
@@ -2017,8 +1997,12 @@
     align-items: center;
   }
 
+  /* השורות נמשכות ימינה אל מעבר לשולי אזור התוכן (‎--ch-frame, 5 ס״מ
+     בדסקטופ) ונעצרות כ-70px לפני תפריט הצד. כשהשוליים עצמם צרים
+     מ-70px (מסך צר) אין הארכה. */
   .wint__rows {
     margin-left: 46px;
+    margin-right: min(0px, calc(70px - var(--ch-frame, 0px)));
   }
 
   /* קו החיבור האנכי: ממרכז השורה הראשונה עד מרכז האחרונה. הצלב של
@@ -2033,11 +2017,13 @@
     background: rgba(196, 163, 71, 0.75);
   }
 
+  /* ‎--wint-off — כמה רחוקה הנקודה של השורה מקצה השורות (0 כשהנקודות
+     על קו אנכי אחד; בקומפוזיציה המלאה — לפי מקומה על הקשת) */
   .wint__row::before {
     content: '';
     position: absolute;
     top: 50%;
-    left: -30px;
+    left: calc(-30.5px - var(--wint-off, 0px));
     z-index: 1;
     width: 13px;
     height: 13px;
@@ -2053,9 +2039,9 @@
     content: '';
     position: absolute;
     top: 50%;
-    left: -24px;
+    left: calc(-24px - var(--wint-off, 0px));
     z-index: -2;
-    width: calc(24px + var(--wint-edge));
+    width: calc(24px + var(--wint-off, 0px) + var(--wint-edge));
     height: 1.5px;
     background: rgba(196, 163, 71, 0.75);
     transform: translateY(-50%);
@@ -2071,19 +2057,20 @@
 }
 
 /* ---------- הקומפוזיציה המלאה ----------
-   המוקד גדול, וקשת זהב ברדיוס R מקיפה אותו מימין. כל שורה מתחילה 24px
-   מימין לנקודה שבה הקשת חוצה את גובה מרכזה, ולכן חמש השורות — כולן
-   באותו רוחב ובאותו גובה — מוזזות זו ביחס לזו לאורך הקשת.
+   המוקד גדול, וקשת זהב ברדיוס R מקיפה אותו מימין. על הקשת נקודה לכל
+   שורה, בגובה מרכז השורה, וממנה קו חיבור אל השורה. חמש השורות מתחילות
+   כולן באותו קו — 24px מימין לקצה הקשת — ולכן אורך קו החיבור משתנה:
+   קצר בשורה האמצעית וארוך בשורות הקיצוניות.
 
    בגובה dy מעל מרכז המוקד הקשת נמצאת √(R² − dy²) מימין לו. המרווח בין
    מרכזי השורות הוא P = גובה שורה + מרווח, והשורות נמצאות ב-0, ‎±P, ‎±2P.
-   ההזזה של כל שורה היא ההפרש בין הנקודה שלה לנקודה של השורות הקיצוניות:
+   ‎--wint-off של כל שורה הוא המרחק מן הנקודה שלה אל קצה הקשת, R − √:
 
-     1100px:  קוטר 400 · R 264 · P 120 →  √ = 264 / 235 / 110  →  הזזה 154 / 125 / 0
-     1300px:  קוטר 440 · R 290 · P 126 →  √ = 290 / 261 / 143  →  הזזה 147 / 118 / 0
+     1100px:  קוטר 400 · R 264 · P 120 →  √ = 264 / 235 / 110  →  0 / 29 / 154
+     1300px:  קוטר 440 · R 290 · P 126 →  √ = 290 / 261 / 143  →  0 / 29 / 147
 
    ‎--wint-cx הוא מרחק מרכז המוקד מן הקצה השמאלי של הבמה, ועמודת השורות
-   מתחילה ב-‎cx + √(R² − 4P²) + 24. */
+   מתחילה ב-‎cx + R + 24. */
 @container wint (min-width: 1100px) {
   .wint__stage {
     --wint-core: 400px;
@@ -2095,9 +2082,9 @@
     --wint-cross: 34px;
     --wint-cx: 234px;
     --wint-arc: 264px;
-    --wint-in1: 125px;
-    --wint-in0: 154px;
-    grid-template-columns: 368px minmax(0, 1fr);
+    --wint-off1: 29px;
+    --wint-off2: 154px;
+    grid-template-columns: 522px minmax(0, 1fr);
     align-items: center;
   }
 
@@ -2139,22 +2126,17 @@
     content: none;
   }
 
-  /* כל השורות באותו רוחב: רוחב העמודה פחות ההזזה הגדולה ביותר */
+  /* כל השורות באותו רוחב ומאותו קו; רק קו החיבור מתארך */
   .wint__row {
-    width: calc(100% - var(--wint-in0));
     height: var(--wint-h);
   }
 
   .wint__row[data-k='1'] {
-    margin-left: var(--wint-in1);
+    --wint-off: var(--wint-off1);
   }
 
-  .wint__row[data-k='0'] {
-    margin-left: var(--wint-in0);
-  }
-
-  .wint__row::before {
-    left: -30.5px;
+  .wint__row[data-k='2'] {
+    --wint-off: var(--wint-off2);
   }
 
   /* שורת ההסבר הארוכה ביותר נשארת בשורה אחת, כמו במוקאפ */
@@ -2170,8 +2152,8 @@
     --wint-g: 22px;
     --wint-cx: 254px;
     --wint-arc: 290px;
-    --wint-in1: 118px;
-    --wint-in0: 147px;
-    grid-template-columns: 422px minmax(0, 1fr);
+    --wint-off1: 29px;
+    --wint-off2: 147px;
+    grid-template-columns: 568px minmax(0, 1fr);
   }
 }
