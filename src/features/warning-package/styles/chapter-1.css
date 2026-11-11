@@ -9,7 +9,7 @@
    1280px ושוליים עד 5 ס"מ · פינות מעוגלות רק ברכיבים לחיצים · בלי כרטיס
    סביב כל פסקה · תנועה: Fade ועד 4px, ‎220–300ms, ease-out.
 
-   סדר הקובץ: טוקנים ושלד · טקסט · מבוא · מה נלמד · לוחות קריאה · מעגל
+   סדר הקובץ: טוקנים ושלד · טקסט · מבוא · לוחות קריאה · מעגל
    העקרונות · תרגול מדורג · התרעה וסוגי ההתרעות · זיקות · הפתעה ותרשים
    הפער · מודל לניר · מקרי הבוחן · 7 באוקטובר · חובה ודיווח · מסך צר
    ============================================================ */
@@ -229,81 +229,6 @@
   .wrn-c1 .c1-intro__art img {
     aspect-ratio: 4 / 5;
   }
-}
-
-/* ---------- מה נלמד — ציר תוכן ---------- */
-.wrn-c1 .c1-learn {
-  padding-block: clamp(48px, 5.4vw, 84px);
-}
-
-.wrn-c1 .c1-axis__list {
-  position: relative;
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-/* הציר עצמו עובר במרכזי הנקודות */
-.wrn-c1 .c1-axis__list::before {
-  content: '';
-  position: absolute;
-  top: 12px;
-  inset-inline: 12.5%;
-  height: 2px;
-  background: rgba(79, 183, 201, 0.45);
-}
-
-.wrn-c1 .c1-axis__link {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 18px;
-  min-height: 44px;
-  padding: 0 10px 8px;
-  font-family: var(--font-heading);
-  font-size: var(--font-h4-size);
-  font-weight: 700;
-  line-height: 1.3;
-  color: #fff;
-  text-align: center;
-}
-
-.wrn-c1 .c1-axis__node {
-  width: 26px;
-  height: 26px;
-  border: 2px solid var(--c1-turq);
-  border-radius: 50%;
-  background: var(--c1-navy);
-  transition:
-    background-color var(--c1-dur) ease-out,
-    border-color var(--c1-dur) ease-out;
-}
-
-.wrn-c1 .c1-axis__label {
-  text-decoration: underline transparent;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 7px;
-  transition: text-decoration-color var(--c1-dur) ease-out;
-}
-
-.wrn-c1 .c1-axis__link:hover,
-.wrn-c1 .c1-axis__link:focus-visible {
-  color: #fff;
-  text-decoration: none;
-}
-
-.wrn-c1 .c1-axis__link:hover .c1-axis__node,
-.wrn-c1 .c1-axis__link:focus-visible .c1-axis__node {
-  border-color: var(--c1-gold);
-  background: var(--c1-gold);
-}
-
-.wrn-c1 .c1-axis__link:hover .c1-axis__label,
-.wrn-c1 .c1-axis__link:focus-visible .c1-axis__label {
-  text-decoration-color: var(--c1-gold);
 }
 
 /* ---------- לוחות קריאה שאינם משנים את גובה העמוד ----------
@@ -2056,33 +1981,6 @@
 
 /* ---------- מסך צר ---------- */
 @container (max-width: 760px) {
-  /* מה נלמד: ציר אנכי */
-  .wrn-c1 .c1-axis__list {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 6px;
-  }
-
-  .wrn-c1 .c1-axis__list::before {
-    inset-block: 22px;
-    inset-inline: auto;
-    right: 12px;
-    width: 2px;
-    height: auto;
-  }
-
-  .wrn-c1 .c1-axis__link {
-    flex-direction: row;
-    align-items: center;
-    gap: 16px;
-    min-height: 52px;
-    padding: 6px 0;
-    text-align: start;
-  }
-
-  .wrn-c1 .c1-axis__node {
-    flex: none;
-  }
-
   /* ארבע אפשרויות: שתיים בשורה */
   .wrn-c1 .c1-opts--4 {
     grid-template-columns: repeat(2, minmax(0, 1fr));

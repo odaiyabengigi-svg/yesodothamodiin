@@ -9,26 +9,6 @@ import { CasePlate, GapFigure, LensGlyph } from './figures'
    קריאה קבוע שאינו משנה את גובה העמוד בהחלפה (כל הלוחות יושבים באותו תא
    ורק הנבחר נראה), ושום פעולה שמזיזה את הגלילה או את המיקוד מעצמה. */
 
-/* ---------- "מה נלמד?" — ציר תוכן ----------
-   ארבעת הנושאים על ציר אחד: אופקי במסך רחב, אנכי במסך צר. כל נושא הוא
-   קישור אל המקטע שלו בפרק. בלי מספור ובלי תיאורים — רק מה שבשקף. */
-export function LearnAxis({ labelledBy, items }) {
-  return (
-    <nav className="c1-axis" aria-labelledby={labelledBy}>
-      <ul className="c1-axis__list">
-        {items.map((item) => (
-          <li key={item.to} className="c1-axis__item">
-            <a className="c1-axis__link" href={`#${item.to}`}>
-              <span className="c1-axis__node" aria-hidden="true" />
-              <span className="c1-axis__label">{item.text}</span>
-            </a>
-          </li>
-        ))}
-      </ul>
-    </nav>
-  )
-}
-
 /* ---------- ארבעת עקרונות הביטחון — מעגל סביב מוקד ----------
    ארבעה מקטעים של טבעת, כל אחד כפתור; הלחיצה מציגה את מלוא התוכן של
    העיקרון בלוח שלצד המעגל (מתחתיו במסך צר). */

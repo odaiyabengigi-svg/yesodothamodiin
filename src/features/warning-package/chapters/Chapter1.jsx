@@ -3,7 +3,7 @@ import { VideoArea, rich } from '../components/parts'
 import { ui } from '../data/ui'
 import { Paras, Sec, goldQuotes, splitFirstSentence } from './chapter1/base'
 import { GapFigure } from './chapter1/figures'
-import { AffinityMap, CaseTimeline, DialogueLine, LanirModel, LearnAxis, PrincipleRing, SurpriseLenses, TypeRows } from './chapter1/interactive'
+import { AffinityMap, CaseTimeline, DialogueLine, LanirModel, PrincipleRing, SurpriseLenses, TypeRows } from './chapter1/interactive'
 import { Oct7Tasks, StatementStepper } from './chapter1/exercises'
 import introArt from '../assets/warning-card.webp'
 import '../styles/chapter-1.css'
@@ -74,11 +74,6 @@ export default function Chapter1() {
             <img src={introArt} alt={ui.altIntro} width="1920" height="1072" loading="lazy" decoding="async" />
           </figure>
         </div>
-      </Sec>
-
-      {/* שקף 3 — "מה נלמד?": ציר של ארבעת הנושאים */}
-      <Sec id="c1-learn" slides={3} title={d.learn.title} tone="navy" className="c1-learn">
-        <LearnAxis labelledBy="c1-learn-title" items={d.learn.items} />
       </Sec>
 
       {/* שקפים 4–5: הסרטון, ואחריו ארבעת העקרונות סביב מוקד */}
