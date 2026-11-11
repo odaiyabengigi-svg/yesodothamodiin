@@ -1,4 +1,3 @@
-import { Fragment } from 'react'
 import Icon from '../components/Icons/Icons'
 import {
   byDomain,
@@ -8,6 +7,12 @@ import {
   intelligenceCycle,
   wholeIntelligence,
 } from '../data/chapter1'
+import coreImage from '../assets/images/whole-intelligence/core.webp'
+import purposeImage from '../assets/images/whole-intelligence/row-purpose.webp'
+import levelImage from '../assets/images/whole-intelligence/row-level.webp'
+import domainImage from '../assets/images/whole-intelligence/row-domain.webp'
+import processImage from '../assets/images/whole-intelligence/row-process.webp'
+import outputImage from '../assets/images/whole-intelligence/row-output.webp'
 import './sections.css'
 
 /* שורת ההסבר של כל פן היא שמות תת-הסוגים שבתוכו, נקראים מקובצי
@@ -20,59 +25,37 @@ import './sections.css'
    ובלעדיו השורה קצרה ונקראת. */
 const strip = (title) => title.replace(/^מודיעין\s+/, '')
 
-/* השמות מחוברים ב-" · " כמו קודם, אלא שהרווח שלפני הנקודה אינו נשבר,
-   ולכן אף שורה אינה נפתחת ב"·".
+/* השמות מחוברים ב-" · ", והרווח שלפני הנקודה אינו נשבר — ולכן אף שורה
+   אינה נפתחת ב"·" כשהטקסט נשבר לשתי שורות בשורת תוכן צרה. */
+const facets = (list) => list.map((x) => strip(x.title)).join(' · ')
 
-   במפה עצמה השורה נשברת לשתיים במקום שבו הן יוצאות שוות ככל האפשר,
-   ותמיד בין שני תת-סוגים ולא באמצע שם; שורה קצרה נשארת אחת. השבירה
-   נעשית כאן ולא בדפדפן, כדי שרוחב הכיתוב יהיה בדיוק רוחב השורה הארוכה
-   שבו — וכך הכיתוב נצמד אל העיגול שלו בשני צדי המפה. */
-const SEP = ' ·'
-const join = (names) => names.join(`${SEP} `)
+/* חמש השורות, מלמעלה למטה, בסדר שבו חמשת המסכים מופיעים בהמשך הפרק:
+   ייעוד, רמה, תחום, תהליך ותפוקה. לכל שורה אייקון ותמונה משלה.
 
-const facetLines = (list) => {
-  const names = list.map((x) => strip(x.title))
-  if (names.length < 3 && join(names).length <= 24) return [join(names)]
-
-  const diff = (k) => Math.abs(join(names.slice(0, k)).length - join(names.slice(k)).length)
-  let cut = 1
-  for (let k = 2; k < names.length; k += 1) {
-    if (diff(k) < diff(cut)) cut = k
-  }
-  return [join(names.slice(0, cut)) + SEP, join(names.slice(cut))]
-}
-
-/* חמשת הפנים יושבים על מעגל אחד, 72 מעלות זה מזה: ייעוד למעלה (90),
-   רמה מימין (18), תחום מימין למטה (‎-54), תהליך משמאל למטה (‎-126)
-   ותפוקה משמאל (162). הרכיב נותן לכל פן רק את הכיוון שלו — הקוסינוס
-   והסינוס של הזווית — והגיליון מכפיל אותם ברדיוס אחד (‎--wint-r),
-   ולכן המרחק מן המרכז זהה לכל החמישה. אותה זווית מסובבת גם את הקו של
-   הפן, ולכן הקו והעיגול אינם יכולים להיפרד זה מזה. */
-const PLACES = [
-  { id: 'd1', deg: 90, icon: 'target', list: byPurpose.items },
-  { id: 'd2', deg: 18, icon: 'ladder', list: byLevel.levels },
-  { id: 'd5', deg: -54, icon: 'grid', list: byDomain.domains },
-  { id: 'd4', deg: -126, icon: 'cycle', list: intelligenceCycle.stages },
-  { id: 'd3', deg: 162, icon: 'report', list: byOutput.items },
+   התמונות הן חיתוכים רוחביים (720×260) מנכסים קיימים בפרויקט
+   (src/assets/images/whole-intelligence) — קישוט בלבד, alt ריק:
+     ייעוד  — חוקרת מול מסכי תמונת מצב   ("VISINT – מודיעין חזותי")
+     רמה    — כוחות בשטח                 ("תמונה פרק 3")
+     תחום   — לוויין, אנטנה וכלי טיס     ("מעגל המודיעין - פרק 2")
+     תהליך  — עמדת איסוף ומסכי ניתוח     ("1. SIGINT – מודיעין אותות")
+     תפוקה  — תצלומי אוויר וסימון מטרה   ("מעגל המודיעין - פרק 3")
+   רקע המעגל המרכזי — כדור הארץ בלילה ("תמונה פרק 2"). */
+const ROWS = [
+  { id: 'd1', icon: 'target', list: byPurpose.items, image: purposeImage },
+  { id: 'd2', icon: 'ladder', list: byLevel.levels, image: levelImage },
+  { id: 'd5', icon: 'grid', list: byDomain.domains, image: domainImage },
+  { id: 'd4', icon: 'cycle', list: intelligenceCycle.stages, image: processImage },
+  { id: 'd3', icon: 'report', list: byOutput.items, image: outputImage },
 ]
+  .map((row) => {
+    const item = wholeIntelligence.divisions.find((d) => d.id === row.id)
+    return { ...row, title: item ? item.title : '', text: facets(row.list) }
+  })
+  .filter((row) => row.title)
 
-/* הכיתוב יוצא החוצה מן המרכז: מעל הפן העליון, ומימין או משמאל לפנים
-   שבצדדים — ולכן קו לעולם אינו חוצה טקסט */
-const sideOf = (deg, cos) => (deg === 90 ? 'top' : cos > 0 ? 'right' : 'left')
-
-const NODES = PLACES.map((place) => {
-  const item = wholeIntelligence.divisions.find((d) => d.id === place.id)
-  const rad = (place.deg * Math.PI) / 180
-  const cos = Math.cos(rad)
-  return {
-    ...place,
-    title: item ? item.title : '',
-    lines: facetLines(place.list),
-    side: sideOf(place.deg, cos),
-    cos: cos.toFixed(4),
-    sin: Math.sin(rad).toFixed(4),
-  }
-}).filter((n) => n.title)
+/* המרחק של כל שורה מן השורה האמצעית (0, 1 או 2) — לפיו הגיליון מזיז את
+   השורה לאורך הקשת שמקיפה את המעגל המרכזי */
+const MIDDLE = (ROWS.length - 1) / 2
 
 export default function WholeIntelligence() {
   return (
@@ -94,41 +77,36 @@ export default function WholeIntelligence() {
           ))}
         </div>
 
-        {/* שמות חמשת הפנים, שורות ההסבר ומילות המרכז הם טקסט אמיתי
-            וגלוי; רק הקווים מוסתרים מקוראי מסך. אין כאן לחיצה, מצב,
-            מספור, חץ או אקורדיון. */}
-        <div className="wint__map">
-          {NODES.map((n) => (
-            <span className="wint__spoke" aria-hidden="true" key={n.id} style={{ '--deg': n.deg }} />
-          ))}
-
-          <span className="wint__core">
-            <span className="wint__coreIcon" aria-hidden="true">
-              <Icon name="eye" size={34} />
+        {/* הקומפוזיציה: המוקד העגול משמאל, וחמש שורות התוכן מימין. שמות
+            חמשת הפנים, שורות ההסבר ומילות המוקד הם טקסט אמיתי וגלוי; רק
+            הקשת, הנקודות, קווי החיבור והתמונות מוסתרים מקוראי מסך. אין
+            כאן לחיצה, מצב, מספור או אקורדיון. */}
+        <div className="wint__stage">
+          <div className="wint__hub">
+            <span className="wint__arc" aria-hidden="true" />
+            <span className="wint__core">
+              <img className="wint__coreBg" src={coreImage} alt="" width="880" height="880" decoding="async" />
+              <span className="wint__coreIcon" aria-hidden="true">
+                <Icon name="eye" size={52} />
+              </span>
+              <span className="wint__coreText">{wholeIntelligence.title}</span>
             </span>
-            <span className="wint__coreText">{wholeIntelligence.title}</span>
-          </span>
+          </div>
 
-          <ul className="wint__nodes">
-            {NODES.map((n) => (
-              <li
-                className={`wint__node wint__node--${n.side}`}
-                key={n.id}
-                style={{ '--cos': n.cos, '--sin': n.sin }}
-              >
+          <ul className="wint__rows">
+            {ROWS.map((row, i) => (
+              <li className="wint__row" key={row.id} data-k={Math.abs(i - MIDDLE)}>
+                <span className="wint__shape" aria-hidden="true">
+                  <span className="wint__media">
+                    <img src={row.image} alt="" width="720" height="260" loading="lazy" decoding="async" />
+                  </span>
+                </span>
                 <span className="wint__dot" aria-hidden="true">
-                  <Icon name={n.icon} size={24} />
+                  <Icon name={row.icon} size={26} />
                 </span>
                 <span className="wint__body">
-                  <span className="wint__label">{n.title}</span>
-                  <span className="wint__facets">
-                    {n.lines.map((line, i) => (
-                      <Fragment key={line}>
-                        {i > 0 ? ' ' : null}
-                        <span className="wint__facetLine">{line}</span>
-                      </Fragment>
-                    ))}
-                  </span>
+                  <span className="wint__label">{row.title}</span>
+                  <span className="wint__facets">{row.text}</span>
                 </span>
               </li>
             ))}
