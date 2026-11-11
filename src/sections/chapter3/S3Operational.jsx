@@ -36,15 +36,15 @@ export default function S3Operational() {
 
           <h3 className="opsec__sub">{op.questionsTitle}</h3>
           <span className="gold-rule gold-rule--sm" aria-hidden="true" />
-          {/* השאלות אינן נפתחות — בקובץ אין להן תשובה — ולכן הן שורות
-              טקסט ולא כפתורים; החץ שבקצה דקורטיבי */}
-          <ul className="oqlist">
+          {/* דוגמאות סטטיות: בקובץ אין לשאלות תשובה, ולכן הן רשימה רגילה
+              — בלי לחיצה, חץ או מצב — ולפני כל אחת סימן שאלה דקורטיבי */}
+          <ul className="oqlist" aria-label="שאלות לדוגמה">
             {op.questions.map((q) => (
               <li key={q}>
+                <span className="oqlist__mark" aria-hidden="true">
+                  ?
+                </span>
                 <span>{q}</span>
-                <svg className="oqlist__chev" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                  <path d="m14 7-5 5 5 5" />
-                </svg>
               </li>
             ))}
           </ul>
