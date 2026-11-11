@@ -11,6 +11,20 @@
   isolation: isolate;
   direction: rtl;
   text-align: right;
+  /* כל שורות הגריד נצמדות לקצה הימני (תחילת השורה ב-RTL) */
+  justify-items: start;
+}
+
+/* יישור מלא לימין לכל מה שבתוך מסך התרגול: כותרות, פסקאות, שאלה,
+   תשובות ומשוב. הכלל מוגבל ל-.sstrip ואינו נוגע בשאר האתר. תוויות
+   הכפתורים נשארות ממורכזות בתוך הכפתור עצמו. */
+.sstrip :is(h3, p, legend, label, fieldset, div) {
+  direction: rtl;
+  text-align: right;
+}
+
+.sstrip > * {
+  min-width: 0;
 }
 
 /* ינומת שמנת רכה מאחורי אזור התרגול: איורי הרקע של העמוד (המפה
@@ -38,6 +52,8 @@
 .sstrip__scenario {
   display: grid;
   gap: 8px;
+  justify-items: start;
+  width: 100%;
   max-width: 880px;
   padding: 18px 22px;
   border-inline-start: 3px solid var(--teal);
@@ -58,8 +74,10 @@
   display: flex;
   align-items: center;
   gap: 18px;
+  /* נצמד לימין, באותו קו ימני של תיבת התרחיש ושל כרטיס השאלה */
+  justify-content: flex-start;
   width: min(100%, 800px);
-  margin-inline: auto;
+  margin-inline: 0 auto;
   margin-top: clamp(8px, 1.2vw, 16px);
 }
 
@@ -91,7 +109,8 @@
 /* ---------- כרטיס השאלה ---------- */
 .sstep {
   width: min(100%, 800px);
-  margin-inline: auto;
+  /* לא ממורכז: הקצה הימני של הכרטיס על קו תיבת התרחיש */
+  margin-inline: 0 auto;
   padding: clamp(22px, 3vw, 40px);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
@@ -111,6 +130,7 @@
 }
 
 .sstep__question {
+  width: 100%;
   padding: 0;
   font-family: var(--font-heading);
   font-size: var(--font-h4-size);
@@ -129,12 +149,16 @@
 .sstep__choices {
   display: grid;
   gap: 12px;
+  justify-items: stretch;
   margin-top: clamp(18px, 2vw, 24px);
 }
 
 .sstep__choice {
   position: relative;
   display: flex;
+  /* ב-RTL תחילת השורה היא ימין: עיגול הבחירה ראשון, מימין לטקסט */
+  flex-direction: row;
+  justify-content: flex-start;
   align-items: center;
   gap: 14px;
   min-height: 56px;
@@ -185,6 +209,7 @@
 .sstep__choiceText {
   flex: 1;
   min-width: 0;
+  text-align: right;
 }
 
 /* נבחרה: גבול טורקיז, רקע טורקיז בהיר ונקודה בעיגול */
@@ -247,7 +272,10 @@
   background: var(--danger);
 }
 
+/* כפתור "בדיקת תשובה" בצד ימין של הכרטיס */
 .sstep__actions {
+  display: flex;
+  justify-content: flex-start;
   margin-top: clamp(18px, 2vw, 24px);
 }
 
@@ -349,7 +377,7 @@
 
   .sstep__prev {
     margin-inline-start: 0;
-    text-align: center;
+    text-align: right;
   }
 }
 
