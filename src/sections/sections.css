@@ -1725,30 +1725,26 @@
   }
 }
 
-/* ---------- המודיעין השלם — מוקד עגול וחמש שורות תוכן ----------
+/* ---------- המודיעין השלם — רשימה אנכית של חמש קטגוריות ----------
    כל הבוררים נשענים על ‎.wint, מחלקה שאינה קיימת בשום מקום אחר
-   באתר, ולכן שום מקטע אחר אינו מושפע. אין כאן צבע חדש: נייבי, שמנת,
-   זהב, טורקיז והכחול-אפור של הטקסט המשני הם טוקנים קיימים.
+   באתר, ולכן שום מקטע אחר אינו מושפע. אין כאן צבע חדש.
 
-   השוליים הצדדיים (5 ס״מ) מגיעים מעמודת התוכן עצמה, והרקע, ההדר,
-   סרגל תוכן הפרק והטיפוגרפיה הגלובלית לא נגעו.
+   המסך: הכותרת, קו הזהב ופסקת הפתיחה, ומתחתם חמש שורות זהות — בכל
+   אחת התמונה משמאל והכותרת וההסבר מימין. אין תרשים, עיגול, קווי חיבור,
+   אייקונים או מספרים, והשורות אינן לחיצות: אין להן hover, סמן לחיצה
+   או אנימציה.
 
-   הפריסה נקבעת לפי רוחב אזור התוכן (container) ולא לפי רוחב החלון:
-   אזור התוכן חולק את המסך עם תפריט הצד, ולכן אותו חלון נותן רוחב
-   שונה כשהתפריט פתוח או מצומצם.
-
-     עד 659px    — טור אחד: הכותרת, המוקד, וחמש השורות ברוחב מלא
-     660–1099px  — שתי עמודות: מוקד קטן, שורות ישרות וקו חיבור אנכי
-     מ-1100px    — הקומפוזיציה המלאה: מוקד גדול, קשת זהב שמקיפה אותו,
-                   וקו חיבור מכל נקודה שעל הקשת אל השורה שלה
-
-   חמש השורות מתחילות ומסתיימות באותו קו. בשתי העמודות הן נמשכות ימינה
-   אל מעבר לשולי אזור התוכן, עד כ-70px מתפריט הצד. */
+   הריפוד האנכי של המקטע קטן מן הרגיל, כדי שהכותרת, הפתיח וכל חמש
+   השורות ייכנסו במסך אחד. ‏‎.section.wint ולא ‎.wint לבד: ‎.section
+   ב-globals.css קובע את הריפוד של כל המקטעים, ובחשיבות שווה היה גובר. */
+.section.wint {
+  padding-block: clamp(24px, 4.2vh, 56px);
+}
 
 .wint__inner {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  row-gap: clamp(26px, 2.4vw, 40px);
+  row-gap: clamp(20px, 3vh, 34px);
   direction: rtl;
   container-type: inline-size;
   container-name: wint;
@@ -1758,402 +1754,102 @@
   min-width: 0;
 }
 
-/* הבמה. הכיוון כאן פיזי (ltr): המוקד תמיד משמאל והשורות מימין; הטקסט
-   שבתוך השורות חוזר ל-rtl.
-
-     ‎--wint-core  קוטר המוקד
-     ‎--wint-h     גובה שורה          ‎--wint-g  המרווח בין שורות
-     ‎--wint-img   רוחב אזור התמונה בשורה
-     ‎--wint-skew  נטיית השורה (הצורה נוטה, הטקסט נשאר ישר) */
-.wint__stage {
-  --wint-core: clamp(200px, 62cqi, 250px);
-  --wint-h: 92px;
-  --wint-g: 14px;
-  --wint-img: 31%;
-  --wint-skew: 9deg;
-  --wint-edge: 9px;
-  --wint-paper: #fdfbf5;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 30px;
-  direction: ltr;
-  min-width: 0;
-}
-
-/* ---------- המוקד ---------- */
-.wint__hub {
-  position: relative;
-  display: grid;
-  place-items: center;
-  /* מקום לטבעות שמסביב לעיגול */
-  padding: 20px;
-  min-width: 0;
-}
-
-/* הצלב הדק שחוצה את המוקד — כוונת, כמו במסך מכ״ם */
-.wint__hub::before,
-.wint__hub::after {
-  content: '';
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  background: rgba(7, 26, 45, 0.22);
-  transform: translate(-50%, -50%);
-  pointer-events: none;
-}
-
-.wint__hub::before {
-  width: calc(var(--wint-core) + 2 * var(--wint-cross, 34px));
-  height: 1px;
-}
-
-.wint__hub::after {
-  width: 1px;
-  height: calc(var(--wint-core) + 2 * var(--wint-cross, 34px));
-}
-
-/* הקשת קיימת רק בקומפוזיציה המלאה */
-.wint__arc {
-  display: none;
-}
-
-/* העיגול: תמונת רקע כהה, ומסביבו טבעת זהב דקה וטבעת חיצונית בהירה */
-.wint__core {
-  position: relative;
-  z-index: 1;
-  display: grid;
-  place-items: center;
-  align-content: center;
-  gap: clamp(8px, 1.4cqi, 14px);
-  width: var(--wint-core);
-  aspect-ratio: 1 / 1;
-  padding: 12%;
-  border-radius: 50%;
-  background: var(--navy);
-  box-shadow:
-    0 0 0 5px var(--wint-paper),
-    0 0 0 7px var(--gold),
-    0 0 0 16px rgba(255, 255, 255, 0.78),
-    0 0 0 17px rgba(196, 163, 71, 0.32),
-    0 26px 54px rgba(7, 26, 45, 0.24);
-  text-align: center;
-  direction: rtl;
-  isolation: isolate;
-}
-
-.wint__coreBg {
-  position: absolute;
-  inset: 0;
-  z-index: -2;
-  display: block;
-  width: 100%;
-  height: 100%;
-  border-radius: 50%;
-  object-fit: cover;
-}
-
-/* ינומת נייבי מעל התמונה (קריאוּת הכיתוב), וטבעות מכ״ם דקות מאוד */
-.wint__core::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  border-radius: 50%;
-  background:
-    repeating-radial-gradient(circle at 50% 50%, transparent 0 15.5%, rgba(198, 225, 224, 0.14) 15.5% 15.9%),
-    radial-gradient(circle at 50% 50%, rgba(7, 26, 45, 0.78) 0%, rgba(7, 26, 45, 0.58) 42%, rgba(7, 26, 45, 0.22) 100%);
-}
-
-.wint__coreIcon {
-  display: grid;
-  place-items: center;
-  color: var(--white);
-}
-
-.wint__coreIcon svg {
-  width: clamp(38px, calc(var(--wint-core) * 0.15), 64px);
-  height: auto;
-  aspect-ratio: 1 / 1;
-}
-
-.wint__coreText {
-  /* צר מספיק כדי שהשם יישבר לשתי שורות, כמו במוקאפ */
-  max-width: 5.4em;
-  font-family: var(--font-heading);
-  font-size: clamp(1.5rem, calc(var(--wint-core) * 0.105), 2.75rem);
-  font-weight: 800;
-  line-height: 1.16;
-  color: #fbf6e9;
-  text-shadow: 0 2px 16px rgba(3, 20, 36, 0.6);
-  text-wrap: balance;
-}
-
-/* ---------- חמש השורות ---------- */
+/* הרשימה: רוחב של עד 740 פיקסלים, ממורכזת באזור התוכן ונוטה מעט
+   לימין — הרווח שמימינה קטן מזה שמשמאלה. כל השורות באותו גובה
+   (‏grid-auto-rows: 1fr) ומתחילות ומסתיימות באותו קו. */
 .wint__rows {
-  position: relative;
+  --wint-h: 86px;
+  --wint-img: 34%;
   display: grid;
   grid-auto-rows: 1fr;
-  gap: var(--wint-g);
+  gap: 12px;
+  width: min(100%, 740px);
   margin: 0;
+  margin-inline: clamp(0px, (100% - 740px) * 0.36, 190px) auto;
   padding: 0;
   list-style: none;
-  min-width: 0;
 }
 
-/* השורה: הכותרת וההסבר בצד ימין, ואזור התמונה בקצה השמאלי. הצורה
-   עצמה (‎.wint__shape) היא שכבה נפרדת מתחת לטקסט. */
+/* השורה: שמנת-לבן, מסגרת דקה, צל רך ומינימלי ופינות מעוגלות. הכיוון
+   rtl, ולכן הטקסט (הראשון במקור) מימין והתמונה משמאל. */
 .wint__row {
   position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  align-items: center;
-  column-gap: clamp(12px, 1.6cqi, 20px);
   min-height: var(--wint-h);
-  /* בצד שמאל נשמר מקום לתמונה; בצד ימין — לנטייה ולפינה המעוגלת */
-  padding-block: 12px;
-  padding-inline: clamp(22px, 2.8cqi, 36px) calc(var(--wint-img) + clamp(10px, 1.6cqi, 22px));
-  direction: rtl;
-  isolation: isolate;
-}
-
-/* הצורה: capsule נוטה — שמנת חמה, גבול דק ובהיר וצל רך מאוד. היא
-   צרה מן השורה בכדי הנטייה, כך שפינותיה אינן יוצאות מרוחב השורה. */
-.wint__shape {
-  position: absolute;
-  inset: 0 var(--wint-edge);
-  z-index: -1;
+  /* המקום של התמונה, שיושבת במיקום מוחלט בקצה השמאלי */
+  padding-left: var(--wint-img);
   overflow: hidden;
-  border: 1px solid rgba(222, 217, 207, 0.95);
-  border-radius: clamp(26px, 3cqi, 34px);
-  background: var(--wint-paper);
-  box-shadow:
-    0 12px 28px rgba(7, 26, 45, 0.07),
-    0 2px 6px rgba(7, 26, 45, 0.04),
-    inset 0 1px 0 rgba(255, 255, 255, 0.9);
-  transform: skewX(calc(var(--wint-skew) * -1));
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: #fdfbf5;
+  box-shadow: var(--shadow-card);
 }
 
-/* אזור התמונה — חלק מן הצורה עצמה: הקצה השמאלי שלו הוא הקצה המעוגל
-   של השורה, והקצה הימני שלו אלכסוני (הוא נוטה יחד עם הצורה) */
-.wint__media {
-  position: absolute;
-  inset-block: 0;
-  left: 0;
-  width: var(--wint-img);
-  overflow: hidden;
-  /* המעבר הרך מן התמונה אל השמנת — לאורך הקצה האלכסוני, בלי קצה חד.
-     מסכה ולא שכבת צבע מעל התמונה: בקצה עצמו התמונה שקופה לגמרי, ולכן
-     לא נשאר שם קו כהה דק. */
-  -webkit-mask-image: linear-gradient(to right, #000 0%, #000 78%, rgba(0, 0, 0, 0.4) 90%, transparent 97%);
-  mask-image: linear-gradient(to right, #000 0%, #000 78%, rgba(0, 0, 0, 0.4) 90%, transparent 97%);
-}
-
-/* התמונה מיושרת בחזרה (נטייה הפוכה), ורחבה מעט מן האזור כדי לכסות
-   את המשולשים שהנטייה פותחת בשני הקצוות */
-.wint__media img {
-  position: absolute;
-  top: 0;
-  left: -14%;
-  display: block;
-  width: 128%;
-  max-width: none;
-  height: 100%;
-  object-fit: cover;
-  transform: skewX(var(--wint-skew));
-}
-
+/* הטקסט: מיושר לימין, 28 פיקסלים מן הקצה הימני; כל הכותרות וההסברים
+   מתחילים מאותו קו */
 .wint__body {
   display: grid;
-  gap: 4px;
+  align-content: center;
+  gap: 2px;
   min-width: 0;
+  padding: 10px 28px 10px 18px;
   text-align: right;
 }
 
 .wint__label {
   font-family: var(--font-heading);
-  font-size: clamp(1.25rem, 2.05cqi, 1.6rem);
+  font-size: var(--font-h4-size);
   font-weight: 700;
-  line-height: 1.25;
+  line-height: 1.3;
   color: var(--navy);
 }
 
-/* הטקסט המשני — כחול-אפור; אינו יורד מתחת ל-15px גם בטלפון */
+/* ההסבר — באפור הטקסט המשני של האתר; אינו יורד מתחת ל-15px בטלפון */
 .wint__facets {
-  font-size: max(15px, min(1.38cqi, 1.0625rem));
+  font-size: max(15px, 1rem);
   line-height: 1.5;
-  color: var(--ink-soft);
+  color: var(--muted);
 }
 
-/* ---------- שתי עמודות ---------- */
-@container wint (min-width: 660px) {
-  .wint__stage {
-    --wint-core: clamp(190px, 29cqi, 300px);
-    --wint-h: 94px;
-    --wint-g: 16px;
-    --wint-cross: 44px;
-    /* המוקד והטבעות שסביבו | רווח לקו החיבור | השורות */
-    grid-template-columns: calc(var(--wint-core) + 40px) minmax(0, 1fr);
-    gap: 0;
-    align-items: center;
-  }
-
-  /* השורות נמשכות ימינה אל מעבר לשולי אזור התוכן (‎--ch-frame, 5 ס״מ
-     בדסקטופ) ונעצרות כ-70px לפני תפריט הצד. כשהשוליים עצמם צרים
-     מ-70px (מסך צר) אין הארכה. */
-  .wint__rows {
-    margin-left: 46px;
-    margin-right: min(0px, calc(70px - var(--ch-frame, 0px)));
-  }
-
-  /* קו החיבור האנכי: ממרכז השורה הראשונה עד מרכז האחרונה. הצלב של
-     המוקד מגיע עד אליו, ומכל שורה יוצא אליו קו קצר שנקודה בקצהו. */
-  .wint__rows::before {
-    content: '';
-    position: absolute;
-    left: -24px;
-    top: calc((100% - 4 * var(--wint-g)) / 10);
-    bottom: calc((100% - 4 * var(--wint-g)) / 10);
-    width: 1.5px;
-    background: rgba(196, 163, 71, 0.75);
-  }
-
-  /* ‎--wint-off — כמה רחוקה הנקודה של השורה מקצה השורות (0 כשהנקודות
-     על קו אנכי אחד; בקומפוזיציה המלאה — לפי מקומה על הקשת) */
-  .wint__row::before {
-    content: '';
-    position: absolute;
-    top: 50%;
-    left: calc(-30.5px - var(--wint-off, 0px));
-    z-index: 1;
-    width: 13px;
-    height: 13px;
-    border-radius: 50%;
-    background: var(--gold);
-    box-shadow:
-      0 0 0 4px var(--wint-paper),
-      0 0 0 5px rgba(196, 163, 71, 0.4);
-    transform: translateY(-50%);
-  }
-
-  .wint__row::after {
-    content: '';
-    position: absolute;
-    top: 50%;
-    left: calc(-24px - var(--wint-off, 0px));
-    z-index: -2;
-    width: calc(24px + var(--wint-off, 0px) + var(--wint-edge));
-    height: 1.5px;
-    background: rgba(196, 163, 71, 0.75);
-    transform: translateY(-50%);
-  }
+/* התמונה: ממלאת את כל גובה השורה (cover), באותו רוחב בכל החמש. הגבול
+   בינה לבין אזור הטקסט אנכי וחד — בלי פייד, גרדיאנט, טשטוש או שכבה
+   מעליה. הפינות המעוגלות הן של השורה עצמה, ולכן רק בקצה השמאלי. */
+.wint__media {
+  /* מיקום מוחלט: גובה התמונה נגזר מגובה השורה, ולא להפך */
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  display: block;
+  width: var(--wint-img);
+  height: 100%;
+  object-fit: cover;
 }
 
-@container wint (min-width: 860px) {
-  .wint__stage {
-    --wint-img: 34%;
-    --wint-skew: 11deg;
-    --wint-edge: 11px;
-  }
-}
-
-/* ---------- הקומפוזיציה המלאה ----------
-   המוקד גדול, וקשת זהב ברדיוס R מקיפה אותו מימין. על הקשת נקודה לכל
-   שורה, בגובה מרכז השורה, וממנה קו חיבור אל השורה. חמש השורות מתחילות
-   כולן באותו קו — 24px מימין לקצה הקשת — ולכן אורך קו החיבור משתנה:
-   קצר בשורה האמצעית וארוך בשורות הקיצוניות.
-
-   בגובה dy מעל מרכז המוקד הקשת נמצאת √(R² − dy²) מימין לו. המרווח בין
-   מרכזי השורות הוא P = גובה שורה + מרווח, והשורות נמצאות ב-0, ‎±P, ‎±2P.
-   ‎--wint-off של כל שורה הוא המרחק מן הנקודה שלה אל קצה הקשת, R − √:
-
-     1100px:  קוטר 400 · R 264 · P 120 →  √ = 264 / 235 / 110  →  0 / 29 / 154
-     1300px:  קוטר 440 · R 290 · P 126 →  √ = 290 / 261 / 143  →  0 / 29 / 147
-
-   ‎--wint-cx הוא מרחק מרכז המוקד מן הקצה השמאלי של הבמה, ועמודת השורות
-   מתחילה ב-‎cx + R + 24. */
-@container wint (min-width: 1100px) {
-  .wint__stage {
-    --wint-core: 400px;
-    --wint-h: 100px;
-    --wint-g: 20px;
-    --wint-img: 32%;
-    --wint-skew: 12deg;
-    --wint-edge: 12px;
-    --wint-cross: 34px;
-    --wint-cx: 234px;
-    --wint-arc: 264px;
-    --wint-off1: 29px;
-    --wint-off2: 154px;
-    grid-template-columns: 522px minmax(0, 1fr);
-    align-items: center;
+/* חלון נמוך (מחשב נייד): שורות ומרווחים בקצה התחתון של הטווח, כדי
+   שהשורה החמישית תיכנס במסך */
+@media (max-height: 820px) and (min-width: 761px) {
+  .section.wint {
+    padding-block: 18px 28px;
   }
 
-  /* המוקד ממוקם לפי ‎--wint-cx, והעמודה שלו גבוהה כגובה חמש השורות */
-  .wint__hub {
-    display: block;
-    align-self: stretch;
-    padding: 0;
-  }
-
-  .wint__hub::before,
-  .wint__hub::after,
-  .wint__core,
-  .wint__arc {
-    position: absolute;
-    top: 50%;
-    left: var(--wint-cx);
-    transform: translate(-50%, -50%);
-  }
-
-  /* הקשת: טבעת זהב דקה שרק צדה הימני נראה, ונמוגה בשני קצותיה */
-  .wint__arc {
-    display: block;
-    width: calc(2 * var(--wint-arc));
-    aspect-ratio: 1 / 1;
-    border: 1.5px solid rgba(196, 163, 71, 0.85);
-    border-radius: 50%;
-    -webkit-mask-image: conic-gradient(from 0deg, transparent 6deg, #000 15deg, #000 165deg, transparent 174deg);
-    mask-image: conic-gradient(from 0deg, transparent 6deg, #000 15deg, #000 165deg, transparent 174deg);
-    pointer-events: none;
+  .wint__inner {
+    row-gap: 16px;
   }
 
   .wint__rows {
-    margin-left: 0;
-  }
-
-  /* הקשת מחליפה את קו החיבור האנכי */
-  .wint__rows::before {
-    content: none;
-  }
-
-  /* כל השורות באותו רוחב ומאותו קו; רק קו החיבור מתארך */
-  .wint__row {
-    height: var(--wint-h);
-  }
-
-  .wint__row[data-k='1'] {
-    --wint-off: var(--wint-off1);
-  }
-
-  .wint__row[data-k='2'] {
-    --wint-off: var(--wint-off2);
-  }
-
-  /* שורת ההסבר הארוכה ביותר נשארת בשורה אחת, כמו במוקאפ */
-  .wint__facets {
-    font-size: 1rem;
+    --wint-h: 82px;
+    gap: 10px;
   }
 }
 
-@container wint (min-width: 1300px) {
-  .wint__stage {
-    --wint-core: 440px;
-    --wint-h: 104px;
-    --wint-g: 22px;
-    --wint-cx: 254px;
-    --wint-arc: 290px;
-    --wint-off1: 29px;
-    --wint-off2: 147px;
-    grid-template-columns: 568px minmax(0, 1fr);
+/* אזור תוכן צר (טלפון): התמונה נשארת משמאל אבל צרה יותר, והטקסט אינו
+   קטן — הוא נשבר לשורות, וכל השורות גדלות יחד לגובה הגבוהה שבהן */
+@container wint (max-width: 520px) {
+  .wint__rows {
+    --wint-img: 28%;
+  }
+
+  .wint__body {
+    padding: 12px 18px 12px 12px;
   }
 }

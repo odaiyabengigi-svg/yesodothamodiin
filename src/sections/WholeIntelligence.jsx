@@ -1,4 +1,3 @@
-import Icon from '../components/Icons/Icons'
 import {
   byDomain,
   byLevel,
@@ -7,7 +6,6 @@ import {
   intelligenceCycle,
   wholeIntelligence,
 } from '../data/chapter1'
-import coreImage from '../assets/images/whole-intelligence/core.webp'
 import purposeImage from '../assets/images/whole-intelligence/row-purpose.webp'
 import levelImage from '../assets/images/whole-intelligence/row-level.webp'
 import domainImage from '../assets/images/whole-intelligence/row-domain.webp'
@@ -38,8 +36,7 @@ const facets = (list) => list.map((x) => strip(x.title)).join(' · ')
      רמה    — כוחות בשטח                 ("תמונה פרק 3")
      תחום   — לוויין, אנטנה וכלי טיס     ("מעגל המודיעין - פרק 2")
      תהליך  — עמדת איסוף ומסכי ניתוח     ("1. SIGINT – מודיעין אותות")
-     תפוקה  — תצלומי אוויר וסימון מטרה   ("מעגל המודיעין - פרק 3")
-   רקע המעגל המרכזי — כדור הארץ בלילה ("תמונה פרק 2"). */
+     תפוקה  — תצלומי אוויר וסימון מטרה   ("מעגל המודיעין - פרק 3") */
 const ROWS = [
   { id: 'd1', list: byPurpose.items, image: purposeImage },
   { id: 'd2', list: byLevel.levels, image: levelImage },
@@ -52,10 +49,6 @@ const ROWS = [
     return { ...row, title: item ? item.title : '', text: facets(row.list) }
   })
   .filter((row) => row.title)
-
-/* המרחק של כל שורה מן השורה האמצעית (0, 1 או 2) — לפיו הגיליון קובע את
-   אורך קו החיבור שלה אל הקשת שמקיפה את המעגל המרכזי */
-const MIDDLE = (ROWS.length - 1) / 2
 
 export default function WholeIntelligence() {
   return (
@@ -77,38 +70,20 @@ export default function WholeIntelligence() {
           ))}
         </div>
 
-        {/* הקומפוזיציה: המוקד העגול משמאל, וחמש שורות התוכן מימין. שמות
-            חמשת הפנים, שורות ההסבר ומילות המוקד הם טקסט אמיתי וגלוי; רק
-            הקשת, הנקודות, קווי החיבור והתמונות מוסתרים מקוראי מסך. אין
-            כאן לחיצה, מצב, מספור או אקורדיון. */}
-        <div className="wint__stage">
-          <div className="wint__hub">
-            <span className="wint__arc" aria-hidden="true" />
-            <span className="wint__core">
-              <img className="wint__coreBg" src={coreImage} alt="" width="880" height="880" decoding="async" />
-              <span className="wint__coreIcon" aria-hidden="true">
-                <Icon name="eye" size={52} />
+        {/* חמש הקטגוריות כרשימה אנכית אחת: בכל שורה התמונה משמאל,
+            והכותרת וההסבר מימין. השורות הן מידע בלבד — אין כאן לחיצה,
+            מצב, מספור, אייקון או אנימציה. התמונות קישוט (alt ריק). */}
+        <ul className="wint__rows">
+          {ROWS.map((row) => (
+            <li className="wint__row" key={row.id}>
+              <span className="wint__body">
+                <span className="wint__label">{row.title}</span>
+                <span className="wint__facets">{row.text}</span>
               </span>
-              <span className="wint__coreText">{wholeIntelligence.title}</span>
-            </span>
-          </div>
-
-          <ul className="wint__rows">
-            {ROWS.map((row, i) => (
-              <li className="wint__row" key={row.id} data-k={Math.abs(i - MIDDLE)}>
-                <span className="wint__shape" aria-hidden="true">
-                  <span className="wint__media">
-                    <img src={row.image} alt="" width="720" height="260" loading="lazy" decoding="async" />
-                  </span>
-                </span>
-                <span className="wint__body">
-                  <span className="wint__label">{row.title}</span>
-                  <span className="wint__facets">{row.text}</span>
-                </span>
-              </li>
-            ))}
-          </ul>
-        </div>
+              <img className="wint__media" src={row.image} alt="" width="720" height="260" loading="lazy" decoding="async" />
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   )
