@@ -85,6 +85,12 @@
   background: var(--gold);
 }
 
+/* בעמוד הכניסה של הלומדה הקו אינו מוצג. visibility ולא display: המקום
+   שהוא תופס נשמר, ולכן הכותרת אינה זזה */
+.wrn-hero--home .wrn-hero__rule {
+  visibility: hidden;
+}
+
 @keyframes wrn-hero-img {
   from {
     transform: scale(1.025);
