@@ -3,14 +3,16 @@ import { VideoArea, rich } from '../components/parts'
 import { ui } from '../data/ui'
 import { Paras, Sec, goldQuotes, splitFirstSentence } from './chapter1/base'
 import { GapFigure } from './chapter1/figures'
-import { AffinityMap, CaseTimeline, DialogueLine, LanirModel, PrincipleRing, SurpriseLenses, TypeRows } from './chapter1/interactive'
+import { AffinityMap, CaseTimeline, DialogueLine, LanirModel, SurpriseLenses, TypeRows } from './chapter1/interactive'
 import { Oct7Tasks, StatementStepper } from './chapter1/exercises'
+import SecurityCompass from './chapter1/SecurityCompass'
 import PrinciplesTable from './chapter1/PrinciplesTable'
 /* מפת ישראל הזוהרת — חיתוך מן התמונה שהמשתמש צירף (src/assets/images/
    "מבוא למודיעין_ מפת ישראל זוהרת.png"), 576×790, בלי שינוי בתוכן התמונה */
 import introArt from '../assets/intro-israel-map.webp'
 import '../styles/chapter-1.css'
 import '../styles/c1-principles-video.css'
+import '../styles/c1-compass.css'
 
 /* פרק 1 — "מבוא להתרעה" (שקפים 1–28). כאן רק ההרכבה: איזה שקף מוצג
    באיזה מקטע ובאיזה רכיב. כל הטקסט בא מ-data/chapter-1.js, מילה במילה;
@@ -94,9 +96,9 @@ export default function Chapter1() {
         </div>
       </Sec>
 
-      {/* שקף 5 — ארבעת העקרונות סביב מוקד, במסך שאחרי הסרטון */}
-      <Sec id="c1-principles-content" slides={5} label={d.principlesVideo.title} className="c1-principles-content">
-        <PrincipleRing label={d.principlesVideo.title} center={d.learn.items[3].text} items={d.principles.items} />
+      {/* שקף 5 — ארבעת העקרונות כ"מצפן ביטחוני", במסך שאחרי הסרטון */}
+      <Sec id="c1-principles-content" slides={5} titleInside className="c1-principles-content">
+        <SecurityCompass title={d.learn.items[3].text} hint={ui.choosePrinciple} center={d.learn.items[3].text} items={d.principles.items} />
       </Sec>
 
       {/* שקף 6 — כל שמונת ההיגדים בטבלה אחת, ארבעת העקרונות כעמודות */}

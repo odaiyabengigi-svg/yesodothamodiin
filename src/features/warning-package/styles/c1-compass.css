@@ -1,0 +1,291 @@
+/* ---------- "ארבעת עקרונות הביטחון" — מצפן ביטחוני ----------
+   הרכיב: chapters/chapter1/SecurityCompass.jsx. הכול ממורכז ברוחב אזור
+   התוכן (שכבר אינו כולל את תפריט הצד), בזרימה רגילה — בלי מיקום מוחלט. */
+
+.wrn-c1 .security-principles {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  direction: rtl;
+}
+
+.wrn-c1 .security-principles-heading {
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto clamp(24px, 3vh, 34px);
+  text-align: center;
+}
+
+.wrn-c1 .security-principles-heading h2 {
+  max-width: none;
+  margin: 0;
+  font-size: clamp(36px, 3.2vw, 52px);
+  font-weight: 750;
+  line-height: 1.15;
+  color: #071f33;
+  text-align: center;
+}
+
+.wrn-c1 .security-principles-heading p {
+  max-width: none;
+  margin: 10px 0 0;
+  font-size: clamp(16px, 1.25vw, 20px);
+  font-weight: 400;
+  line-height: 1.5;
+  color: #72808b;
+  text-align: center;
+}
+
+/* ---------- המצפן ---------- */
+.wrn-c1 .security-compass {
+  --segment-deterrence: #c5d4d9;
+  --segment-warning: #d5e1e4;
+  --segment-decision: #c8dadd;
+  --segment-defense: #a9ced0;
+
+  display: block;
+  /* לא יותר מן הגובה הפנוי: החלון פחות ה-Header (והפס), הכותרת והריפוד */
+  width: min(62vh, 540px, calc(100svh - var(--c1-top-h, var(--header-h)) - 270px));
+  min-width: 300px;
+  max-width: 100%;
+  height: auto;
+  margin-inline: auto;
+  overflow: visible;
+}
+
+.wrn-c1 .security-compass__ring {
+  fill: none;
+  stroke: #071f33;
+  stroke-width: 2;
+}
+
+.wrn-c1 .security-compass__ticks path {
+  fill: none;
+  stroke: #c5a044;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.wrn-c1 .security-compass__segment {
+  color: #071f33;
+  cursor: pointer;
+  outline: none;
+  transform-box: fill-box;
+  transform-origin: center;
+  transition:
+    transform 240ms ease-out,
+    opacity 240ms ease-out,
+    fill 240ms ease-out,
+    stroke 240ms ease-out;
+}
+
+.wrn-c1 .security-compass__shape {
+  stroke: rgba(7, 31, 51, 0.55);
+  stroke-width: 1;
+  transition:
+    fill 240ms ease-out,
+    stroke 240ms ease-out,
+    stroke-width 240ms ease-out;
+}
+
+.wrn-c1 .segment-deterrence .security-compass__shape {
+  fill: var(--segment-deterrence);
+}
+
+.wrn-c1 .segment-warning .security-compass__shape {
+  fill: var(--segment-warning);
+}
+
+.wrn-c1 .segment-decision .security-compass__shape {
+  fill: var(--segment-decision);
+}
+
+.wrn-c1 .segment-defense .security-compass__shape {
+  fill: var(--segment-defense);
+}
+
+.wrn-c1 .security-compass__rim {
+  fill: none;
+  stroke: #c5a044;
+  stroke-width: 3;
+  stroke-linecap: round;
+  opacity: 0;
+  transition: opacity 240ms ease-out;
+}
+
+.wrn-c1 .security-compass__icon {
+  color: #071f33;
+  transition: color 240ms ease-out;
+}
+
+.wrn-c1 .security-compass__label {
+  fill: currentColor;
+  font-family: var(--font-heading);
+  font-size: 23px;
+  font-weight: 700;
+  transition: fill 240ms ease-out;
+}
+
+/* מעבר עכבר: מסגרת טורקיז ותזוזה של 2px החוצה */
+.wrn-c1 .segment-deterrence:hover {
+  transform: translate(1.5px, -1.5px);
+}
+
+.wrn-c1 .segment-warning:hover {
+  transform: translate(-1.5px, -1.5px);
+}
+
+.wrn-c1 .segment-decision:hover {
+  transform: translate(1.5px, 1.5px);
+}
+
+.wrn-c1 .segment-defense:hover {
+  transform: translate(-1.5px, 1.5px);
+}
+
+.wrn-c1 .security-compass__segment:hover .security-compass__shape {
+  stroke: #1596a3;
+  stroke-width: 2;
+}
+
+.wrn-c1 .security-compass__segment:hover .security-compass__icon {
+  color: #04121f;
+}
+
+/* מיקוד מקלדת: קו טורקיז ברור סביב המקטע */
+.wrn-c1 .security-compass__segment:focus-visible .security-compass__shape {
+  stroke: #1596a3;
+  stroke-width: 4;
+}
+
+/* ---------- העיקרון הנבחר ----------
+   מילוי כחול כהה, אייקון ושם לבנים, פס זהב לאורך הקצה ותזוזה של 4px
+   החוצה — כך המצב אינו נמסר בצבע בלבד */
+.wrn-c1 .security-compass.has-active .security-compass__segment {
+  opacity: 0.78;
+}
+
+.wrn-c1 .security-compass .security-compass__segment.is-active {
+  opacity: 1;
+  color: #fff;
+  filter: drop-shadow(0 8px 12px rgba(7, 31, 51, 0.12));
+}
+
+.wrn-c1 .security-compass__segment.is-active .security-compass__shape {
+  fill: #071f33;
+}
+
+.wrn-c1 .security-compass__segment.is-active .security-compass__icon {
+  color: #fff;
+}
+
+.wrn-c1 .security-compass__segment.is-active .security-compass__rim {
+  opacity: 1;
+}
+
+.wrn-c1 .segment-deterrence.is-active,
+.wrn-c1 .segment-deterrence.is-active:hover {
+  transform: translate(3px, -3px);
+}
+
+.wrn-c1 .segment-warning.is-active,
+.wrn-c1 .segment-warning.is-active:hover {
+  transform: translate(-3px, -3px);
+}
+
+.wrn-c1 .segment-decision.is-active,
+.wrn-c1 .segment-decision.is-active:hover {
+  transform: translate(3px, 3px);
+}
+
+.wrn-c1 .segment-defense.is-active,
+.wrn-c1 .segment-defense.is-active:hover {
+  transform: translate(-3px, 3px);
+}
+
+/* ---------- המרכז ---------- */
+.wrn-c1 .security-compass__ivory {
+  fill: none;
+  stroke: #f7f3ea;
+  stroke-width: 8;
+}
+
+.wrn-c1 .security-compass__center {
+  fill: url(#c1-compass-center);
+  stroke: #c5a044;
+  stroke-width: 2;
+}
+
+.wrn-c1 .security-compass__centerText {
+  fill: #fff;
+  font-family: var(--font-heading);
+  font-size: 25px;
+  font-weight: 700;
+}
+
+/* ---------- ההסבר שמתחת למצפן ---------- */
+.wrn-c1 .security-principle-details {
+  width: min(100%, 860px);
+  min-height: 0;
+  margin: 32px auto 0;
+  text-align: right;
+}
+
+.wrn-c1 .security-principle-details__body {
+  padding: 18px 22px 4px;
+  border-top: 1px solid rgba(7, 31, 51, 0.14);
+  border-inline-start: 3px solid #1596a3;
+}
+
+.wrn-c1 .security-principle-details__body.is-visible {
+  animation: principleDetailsIn 240ms ease-out;
+}
+
+.wrn-c1 .security-principle-details h3 {
+  margin: 0 0 10px;
+  font-size: var(--font-h3-size);
+  color: #071f33;
+  text-align: right;
+}
+
+.wrn-c1 .security-principle-details :is(p, .c1-prose) {
+  max-width: none;
+  text-align: right;
+}
+
+@keyframes principleDetailsIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ---------- טלפון ---------- */
+@media (max-width: 699px) {
+  .wrn-c1 .security-compass {
+    width: min(88vw, 380px);
+    min-width: 0;
+  }
+
+  /* בגודל הזה ה-SVG מוקטן כמעט בחצי — השם והאייקון גדלים מעט כדי
+     להישאר קריאים, עדיין בתוך המקטע */
+  .wrn-c1 .security-compass__label {
+    font-size: 27px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wrn-c1 .security-compass__segment,
+  .wrn-c1 .security-principle-details,
+  .wrn-c1 .security-principle-details__body {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+  }
+}

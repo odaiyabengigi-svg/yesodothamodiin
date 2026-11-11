@@ -10,52 +10,6 @@ import '../../styles/c1-affinities-bg.css'
    קריאה קבוע שאינו משנה את גובה העמוד בהחלפה (כל הלוחות יושבים באותו תא
    ורק הנבחר נראה), ושום פעולה שמזיזה את הגלילה או את המיקוד מעצמה. */
 
-/* ---------- ארבעת עקרונות הביטחון — מעגל סביב מוקד ----------
-   ארבעה מקטעים של טבעת, כל אחד כפתור; הלחיצה מציגה את מלוא התוכן של
-   העיקרון בלוח שלצד המעגל (מתחתיו במסך צר). */
-export function PrincipleRing({ label, center, items }) {
-  const base = useId()
-  const [active, setActive] = useState(null)
-
-  return (
-    <div className="c1-ring">
-      <div className="c1-ring__dial" role="group" aria-label={label}>
-        {items.map((item, i) => {
-          const on = i === active
-          return (
-            <button
-              key={item.title}
-              type="button"
-              className={`c1-ring__seg c1-ring__seg--${i + 1}${on ? ' is-on' : ''}`}
-              aria-expanded={on}
-              aria-controls={`${base}-panel-${i}`}
-              onClick={() => setActive(i)}
-            >
-              <span className="c1-ring__segLabel">{item.title}</span>
-            </button>
-          )
-        })}
-        <span className="c1-ring__hub">
-          <span>{center}</span>
-        </span>
-      </div>
-
-      <div className="c1-stack c1-ring__panels" aria-live="polite">
-        <p className={`c1-stack__item c1-placeholder${active == null ? ' is-on' : ''}`}>{ui.chooseItem}</p>
-        {items.map((item, i) => (
-          <div key={item.title} id={`${base}-panel-${i}`} className={`c1-stack__item c1-panel${i === active ? ' is-on' : ''}`} role="region" aria-labelledby={`${base}-title-${i}`}>
-            <h3 className="c1-panel__title" id={`${base}-title-${i}`}>
-              {item.title}
-            </h3>
-            <Paras paras={item.paras} />
-            <p className="c1-example">{item.example}</p>
-          </div>
-        ))}
-      </div>
-    </div>
-  )
-}
-
 /* ---------- שלוש הזיקות להתרעה ----------
    "התרעה" במרכז, ושלושת העקרונות האחרים סביבה. הלחיצה על עיקרון מדגישה
    את הקו שמחבר אותו אל המרכז ומציגה את הזיקה בלוח הקבוע שלצד התרשים. */

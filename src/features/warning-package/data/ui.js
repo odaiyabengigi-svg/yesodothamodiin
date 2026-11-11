@@ -53,6 +53,7 @@ export const ui = {
   caseRead: 'נקרא',
   closeCase: 'סגירת האירוע',
   chooseItem: 'בחרו פריט כדי לקרוא עליו',
+  choosePrinciple: 'בחרו עיקרון כדי לקרוא עליו',
   reveal: 'הצגת התשובה',
   writeFirst: 'כתבו תשובה כדי להציג את ההסבר',
   yourText: 'התשובה שלכם',
