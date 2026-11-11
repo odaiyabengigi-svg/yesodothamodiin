@@ -19,8 +19,6 @@ export const ui = {
   toCourse: 'חזרה למסך הפרקים',
 
   videoPending: 'הסרטון יתווסף בהמשך',
-  scrollOn: 'גללו להמשך',
-  toPrinciplesContent: 'המשך לתוכן ארבעת עקרונות הביטחון',
   videoUntitled: 'סרטון',
 
   check: 'בדיקה',

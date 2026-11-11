@@ -81,22 +81,9 @@ export default function Chapter1() {
       </Sec>
 
       {/* שקפים 4–5: הסרטון, ואחריו ארבעת העקרונות סביב מוקד */}
-      {/* שקף 4 — מסך נפרד לסרטון: הכותרת, הנגן וחיווי גלילה בלבד. המזהה
-          c1-principles נשאר כאן, כי אליו מפנה הנושא בתפריט הצד. */}
-      <Sec
-        id="c1-principles"
-        slides={4}
-        titleInside
-        className="c1-vscreen"
-        after={
-          <a className="c1-vscreen__more" href="#c1-principles-content" aria-label={ui.toPrinciplesContent}>
-            <span aria-hidden="true">{ui.scrollOn}</span>
-            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-              <path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          </a>
-        }
-      >
+      {/* שקף 4 — מסך נפרד לסרטון: הכותרת והנגן בלבד. המזהה c1-principles
+          נשאר כאן, כי אליו מפנה הנושא בתפריט הצד. */}
+      <Sec id="c1-principles" slides={4} titleInside className="c1-vscreen">
         <div className="c1-vscreen__in">
           <h2 className="c1-title" id="c1-principles-title">
             {d.principlesVideo.title}
