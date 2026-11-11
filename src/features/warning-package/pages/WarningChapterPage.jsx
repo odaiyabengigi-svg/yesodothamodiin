@@ -65,7 +65,7 @@ export default function WarningChapterPage() {
 
   const { Body, meta } = page
   return (
-    <main id="main" key={slug} dir="rtl" className="wrn wrn-chapter hasMotif" style={{ '--page-motif': `url("${motifs[page.motif]}")` }}>
+    <main id="main" key={slug} dir="rtl" className={`wrn wrn-chapter wrn-c${chapter.n} hasMotif`} style={{ '--page-motif': `url("${motifs[page.motif]}")` }}>
       <ChapterHero id={`c${chapter.n}-hero`} slide={meta.hero.slide} kicker={meta.hero.kicker} title={meta.hero.title} image={page.image} scrollTo={meta.first ?? meta.topics[0].id} />
       <WarningLayout chapter={chapter} topics={meta.topics}>
         <Body />

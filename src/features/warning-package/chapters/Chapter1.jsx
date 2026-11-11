@@ -1,16 +1,25 @@
 import * as d from '../data/chapter-1.js'
-import { DataTable, Prose, Section, SubHead, TopicLinks, VideoArea } from '../components/parts'
-import Explorer from '../interactions/Explorer'
-import { CaseStudies, ChoiceRows } from '../interactions/exercises'
-import { ArtCaptions, GapChart, ToggleTabs } from '../interactions/visuals'
+import { VideoArea, rich } from '../components/parts'
+import { ui } from '../data/ui'
+import { Paras, Sec, goldQuotes, splitFirstSentence } from './chapter1/base'
+import { GapFigure } from './chapter1/figures'
+import { AffinityMap, CaseTimeline, DialogueLine, LanirModel, LearnAxis, PrincipleRing, SurpriseLenses, TypeRows } from './chapter1/interactive'
+import { Oct7Tasks, StatementStepper } from './chapter1/exercises'
+import introArt from '../assets/warning-card.webp'
+import '../styles/chapter-1.css'
 
 /* פרק 1 — "מבוא להתרעה" (שקפים 1–28). כאן רק ההרכבה: איזה שקף מוצג
-   באיזה מקטע ובאיזה רכיב. כל הטקסט בא מ-data/chapter-1.js. */
+   באיזה מקטע ובאיזה רכיב. כל הטקסט בא מ-data/chapter-1.js, מילה במילה;
+   הרכיבים והעיצוב של הפרק נמצאים ב-chapters/chapter1 וב-styles/chapter-1.css
+   (הפרקים 2 ו-3 אינם משתמשים בהם). */
 
-const [DETERRENCE, WARNING, DECISION, DEFENCE] = d.principlesQuiz.options
+const [DETERRENCE, , DECISION, DEFENCE] = d.principlesQuiz.options
+const WARNING = d.principlesQuiz.options[1]
 const TYPE_OPTIONS = [...new Set(d.typesQuiz.rows.map((r) => r.answer))]
-/* הכיתובים שבתרשים של מודל לניר, לפי סדרם בשקף */
-const chartLabels = ([failure, basic, situational, assessment, reality]) => ({ failure, basic, situational, assessment, reality })
+/* הפסקאות שמקבלות הדגשה טיפוגרפית — לפי מקומן בשקף, לא לפי נוסחן */
+const INTRO_KEY = 1 // "העיסוק בהתרעה נוגע לשירות והצלת חיי אדם." — המשפט הראשון בפסקה
+const WARNING_KEY = d.warning.paras.length - 1 // "אין התרעה בחלל ריק…"
+const DUTY_KEY = 3 // "זו איננה זכותכם אלא חובתכם האישית."
 
 export const meta = {
   hero: d.hero,
@@ -30,222 +39,171 @@ export const meta = {
     { id: 'c1-principles-quiz', label: d.principlesQuiz.title, to: 'c1-principles-quiz' },
     { id: 'c1-types-quiz', label: d.typesQuiz.title, to: 'c1-types-quiz' },
     { id: 'c1-cases', label: d.failures.title, to: 'c1-failures' },
-    { id: 'c1-oct7-a', label: d.oct7a.question, to: 'c1-oct7' },
+    { id: 'c1-oct7-a', label: d.oct7a.question, to: 'c1-oct7-a' },
     { id: 'c1-oct7-b', label: d.oct7b.question, to: 'c1-oct7-b' },
     { id: 'c1-oct7-c', label: d.oct7c.question, to: 'c1-oct7-c' },
   ],
 }
 
-function Block({ title, paras, children }) {
-  return (
-    <>
-      <h3 className="wrn-panelTitle">{title}</h3>
-      <Prose paras={paras} />
-      {children}
-    </>
-  )
-}
-
 export default function Chapter1() {
-  const stageNames = d.lanir.stages.map((s) => s.title)
+  const [keyLead, keyRest] = splitFirstSentence(d.intro.paras[INTRO_KEY])
 
   return (
     <>
-      {/* שקפים 2–3 */}
-      <Section id="c1-intro" slides={[2, 3]} title={d.intro.title}>
-        <Prose paras={d.intro.paras} />
-        <TopicLinks title={d.learn.title} items={d.learn.items} />
-      </Section>
+      {/* שקף 2 — המבוא: הטקסט מימין, ההמחשה משמאל */}
+      <Sec id="c1-intro" slides={2} title={d.intro.title} titleInside className="c1-intro">
+        <div className="c1-intro__grid">
+          <div className="c1-intro__text">
+            <h2 className="c1-title" id="c1-intro-title">
+              {d.intro.title}
+            </h2>
+            <div className="c1-prose">
+              {d.intro.paras.map((p, i) =>
+                i === INTRO_KEY ? (
+                  <p key={i} className="c1-keyline">
+                    <strong className="c1-keyline__lead">{keyLead}</strong>
+                    {keyRest}
+                  </p>
+                ) : (
+                  <p key={i}>{rich(p)}</p>
+                ),
+              )}
+            </div>
+          </div>
+          <figure className="c1-intro__art">
+            <img src={introArt} alt={ui.altIntro} width="1920" height="1072" loading="lazy" decoding="async" />
+          </figure>
+        </div>
+      </Sec>
+
+      {/* שקף 3 — "מה נלמד?": ציר של ארבעת הנושאים */}
+      <Sec id="c1-learn" slides={3} title={d.learn.title} tone="navy" className="c1-learn">
+        <LearnAxis labelledBy="c1-learn-title" items={d.learn.items} />
+      </Sec>
 
       {/* שקפים 4–5: הסרטון, ואחריו ארבעת העקרונות סביב מוקד */}
-      <Section id="c1-principles" slides={[4, 5]} title={d.principlesVideo.title}>
+      <Sec id="c1-principles" slides={[4, 5]} title={d.principlesVideo.title}>
         <VideoArea title={d.principlesVideo.title} slide={4} />
-        <Explorer
-          variant="radial"
-          label={d.principlesVideo.title}
-          center={d.learn.items[3].text}
-          groups={[
-            {
-              items: d.principles.items.map((p) => ({
-                label: p.title,
-                body: (
-                  <Block title={p.title} paras={p.paras}>
-                    <p className="wrn-example">{p.example}</p>
-                  </Block>
-                ),
-              })),
-            },
-          ]}
-        />
-      </Section>
+        <PrincipleRing label={d.principlesVideo.title} center={d.learn.items[3].text} items={d.principles.items} />
+      </Sec>
 
-      {/* שקף 6 */}
-      <Section id="c1-principles-quiz" slides={6} title={d.principlesQuiz.title}>
-        <Prose paras={d.principlesQuiz.intro} className="wrn-instrBlock" />
-        <ChoiceRows
+      {/* שקף 6 — היגד אחד בכל פעם */}
+      <Sec id="c1-principles-quiz" slides={6} title={d.principlesQuiz.title} tone="paper" className="c1-quiz">
+        <Paras paras={d.principlesQuiz.intro} className="c1-instr" />
+        <StatementStepper
           id="c1-principles-quiz"
+          title={d.principlesQuiz.title}
+          label={d.principlesQuiz.rowHead}
           multi
-          keyed
-          head={[d.principlesQuiz.rowHead]}
           rows={d.principlesQuiz.rows.map((r) => ({
             text: r.text,
             options: d.principlesQuiz.options,
             correct: r.answers.map((a) => d.principlesQuiz.options.indexOf(a)),
           }))}
         />
-      </Section>
+      </Sec>
 
-      {/* שקף 7 */}
-      <Section id="c1-warning" slides={7} title={d.warning.title}>
-        <Prose paras={d.warning.paras} />
-        <SubHead>{d.warning.tableTitle}</SubHead>
-        <DataTable caption={d.warning.tableTitle} head={d.warning.head} rows={d.warning.rows} className="wrn-tableWrap--narrow" />
-      </Section>
+      {/* שקף 7 — ההתרעה, וסוגי ההתרעות */}
+      <Sec id="c1-warning" slides={7} title={d.warning.title} className="c1-warning">
+        <Paras paras={d.warning.paras.slice(0, WARNING_KEY)} className="c1-prose--wide" />
+        <DialogueLine text={d.warning.paras[WARNING_KEY]} />
+        <div className="c1-typesBlock">
+          <h3 className="c1-sub">{d.warning.tableTitle}</h3>
+          <TypeRows caption={d.warning.tableTitle} head={d.warning.head} rows={d.warning.rows} />
+        </div>
+      </Sec>
 
       {/* שקף 8: התרעה במרכז, ושלושת העקרונות האחרים סביבה */}
-      <Section id="c1-affinities" slides={8} title={d.affinities.title}>
-        <Prose paras={d.affinities.intro} />
-        <Explorer
-          variant="radial"
-          label={d.affinities.title}
-          center={WARNING}
-          groups={[
-            {
-              items: d.affinities.items.map((item, i) => ({
-                label: [DETERRENCE, DECISION, DEFENCE][i],
-                body: <Block title={item.title} paras={item.paras} />,
-              })),
-            },
-          ]}
-        />
-      </Section>
+      <Sec id="c1-affinities" slides={8} title={d.affinities.title} tone="navy" className="c1-affinities">
+        <Paras paras={d.affinities.intro} className="c1-prose--wide" />
+        <AffinityMap label={d.affinities.title} center={WARNING} nodeLabels={[DETERRENCE, DECISION, DEFENCE]} items={d.affinities.items} />
+      </Sec>
 
-      {/* שקף 9 */}
-      <Section id="c1-types-quiz" slides={9} title={d.typesQuiz.title}>
-        <p className="wrn-instr">{d.typesQuiz.intro}</p>
-        <ChoiceRows
+      {/* שקף 9 — נוסח אחד בכל פעם */}
+      <Sec id="c1-types-quiz" slides={9} title={d.typesQuiz.title} tone="paper" className="c1-quiz">
+        <p className="c1-instr">{d.typesQuiz.intro}</p>
+        <StatementStepper
           id="c1-types-quiz"
-          keyed
-          head={d.typesQuiz.head}
+          title={d.typesQuiz.title}
+          label={d.typesQuiz.head[0]}
+          optionsLabel={d.typesQuiz.head[1]}
           rows={d.typesQuiz.rows.map((r) => ({ text: r.text, options: TYPE_OPTIONS, correct: [TYPE_OPTIONS.indexOf(r.answer)] }))}
         />
-      </Section>
+      </Sec>
 
-      {/* שקפים 10–11: שתי ההפתעות כלשוניות, עם תרשים הפער לצדן */}
-      <Section id="c1-surprise" slides={[10, 11]} title={d.surprise.title}>
-        <Prose paras={d.surprise.paras} />
-        <ToggleTabs
-          label={d.surprise.title}
-          items={d.surpriseTypes.items.map((item, i) => ({
-            label: item.title,
-            body: (
-              <div className="wrn-compare">
-                <div>
-                  <h3 className="wrn-panelTitle">{item.title}</h3>
-                  <Prose paras={item.paras} />
-                </div>
-                <GapChart
-                  focus={i === 0 ? 'basic' : 'situational'}
-                  labels={{ basic: d.surpriseTypes.items[0].title, situational: d.surpriseTypes.items[1].title }}
-                />
-              </div>
-            ),
-          }))}
-        />
-      </Section>
+      {/* שקפים 10–11: הטקסט, ושתי ההפתעות כשתי עדשות */}
+      <Sec id="c1-surprise" slides={[10, 11]} title={d.surprise.title} className="c1-surprise">
+        <Paras paras={d.surprise.paras} className="c1-prose--wide" />
+        <SurpriseLenses label={d.surprise.title} items={d.surpriseTypes.items} />
+      </Sec>
 
-      {/* שקף 12 */}
-      <Section id="c1-surprise-diff" slides={12} title={d.surpriseDiff.title}>
-        <div className="wrn-compare">
-          <Prose paras={d.surpriseDiff.paras} />
-          <div>
-            <GapChart labels={{ basic: d.surpriseDiff.captions[0], situational: d.surpriseDiff.captions[1] }} />
-            <div className="wrn-art">
-              <h3 className="wrn-art__title">{d.surpriseDiff.captionsTitle}</h3>
-              <ul className="wrn-art__lines">
-                {d.surpriseDiff.captions.map((c) => (
-                  <li key={c}>{c}</li>
-                ))}
-              </ul>
-            </div>
-          </div>
+      {/* שקף 12 — הפסקאות, והתרשים עם הכיתובים שבאיור */}
+      <Sec id="c1-surprise-diff" slides={12} title={d.surpriseDiff.title} className="c1-diff">
+        <div className="c1-split">
+          <Paras paras={d.surpriseDiff.paras} />
+          <GapFigure
+            title={d.surpriseDiff.captionsTitle}
+            titleId="c1-diff-figure"
+            labels={{
+              basic: d.surpriseDiff.captions[0],
+              situational: d.surpriseDiff.captions[1],
+              trends: d.surpriseDiff.captions[2],
+              reality: d.surpriseDiff.captions[3],
+            }}
+          />
         </div>
-      </Section>
+      </Sec>
 
-      {/* שקפים 13–16: ארבעת השלבים כרצף, לפי הסדר שבמצגת */}
-      <Section id="c1-lanir" slides={[13, 14, 15, 16]} title={d.lanir.title}>
-        <Explorer
-          variant="path"
-          label={d.lanir.title}
-          initial={0}
-          steps
-          groups={[
-            {
-              items: d.lanir.stages.map((s, i) => ({
-                label: s.title,
-                badge: i + 1,
-                body: (
-                  <div className="wrn-stage" data-source-slide={s.slide}>
-                    <div className="wrn-stage__text">
-                      <Block title={s.title} paras={s.paras} />
-                      <h4 className="wrn-stage__sub">{s.exampleTitle}</h4>
-                      <Prose paras={s.example} />
-                      <ArtCaptions title={s.artTitle} groups={s.art} />
-                    </div>
-                    <GapChart labels={chartLabels(s.chart)} stages={stageNames} active={i} caption={s.chartTitle} />
-                  </div>
-                ),
-              })),
-            },
+      {/* שקפים 13–16: ארבעת השלבים על ציר התפתחות, לפי הסדר שבמצגת */}
+      <Sec id="c1-lanir" slides={[13, 14, 15, 16]} title={d.lanir.title} tone="paper" className="c1-lanirSec">
+        <LanirModel id="c1-lanir-stage" label={d.lanir.title} stages={d.lanir.stages} />
+      </Sec>
+
+      {/* שקף 17 — הסרטון, ישירות על רקע העמוד */}
+      <Sec id="c1-failures-video" slides={17} title={d.failuresVideo.title}>
+        <VideoArea title={d.failuresVideo.title} slide={17} />
+      </Sec>
+
+      {/* שקפים 18–23 — מקרי הבוחן על ציר זמן */}
+      <Sec id="c1-failures" slides={[18, 19, 20, 21, 22, 23]} title={d.failures.title} className="c1-failures">
+        <Paras paras={d.failures.paras} className="c1-instr" />
+        <h3 className="c1-sub">{d.failures.listTitle}</h3>
+        <CaseTimeline id="c1-cases" cases={d.failures.cases} />
+      </Sec>
+
+      {/* שקפים 24–26 — שלוש המשימות, אחת בכל פעם. לשקפים 24 ו-25 אין במצגת
+          מפתח תשובות; המשוב של שקף 26 ("תשובות 1 ו-3 נכונות.") מוצג אחרי הבדיקה */}
+      <Sec id="c1-oct7" slides={[24, 25, 26]} title={d.oct7a.title} titleInside tone="paper" className="c1-oct7">
+        <Oct7Tasks
+          zoneId="c1-oct7"
+          headingId="c1-oct7-title"
+          tasks={[
+            { id: 'c1-oct7-a', slide: d.oct7a.slide, title: d.oct7a.title, question: d.oct7a.question, options: d.oct7a.options },
+            { id: 'c1-oct7-b', slide: d.oct7b.slide, title: d.oct7b.title, question: d.oct7b.question, note: d.oct7b.note, head: d.oct7b.head, rows: d.oct7b.rows },
+            { id: 'c1-oct7-c', slide: d.oct7c.slide, title: d.oct7c.title, question: d.oct7c.question, options: d.oct7c.options, correct: d.oct7c.correct, feedback: d.oct7c.feedback },
           ]}
         />
-      </Section>
+      </Sec>
 
-      {/* שקף 17 */}
-      <Section id="c1-failures-video" slides={17} title={d.failuresVideo.title}>
-        <VideoArea title={d.failuresVideo.title} slide={17} />
-      </Section>
+      {/* שקף 27 — רצועת נייבי מלאה */}
+      <Sec id="c1-duty" slides={27} title={d.duty.title} tone="navy" className="c1-duty">
+        <div className="c1-prose c1-prose--wide">
+          {d.duty.paras.map((p, i) =>
+            i === DUTY_KEY ? (
+              <p key={i} className="c1-pull">
+                {p}
+              </p>
+            ) : (
+              <p key={i}>{goldQuotes(p)}</p>
+            ),
+          )}
+        </div>
+      </Sec>
 
-      {/* שקפים 18–23 */}
-      <Section id="c1-failures" slides={[18, 19, 20, 21, 22, 23]} title={d.failures.title}>
-        <Prose paras={d.failures.paras} className="wrn-instrBlock" />
-        <SubHead>{d.failures.listTitle}</SubHead>
-        <CaseStudies id="c1-cases" cases={d.failures.cases} />
-      </Section>
-
-      {/* שקף 24 — במצגת אין סימון של תשובה נכונה, ולכן הבחירה נשמרת בלי משוב */}
-      <Section id="c1-oct7" slides={24} title={d.oct7a.title}>
-        <ChoiceRows id="c1-oct7-a" layout="stack" rows={[{ text: d.oct7a.question, options: d.oct7a.options }]} />
-      </Section>
-
-      {/* שקף 25 — "ישנן כמה תשובות נכונות", בלי מפתח תשובות במצגת */}
-      <Section id="c1-oct7-b" slides={25} title={d.oct7b.title}>
-        <p className="wrn-question">{d.oct7b.question}</p>
-        <p className="wrn-instr">{d.oct7b.note}</p>
-        <ChoiceRows id="c1-oct7-b" multi head={d.oct7b.head} rows={d.oct7b.rows} />
-      </Section>
-
-      {/* שקף 26 — המשוב שבמצגת: "תשובות 1 ו-3 נכונות." */}
-      <Section id="c1-oct7-c" slides={26} title={d.oct7c.title}>
-        <ChoiceRows
-          id="c1-oct7-c"
-          multi
-          keyed
-          numbered
-          showKey={false}
-          layout="stack"
-          feedback={d.oct7c.feedback}
-          rows={[{ text: d.oct7c.question, options: d.oct7c.options, correct: d.oct7c.correct }]}
-        />
-      </Section>
-
-      {/* שקפים 27–28 */}
-      <Section id="c1-duty" slides={27} title={d.duty.title}>
-        <Prose paras={d.duty.paras} />
-      </Section>
-      <Section id="c1-report" slides={28} title={d.report.title}>
-        <Prose paras={d.report.paras} />
-      </Section>
+      {/* שקף 28 — מקטע הסיום: מסמך אחריות, עם פס זהב בצד */}
+      <Sec id="c1-report" slides={28} title={d.report.title} className="c1-report">
+        <Paras paras={d.report.paras} className="c1-prose--wide" />
+      </Sec>
     </>
   )
 }
