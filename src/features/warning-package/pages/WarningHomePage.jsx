@@ -7,7 +7,7 @@ import { chapters, COURSE_TITLE } from '../data/course'
 import { chapterStatus, useProgress } from '../progress/progress'
 import { warningRoutes } from '../routes'
 import { ui } from '../data/ui'
-import heroImage from '../assets/warning-hero.webp'
+import heroImage from '../assets/warning-hero-map.webp'
 import chapter1 from '../assets/chapter-1.webp'
 import chapter2 from '../assets/chapter-2.webp'
 import chapter3 from '../assets/chapter-3.webp'
@@ -29,7 +29,7 @@ export default function WarningHomePage() {
   return (
     <main id="main" dir="rtl" className="wrn wrn-home hasMotif" style={{ '--page-motif': `url("${motifs[1]}")` }}>
       <section className="wrn-hero wrn-hero--home" aria-labelledby="wrn-home-title">
-        <img className="wrn-hero__bg" src={heroImage} alt="" width="1920" height="1072" loading="eager" decoding="async" fetchpriority="high" />
+        <img className="wrn-hero__bg" src={heroImage} alt="" width="1744" height="902" loading="eager" decoding="async" fetchpriority="high" />
         <span className="wrn-hero__shade" aria-hidden="true" />
         <div className="wrn-hero__inner">
           <div className="wrn-hero__text">

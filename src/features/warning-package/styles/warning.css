@@ -108,6 +108,55 @@
   }
 }
 
+/* ---------- מסך הפתיחה של עמוד הלומדה בלבד (‎.wrn-hero--home) ----------
+   התמונה: מפת האזור עם מוקד ההתרעה בשמאל ובמרכז, ושטח נייבי נקי בימין
+   לכותרת. הכללים כאן חלים רק על עמוד הלומדה — מסכי הפתיחה של שלושת
+   הפרקים משתמשים ב-‎.wrn-hero בלי המחלקה הזו ואינם משתנים. */
+.wrn-hero--home .wrn-hero__bg {
+  /* המפה ומוקד ההתרעה בשמאל-מרכז התמונה נשארים בפריים */
+  object-position: 42% center;
+}
+
+/* שכבה עדינה בלבד: התמונה כבר כהה בצד ימין. ובתחתית — מעבר רך אל
+   הנייבי של המסך, בלי פס חד */
+.wrn-hero--home .wrn-hero__shade {
+  background:
+    linear-gradient(90deg, rgba(4, 20, 35, 0.05) 0%, rgba(4, 20, 35, 0.12) 50%, rgba(4, 20, 35, 0.55) 100%),
+    linear-gradient(180deg, rgba(6, 26, 46, 0) 0%, rgba(6, 26, 46, 0) 68%, rgba(6, 26, 46, 0.35) 88%, rgba(6, 26, 46, 0.7) 100%);
+}
+
+/* הכותרת: בצד ימין, במרכז האנכי, כ-5 ס״מ מן הקצה */
+.wrn-hero--home .wrn-hero__inner {
+  max-width: none;
+  padding-inline: clamp(24px, 5.5vw, 5cm);
+  padding-block: clamp(32px, 5vh, 72px);
+}
+
+@media (max-width: 1079px) {
+  .wrn-hero--home .wrn-hero__bg {
+    /* טאבלט: ישראל ומוקד ההתרעה במרכז הפריים */
+    object-position: 30% center;
+  }
+
+  .wrn-hero--home .wrn .wrn-hero__title,
+  .wrn-home .wrn-hero--home .wrn-hero__title {
+    font-size: clamp(2.5rem, 6.4vw, 4rem);
+  }
+}
+
+@media (max-width: 760px) {
+  .wrn-hero--home .wrn-hero__bg {
+    object-position: 28% center;
+  }
+
+  /* בטלפון הכותרת יושבת מעל המפה עצמה, ולכן שכבה מעט חזקה יותר מאחוריה */
+  .wrn-hero--home .wrn-hero__shade {
+    background:
+      linear-gradient(90deg, rgba(4, 20, 35, 0.12) 0%, rgba(4, 20, 35, 0.3) 55%, rgba(4, 20, 35, 0.6) 100%),
+      linear-gradient(180deg, rgba(6, 26, 46, 0) 0%, rgba(6, 26, 46, 0) 62%, rgba(6, 26, 46, 0.7) 100%);
+  }
+}
+
 /* ---------- עמוד הלומדה: שלושת כרטיסי הפרקים ---------- */
 .wrn-chapters {
   position: relative;
