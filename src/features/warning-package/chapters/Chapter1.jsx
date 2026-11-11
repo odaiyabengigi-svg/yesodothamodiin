@@ -5,7 +5,9 @@ import { Paras, Sec, goldQuotes, splitFirstSentence } from './chapter1/base'
 import { GapFigure } from './chapter1/figures'
 import { AffinityMap, CaseTimeline, DialogueLine, LanirModel, PrincipleRing, SurpriseLenses, TypeRows } from './chapter1/interactive'
 import { Oct7Tasks, StatementStepper } from './chapter1/exercises'
-import introArt from '../assets/warning-card.webp'
+/* מפת ישראל הזוהרת — חיתוך מן התמונה שהמשתמש צירף (src/assets/images/
+   "מבוא למודיעין_ מפת ישראל זוהרת.png"), 576×790, בלי שינוי בתוכן התמונה */
+import introArt from '../assets/intro-israel-map.webp'
 import '../styles/chapter-1.css'
 
 /* פרק 1 — "מבוא להתרעה" (שקפים 1–28). כאן רק ההרכבה: איזה שקף מוצג
@@ -71,7 +73,7 @@ export default function Chapter1() {
             </div>
           </div>
           <figure className="c1-intro__art">
-            <img src={introArt} alt={ui.altIntro} width="1920" height="1072" loading="lazy" decoding="async" />
+            <img src={introArt} alt={ui.altIntro} width="576" height="790" loading="lazy" decoding="async" />
           </figure>
         </div>
       </Sec>

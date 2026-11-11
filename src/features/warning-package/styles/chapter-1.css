@@ -174,6 +174,11 @@
   align-items: center;
 }
 
+/* המובייל: התמונה מעל הטקסט (order), ברוחב מלא */
+.wrn-c1 .c1-intro__art {
+  order: -1;
+}
+
 .wrn-c1 .c1-intro__text > * + * {
   margin-top: clamp(20px, 2.4cqi, 30px);
 }
@@ -196,38 +201,58 @@
   text-wrap: balance;
 }
 
+/* מפת ישראל: נטמעת ברקע השמנתי בפייד רך מכל ארבעת הצדדים — בלי מסגרת,
+   צל, כרטיס או רקע. המסכה שקופה (לא אפורה), ומרכז התמונה נשאר אטום
+   לגמרי: רק שוליים נעלמים בהדרגה. שתי שכבות מוכפלות זו בזו (intersect):
+   אליפסה רכה, ופס אופקי שבו הקצה הימני — הפונה לטקסט — רך מעט יותר. */
 .wrn-c1 .c1-intro__art {
-  position: relative;
   margin: 0;
 }
 
-/* מסגרת זהב דקה, מוזזת מעט — מעגנת את התמונה בלי להפוך אותה לכרטיס */
-.wrn-c1 .c1-intro__art::before {
-  content: '';
-  position: absolute;
-  inset: 14px 14px -14px -14px;
-  border: 1px solid rgba(201, 162, 75, 0.55);
-  pointer-events: none;
-}
-
 .wrn-c1 .c1-intro__art img {
-  position: relative;
   display: block;
   width: 100%;
+  max-width: 560px;
   height: auto;
-  aspect-ratio: 16 / 10;
-  object-fit: cover;
-  object-position: center;
-  box-shadow: 0 18px 40px rgba(6, 31, 52, 0.16);
+  margin-inline: auto;
+  /* הפרופורציות המקוריות — בלי מתיחה ובלי חיתוך */
+  aspect-ratio: 576 / 790;
+  object-fit: contain;
+  /* שלוש שכבות מוכפלות: אליפסה רחבה (פינות רכות), פס אופקי — הקצה הימני,
+     הפונה לטקסט, רך יותר (22% מול 12%) — ופס אנכי למעלה ולמטה */
+  -webkit-mask-image:
+    radial-gradient(ellipse 72% 66% at 50% 50%, #000 52%, rgba(0, 0, 0, 0.9) 66%, rgba(0, 0, 0, 0.45) 82%, transparent 100%),
+    linear-gradient(to left, transparent 0%, #000 22%, #000 88%, transparent 100%),
+    linear-gradient(to bottom, transparent 0%, #000 14%, #000 86%, transparent 100%);
+  -webkit-mask-composite: source-in, source-in;
+  mask-image:
+    radial-gradient(ellipse 72% 66% at 50% 50%, #000 52%, rgba(0, 0, 0, 0.9) 66%, rgba(0, 0, 0, 0.45) 82%, transparent 100%),
+    linear-gradient(to left, transparent 0%, #000 22%, #000 88%, transparent 100%),
+    linear-gradient(to bottom, transparent 0%, #000 14%, #000 86%, transparent 100%);
+  mask-composite: intersect;
 }
 
+/* טאבלט: התמונה מעט קטנה יותר, עדיין מעל הטקסט */
+@container (min-width: 600px) and (max-width: 959px) {
+  .wrn-c1 .c1-intro__art img {
+    max-width: 420px;
+  }
+}
+
+/* דסקטופ: התמונה משמאל (כ-38% מרוחב התוכן), ממורכזת אנכית מול הטקסט,
+   ולפחות 60px ביניהם */
 @container (min-width: 960px) {
   .wrn-c1 .c1-intro__grid {
-    grid-template-columns: minmax(0, 1.18fr) minmax(0, 0.82fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 38%);
+    column-gap: clamp(60px, 5.5cqi, 88px);
+  }
+
+  .wrn-c1 .c1-intro__art {
+    order: 0;
   }
 
   .wrn-c1 .c1-intro__art img {
-    aspect-ratio: 4 / 5;
+    max-width: none;
   }
 }
 
