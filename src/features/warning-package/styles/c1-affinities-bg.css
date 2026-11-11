@@ -1,37 +1,23 @@
 /* ---------- "שלוש הזיקות להתרעה" — תמונת רקע ----------
    הכללים חלים על המקטע הזה בלבד (‎#c1-affinities). התמונה היא רקע CSS
-   של שכבה נפרדת בתוך המקטע — לא <img> בתוכן, בלי מסגרת, פינות או
-   שכפול. העין והטופוגרפיה בצד שמאל, והאזור הכחול הנקי בצד ימין — שם
-   הטקסט והתרשים (RTL).
+   של המקטע — לא <img> בתוכן, בלי מסגרת, פינות או שכפול. העין
+   והטופוגרפיה בצד שמאל, והאזור הכחול הנקי בצד ימין — שם הטקסט
+   והתרשים (RTL).
 
-   המבנה:
-   - המקטע עצמו שקוף: רקע השמנת של העמוד נראה דרכו.
-   - ‎::before — שכבת הרקע: הכחול, התמונה והגרדיאנט העדין שמעליה. רק
-     עליה חלה מסכת הפייד האנכית, ולכן בראש המקטע ובתחתיתו הכחול מתרכך
-     מעט אל השמנת — בלי קו חיתוך, בלי פס לבן ובלי ערפל.
-   - ‎.c1-sec__in — התוכן, מעל השכבה (z-index), בלי מסכה ובלי שקיפות.
+   השכבות, מלמטה למעלה:
+   - הרקע של המקטע עצמו: הכחול, התמונה והגרדיאנט העדין שמעליה — בלי
+     מסכה, בלי שקיפות ובלי טשטוש; התמונה נשארת כהה, חדה ורוויה.
+   - ‎::before / ‎::after — שני פסי מעבר קצרים (40px), בראש המקטע
+     ובתחתיתו בלבד: שמנת באטימות של 28% לכל היותר בקצה עצמו, שנמוגה לאפס
+     בסוף הפס. אין פייד בצדדים ואין שכבה על כל המסך.
+   - ‎.c1-sec__in — התוכן, מעל הפסים (z-index), באטימות מלאה.
 
-   גובה המקטע ומיקום התוכן לא השתנו: השכבה ממוקמת במוחלט ואינה תופסת
-   מקום. הפייד עדין ומשתרע רק על 6% העליונים והתחתונים. */
+   גובה המקטע ומיקום התוכן לא השתנו: הפסים ממוקמים במוחלט ואינם תופסים
+   מקום, והם צרים מן הריפוד האנכי של המקטע — ולכן אינם נוגעים בטקסט. */
 .wrn-c1 #c1-affinities.c1-sec--navy {
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  background: transparent;
-}
-
-.wrn-c1 #c1-affinities.c1-sec--navy::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  /* ‎.wrn-sec + .wrn-sec::before (warning.css) הוא קו המעבר הכללי בין
-     מקטעים — גובה 13px ו-translateY. כאן אותו פסאודו-אלמנט הוא שכבת
-     הרקע, ולכן הערכים האלה מתאפסים במפורש */
-  width: auto;
-  height: auto;
-  transform: none;
-  pointer-events: none;
   background-color: #061d31;
   background-image:
     linear-gradient(to right, rgba(5, 25, 44, 0.02) 0%, rgba(5, 25, 44, 0.12) 48%, rgba(5, 25, 44, 0.42) 100%),
@@ -39,15 +25,39 @@
   background-size: cover, cover;
   background-position: center, left center;
   background-repeat: no-repeat, no-repeat;
-  /* הפייד: עדין וקצר — רק ב-6% העליונים והתחתונים, והתמונה נשארת גלויה
-     ב-72% גם בקצה עצמו. מסכה בלבד (בלי שכבת overlay), ובלי פייד בצדדים */
-  -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.72) 0%, #000 6%, #000 94%, rgba(0, 0, 0, 0.72) 100%);
-  mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.72) 0%, #000 6%, #000 94%, rgba(0, 0, 0, 0.72) 100%);
+}
+
+.wrn-c1 #c1-affinities.c1-sec--navy::before,
+.wrn-c1 #c1-affinities.c1-sec--navy::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  z-index: 2;
+  /* ‎.wrn-sec + .wrn-sec::before (warning.css) הוא קו המעבר הכללי בין
+     מקטעים — גובה 13px, translateY ורקע משלו. כאן הערכים נקבעים מחדש */
+  width: auto;
+  height: 40px;
+  transform: none;
+  -webkit-mask-image: none;
+  mask-image: none;
+  pointer-events: none;
+}
+
+.wrn-c1 #c1-affinities.c1-sec--navy::before {
+  top: 0;
+  bottom: auto;
+  background: linear-gradient(to bottom, rgba(247, 243, 234, 0.28) 0%, rgba(247, 243, 234, 0.1) 42%, rgba(247, 243, 234, 0) 100%);
+}
+
+.wrn-c1 #c1-affinities.c1-sec--navy::after {
+  top: auto;
+  bottom: 0;
+  background: linear-gradient(to top, rgba(247, 243, 234, 0.28) 0%, rgba(247, 243, 234, 0.1) 42%, rgba(247, 243, 234, 0) 100%);
 }
 
 /* בתפר עצמו: מקטע לבן (‎.c1-sec--paper) נושא קו גבול דק, והוא היה
-   נשאר כקו חד בדיוק במקום שבו הכחול נמוג. רק הקו שבתפר הזה מוסתר — בצד
-   התחתון של המקטע שלפני, ובצד העליון של המקטע שאחרי. */
+   נשאר כקו חד בדיוק בתפר. רק הקו שבתפר הזה מוסתר — בצד התחתון של
+   המקטע שלפני, ובצד העליון של המקטע שאחרי. */
 .wrn-c1 .c1-sec:has(+ #c1-affinities) {
   border-bottom-color: transparent;
 }
@@ -56,16 +66,16 @@
   border-top-color: transparent;
 }
 
-/* התוכן מעל שכבת הרקע — חד ובאטימות מלאה */
+/* התוכן מעל פסי המעבר — חד ובאטימות מלאה */
 .wrn-c1 #c1-affinities .c1-sec__in {
   position: relative;
-  z-index: 1;
+  z-index: 3;
 }
 
-/* מסך צר: התמונה ממוקמת כך שהעין נשארת בתוך המסך, השכבה הכהה מעט
-   חזקה יותר (הטקסט יושב שם גם מעל אזור העין). הפייד זהה לדסקטופ */
+/* מסך צר: התמונה ממוקמת כך שהעין נשארת בתוך המסך, והשכבה הכהה מעט
+   חזקה יותר (הטקסט יושב שם גם מעל אזור העין). פסי המעבר זהים */
 @media (max-width: 760px) {
-  .wrn-c1 #c1-affinities.c1-sec--navy::before {
+  .wrn-c1 #c1-affinities.c1-sec--navy {
     background-image:
       linear-gradient(to bottom, rgba(5, 25, 44, 0.5) 0%, rgba(5, 25, 44, 0.62) 100%),
       url('/images/three-links-warning-background.png');
