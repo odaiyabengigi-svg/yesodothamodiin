@@ -41,17 +41,429 @@
 }
 
 /* ---------- רמות המודיעין (תחנה 2) ----------
-   התוכן של המסך — הכותרת וסולם הרמות — נמוך בהרבה מגובה המסך המלא
-   שה-.section כופה, והוא ממורכז בו אנכית. לכן מעליו ומתחתיו נשארו
-   כ-250 פיקסלים ריקים, והם שהרחיקו אותו מ"הקדמה" שלפניו ומ"מודיעין
-   אופרטיבי" שאחריו.
+   מסך אחד: הכותרת, בורר ארבע הרמות, ומתחתיו פירוט הרמה שנבחרה עם
+   האיור משמאלו. הגובה הוא גובה המסך המלא של ‎.section, והתוכן נצמד
+   לראשו ולא ממורכז בו — כך אין חלל גדול מעל הכותרת.
 
-   גובה המינימום קטן כאן ב-200 פיקסלים. התוכן נשאר ממורכז, ולכן כל
-   אחד משני המרווחים — מעליו ומתחתיו — מתקצר ב-100 בדיוק. הריפוד,
-   הקו המפריד והמרווח בין המקטעים לא השתנו. */
-.chapterPage #ch3-levels {
-  min-height: calc(100vh - var(--header-h) - 200px);
-  min-height: calc(100svh - var(--header-h) - 200px);
+   הפריסה נקבעת לפי רוחב אזור התוכן (container) ולא רק לפי רוחב החלון:
+   אזור התוכן חולק את המסך עם תפריט הצד ועם מסגרת ה-5 ס״מ, ולכן בחלון
+   של 1366 נשארים לו כ-700 פיקסלים בלבד.
+
+     טלפון (עד 767)            רשימה אנכית, חץ מטה בין רמה לרמה
+     טאבלט (768–1100)          רשת 2×2, מספר קטן במקום החצים
+     מחשב (מעל 1100, 640+)     שורה אחת עם חצים, ושתי עמודות בפירוט
+
+   הצבעים הם אלה שנמסרו לעיצוב המסך, ומוגדרים כאן פעם אחת. */
+.chapterPage #ch3-levels.lvl {
+  --lvl-navy: #071f33;
+  --lvl-navy-soft: #103d57;
+  --lvl-ivory: #f7f3ea;
+  --lvl-gold: #c5a044;
+  --lvl-cyan: #45b8c8;
+  --lvl-text: #14263a;
+  --lvl-muted: #647382;
+  container: lvl / inline-size;
+  justify-content: flex-start;
+  direction: rtl;
+}
+
+/* הקו המפריד שבראש המקטע (chapter3-rtl.css) מרוחק מן הכותרת ב-56
+   פיקסלים; כאן 28, כדי שהמסך כולו ייכנס בגובה חלון אחד */
+.chapterPage.ch3 .chLayout__main > #ch3-levels.lvl::before {
+  margin-bottom: 28px;
+}
+
+/* מאותה סיבה הריפוד שבראש המקטע קטן, ובמחשב הוא נעצר מיד מתחת לכותרת
+   האתר כשמגיעים אליו מתפריט הפרק — בלי 90 הפיקסלים הנוספים של שאר
+   המקטעים. במסך צר הם נשארים: שם פס תפריט הפרק דבוק לראש המסך, ובלעדיהם
+   הוא היה מכסה את הכותרת. */
+.chapterPage.ch3 .chLayout__main > #ch3-levels.lvl {
+  padding-block-start: 24px;
+}
+
+@media (min-width: 1101px) {
+  .chapterPage.ch3 .chLayout__main > #ch3-levels.lvl {
+    scroll-margin-top: 0;
+  }
+}
+
+.chapterPage.ch3 .lvl__head {
+  margin-bottom: clamp(16px, 2vw, 24px);
+}
+
+.lvl__title {
+  font-size: clamp(2.05rem, 3.9vw, 3rem);
+  font-weight: 700;
+  color: var(--lvl-navy);
+}
+
+.lvl__head > .gold-rule {
+  margin-bottom: 0;
+}
+
+/* ---- הבורר ---- */
+.lvl__tabs {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+}
+
+.lvl__cell {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.lvl__btn {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 64px;
+  padding: 10px 16px;
+  overflow: hidden;
+  background: var(--lvl-ivory);
+  border: 1px solid rgba(100, 115, 130, 0.5);
+  border-radius: 10px;
+  font-family: var(--font-heading);
+  font-size: var(--font-small-size);
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--lvl-navy);
+  text-align: center;
+  cursor: pointer;
+  transition:
+    background-color 180ms ease-out,
+    border-color 180ms ease-out,
+    color 180ms ease-out;
+}
+
+.lvl__btn:hover {
+  border-color: var(--lvl-navy-soft);
+}
+
+.lvl__btn.is-active {
+  color: #fff;
+  background: var(--lvl-navy);
+  border-color: var(--lvl-navy);
+  box-shadow: 0 8px 18px rgba(7, 31, 51, 0.14);
+}
+
+/* פס הזהב הדק שבתחתית הרמה הפעילה */
+.lvl__btn.is-active::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 4px;
+  background: var(--lvl-gold);
+}
+
+/* הטבעת בכחול הכהה ולא בטורקיז: הטורקיז הבהיר אינו נבדל דיו מן הרקע */
+.lvl__btn:focus-visible {
+  outline: 3px solid var(--lvl-navy-soft);
+  outline-offset: 3px;
+  border-radius: 10px;
+}
+
+.lvl__hint {
+  display: block;
+  font-size: 0.95rem;
+  line-height: 1.3;
+  color: var(--lvl-muted);
+  text-align: center;
+}
+
+/* החץ — קו דק בזהב מעומעם, בלי תנועה. בטלפון הוא פונה מטה. */
+.lvl__arrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 22px;
+  color: rgba(197, 160, 68, 0.85);
+}
+
+.lvl__arrow svg {
+  display: block;
+  transform: rotate(-90deg);
+}
+
+/* ---- אזור הפירוט ---- */
+.lvl__detail {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: 28px;
+  margin-top: clamp(22px, 2.6vw, 34px);
+}
+
+.lvl__panels {
+  display: grid;
+  min-width: 0;
+}
+
+/* כל הפירוטים באותו תא. הלא־פעילים מוסתרים ב-visibility ולכן אינם
+   נקראים ואינם מקבלים פוקוס, אבל שומרים על הגובה. */
+.lvl__panel {
+  grid-area: 1 / 1;
+  min-width: 0;
+  max-width: 720px;
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(8px);
+}
+
+.lvl__panel.is-active {
+  visibility: visible;
+  opacity: 1;
+  transform: translateY(0);
+  transition:
+    opacity 240ms ease-out,
+    transform 240ms ease-out;
+}
+
+.lvl__panel:focus-visible {
+  outline: 2px solid var(--lvl-navy-soft);
+  outline-offset: 6px;
+}
+
+.lvl__name {
+  margin: 0;
+  font-size: clamp(1.9rem, 4.6cqw, 2.625rem);
+  line-height: 1.25;
+  color: var(--lvl-navy);
+}
+
+/* "מטרתו:" ו"מי הצרכנים?" — אותה כותרת משנה, אחת כפסקה ואחת ככותרת */
+.lvl__label {
+  margin: clamp(14px, 1.6vw, 20px) 0 4px;
+  font-family: var(--font-heading);
+  font-size: var(--font-h4-size);
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--lvl-navy);
+}
+
+.chapterPage #ch3-levels .lvl__text {
+  max-width: 720px;
+  margin: 0;
+  font-size: var(--font-small-size);
+  line-height: 1.7;
+  color: var(--lvl-text);
+}
+
+/* הצרכנים — שם ואייקון קו, בלי כרטיס. ברוחב צר הם רשימה אנכית;
+   מ-520 פיקסלים שורה אחת עם קו זהב דק בין שם לשם. */
+.lvl__consumers {
+  --lvl-cgap: clamp(18px, 3.2cqw, 36px);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lvl__consumer {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-family: var(--font-heading);
+  font-size: var(--font-small-size);
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--lvl-navy);
+}
+
+.lvl__consumerIcon {
+  --icon-accent: var(--lvl-gold);
+  display: inline-flex;
+  flex: none;
+  color: var(--lvl-navy);
+}
+
+@container lvl (min-width: 520px) {
+  .lvl__consumers {
+    flex-direction: row;
+    align-items: center;
+    gap: var(--lvl-cgap);
+  }
+
+  .lvl__consumer + .lvl__consumer::before {
+    content: '';
+    position: absolute;
+    inset-inline-start: calc(var(--lvl-cgap) / -2);
+    top: 50%;
+    width: 1px;
+    height: 1.3em;
+    background: rgba(197, 160, 68, 0.7);
+    transform: translateY(-50%);
+  }
+}
+
+.chapterPage #ch3-levels .lvl__note {
+  margin-top: clamp(12px, 1.4vw, 18px);
+}
+
+/* צמד המילים הפותח — ההדגשה היחידה בטורקיז, בגוון הכהה שעומד
+   בניגודיות על הרקע הבהיר */
+.lvl__noteLead {
+  font-weight: 700;
+  color: var(--teal-ink);
+}
+
+/* ---- האיור ----
+   מונח ישירות על הרקע: בלי כרטיס, מסגרת או צל, וביחס המקורי של הקובץ
+   (1158×1358) — אינו נחתך ואינו נמתח. שתי המסכות מרככות את ארבעת
+   הקצוות כדי שייטמע ברקע, ומאחוריו כתם טורקיז שקוף מאוד. */
+.lvl__art {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+}
+
+.lvl__art::before {
+  content: '';
+  position: absolute;
+  inset: 12% 8%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(69, 184, 200, 0.14), rgba(69, 184, 200, 0));
+  pointer-events: none;
+}
+
+.lvl__img {
+  position: relative;
+  display: block;
+  width: min(100%, 320px);
+  height: auto;
+  object-fit: contain;
+  pointer-events: none;
+  -webkit-user-drag: none;
+  user-select: none;
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 9%, #000 91%, transparent 100%),
+    linear-gradient(to bottom, transparent 0%, #000 8%, #000 92%, transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0%, #000 9%, #000 91%, transparent 100%),
+    linear-gradient(to bottom, transparent 0%, #000 8%, #000 92%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+
+/* ---- טאבלט: רשת 2×2 ----
+   חץ אופקי בין שתי שורות היה מצביע למקום שגוי, ולכן במקומו מספר קטן
+   בכל רמה — 1 עד 4, מן הרחבה אל הממוקדת. המספר דקורטיבי (‎::before). */
+@media (min-width: 768px) {
+  .lvl__tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 16px;
+    counter-reset: lvl;
+  }
+
+  .lvl__cell {
+    counter-increment: lvl;
+  }
+
+  .lvl__arrow {
+    display: none;
+  }
+
+  .lvl__btn::before {
+    content: counter(lvl);
+    position: absolute;
+    inset-inline-start: 14px;
+    top: 50%;
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--lvl-muted);
+    transform: translateY(-50%);
+  }
+
+  .lvl__btn.is-active::before {
+    color: rgba(255, 255, 255, 0.75);
+  }
+
+  .lvl__img {
+    width: min(100%, 420px);
+  }
+}
+
+/* ---- מחשב: שורה אחת עם חצים, ושתי עמודות בפירוט ----
+   הבורר הוא רשת של שבעה טורים — רמה, חץ, רמה, חץ… — ושתי שורות:
+   הכפתורים בראשונה, ולכן כולם באותו גובה, והכיתובים בשנייה. התאים
+   עצמם ‎display: contents, והמיקום בטור מגיע מ-‎--lvl-col שברכיב.
+   רוחב הרמות יורד בעדינות מן הלאומית אל המבצעית.
+
+   אזור הפירוט נכנס אל מסגרת ה-5 ס״מ שמשמאל לאזור התוכן — שם אין דבר
+   מלבד רקע — ונעצר ‎--lvl-edge לפני שפת החלון. כך יש לאיור רוחב גם
+   כשאזור התוכן צר, והשפה הימנית של הטקסט נשארת במקומה. */
+@media (min-width: 1101px) {
+  @container lvl (min-width: 640px) {
+    .lvl__tabs {
+      grid-template-columns: 1.12fr auto 1.06fr auto 1fr auto 0.94fr;
+      gap: 8px clamp(6px, 1cqw, 14px);
+    }
+
+    .lvl__cell {
+      display: contents;
+    }
+
+    .lvl__btn {
+      grid-row: 1;
+      grid-column: var(--lvl-col);
+      padding-inline: 10px;
+      font-size: clamp(1rem, 2.4cqw, var(--font-small-size));
+    }
+
+    .lvl__btn::before {
+      content: none;
+    }
+
+    .lvl__hint {
+      grid-row: 2;
+      grid-column: var(--lvl-col);
+    }
+
+    .lvl__arrow {
+      display: flex;
+      grid-row: 1;
+      grid-column: var(--lvl-col);
+      height: auto;
+    }
+
+    .lvl__arrow svg {
+      width: clamp(18px, 2.6cqw, 28px);
+      transform: none;
+    }
+
+    .lvl__detail {
+      --lvl-edge: clamp(20px, 1.8vw, 48px);
+      --lvl-ext: calc(var(--ch-frame) - var(--lvl-edge));
+      grid-template-columns: minmax(0, 1.3fr) minmax(240px, 0.7fr);
+      column-gap: clamp(28px, 5cqw, 90px);
+      align-items: center;
+      width: calc(100% + var(--lvl-ext));
+      margin-inline-end: calc(-1 * var(--lvl-ext));
+    }
+
+    .lvl__img {
+      width: min(100%, 520px);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lvl *,
+  .lvl *::before,
+  .lvl *::after {
+    animation: none !important;
+    transition: none !important;
+  }
 }
 
 /* ---------- מפת השינוי (תחנה 4) ----------
@@ -869,49 +1281,6 @@
   padding-top: calc(280px - clamp(22px, 3vw, 34px));
 }
 
-.rungs {
-  display: flex;
-  align-items: flex-end;
-  gap: 10px;
-  margin-top: 22px;
-  /* ברירת המחדל של הדפדפן ל-ol היא שוליים של 1em גם למטה (22px כאן),
-     והם נספרו אל תוך המרווח שמתחת לסולם בלי שנקבעו לשם כך. המרווח
-     אל אזור התרגול נקבע במקום אחד בלבד — למעלה, על הבלוק שאחריו. */
-  margin-bottom: 0;
-  /* בלי זה נשאר ריפוד ברירת המחדל של הדפדפן ל-ol, והסולם מוסט
-     מקצה הימני בעוד שאר הבלוקים במקטע צמודים אליו */
-  padding: 0;
-  list-style: none;
-}
-
-.rung {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 14px 8px;
-  background: var(--white);
-  border: 1px solid var(--border);
-  border-bottom: 3px solid var(--gold);
-  border-radius: var(--radius-sm);
-  font-weight: 700;
-  color: var(--navy);
-  font-size: var(--font-small-size);
-}
-
-.rung--0 {
-  height: 58px;
-}
-.rung--1 {
-  height: 70px;
-}
-.rung--2 {
-  height: 82px;
-}
-.rung--3 {
-  height: 94px;
-}
-
 /* ---------- הקרבה המקצועית הנכונה (תחנה 11) ----------
    בלוק פתוח ולא כרטיס: בלי רקע לבן, בלי מסגרת, בלי צל, בלי פינות
    מעוגלות ובלי ריפוד צדדי. מה שמפריד אותו מן האקורדיונים שמעליו הוא
@@ -1092,13 +1461,6 @@
   .abbr__title {
     min-height: 0;
   }
-  .rungs {
-    flex-direction: column;
-    align-items: stretch;
-  }
-  .rung {
-    height: auto !important;
-  }
   .t3wrap {
     display: none;
   }
@@ -1163,113 +1525,6 @@
    הטעינה של הגיליונות. */
 .chapterPage .opsec__wrap > .opscreen:first-child {
   padding-block-start: 0;
-}
-
-/* ---------- האיור שבצד שמאל של המקטע ----------
-   האיור שייך למסך הראשון — "מי הם צרכני המודיעין האופרטיבי?" — ולכן
-   הוא יושב מולו ולא מול המקטע כולו: בסדר המקור הוא בא מיד אחרי אותו
-   מסך, ובפריסת שני הטורים הוא נתון במפורש בשורתו. כך אין הוא מגיע אל
-   האזור התחתון של המקטע ואל הכותרת "כיצד המודיעין האופרטיבי ממלא את
-   מטרתו?". */
-.opsec__art {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 0;
-}
-
-/* התמונה מונחת ישירות על הרקע: בלי כרטיסייה, מסגרת, צל, רקע או
-   פינות מעוגלות. ‏object-fit: contain וגובה אוטומטי שומרים על יחס
-   הממדים המקורי (1158×1358), ולכן היא אינה נחתכת ואינה נמתחת.
-   דקורטיבית בלבד — אין עליה לחיצה, גרירה או hover.
-
-   שתי המסכות מרככות את ארבעת הקצוות ומרכיבות זו על זו ב-intersect,
-   ולכן גם הפינות נמוגות. לקובץ עצמו יש כבר שפה מנוצה ושקופה, והמסכה
-   ממשיכה אותה פנימה בעשירית מן הרוחב — די בכך שהתמונה תיטמע ברקע
-   ולא תיראה מודבקת, ובלי לגעת בצג, ברחפן או במפה שבמרכזה. */
-.opsec__img {
-  display: block;
-  width: clamp(440px, 27vw, 520px);
-  max-width: 100%;
-  height: auto;
-  object-fit: contain;
-  background: none;
-  border: 0;
-  border-radius: 0;
-  box-shadow: none;
-  pointer-events: none;
-  -webkit-user-drag: none;
-  user-select: none;
-  -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 9%, #000 91%, transparent 100%),
-    linear-gradient(to bottom, transparent 0%, #000 8%, #000 92%, transparent 100%);
-  mask-image: linear-gradient(to right, transparent 0%, #000 9%, #000 91%, transparent 100%),
-    linear-gradient(to bottom, transparent 0%, #000 8%, #000 92%, transparent 100%);
-  -webkit-mask-composite: source-in;
-  mask-composite: intersect;
-}
-
-/* ‏שני הטורים זה לצד זה: התוכן מימין (כ-64%) והאיור משמאל (כ-36%).
-
-   שורת שלושת הצרכנים אינה נשברת, ורוחבה הטבעי כ-648 פיקסלים בכל רוחב
-   מסך — ולכן לטור התוכן יש רצפה של 656 (minmax), והאיור לוקח את מה
-   שנשאר. כדי שיישאר לו די רוחב, העוטף נכנס אל מסגרת ה-5 ס״מ שמשמאל
-   לאזור התוכן — שם ממילא אין דבר מלבד רקע — אבל לא עד הסוף: הוא נעצר
-   ‏--op-edge לפני שפת החלון, כך שהאיור יושב בצד השמאלי של המקטע ואינו
-   נצמד לקצה המסך. ‏margin-inline-end ולא left: העוטף ב-RTL, ולכן קצהו
-   הלוגי הסופי הוא השמאלי, ושפתו הימנית של הטקסט נשארת נעוצה במקומה.
-
-   ‏1500: מתחת לכך האיור היה מצטמק אל מתחת ל-300 פיקסלים, ולכן הוא
-   יורד אל מתחת למסך הראשון וממורכז — עדיין צמוד לאזור הצרכנים ולא
-   לתחתית המקטע.
-
-   ה-id חוזר בבורר של העוטף משום שהכלל הכללי של המקטע נושא אותו
-   ומאפס שם רוחב ושוליים; בלעדיו החריגה הייתה מתבטלת. */
-@media (min-width: 1500px) {
-  .chapterPage #ch3-operational .container.opsec__wrap {
-    --op-edge: clamp(20px, 1.8vw, 48px);
-    --op-ext: calc(var(--ch-frame) - var(--op-edge));
-    display: grid;
-    grid-template-columns: minmax(656px, 64fr) minmax(0, 36fr);
-    column-gap: clamp(36px, 2.8vw, 64px);
-    width: calc(100% + var(--op-ext));
-    margin-inline-end: calc(-1 * var(--op-ext));
-  }
-
-  /* המסך הראשון והחוט שאחריו בטור הימני, לצד האיור */
-  .chapterPage .opsec__wrap > .opscreen,
-  .chapterPage .opsec__wrap > .opsec__thread {
-    grid-column: 1;
-  }
-
-  /* המסך השני — "כיצד המודיעין האופרטיבי ממלא את מטרתו?" — אינו
-     שייך לאיור ואין לו שותף בשורה, ולכן הוא נפרש על שני הטורים ואינו
-     נדחס לטור הימני. הרוחב מקוזז ב---op-ext משום שהעוטף חורג שמאלה
-     בדיוק במידה הזאת; בלי הקיזוז היה המסך השני נמשך אל תוך השוליים.
-     עם רוחב מפורש ‎justify-self: stretch מתנהג כ-start — הצד הימני
-     ב-RTL — ולכן הוא יושב בדיוק על אזור התוכן. ה-id חוזר בבורר מאותה
-     סיבה שהוא חוזר בבורר של העוטף. */
-  .chapterPage #ch3-operational .opsec__wrap > .opsec__thread ~ .opscreen {
-    grid-column: 1 / -1;
-    width: calc(100% - var(--op-ext));
-  }
-
-  /* האיור בשורתו של המסך הראשון, ממורכז אנכית מולו. בתוך הטור הוא
-     נצמד לצד השמאלי (flex-end ב-RTL), כך שאינו נמשך אל מרכז המקטע
-     והמרווח בינו לבין הטקסט נשאר פתוח. ‏transform ולא margin: הוא
-     אינו משתתף בפריסה, ולכן שורת הגריד אינה גדלה ודבר בטור הימני אינו
-     זז — הוא רק מוריד מעט את הציור, שמרכזו הנראה גבוה ממרכז התיבה
-     (לקובץ שוליים שקופים רחבים יותר מתחת לציור). */
-  .chapterPage .opsec__wrap > .opsec__art {
-    grid-column: 2;
-    grid-row: 1;
-    align-self: center;
-    justify-content: flex-end;
-    transform: translateY(24px);
-  }
-
-  .opsec__img {
-    width: min(100%, 500px);
-  }
 }
 
 /* ---------- תחנה 5 — עיצוב המערכה ----------
@@ -1621,17 +1876,6 @@
   justify-content: flex-end;
 }
 
-/* ---------- מטרתו ---------- */
-/* כותרת קטנה, בכחול הכהה של האתר כמו שאר הכותרות — ולא תווית זהב */
-.opsec__label {
-  margin: clamp(26px, 3vw, 38px) 0 10px;
-  font-family: var(--font-heading);
-  font-size: var(--font-h4-size);
-  font-weight: var(--font-h4-weight);
-  line-height: var(--font-h4-line-height);
-  color: var(--navy);
-}
-
 /* המשפט המרכזי — גדול וכהה מעט יותר משאר הטקסט, בלי כרטיס ובלי מסגרת */
 .opsec__purpose {
   max-width: 62ch;
@@ -1656,87 +1900,6 @@
   margin: 12px 0 0;
   font-size: var(--font-body-size);
   color: var(--muted);
-}
-
-/* ---------- צרכני המודיעין האופרטיבי ---------- */
-/* הכותרת יושבת מתחת לחלק הפותח ברוחב מלא, ומתחתיה ארבעת הצרכנים
-   בשורה אופקית אחת מימין לשמאל. אין כאן מצפן, אייקונים, כרטיסיות,
-   מלבנים, מסגרות או צללים — שם וקו זהב דק שמפריד בין שם לשם. */
-.opconsumers__title {
-  width: 100%;
-}
-
-/* ארבעת הצרכנים בשורה אחת. nowrap ולא wrap: עם האייקונים השורה רחבה
-   יותר, וברוחבי ביניים היא נשברה לשתיים — ואז הפריט שפתח שורה חדשה
-   הותיר את קו הזהב שלו תלוי על קצה השורה, בלי דבר משמאלו. עכשיו
-   ארבעת הפריטים נשארים זה לצד זה, ומה שנשבר הוא השם הארוך בתוך הטור
-   שלו. מתחת ל-860 ממילא נכנס במקומה רשת של שתיים על שתיים, ושם
-   המפריד כבר יורד מן הפריט שפותח שורה. */
-.opconsumers {
-  display: flex;
-  flex-wrap: nowrap;
-  align-items: center;
-  gap: clamp(18px, 2.6vw, 38px);
-  margin: clamp(20px, 2.6vw, 30px) 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.opconsumer {
-  position: relative;
-  /* האייקון והשם באותה שורה, והשם אינו נשבר אל מתחת לאייקון */
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  /* בלי זה הפריט אינו מצטמצם ב-nowrap, והשורה הייתה גולשת */
-  min-width: 0;
-  font-family: var(--font-heading);
-  font-size: var(--font-h4-size);
-  font-weight: 700;
-  line-height: 1.35;
-  color: var(--navy);
-}
-
-/* האייקון — קו בלבד, בכחול הכהה של הטקסט שלצדו, עם נגיעת זהב אחת
-   בפרט המוקד שבתוכו (‎--icon-accent). בלי רקע, בלי עיגול, בלי מסגרת
-   ובלי צל, ובלי שום מצב לחיצה: הוא דקורטיבי ונמסר כ-aria-hidden.
-
-   ‎flex: none כדי שלא יצטמצם כשהשורה נדחקת, ו-‎28px הם גודל הציור
-   עצמו — לא תיבה שעוטפת אותו. */
-.opconsumer__icon {
-  --icon-accent: var(--gold);
-  display: inline-flex;
-  flex: none;
-  color: var(--navy);
-}
-
-/* המפריד יושב בחצי המרווח שבין שם לשם. ב-RTL הפריט הקודם נמצא מימין,
-   ולכן הקו נתלה על קצה ה-inline-start — הקצה הימני — של הפריט שאחריו.
-   הוא נשאר כפי שהיה: האייקון נכנס בתוך הפריט ואינו נוגע בו. */
-.opconsumer + .opconsumer::before {
-  content: '';
-  position: absolute;
-  inset-inline-start: calc(-1 * clamp(9px, 1.3vw, 19px));
-  top: 50%;
-  width: 1px;
-  height: 1.15em;
-  background: var(--gold);
-  transform: translateY(-50%);
-}
-
-/* פסקת "בשנים האחרונות" — טקסט על הרקע, בלי נקודה, בלי מסילה ובלי
-   מסגרת. רק צמד המילים הפותח מודגש, וזה השימוש היחיד בטורקיז כאן. */
-.opconsumers__note {
-  max-width: 76ch;
-  margin: clamp(24px, 3vw, 38px) 0 0;
-  font-size: var(--font-body-size);
-  line-height: var(--font-body-line-height);
-  color: var(--ink-soft);
-}
-
-.opconsumers__lead {
-  font-weight: 700;
-  color: var(--teal-ink);
 }
 
 /* ---------- משפטי המעבר והתוצר ---------- */
@@ -1789,16 +1952,6 @@
 .opnote__label::after {
   content: " — ";
   color: var(--muted);
-}
-
-/* ---------- החוט שממשיך בין שני המסכים ---------- */
-.opsec__thread {
-  display: block;
-  width: 1px;
-  height: clamp(46px, 7vh, 86px);
-  margin-inline-start: 5px;
-  background: linear-gradient(to bottom, var(--border), var(--gold), var(--border));
-  opacity: 0.7;
 }
 
 /* ---------- נתיב חמש התחנות ----------
@@ -2007,21 +2160,6 @@
 }
 
 @media (max-width: 860px) {
-  /* ארבעת הצרכנים עוברים לשתי שורות ושתי עמודות, עדיין בלי כרטיסים
-     ובלי מסגרות. קו הזהב נשאר רק בין שתי העמודות — הפריט שפותח שורה
-     חדשה מאבד את המפריד שלו, אחרת הוא היה נתלה על קצה השורה. */
-  .opconsumers {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: clamp(16px, 4.5vw, 26px) clamp(18px, 5vw, 32px);
-  }
-  .opconsumer:nth-child(odd)::before {
-    content: none;
-  }
-  .opconsumer + .opconsumer::before {
-    inset-inline-start: calc(-1 * clamp(9px, 2.5vw, 16px));
-  }
-
   /* הנתיב הופך לציר אנכי: הקו עובר בצד ההתחלה, והתחנות מתחתיו */
   .oppath__stops {
     grid-template-columns: 1fr;

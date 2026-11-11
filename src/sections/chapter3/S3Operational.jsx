@@ -1,84 +1,26 @@
-import Icon from '../../components/Icons/Icons'
 import { operational as op } from '../../data/chapter3'
-import opImage from '../../assets/images/תמונה מודיעין אופרטיבי.png'
 import './chapter3.css'
 
 /* עמודים 6–7 — מודיעין אופרטיבי.
 
-   שני מסכי גלילה, כמו קודם: במסך הראשון מטרתו והצרכנים, ובשני הדרך
-   שבה הוא ממלא את מטרתו, התוצרים והשאלות שהוא מנסה לענות עליהן.
+   מטרתו והצרכנים מוצגים במסך "רמות המודיעין" שמעליו (S2Levels), כפירוט
+   של הרמה האופרטיבית. כאן ממשיך המקטע: הדרך שבה הוא ממלא את מטרתו,
+   התוצרים והשאלות שהוא מנסה לענות עליהן.
 
    חמשת רכיבי הניתוח יושבים על הנתיב הקיים, לפי סדרם במשפט שבקובץ.
    בקובץ אין לרכיבים הסבר משלהם, ולכן הנתיב מוצג כמות שהוא — מספר ושם
    לכל תחנה — בלי אזור ההסבר שנפתח בלחיצה ובלי שורת ההנחיה שמעליו.
    השאלות יושבות ברשימת "שאלות מרכזיות" של הפרק (‎.qlist). */
 
-/* פסקת הצרכנים נפתחת בצמד המילים הזה, וזה החלק היחיד בה שמודגש.
-   הפיצול נעשה מן הטקסט שבנתונים ולא מנוסח מחדש: אם הפתיח ישתנה שם,
-   הפסקה תוצג במלואה בלי הדגשה, ולא יופיע כאן טקסט שאינו מן הפרק. */
-const NOTE_LEAD = 'בשנים האחרונות'
-const noteRest = op.consumersNote.startsWith(NOTE_LEAD)
-  ? op.consumersNote.slice(NOTE_LEAD.length)
-  : null
-
 export default function S3Operational() {
   return (
     <section className="section section--white opsec" id={op.id} aria-labelledby="ch3-op-title">
       <div className="container opsec__wrap">
-        {/* ---------- מסך ראשון: מטרת המודיעין והצרכנים ---------- */}
+        {/* ---------- כיצד המודיעין ממלא את מטרתו ---------- */}
         <div className="opscreen">
-          <h2 className="section-title" id="ch3-op-title">
-            {op.title}
-          </h2>
-          <span className="gold-rule" aria-hidden="true" />
-
-          {/* המטרה — טקסט פתוח על הרקע, בלי כרטיס ובלי מלבן */}
-          <p className="opsec__label">{op.purposeLabel}</p>
-          <p className="opsec__purpose">{op.purpose}</p>
-
-          {/* הכותרת יושבת מתחת לחלק הפותח ברוחב מלא, ולא לצדו */}
-          <h3 className="opsec__sub opconsumers__title">{op.consumersTitle}</h3>
-          <span className="gold-rule gold-rule--sm" aria-hidden="true" />
-
-          {/* הצרכנים בשורה אחת, מימין לשמאל, מופרדים בקו זהב דק.
-              האייקון יושב מימין לשם — ב-RTL זהו הצד הפותח — והוא
-              דקורטיבי בלבד: aria-hidden, בלי title, בלי לחיצה. */}
-          <ul className="opconsumers">
-            {op.consumers.map((c) => (
-              <li className="opconsumer" key={c.id}>
-                <span className="opconsumer__icon" aria-hidden="true">
-                  <Icon name={c.icon} size={28} />
-                </span>
-                {c.title}
-              </li>
-            ))}
-          </ul>
-
-          <p className="opconsumers__note">
-            {noteRest === null ? (
-              op.consumersNote
-            ) : (
-              <>
-                <strong className="opconsumers__lead">{NOTE_LEAD}</strong>
-                {noteRest}
-              </>
-            )}
-          </p>
-        </div>
-
-        {/* האיור — דקורטיבי בלבד: כל מה שהוא מראה כתוב ממילא בטקסט
-            שלצדו, ולכן aria-hidden ובלי alt. אין עליו קישור, לחיצה
-            או hover. */}
-        <div className="opsec__art" aria-hidden="true">
-          <img className="opsec__img" src={opImage} alt="" draggable="false" />
-        </div>
-
-        {/* המשך הנתיב אל המסך השני — בלי קו הפרדה אופקי */}
-        <span className="opsec__thread" aria-hidden="true" />
-
-        {/* ---------- מסך שני: כיצד המודיעין ממלא את מטרתו ---------- */}
-        <div className="opscreen">
-          <h3 className="opsec__sub opsec__sub--lead">{op.howTitle}</h3>
+          <h3 className="opsec__sub opsec__sub--lead" id="ch3-op-title">
+            {op.howTitle}
+          </h3>
           <span className="gold-rule gold-rule--sm" aria-hidden="true" />
           <p className="opsec__purpose">{op.howLead}</p>
 
