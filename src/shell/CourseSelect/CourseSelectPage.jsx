@@ -6,9 +6,10 @@ import CycleDiagram from '../../features/intelligence-cycle/components/CycleDiag
 import foundations1 from '../../assets/images/תמונה פרק 1 נסיון.png'
 import foundations2 from '../../assets/images/ת2.png'
 import foundations3 from '../../assets/images/ת3.png'
+import warningCard from '../../features/warning-package/assets/warning-card.webp'
 import './CourseSelect.css'
 
-/* מסך בחירת הלומדה — הכניסה לאתר. שתי אפשרויות בלבד, כל אחת כרטיס אחד
+/* מסך בחירת הלומדה — הכניסה לאתר. שלוש לומדות, כל אחת כרטיס אחד
    שכולו קישור, בשפת כרטיסי הפרקים של דף הקורס: תמונה מקצה לקצה, הצללה
    רכה בתחתית, ועליה מספר הפרקים ושם הלומדה.
 
@@ -27,6 +28,14 @@ const COURSES = [
     title: 'מעגל המודיעין',
     count: '4 פרקים',
     to: siteRoutes.cycle,
+  },
+  /* "מארז התרעה" — תמונה אחת משלו: מפת זירה כהה, שכבות מידע ואות שמתגלה */
+  {
+    id: 'warning',
+    title: 'מארז התרעה',
+    count: '3 פרקים',
+    to: siteRoutes.warning,
+    image: warningCard,
   },
 ]
 
@@ -48,6 +57,8 @@ export default function CourseSelectPage() {
                 <span className="csel__media" aria-hidden="true">
                   {course.photos ? (
                     course.photos.map((src) => <img className="csel__photo" key={src} src={src} alt="" />)
+                  ) : course.image ? (
+                    <img className="csel__photo" src={course.image} alt="" width="1920" height="1072" />
                   ) : (
                     <CycleDiagram tone="dark" className="csel__cycle" />
                   )}

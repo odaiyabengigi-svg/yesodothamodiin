@@ -24,9 +24,12 @@
   margin-bottom: 0;
 }
 
+/* שלוש לומדות: בדסקטופ רחב — שלושה כרטיסים בשורה אחת, באותו גובה.
+   ברוחב בינוני — שניים בשורה, והשלישי בשורה נוספת, מיושר לימין (תחילת
+   השורה ב-RTL) וברוחב של כרטיס רגיל, לא מתוח. בטלפון — אחד בשורה. */
 .csel__grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: clamp(20px, 2.4vw, 36px);
   margin: 0;
   padding: 0;
@@ -133,6 +136,12 @@
   font-weight: 800;
   line-height: 1.15;
   color: var(--white);
+}
+
+@media (max-width: 1199px) {
+  .csel__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 @media (max-width: 760px) {
