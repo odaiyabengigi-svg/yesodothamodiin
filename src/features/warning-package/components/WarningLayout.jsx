@@ -3,9 +3,6 @@ import { Link } from 'react-router-dom'
 import Icon from '../../../components/Icons/Icons'
 import useMediaQuery from '../../../hooks/useMediaQuery'
 import { siteRoutes } from '../../../shell/siteRoutes'
-import { chapters, COURSE_TITLE } from '../data/course'
-import { chapterStatus, useProgress } from '../progress/progress'
-import { warningRoutes } from '../routes'
 import { ui } from '../data/ui'
 
 /* מעל הרוחב הזה התפריט הוא עמודה דביקה בצד ימין; מתחתיו — מגירה */
@@ -50,9 +47,10 @@ function useActiveTopic(topics) {
 /**
  * שלד עמוד הפרק של "מארז התרעה": תפריט צד ימני מתקפל ואזור התוכן.
  *
- * התפריט: שם הלומדה (קישור לעמוד הפרקים), הפרק הפעיל בלבד עם מצב
- * ההתקדמות שלו, נושאיו עם סימון הנושא שבו נמצאים בזמן הגלילה, וקישור
- * חזרה למסך בחירת הלומדה. הפרקים האחרים אינם מוצגים בתפריט.
+ * התפריט הוא "תוכן הפרק" קומפקטי: כותרת, ורשימה ממוספרת של נושאי הפרק
+ * הפעיל בלבד — עיגול מספר ושם לכל נושא, על קו אנכי אחד, והנושא שבו
+ * נמצאים בזמן הגלילה מודגש בטורקיז. בלי שם הלומדה, בלי שורת הפרק, בלי
+ * מצבי התקדמות ובלי טקסט משני. בתחתית — קישור חזרה למסך בחירת הלומדה.
  *
  * דסקטופ — עמודה דביקה שאפשר לצמצם לפס צר עם כפתור פתיחה בלבד; אזור
  * התוכן מתרחב אליה, ולכן התפריט אינו מסתיר תוכן. מסך צר — פס דביק עם
@@ -60,7 +58,7 @@ function useActiveTopic(topics) {
  *
  * topics: [{ id, label }] — נושאי הפרק הפעיל, לפי סדר המקטעים בעמוד.
  */
-export default function WarningLayout({ chapter, topics, children }) {
+export default function WarningLayout({ topics, children }) {
   const isDesktop = useMediaQuery(DESKTOP)
   const [collapsed, setCollapsed] = useState(false)
   const [open, setOpen] = useState(false)
@@ -68,7 +66,6 @@ export default function WarningLayout({ chapter, topics, children }) {
   const toggleRef = useRef(null)
   const closeRef = useRef(null)
   const listRef = useRef(null)
-  const progress = useProgress()
   const activeId = useActiveTopic(topics)
   const activeTopic = topics.find((t) => t.id === activeId) ?? topics[0]
 
@@ -76,12 +73,32 @@ export default function WarningLayout({ chapter, topics, children }) {
     if (isDesktop) setOpen(false)
   }, [isDesktop])
 
-  /* מגירה פתוחה: Escape סוגר, העמוד שמאחוריה אינו נגלל, והמיקוד עובר
-     לכפתור הסגירה וחוזר לכפתור הפתיחה כשהיא נסגרת */
+  /* מגירה פתוחה: Escape סוגר, העמוד שמאחוריה אינו נגלל, המיקוד עובר
+     לכפתור הסגירה, Tab נשאר בתוך המגירה, והמיקוד חוזר לכפתור הפתיחה
+     כשהיא נסגרת */
   useEffect(() => {
     if (!open) return undefined
     const onKey = (e) => {
-      if (e.key === 'Escape') setOpen(false)
+      if (e.key === 'Escape') {
+        setOpen(false)
+        return
+      }
+      if (e.key !== 'Tab') return
+      const panel = document.getElementById(panelId)
+      const items = panel ? [...panel.querySelectorAll('a[href], button:not([disabled])')].filter((el) => el.offsetParent !== null) : []
+      if (!items.length) return
+      const first = items[0]
+      const last = items[items.length - 1]
+      if (!panel.contains(document.activeElement)) {
+        e.preventDefault()
+        first.focus()
+      } else if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault()
+        last.focus()
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault()
+        first.focus()
+      }
     }
     const prev = document.body.style.overflow
     const toggle = toggleRef.current
@@ -93,13 +110,13 @@ export default function WarningLayout({ chapter, topics, children }) {
       document.removeEventListener('keydown', onKey)
       toggle?.focus()
     }
-  }, [open])
+  }, [open, panelId])
 
   /* הנושא הפעיל נגלל אל תוך התפריט — רק כשלתפריט עצמו יש גלילה */
   useEffect(() => {
     const list = listRef.current
     if (!list || list.scrollHeight <= list.clientHeight) return
-    const item = list.querySelector('[aria-current="location"]')
+    const item = list.querySelector('.chapter-toc__item.is-active')
     if (!item) return
     const box = list.getBoundingClientRect()
     const r = item.getBoundingClientRect()
@@ -117,7 +134,7 @@ export default function WarningLayout({ chapter, topics, children }) {
           <button type="button" className="wrn-nav__toggle" ref={toggleRef} aria-expanded={open} aria-controls={panelId} aria-label={ui.navOpen} onClick={() => setOpen(true)}>
             <Icon name="menu" size={20} className="wrn-nav__toggleIcon" />
             <span className="wrn-nav__toggleText" aria-hidden="true">
-              <span className="wrn-nav__toggleKicker">{`${ui.chapterLabel(chapter.n)} · ${chapter.title}`}</span>
+              <span className="wrn-nav__toggleKicker">{ui.navTitle}</span>
               <span className="wrn-nav__toggleCurrent">{activeTopic?.label}</span>
             </span>
           </button>
@@ -134,9 +151,7 @@ export default function WarningLayout({ chapter, topics, children }) {
 
         <div className={`wrn-nav__panel${open ? ' is-open' : ''}`} id={panelId} hidden={hidden}>
           <div className="wrn-nav__head">
-            <Link className="wrn-nav__course" to={warningRoutes.home} onClick={() => setOpen(false)}>
-              {COURSE_TITLE}
-            </Link>
+            <h2 className="wrn-nav__title">{ui.navTitle}</h2>
             <button type="button" className="wrn-nav__iconBtn wrn-nav__collapse" aria-expanded="true" aria-controls={panelId} aria-label={ui.navCollapse} title={ui.navCollapse} onClick={() => setCollapsed(true)}>
               <Icon name="chevron" size={18} />
             </button>
@@ -145,42 +160,25 @@ export default function WarningLayout({ chapter, topics, children }) {
             </button>
           </div>
 
-          <ol className="wrn-nav__chapters" ref={listRef}>
-            {/* רק הפרק הפעיל: שאר הפרקים אינם מוצגים בתפריט, והמעבר אליהם
-                נעשה ממסך הפרקים של הלומדה (הקישור שבראש התפריט) */}
-            {chapters.filter((c) => c.n === chapter.n).map((c) => {
-              const current = c.n === chapter.n
-              const status = chapterStatus(progress, c)
-              return (
-                <li key={c.id} className={`wrn-nav__chapter${current ? ' is-current' : ''} is-${status}`}>
-                  <Link className="wrn-nav__chapterLink" to={warningRoutes.chapter(c.slug)} aria-current={current ? 'page' : undefined} onClick={() => setOpen(false)}>
-                    <span className="wrn-nav__num" aria-hidden="true">
-                      {status === 'done' ? <Icon name="check" size={16} /> : c.n}
-                    </span>
-                    <span className="wrn-nav__chapterText">
-                      <span className="wrn-nav__chapterTitle">{c.title}</span>
-                      <span className="wrn-nav__status">{ui.status[status]}</span>
-                    </span>
-                  </Link>
-                  {current ? (
-                    <ol className="wrn-nav__topics" aria-label={ui.navTopics}>
-                      {topics.map((t) => {
-                        const on = t.id === activeId
-                        return (
-                          <li key={t.id}>
-                            <a className={`wrn-nav__topic${on ? ' is-active' : ''}`} href={`#${t.id}`} aria-current={on ? 'location' : undefined} onClick={() => setOpen(false)}>
-                              <span className="wrn-nav__dot" aria-hidden="true" />
-                              <span>{t.label}</span>
-                            </a>
-                          </li>
-                        )
-                      })}
-                    </ol>
-                  ) : null}
-                </li>
-              )
-            })}
-          </ol>
+          {/* רק נושאי הפרק הפעיל, לפי סדר המקטעים. הגלילה הפנימית — כאן
+              בלבד, כשהרשימה גבוהה מן המסך. */}
+          <div className="wrn-nav__body" ref={listRef}>
+            <ol className="chapter-toc__list" aria-label={ui.navTopics}>
+              {topics.map((t, index) => {
+                const on = t.id === activeId
+                return (
+                  <li key={t.id} className={on ? 'chapter-toc__item is-active' : 'chapter-toc__item'}>
+                    <a href={`#${t.id}`} aria-current={on ? 'location' : undefined} onClick={() => setOpen(false)}>
+                      <span className="chapter-toc__number ltr-num" aria-hidden="true">
+                        {index + 1}
+                      </span>
+                      <span className="chapter-toc__label">{t.label}</span>
+                    </a>
+                  </li>
+                )
+              })}
+            </ol>
+          </div>
 
           <Link className="wrn-nav__back" to={siteRoutes.select} onClick={() => setOpen(false)}>
             <Icon name="grid" size={18} />

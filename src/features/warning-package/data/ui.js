@@ -9,6 +9,7 @@ export const ui = {
   status: { none: 'טרם התחיל', progress: 'בתהליך', done: 'הושלם' },
 
   navLabel: 'ניווט בלומדה',
+  navTitle: 'תוכן הפרק',
   navTopics: 'נושאי הפרק',
   navOpen: 'פתיחת התפריט',
   navClose: 'סגירת התפריט',

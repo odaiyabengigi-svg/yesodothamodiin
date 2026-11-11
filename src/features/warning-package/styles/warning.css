@@ -306,6 +306,13 @@
   container-type: inline-size;
 }
 
+/* רוחב תפריט "תוכן הפרק" — צר וקבוע; כותרת ארוכה יורדת לשורה שנייה
+   ואינה מרחיבה אותו */
+.wrn-layout {
+  --chnav-w: clamp(290px, 19vw, 350px);
+  --toc-pad: 22px;
+}
+
 @media (min-width: 1080px) {
   .wrn-layout {
     display: grid;
@@ -336,8 +343,9 @@
   top: var(--header-h);
   display: flex;
   flex-direction: column;
+  height: calc(100vh - var(--header-h));
   max-height: calc(100vh - var(--header-h));
-  padding: 22px 18px 18px;
+  padding: 28px var(--toc-pad) 18px;
 }
 
 .wrn-nav__panel[hidden] {
@@ -349,18 +357,20 @@
   align-items: center;
   gap: 8px;
   padding-bottom: 14px;
-  margin-bottom: 10px;
   border-bottom: 1px solid var(--border);
 }
 
-.wrn-nav__course {
+/* "תוכן הפרק" — מימין; כפתור הצמצום / הסגירה נדחק לשמאל */
+.wrn-nav__title {
   flex: 1;
   min-width: 0;
+  margin: 0;
   font-family: var(--font-heading);
-  font-size: 1.3rem;
-  font-weight: 800;
+  font-size: 21px;
+  font-weight: 700;
   line-height: 1.25;
-  color: var(--navy);
+  color: var(--teal-ink);
+  text-align: right;
 }
 
 .wrn-nav__iconBtn,
@@ -368,8 +378,8 @@
   flex: none;
   display: grid;
   place-items: center;
-  width: 44px;
-  height: 44px;
+  width: 40px;
+  height: 40px;
   padding: 0;
   border: 1px solid var(--border);
   border-radius: 50%;
@@ -386,6 +396,11 @@
   border-color: var(--gold);
   background: rgba(196, 163, 71, 0.12);
   color: var(--gold-ink);
+}
+
+/* כפתור הסגירה שייך למגירה בלבד; בדסקטופ מוצג רק כפתור הצמצום */
+.wrn-nav__iconBtn.wrn-nav__close {
+  display: none;
 }
 
 /* החץ מצויר פונה מטה; בתפריט ימני הצמצום הוא ימינה */
@@ -408,141 +423,128 @@
   color: var(--white);
 }
 
-.wrn-nav__chapters {
+/* ---------- רשימת הנושאים ----------
+   רק פנים הרשימה נגלל, ורק אנכית */
+.wrn-nav__body {
   flex: 1;
   min-height: 0;
-  margin: 0;
-  padding: 4px 2px;
+  max-height: calc(100vh - 150px);
+  margin-inline: calc(-1 * var(--toc-pad));
+  padding-inline: var(--toc-pad);
+  overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+
+.chapter-toc__list {
+  position: relative;
+  margin: 0;
+  padding: 14px 0;
   list-style: none;
 }
 
-.wrn-nav__chapter + .wrn-nav__chapter {
-  margin-top: 4px;
+/* הקו האנכי — עובר במרכז העיגולים, מן הראשון עד האחרון */
+.chapter-toc__list::before {
+  content: '';
+  position: absolute;
+  top: 41px;
+  bottom: 41px;
+  right: 17.5px;
+  width: 1px;
+  background: #c8ced3;
 }
 
-.wrn-nav__chapterLink {
-  display: flex;
+.chapter-toc__item {
+  position: relative;
+  min-height: 54px;
+  margin: 0;
+}
+
+.chapter-toc__item a {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr);
   align-items: center;
   gap: 12px;
-  min-height: 56px;
-  padding: 8px 8px;
-  border-radius: var(--radius);
-  color: var(--ink-soft);
-  transition:
-    background-color var(--dur) var(--ease),
-    color var(--dur) var(--ease);
-}
-
-.wrn-nav__chapterLink:hover {
-  background: var(--navy-06);
-  color: var(--navy);
+  min-height: 54px;
+  padding-block: 2px;
+  color: #647382;
+  text-align: right;
   text-decoration: none;
 }
 
-.wrn-nav__num {
-  flex: none;
+.chapter-toc__item a:hover {
+  text-decoration: none;
+}
+
+.chapter-toc__item a:focus-visible {
+  outline: 3px solid var(--teal);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+.chapter-toc__number {
+  justify-self: center;
   display: grid;
   place-items: center;
   width: 32px;
   height: 32px;
-  border: 1.5px solid rgba(59, 71, 87, 0.4);
+  border: 1px solid #b7c1c9;
   border-radius: 50%;
-  background: var(--white);
+  background: #f7f3ea;
   font-family: var(--font-heading);
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 700;
   line-height: 1;
-  color: var(--ink-soft);
+  color: #31475a;
+  transition:
+    background-color var(--dur) var(--ease),
+    border-color var(--dur) var(--ease),
+    color var(--dur) var(--ease);
 }
 
-.wrn-nav__chapterText {
-  display: flex;
-  flex-direction: column;
+.chapter-toc__label {
   min-width: 0;
-}
-
-.wrn-nav__chapterTitle {
-  font-size: 1.1875rem;
-  font-weight: 700;
-  line-height: 1.3;
-}
-
-.wrn-nav__status {
-  font-size: 0.9375rem;
-  line-height: 1.3;
-  color: var(--muted);
-}
-
-.wrn-nav__chapter.is-current > .wrn-nav__chapterLink {
-  color: var(--navy);
-}
-
-.wrn-nav__chapter.is-current .wrn-nav__num {
-  border-color: var(--navy);
-  background: var(--navy);
-  color: var(--white);
-}
-
-/* פרק שהושלם: סימן וי בעיגול זהב (ולצדו הכיתוב "הושלם") */
-.wrn-nav__chapter.is-done .wrn-nav__num {
-  border-color: var(--gold);
-  background: var(--gold);
-  color: var(--navy);
-}
-
-.wrn-nav__chapter.is-done .wrn-nav__status {
-  font-weight: 700;
-  color: var(--gold-ink);
-}
-
-/* נושאי הפרק הפעיל — קו אנכי דק, והנושא הנוכחי מסומן בנקודה מלאה ובהדגשה */
-.wrn-nav__topics {
-  margin: 2px 23px 10px 0;
-  padding: 0;
-  border-inline-start: 2px solid rgba(59, 71, 87, 0.16);
-  list-style: none;
-}
-
-.wrn-nav__topic {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 44px;
-  padding: 6px 14px 6px 6px;
-  font-size: 1.0625rem;
+  font-size: 16px;
+  font-weight: 400;
   line-height: 1.35;
-  color: var(--ink-soft);
+  color: #4f5e6c;
+  overflow-wrap: anywhere;
+  transition: color var(--dur) var(--ease);
 }
 
-.wrn-nav__dot {
+.chapter-toc__item a:hover .chapter-toc__label {
+  color: #14263a;
+}
+
+.chapter-toc__item a:hover .chapter-toc__number {
+  border-color: #1aa0aa;
+}
+
+/* הנושא הפעיל: פס טורקיז בקצה הימני של התפריט, עיגול מלא ושם מודגש */
+.chapter-toc__item.is-active::after {
+  content: '';
   position: absolute;
-  inset-inline-start: -6px;
-  top: 50%;
-  width: 10px;
-  height: 10px;
-  border: 2px solid rgba(59, 71, 87, 0.35);
-  border-radius: 50%;
-  background: var(--paper);
-  transform: translateY(-50%);
+  top: 4px;
+  bottom: 4px;
+  right: calc(-1 * var(--toc-pad));
+  width: 3px;
+  border-radius: 3px;
+  background: #1596a3;
 }
 
-.wrn-nav__topic:hover {
-  color: var(--navy);
-  text-decoration: none;
+.chapter-toc__item.is-active .chapter-toc__number {
+  border-color: #1aa0aa;
+  background: #1aa0aa;
+  box-shadow: 0 0 0 5px rgba(26, 160, 170, 0.13);
+  color: #fff;
 }
 
-.wrn-nav__topic.is-active {
+.chapter-toc__item.is-active .chapter-toc__label {
   font-weight: 700;
-  color: var(--navy);
-}
-
-.wrn-nav__topic.is-active .wrn-nav__dot {
-  border-color: var(--teal);
-  background: var(--teal);
-  box-shadow: 0 0 0 4px var(--teal-soft);
+  color: #14263a;
 }
 
 .wrn-nav__back {
@@ -655,17 +657,27 @@
       visibility var(--dur-slow);
   }
 
+  /* בפתיחה המגירה נראית מיד (בלי השהיית visibility), כדי שהמיקוד יוכל
+     לעבור אל כפתור הסגירה שבתוכה */
   .wrn-nav__panel.is-open {
     transform: none;
     visibility: visible;
+    transition:
+      transform var(--dur-slow) var(--ease),
+      visibility 0s;
   }
 
-  .wrn-nav__close {
+  .wrn-nav__iconBtn.wrn-nav__close {
     display: grid;
   }
 
-  .wrn-nav__dot {
-    background: var(--white);
+  /* במגירה: אותה רשימה קומפקטית, והפס הפעיל בקצה המגירה */
+  .wrn-layout {
+    --toc-pad: 18px;
+  }
+
+  .wrn-nav__body {
+    max-height: none;
   }
 }
 
