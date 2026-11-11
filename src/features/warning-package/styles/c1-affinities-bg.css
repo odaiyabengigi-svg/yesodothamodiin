@@ -1,13 +1,38 @@
 /* ---------- "שלוש הזיקות להתרעה" — תמונת רקע ----------
    הכללים חלים על המקטע הזה בלבד (‎#c1-affinities). התמונה היא רקע CSS
-   של המקטע כולו — לא <img> בתוכן, בלי מסגרת, פינות, פייד או שכפול.
-   העין והטופוגרפיה בצד שמאל, והאזור הכחול הנקי בצד ימין — שם הטקסט
-   והתרשים (RTL).
+   של שכבה נפרדת בתוך המקטע — לא <img> בתוכן, בלי מסגרת, פינות או
+   שכפול. העין והטופוגרפיה בצד שמאל, והאזור הכחול הנקי בצד ימין — שם
+   הטקסט והתרשים (RTL).
 
-   מעל התמונה גרדיאנט עדין בלבד, שמתחזק לכיוון ימין, מאחורי התוכן; בצד
-   שמאל הוא כמעט שקוף ואינו מכהה את העין. הגרדיאנט הוא שכבת רקע ראשונה
-   של אותו אלמנט, ולכן הוא תמיד מתחת לתוכן ואין צורך ב-z-index. */
+   המבנה:
+   - המקטע עצמו שקוף: רקע השמנת של העמוד נראה דרכו.
+   - ‎::before — שכבת הרקע: הכחול, התמונה והגרדיאנט העדין שמעליה. רק
+     עליה חלה מסכת הפייד האנכית, ולכן בראש המקטע ובתחתיתו הכחול נמוג
+     בהדרגה אל השמנת — בלי קו חיתוך ובלי פס.
+   - ‎.c1-sec__in — התוכן, מעל השכבה (z-index), בלי מסכה ובלי שקיפות.
+
+   גובה המקטע ומיקום התוכן לא השתנו: השכבה ממוקמת במוחלט ואינה תופסת
+   מקום. אזורי הפייד (90 / 100 פיקסלים) קטנים מן הריפוד האנכי של
+   המקטע, ולכן הם אינם נוגעים בכותרת או בתוכן. */
 .wrn-c1 #c1-affinities.c1-sec--navy {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: transparent;
+}
+
+.wrn-c1 #c1-affinities.c1-sec--navy::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  /* ‎.wrn-sec + .wrn-sec::before (warning.css) הוא קו המעבר הכללי בין
+     מקטעים — גובה 13px ו-translateY. כאן אותו פסאודו-אלמנט הוא שכבת
+     הרקע, ולכן הערכים האלה מתאפסים במפורש */
+  width: auto;
+  height: auto;
+  transform: none;
+  pointer-events: none;
   background-color: #061d31;
   background-image:
     linear-gradient(to right, rgba(5, 25, 44, 0.02) 0%, rgba(5, 25, 44, 0.12) 48%, rgba(5, 25, 44, 0.42) 100%),
@@ -15,15 +40,52 @@
   background-size: cover, cover;
   background-position: center, left center;
   background-repeat: no-repeat, no-repeat;
+  /* הפייד: ארבע עצירות בכל קצה, כדי שהמעבר יהיה רך ולא ייקרא כקו */
+  --c1-aff-fade: linear-gradient(
+    to bottom,
+    transparent 0,
+    rgba(0, 0, 0, 0.35) calc(var(--c1-aff-top) * 0.35),
+    rgba(0, 0, 0, 0.8) calc(var(--c1-aff-top) * 0.7),
+    #000 var(--c1-aff-top),
+    #000 calc(100% - var(--c1-aff-bottom)),
+    rgba(0, 0, 0, 0.8) calc(100% - var(--c1-aff-bottom) * 0.7),
+    rgba(0, 0, 0, 0.35) calc(100% - var(--c1-aff-bottom) * 0.35),
+    transparent 100%
+  );
+  --c1-aff-top: 90px;
+  --c1-aff-bottom: 100px;
+  -webkit-mask-image: var(--c1-aff-fade);
+  mask-image: var(--c1-aff-fade);
 }
 
-/* מסך צר: התמונה ממוקמת כך שהעין נשארת בתוך המסך, והשכבה הכהה מעט
-   חזקה יותר — הטקסט יושב שם גם מעל אזור העין */
+/* בתפר עצמו: מקטע לבן (‎.c1-sec--paper) נושא קו גבול דק, והוא היה
+   נשאר כקו חד בדיוק במקום שבו הכחול נמוג. רק הקו שבתפר הזה מוסתר — בצד
+   התחתון של המקטע שלפני, ובצד העליון של המקטע שאחרי. */
+.wrn-c1 .c1-sec:has(+ #c1-affinities) {
+  border-bottom-color: transparent;
+}
+
+.wrn-c1 #c1-affinities + .c1-sec {
+  border-top-color: transparent;
+}
+
+/* התוכן מעל שכבת הרקע — חד ובאטימות מלאה */
+.wrn-c1 #c1-affinities .c1-sec__in {
+  position: relative;
+  z-index: 1;
+}
+
+/* מסך צר: התמונה ממוקמת כך שהעין נשארת בתוך המסך, השכבה הכהה מעט
+   חזקה יותר (הטקסט יושב שם גם מעל אזור העין), והפייד קצר יותר */
 @media (max-width: 760px) {
-  .wrn-c1 #c1-affinities.c1-sec--navy {
+  .wrn-c1 #c1-affinities.c1-sec--navy::before {
     background-image:
       linear-gradient(to bottom, rgba(5, 25, 44, 0.5) 0%, rgba(5, 25, 44, 0.62) 100%),
       url('/images/three-links-warning-background.png');
     background-position: center, 25% center;
+    /* קטן מן הריפוד של המקטע בטלפון (56px), כדי שהטקסט הלבן שבקצוות
+       לא ישב על אזור שכבר נמוג אל השמנת */
+    --c1-aff-top: 50px;
+    --c1-aff-bottom: 52px;
   }
 }
