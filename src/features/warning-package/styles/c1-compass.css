@@ -1,19 +1,28 @@
 /* ---------- "ארבעת עקרונות הביטחון" — מצפן ביטחוני ----------
-   הרכיב: chapters/chapter1/SecurityCompass.jsx. הכול ממורכז ברוחב אזור
-   התוכן (שכבר אינו כולל את תפריט הצד), בזרימה רגילה — בלי מיקום מוחלט. */
+   הרכיב: chapters/chapter1/SecurityCompass.jsx. בזרימה רגילה — בלי מיקום
+   מוחלט.
+
+   הפריסה: בדסקטופ שתי עמודות — מימין (כ-45%) הכותרת, המשפט והמצפן;
+   משמאל (כ-55%) התוכן של העיקרון הנבחר, ממורכז אנכית מול המצפן ומופרד
+   ממנו בקו אנכי דק. בטלפון ובאזור צר — עמודה אחת: הכותרת, המצפן ומתחתיו
+   התוכן. */
 
 .wrn-c1 .security-principles {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    'head'
+    'compass'
+    'details';
+  justify-items: center;
   width: 100%;
   direction: rtl;
 }
 
 .wrn-c1 .security-principles-heading {
+  grid-area: head;
   width: 100%;
-  max-width: 1180px;
-  margin: 0 auto clamp(24px, 3vh, 34px);
+  margin: 0 0 clamp(24px, 3vh, 34px);
   text-align: center;
 }
 
@@ -39,6 +48,7 @@
 
 /* ---------- המצפן ---------- */
 .wrn-c1 .security-compass {
+  grid-area: compass;
   --segment-deterrence: #c5d4d9;
   --segment-warning: #d5e1e4;
   --segment-decision: #c8dadd;
@@ -224,29 +234,48 @@
   font-weight: 700;
 }
 
-/* ---------- ההסבר שמתחת למצפן ---------- */
+/* ---------- תוכן העיקרון הנבחר ----------
+   אזור נקי: בלי כרטיס, בלי רקע ובלי מסגרת עבה. ארבעת הלוחות באותו תא
+   (grid-area 1/1), ורק הנבחר גלוי — ולכן ההחלפה אינה משנה גובה. המעבר:
+   fade של 220ms בלבד, בלי החלקה ובלי הגדלה. */
 .wrn-c1 .security-principle-details {
+  grid-area: details;
+  display: grid;
   width: min(100%, 860px);
-  min-height: 0;
-  margin: 32px auto 0;
+  margin-top: 32px;
   text-align: right;
 }
 
 .wrn-c1 .security-principle-details__body {
-  padding: 18px 22px 4px;
-  border-top: 1px solid rgba(7, 31, 51, 0.14);
-  border-inline-start: 3px solid #1596a3;
+  grid-area: 1 / 1;
+  min-width: 0;
+  visibility: hidden;
+  opacity: 0;
 }
 
 .wrn-c1 .security-principle-details__body.is-visible {
-  animation: principleDetailsIn 240ms ease-out;
+  visibility: visible;
+  opacity: 1;
+  animation: principleDetailsIn 220ms ease-out;
 }
 
 .wrn-c1 .security-principle-details h3 {
-  margin: 0 0 10px;
-  font-size: var(--font-h3-size);
+  margin: 0;
+  font-size: clamp(2rem, 3cqi, 2.6rem);
+  font-weight: 800;
+  line-height: 1.2;
   color: #071f33;
   text-align: right;
+}
+
+/* קו זהב קצר מתחת לשם העיקרון */
+.wrn-c1 .security-principle-details__rule {
+  display: block;
+  width: 48px;
+  height: 3px;
+  margin: 14px 0 20px;
+  border-radius: 2px;
+  background: #c5a044;
 }
 
 .wrn-c1 .security-principle-details :is(p, .c1-prose) {
@@ -257,12 +286,48 @@
 @keyframes principleDetailsIn {
   from {
     opacity: 0;
-    transform: translateY(8px);
   }
 
   to {
     opacity: 1;
-    transform: translateY(0);
+  }
+}
+
+/* ---------- דסקטופ: שתי עמודות ---------- */
+@container (min-width: 900px) {
+  .wrn-c1 .security-principles {
+    grid-template-columns: minmax(0, 45fr) minmax(0, 55fr);
+    grid-template-areas:
+      'head .'
+      'compass details';
+    column-gap: clamp(60px, 6cqi, 80px);
+    align-items: center;
+    justify-items: stretch;
+  }
+
+  .wrn-c1 .security-principles-heading,
+  .wrn-c1 .security-principles-heading h2,
+  .wrn-c1 .security-principles-heading p {
+    text-align: right;
+  }
+
+  .wrn-c1 .security-principles-heading {
+    align-self: end;
+  }
+
+  /* המצפן ממלא את העמודה הימנית, ולא יותר מן הגובה הפנוי */
+  .wrn-c1 .security-compass {
+    width: min(100%, 540px, calc(100svh - var(--c1-top-h, var(--header-h)) - 240px));
+    min-width: 280px;
+    margin-inline: 0 auto;
+  }
+
+  /* הקו האנכי הדק בין המצפן לתוכן */
+  .wrn-c1 .security-principle-details {
+    width: 100%;
+    margin-top: 0;
+    padding-inline-start: clamp(28px, 3cqi, 44px);
+    border-inline-start: 1px solid rgba(7, 31, 51, 0.16);
   }
 }
 

@@ -2,9 +2,10 @@ import { useState } from 'react'
 import { Paras } from './base'
 
 /* ---------- ארבעת עקרונות הביטחון — "מצפן ביטחוני" ----------
-   ארבעה מקטעים מעוגלים סביב מרכז כחול כהה, ב-SVG. בכניסה אף עיקרון אינו
-   נבחר; לחיצה על מקטע (או Enter / רווח) מסמנת אותו ומציגה את תוכנו
-   מתחת למצפן. התוכן — שמות העקרונות, הפסקאות והדוגמה — בא מן הנתונים
+   ארבעה מקטעים מעוגלים סביב מרכז כחול כהה, ב-SVG. המצפן הוא רכיב ניווט
+   בצד ימין, והתוכן של העיקרון הנבחר מוצג בצד שמאל (בטלפון — מתחתיו).
+   בכניסה העיקרון הראשון נבחר; לחיצה על מקטע (או Enter / רווח) מעבירה
+   אליו את ההדגשה ומחליפה את התוכן. התוכן — שמות העקרונות, הפסקאות והדוגמה — בא מן הנתונים
    כמות שהוא; רק המספור שבראש השם ("1. הרתעה") אינו מוצג.
 
    הסדר במסך קבוע בכל רוחב: ימין-עליון הרתעה, שמאל-עליון התרעה,
@@ -150,7 +151,7 @@ const ICON = 44
 const plainTitle = (title) => title.replace(/^\s*\d+\.\s*/, '')
 
 export default function SecurityCompass({ title, hint, center, items }) {
-  const [activePrinciple, setActivePrinciple] = useState(null)
+  const [activePrinciple, setActivePrinciple] = useState(KEYS[0])
   const principles = items.map((item, i) => ({ ...item, key: KEYS[i], name: plainTitle(item.title) }))
   const active = principles.find((p) => p.key === activePrinciple) ?? null
   const centerLines = center.split(' ')
@@ -223,15 +224,21 @@ export default function SecurityCompass({ title, hint, center, items }) {
         </text>
       </svg>
 
-      {/* ההסבר — מתחת למצפן, רק אחרי בחירה */}
+      {/* תוכן העיקרון הנבחר — בצד שמאל. ארבעת הלוחות יושבים באותו תא, ורק
+          הנבחר גלוי: גובה האזור הוא גובה הלוח הארוך ביותר, ולכן החלפה אינה
+          משנה את גובה המסך והמצפן אינו זז */}
       <div className="security-principle-details" aria-live="polite">
-        {active ? (
-          <div className="security-principle-details__body is-visible" key={active.key}>
-            <h3>{active.name}</h3>
-            <Paras paras={active.paras} />
-            <p className="c1-example">{active.example}</p>
-          </div>
-        ) : null}
+        {principles.map((p) => {
+          const on = p.key === active?.key
+          return (
+            <div key={p.key} className={`security-principle-details__body${on ? ' is-visible' : ''}`} aria-hidden={!on}>
+              <h3>{p.name}</h3>
+              <span className="security-principle-details__rule" aria-hidden="true" />
+              <Paras paras={p.paras} />
+              <p className="c1-example">{p.example}</p>
+            </div>
+          )
+        })}
       </div>
     </div>
   )
