@@ -621,254 +621,357 @@
 
 
 /* ---------- מודיעין לפי ייעוד ----------
-   שני הסוגים יחד, בשתי עמודות שוות: חיובי מימין (טורקיז), שלילי משמאל
-   (זהב מעומעם), וקו אנכי עדין ביניהן. כל עמודה על משטח בהיר ועדין עם פס
-   עליון בצבע שלה, בלי צל כבד. מתחתן רצועת "בקיצור". שני הצדדים זהים
-   במבנה ובמשקל — רק צבע ההדגשה שונה. הכול נכנס במסך 1920×1080. */
+   מסך קצר: כמות התוכן כאן קטנה, ולכן הוא אינו נפרש על מסך מלא אלא על
+   כ-75% מגובהו. מה שנשאר מתחתיו הוא הצצה של כ-15% מהמסך הבא — רמז
+   שהעמוד ממשיך. התוכן נצמד לראש המקטע במקום להתמרכז אנכית. */
 .chapterPage .byPurpose {
+  min-height: 75vh;
+  min-height: 75svh;
+  /* האיור גולש מעל יחידת התוכן ומתחתיה, ולכן השניים יחד ממורכזים
+     אנכית במקטע: החלל שנשאר מתחלק שווה בין ראשו לתחתיתו */
   justify-content: center;
-  padding-block: clamp(28px, 3.6vh, 48px);
-  /* שטיפת שמנת עדינה מעל קווי המפה (globals.css) */
+  padding-block: clamp(38px, 4.6vw, 64px);
+  /* שטיפת שמנת עדינה: איורי גיליון הרקע נשארים רמז בפינות ואינם
+     מתחרים בתוכן. העוצמה בלבד מוגדרת כאן; השטיפה נמוגה בשני קצות
+     המקטע (globals.css, ליד המעבר בין מסכים) ואינה נחתכת בגבולו. */
   --veil: 0.55;
+}
+
+/* רכיב אחד בשתי עמודות: התוכן מימין (כ-60%) והאיור משמאל (כ-40%),
+   צמוד אליו. המכל שומר על ריפוד 5 הס"מ של הפרק, והפריסה יושבת בתוכו.
+   האיור ממורכז אנכית ביחס לתוכן. */
+.chapterPage .byPurpose {
+  /* נקודת המעבר לעמודה אחת נמדדת ברוחב המקטע ולא ברוחב המסך: תפריט
+     הצד ושולי 5 הס"מ בולעים חלק גדול מן המסך */
   container: purpose / inline-size;
 }
 
-.bp {
-  --bp-pos: var(--teal-ink);
-  --bp-pos-line: var(--teal);
-  --bp-neg: #8a6d22;
-  --bp-neg-line: #c4a347;
-  --bp-gap: clamp(28px, 3vw, 48px);
-  direction: rtl;
-  text-align: right;
-}
-
-.bp :is(h2, h3, p, li) {
-  text-align: right;
-}
-
-.bp__head {
-  margin-bottom: clamp(18px, 2.4vh, 28px);
-}
-
-#by-purpose .bp__head .gold-rule {
-  margin-block: 14px 0;
-}
-
-/* ---------- שתי העמודות ---------- */
-.bp__cols {
-  position: relative;
+.purpose-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  column-gap: calc(var(--bp-gap) * 2 + 1px);
-  align-items: stretch;
-}
-
-/* הקו האנכי שבין העמודות */
-.bp__cols::before {
-  content: '';
-  position: absolute;
-  inset-block: 18px;
-  left: 50%;
-  width: 1px;
-  background: rgba(7, 26, 45, 0.14);
-  transform: translateX(-50%);
-}
-
-.bp-col {
-  --c: var(--bp-pos);
-  --c-line: var(--bp-pos-line);
-  min-width: 0;
-  padding: clamp(18px, 2.2vh, 26px) clamp(20px, 2vw, 30px) clamp(18px, 2.2vh, 24px);
-  border: 1px solid rgba(7, 26, 45, 0.08);
-  border-top: 3px solid var(--c-line);
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.62);
-  box-shadow: 0 2px 10px rgba(7, 26, 45, 0.04);
-}
-
-.bp-col--negative {
-  --c: var(--bp-neg);
-  --c-line: var(--bp-neg-line);
-}
-
-/* ההמחשה שבראש העמודה: אייקון · מקור ← יעד */
-.bp-flow {
-  display: flex;
+  /* הכותרת וההנחיה בשורה עליונה על פני שתי העמודות, ומתחתיהן התוכן
+     (58%) מימין והאיור (42%) משמאל */
+  grid-template-columns: minmax(0, 52fr) minmax(0, 48fr);
+  /* המרווח בין ההנחיה לבורר — כ-50 פיקסלים */
+  row-gap: clamp(34px, 3.4vw, 50px);
   align-items: center;
-  gap: 12px;
-  margin-bottom: clamp(12px, 1.6vh, 18px);
-  font-family: var(--font-heading);
-  font-size: 1rem;
-  font-weight: 700;
-  color: var(--c);
+  /* מרווח קטן: לאיור יש דעיכה רכה בצד הפונה אל הטקסט, והיא משלימה
+     את המרחק ביניהם */
+  column-gap: clamp(4px, 0.5vw, 10px);
+  direction: rtl;
 }
 
-.bp-flow__icon {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border: 1.5px solid var(--c-line);
-  border-radius: 50%;
+/* הקצה הימני של התוכן נשאר על קו הריפוד של הפרק, כמו בשאר המסכים.
+   בצד שמאל, שם יושב רק האיור, הפריסה נפרשת אל תוך שולי 5 הס"מ ועוצרת
+   24px לפני קצה המקטע — כך גם הטקסט וגם האיור מקבלים רוחב נוסף. */
+.chapterPage.ch1 .byPurpose .purpose-layout {
+  padding-inline-end: 24px;
 }
 
-.bp-flow__icon svg {
-  width: 24px;
-  height: 24px;
+.purpose__head {
+  grid-column: 1 / -1;
+  text-align: right;
 }
 
-.bp-flow__arrow {
-  flex: none;
-  width: 56px;
-  height: 12px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.6;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+.purpose {
+  min-width: 0;
+  text-align: right;
 }
 
-.bp-flow__to {
-  color: var(--navy);
+/* האיור כ-<img> נפרד ולא כרקע: בלי כרטיס, מסגרת, צל או פינות. הוא
+   נצמד לצד התוכן (inline-start ב-RTL).
+   - בקובץ עצמו יש שוליים פנימיים בהירים ורחבים. הגדלת המכל לבדה רק
+     הגדילה אותם, ולכן החלון הזה קבוע במידותיו (כ-48% מאזור התוכן על
+     כ-560 פיקסלים) והתמונה שבתוכו מוגדלת ב-scale(1.45) עם
+     object-fit: cover — ציור המפה עצמו גדל, והשוליים הריקים יוצאים
+     מן החלון ונחתכים.
+   - המסכה יושבת על החלון, שהוא בדיוק השטח הנראה של האיור המוגדל,
+     ולכן הדעיכה נמדדת ביחס למה שנראה בפועל ולא ביחס לשוליים הריקים
+     שבקובץ. הליבה נשארת בנראות מלאה, ומשם החוצה אליפסה רכה מתפוגגת
+     עד לשקיפות מלאה — בלי קו, בלי מלבן ובלי ירידת אטימות של האיור
+     כולו. overflow: hidden חותך את החלון, והמסכה מרככת את החיתוך
+     הזה עצמו.
+   - מעל האליפסה יושבת דעיכה רחבה ועדינה בקצה הפונה אל הטקסט (ימין),
+     ולכן האיור נמסך אל השמנת עוד לפני שהוא מגיע אליו.
+   - אין כאן mix-blend-mode: לקובץ יש ערוץ שקיפות אמיתי, והמסכה
+     פותחת הקשר ערימה שהיה מנטרל את המיזוג ממילא.
+   - שוליים שליליים בצד ההתחלה (ימין ב-RTL) מזיזים את האיור עוד מעט
+     אל עבר התוכן. */
+.purpose__visual {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: clamp(320px, 30vw, 560px);
+  overflow: hidden;
+  margin-inline-start: clamp(-56px, -2.6vw, -20px);
+  /* החלון גבוה מיחידת התוכן שלצידו. השוליים השליליים מקזזים את
+     ההפרש, ולכן שורת הפריסה נמדדת לפי התוכן בלבד: האיור גולש מעליה
+     ומתחתיה במידה שווה, מרכזו נשאר על מרכז התוכן (align-items:
+     center), והמרווח בין ההנחיה לבורר אינו נפתח בגללו.
+     translateY מרים אותו משם ב-30 פיקסלים, ו-translateX מזיז אותו
+     50 פיקסלים שמאלה. שניהם ב-transform אחד: שני כללי transform
+     נפרדים היו דורסים זה את זה.
+     ההזזה אינה נוגעת בפריסה — הטקסט, הטאבים והמרווחים נשארים
+     במקומם, וגודל האיור אינו משתנה. */
+  margin-block: clamp(-175px, -9.5vw, -80px);
+  transform: translate(-50px, -30px);
+  pointer-events: none;
+  user-select: none;
+
+  /* הליבה בנראות מלאה, ומשם החוצה אליפסה רכה עד לשקיפות. מרכזה מוסט
+     מעט שמאלה, ולכן הצד הפונה אל הטקסט מתחיל לדעוך מוקדם יותר. */
+  /* רדיוסי האליפסה הם בדיוק מחצית החלון, ולכן המסכה מגיעה לאפס
+     בדיוק בקצותיו — אחרת נשאר שם קצה מלבני של מילוי התמונה. */
+  --pv-mask-core: radial-gradient(
+    ellipse 50% 50% at 50% 50%,
+    #000 0 56%,
+    rgba(0, 0, 0, 0.92) 70%,
+    rgba(0, 0, 0, 0.6) 82%,
+    rgba(0, 0, 0, 0.25) 92%,
+    rgba(0, 0, 0, 0) 100%
+  );
+  /* דעיכה רחבה ועדינה בקצה הפונה אל הטקסט בלבד */
+  --pv-mask-edge: linear-gradient(
+    to left,
+    rgba(0, 0, 0, 0) 0%,
+    rgba(0, 0, 0, 0.22) 8%,
+    rgba(0, 0, 0, 0.62) 17%,
+    rgba(0, 0, 0, 0.88) 24%,
+    #000 30%
+  );
+  -webkit-mask-image: var(--pv-mask-core), var(--pv-mask-edge);
+  -webkit-mask-composite: source-in;
+  mask-image: var(--pv-mask-core), var(--pv-mask-edge);
+  /* שתי המסכות נחתכות זו בזו — הנמוכה מביניהן קובעת בכל נקודה */
+  mask-composite: intersect;
 }
 
-.bp-col__title {
+/* שני האיורים תופסים את אותו חלון בדיוק — אותו גודל, אותו מרכז
+   ואותה התקרבות — ולכן החלפת הטאב אינה מזיזה דבר ואינה משנה את גובה
+   המקטע. contain ולא cover: האיור של המודיעין המסכל נבנה עם שוליים
+   שקופים סביבו, וחיתוך היה קוטע את קצות המסלול והמגן. */
+.purpose__art {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+  background: transparent;
+  /* ההתקרבות אל ציור המפה: ההרים, האגם ושני המסלולים גדלים, והשוליים
+     הריקים שבקובץ יוצאים מן החלון */
+  transform: scale(1.45);
+  transform-origin: center;
+
+  /* האיור הלא-פעיל נשאר מורכב ושקוף, ולכן הוא כבר טעון כשלוחצים */
+  opacity: 0;
+  transition: opacity 250ms ease;
+}
+
+.purpose__art.is-on {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .purpose__art {
+    transition: none;
+  }
+}
+
+/* עמודה אחת — התוכן קודם והאיור מתחתיו. חל רק כשהמקטע צר מכדי להכיל
+   טקסט קריא ושורת טאבים לצד האיור (טאבלט לאורך ומטה). */
+@container purpose (max-width: 859px) {
+  .purpose-layout {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: clamp(18px, 4vw, 32px);
+  }
+  /* בעמודה אחת האיור יושב מתחת לתוכן ולא לצידו, ולכן הקיזוז האנכי,
+     ההרמה וההיסט הצידי מתבטלים — אחרת הוא היה נכנס אל תוך הטקסט */
+  .purpose__visual {
+    width: min(100%, 460px);
+    height: clamp(240px, 56vw, 380px);
+    margin-inline: auto;
+    margin-block: 0;
+    transform: none;
+  }
+}
+
+/* במסך צר האיור אינו יורד אלא נשאר אחרון, מתחת לתוכן ולדוגמה */
+
+.purpose__hint {
+  /* המרווח אל השורה שמתחת מגיע מ-row-gap של הפריסה */
   margin: 0;
-  font-size: var(--font-h3-size);
-  line-height: 1.25;
-  color: var(--navy);
-}
-
-.bp .bp-col__text {
-  max-width: none;
-  margin: 8px 0 0;
   font-size: var(--font-body-size);
-  line-height: 1.55;
   color: var(--ink-soft);
 }
 
-.bp-col__text strong {
-  font-weight: 700;
-  color: var(--c);
+/* ---- הלשוניות ----
+   שני כפתורים ברורים, מיושרים לימין. לכל אחד מסגרת ורקע: הלא-פעיל —
+   רקע בהיר ומסגרת טורקיז; הפעיל — זהב עם טקסט כהה. אותו עובי מסגרת,
+   ריפוד ומשקל גופן בשני המצבים, ולכן ההחלפה אינה מזיזה דבר במסך. */
+/* שתי הלשוניות באותו רוחב ובאותו גובה: רשת של שני טורים שווים, ורוחב
+   כל טור נקבע לפי הכיתוב הארוך מבין השניים */
+.purpose__choice {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+  width: max-content;
+  max-width: 100%;
+  gap: 12px;
 }
 
-.bp .bp-col__asksLabel {
-  margin: clamp(10px, 1.4vh, 14px) 0 4px;
-  font-size: var(--font-body-size);
+.pchoice {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 8px clamp(18px, 2vw, 28px);
+  border: 2px solid rgba(23, 152, 154, 0.55);
+  border-radius: 10px;
+  background: #fbf8f1;
+  font-family: var(--font-heading);
+  font-size: clamp(1.2rem, 1.45vw, 1.45rem);
   font-weight: 700;
+  line-height: 1.3;
+  text-align: center;
+  color: var(--navy-secondary);
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.pchoice:hover {
+  border-color: var(--teal);
+  background: rgba(23, 152, 154, 0.1);
   color: var(--navy);
 }
 
-/* כל שאלה בשורה משלה, עם תבליט עגול בצבע העמודה */
-.bp-col__asks {
+.pchoice:focus-visible {
+  outline: 3px solid var(--navy);
+  outline-offset: 3px;
+}
+
+/* הפעילה: זהב עם טקסט כהה */
+.pchoice.is-on,
+.pchoice.is-on:hover {
+  border-color: var(--gold-ink);
+  background: var(--gold);
+  color: var(--navy);
+  box-shadow: 0 4px 12px rgba(124, 100, 38, 0.22);
+  cursor: default;
+}
+
+/* בעמודה צרה שני הטאבים חולקים את הרוחב שווה בשווה, והכיתוב הארוך
+   יורד לשתי שורות בתוך הטאב במקום לשבור את השורה כולה */
+@container purpose (max-width: 520px) {
+  .purpose__choice {
+    width: 100%;
+    gap: 12px;
+  }
+  .pchoice {
+    flex: 1 1 0;
+    min-width: 0;
+    padding-inline: 12px;
+  }
+}
+
+/* ---- ההסבר ----
+   שני ההסברים בתא אחד: הלא-פעיל מוסתר ב-visibility וממשיך לתרום
+   לגובה, ולכן ההחלפה אינה משנה את גובה המסך */
+.purpose__body {
   display: grid;
-  gap: 2px;
+  grid-template-columns: minmax(0, 1fr);
+  margin-top: clamp(18px, 2vw, 26px);
+}
+
+.pbody {
+  grid-area: 1 / 1;
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 0.32s ease;
+}
+
+.pbody.is-on {
+  visibility: visible;
+  opacity: 1;
+}
+
+/* ההסבר ממלא את עמודת התוכן, עד תקרת קריאוּת של 78 תווים. שתי
+   מחלקות ולא אחת: .ch1 p (68ch) גובר על מחלקה בודדת. */
+.purpose .pbody__text {
+  margin: 0;
+  max-width: 78ch;
+  font-size: var(--font-body-size);
+  line-height: var(--font-body-line-height);
+  color: var(--ink-soft);
+}
+
+/* הדוגמה — שורת טקסט נקייה ולא כרטיס: בלי רקע, מסגרת, פינות או צל.
+   כל מה שמסמן אותה הוא קו זהב אנכי דק בצד ההתחלה (ימין ב-RTL).
+   המרווח מן הפסקה קטן, ולכן שתיהן נקראות כיחידת תוכן אחת. */
+.purpose .pbody__example {
+  margin: clamp(12px, 1.3vw, 16px) 0 0;
+  max-width: 78ch;
+  padding: 2px 0;
+  padding-inline-start: clamp(14px, 1.3vw, 18px);
+  border: 0;
+  border-inline-start: 2px solid var(--gold);
+  border-radius: 0;
+  background: none;
+  font-size: var(--font-body-size);
+  line-height: var(--font-body-line-height);
+  text-align: right;
+  color: var(--ink-soft);
+}
+
+.pbody__exampleLabel {
+  font-weight: 700;
+  color: var(--gold-ink);
+}
+
+/* "הוא בוחן למשל:" ושאלותיו — באותו גופן וצבע של ההסבר, כל שאלה בשורה
+   משלה עם נקודה זהובה קטנה */
+.purpose .pbody__asksLabel {
+  margin: clamp(10px, 1.1vw, 14px) 0 4px;
+  font-size: var(--font-body-size);
+  font-weight: 700;
+  line-height: var(--font-body-line-height);
+  color: var(--navy);
+}
+
+.pbody__asks {
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.bp-col__asks li {
+.pbody__asks li {
   position: relative;
-  padding-inline-start: 20px;
+  padding-inline-start: 18px;
   font-size: var(--font-body-size);
-  line-height: 1.5;
-  color: var(--text);
-}
-
-.bp-col__asks li::before {
-  content: '';
-  position: absolute;
-  inset-inline-start: 2px;
-  top: 0.7em;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--c-line);
-}
-
-/* הדוגמה — שורה נפרדת עם רווח מעליה וקו עדין */
-.bp .bp-col__example {
-  max-width: none;
-  margin: clamp(12px, 1.6vh, 16px) 0 0;
-  padding-top: clamp(10px, 1.3vh, 12px);
-  border-top: 1px solid rgba(7, 26, 45, 0.1);
-  font-size: var(--font-body-size);
-  line-height: 1.5;
+  line-height: var(--font-body-line-height);
   color: var(--ink-soft);
 }
 
-.bp-col__example strong {
-  color: var(--navy);
+.pbody__asks li::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: 2px;
+  top: 0.75em;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--gold);
 }
 
-/* ---------- רצועת "בקיצור" ---------- */
-.bp-sum {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: center;
-  gap: 8px clamp(18px, 2vw, 30px);
-  margin-top: clamp(16px, 2.2vh, 26px);
-  padding: clamp(12px, 1.6vh, 16px) clamp(18px, 2vw, 28px);
-  border: 1px solid rgba(7, 26, 45, 0.08);
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.62);
-}
-
-.bp-sum__title {
-  margin: 0;
-  padding-inline-end: clamp(18px, 2vw, 30px);
-  border-inline-end: 1px solid rgba(7, 26, 45, 0.14);
-  font-size: var(--font-h4-size, 1.25rem);
-  line-height: 1.3;
-  color: var(--navy);
-}
-
-.bp-sum__lines {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 6px clamp(20px, 2.6vw, 40px);
-}
-
-.bp .bp-sum__line {
-  max-width: none;
-  margin: 0;
-  font-size: var(--font-body-size);
-  font-weight: 700;
-  line-height: 1.45;
-  color: var(--navy);
-}
-
-.bp-sum__line--positive .bp-sum__mark {
-  color: var(--bp-pos);
-}
-
-.bp-sum__line--negative .bp-sum__mark {
-  color: var(--bp-neg);
-}
-
-/* אזור תוכן צר: עמודה אחת — חיובי ואחריו שלילי — בלי הקו האנכי, ושני
-   משפטי הסיכום זה מתחת לזה */
-@container purpose (max-width: 900px) {
-  .bp__cols {
-    grid-template-columns: minmax(0, 1fr);
-    row-gap: 18px;
-  }
-
-  .bp__cols::before {
-    display: none;
-  }
-
-  .bp-sum,
-  .bp-sum__lines {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .bp-sum__title {
-    padding-inline-end: 0;
-    border-inline-end: 0;
+@media (prefers-reduced-motion: reduce) {
+  .pbody,
+  .pchoice {
+    transition: none;
   }
 }
 
