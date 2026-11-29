@@ -4,16 +4,13 @@ import './sections.css'
 
 /* שקופית 13 — מאפייני עבודת המודיעין.
 
-   חלק סטטי לחלוטין, כמו עמוד בתדריך: כל שבעת המאפיינים והסבריהם גלויים
-   בו-זמנית, בלי לחיצה, בחירה או מעבר. שתי עמודות — ארבעה מאפיינים בימנית
-   ושלושה בשמאלית — עם קו זהב דק ביניהן. כל מאפיין הוא רשומה פתוחה:
-   אייקון קווי, מספר (01–07), כותרת והסבר מלא, וקו הפרדה עדין מתחתיו.
+   רכיב סטטי לחלוטין: כל שבעת המאפיינים והסבריהם גלויים בו-זמנית, בלי
+   לחיצה, בחירה, אנימציה או מעבר. כל מאפיין הוא פס תוכן אופקי, והפסים
+   מסודרים זה מתחת לזה. בכל פס, מימין לשמאל: פס הדגשה אנכי דק בטורקיז,
+   אייקון קווי קטן, הכותרת וההסבר המלא. אין מספרים.
 
-   הרשימה אחת (ol), ולכן סדר הקריאה וסדר קורא המסך הוא 1–7; החלוקה לשתי
-   עמודות היא של ה-CSS בלבד (grid-auto-flow: column). התוכן — הכותרות
-   וההסברים — בא מן הנתונים כמות שהוא. */
-const pad = (n) => String(n).padStart(2, '0')
-
+   הרשימה אחת (ol) — סדר הקריאה וסדר קורא המסך הוא סדר הנתונים. התוכן
+   — הכותרות וההסברים — בא מן הנתונים כמות שהוא. */
 export default function UniqueTraitsSection() {
   return (
     <section className="section section--cream traits" id="unique-traits" aria-labelledby="unique-traits-title">
@@ -25,18 +22,13 @@ export default function UniqueTraitsSection() {
         <p className="lead traits__intro">{uniqueTraits.intro}</p>
 
         <ol className="traits__list">
-          {uniqueTraits.items.map((item, i) => (
+          {uniqueTraits.items.map((item) => (
             <li className="trait" key={item.id}>
               <span className="trait__icon" aria-hidden="true">
                 <Icon name={item.icon} size={22} />
               </span>
               <div className="trait__body">
-                <h3 className="trait__title">
-                  <span className="trait__num ltr-num" aria-hidden="true">
-                    {pad(i + 1)}
-                  </span>
-                  {item.title2 || item.title}
-                </h3>
+                <h3 className="trait__title">{item.title2 || item.title}</h3>
                 <p className="trait__text">{item.text}</p>
               </div>
             </li>

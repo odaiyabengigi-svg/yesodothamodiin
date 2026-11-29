@@ -920,61 +920,50 @@
   margin: 0;
 }
 
-/* שתי עמודות שוות (64px ביניהן), באזור של עד 1,350px. השורות משותפות
-   לשתי העמודות, ולכן כל זוג מאפיינים מתחיל באותו קו גובה; גובה כל שורה
-   נקבע לפי המלל הארוך שבה — בלי גובה קבוע */
+/* שבעה פסי תוכן אופקיים זה מתחת לזה, באזור של עד 1,350px. גוונים
+   מתחלפים ועדינים בין השורות, וקו זהב בהיר דק ביניהן. המרווחים אחידים
+   וגובה כל פס לפי המלל שבו — בלי גובה קבוע. אין hover, סמן לחיצה או
+   אנימציה. */
 .traits__list {
-  --trait-gap: 64px;
-  position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  grid-template-rows: repeat(4, auto);
-  grid-auto-flow: column;
-  column-gap: var(--trait-gap);
   max-width: 1350px;
-  margin: 36px 0 0;
+  margin: 32px 0 0;
   padding: 0;
   list-style: none;
-  counter-reset: none;
+  border-block: 1px solid rgba(196, 163, 71, 0.35);
 }
 
-/* הקו האנכי שבין העמודות — זהב דק, באמצע המרווח */
-.traits__list::before {
+/* הפס: מימין לשמאל (RTL) — פס הדגשה, אייקון, כותרת, הסבר. הכותרת בעמודה
+   ברוחב קבוע, כך שכל ההסברים מתחילים מאותו קו */
+.trait {
+  position: relative;
+  display: grid;
+  grid-template-columns: 34px minmax(200px, 300px) minmax(0, 1fr);
+  align-items: start;
+  column-gap: 18px;
+  margin: 0;
+  padding: 18px 26px 18px 22px;
+  background: rgba(251, 248, 241, 0.88);
+  cursor: default;
+}
+
+.trait:nth-child(even) {
+  background: rgba(243, 237, 225, 0.82);
+}
+
+.trait + .trait {
+  border-top: 1px solid rgba(196, 163, 71, 0.3);
+}
+
+/* פס ההדגשה האנכי הדק — בקצה הימני של הפס (ב-RTL ‏inline-start) */
+.trait::before {
   content: '';
   position: absolute;
-  inset-block: 6px;
-  left: 50%;
-  width: 1px;
-  background: linear-gradient(
-    to bottom,
-    rgba(196, 163, 71, 0),
-    rgba(196, 163, 71, 0.65) 12%,
-    rgba(196, 163, 71, 0.65) 88%,
-    rgba(196, 163, 71, 0)
-  );
-  transform: translateX(-50%);
-}
-
-/* 36px בין מאפיין למאפיין: 18 מעל הקו ו-18 מתחתיו */
-.trait {
-  display: grid;
-  grid-template-columns: 34px minmax(0, 1fr);
-  align-items: start;
-  gap: 14px;
-  margin: 0;
-  padding-block: 18px;
-  border-bottom: 1px solid rgba(59, 85, 110, 0.16);
-}
-
-.trait:first-child,
-.trait:nth-child(5) {
-  padding-top: 0;
-}
-
-/* הרשומה האחרונה בכל עמודה — בלי קו מתחתיה */
-.trait:nth-child(4),
-.trait:last-child {
-  border-bottom: 0;
+  inset-block: 14px;
+  inset-inline-start: 0;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--teal);
 }
 
 .trait__icon {
@@ -982,76 +971,67 @@
   place-items: center;
   width: 34px;
   height: 34px;
-  margin-top: 2px;
-  color: var(--teal-ink);
+  color: var(--teal);
 }
 
+/* ‏contents: הכותרת וההסבר הם שני תאים נפרדים ברשת של הפס */
 .trait__body {
-  min-width: 0;
+  display: contents;
 }
 
 .trait__title {
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
   margin: 0;
+  padding-top: 3px;
   font-family: var(--font-heading);
-  font-size: 23px;
+  font-size: 21px;
   font-weight: 700;
-  line-height: 1.3;
+  line-height: 1.35;
   color: var(--navy);
+  text-align: right;
 }
 
-.trait__num {
-  flex: none;
-  font-size: 19px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  color: var(--gold-ink);
-}
-
-/* כותרת → הסבר 12px; שורת טקסט עד 520px */
 #unique-traits .trait__text {
-  max-width: 520px;
-  margin: 12px 0 0;
+  max-width: 78ch;
+  margin: 0;
+  padding-top: 3px;
   font-size: 19px;
   font-weight: 400;
-  line-height: 1.7;
+  line-height: 1.65;
   color: var(--text);
+  text-align: right;
 }
 
-/* אזור תוכן צר: עמודה אחת, בסדר 1–7, בלי הקו האנכי */
-@container traits (max-width: 860px) {
-  .traits__list {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: none;
-    grid-auto-flow: row;
+/* אזור תוכן צר: הכותרת מעל ההסבר, ושניהם משמאל לאייקון */
+@container traits (max-width: 760px) {
+  .trait {
+    grid-template-columns: 30px minmax(0, 1fr);
+    row-gap: 6px;
+    column-gap: 14px;
+    padding: 16px 20px 16px 16px;
   }
 
-  .traits__list::before {
-    display: none;
+  .trait__icon {
+    grid-row: 1 / 3;
+    width: 30px;
+    height: 30px;
   }
 
-  .trait:nth-child(4) {
-    border-bottom: 1px solid rgba(59, 85, 110, 0.16);
-  }
-
-  .trait:nth-child(5) {
-    padding-top: 18px;
+  .trait__title {
+    grid-column: 2;
   }
 
   #unique-traits .trait__text {
-    max-width: none;
+    grid-column: 2;
   }
 }
 
 @media (max-width: 760px) {
   .trait__title {
-    font-size: 20px;
+    font-size: 19px;
   }
 
   #unique-traits .trait__text {
-    font-size: 18px;
+    font-size: 17px;
   }
 }
 
