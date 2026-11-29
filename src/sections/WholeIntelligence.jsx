@@ -6,11 +6,11 @@ import {
   intelligenceCycle,
   wholeIntelligence,
 } from '../data/chapter1'
-import purposeImage from '../assets/images/whole-intelligence/row-purpose.webp'
-import levelImage from '../assets/images/whole-intelligence/row-level.webp'
-import domainImage from '../assets/images/whole-intelligence/row-domain.webp'
-import processImage from '../assets/images/whole-intelligence/row-process.webp'
-import outputImage from '../assets/images/whole-intelligence/row-output.webp'
+import purposeImage from '../assets/images/whole-intelligence/card-purpose.webp'
+import levelImage from '../assets/images/whole-intelligence/card-level.webp'
+import domainImage from '../assets/images/whole-intelligence/card-domain.webp'
+import processImage from '../assets/images/whole-intelligence/card-process.webp'
+import outputImage from '../assets/images/whole-intelligence/card-output.webp'
 import './sections.css'
 
 /* שורת ההסבר של כל פן היא שמות תת-הסוגים שבתוכו, נקראים מקובצי
@@ -24,66 +24,117 @@ import './sections.css'
 const strip = (title) => title.replace(/^מודיעין\s+/, '')
 
 /* השמות מחוברים ב-" · ", והרווח שלפני הנקודה אינו נשבר — ולכן אף שורה
-   אינה נפתחת ב"·" כשהטקסט נשבר לשתי שורות בשורת תוכן צרה. */
+   אינה נפתחת ב"·" */
 const facets = (list) => list.map((x) => strip(x.title)).join(' · ')
 
-/* חמש השורות, מלמעלה למטה, בסדר שבו חמשת המסכים מופיעים בהמשך הפרק:
-   ייעוד, רמה, תחום, תהליך ותפוקה. לכל שורה תמונה משלה (בלי אייקון).
+/* אייקוני קו גדולים בזהב, רשת 48×48 — קישוט בלבד */
+const L = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.5, strokeLinecap: 'round', strokeLinejoin: 'round' }
+const GLYPHS = {
+  /* כוונת */
+  target: (
+    <>
+      <circle {...L} cx="24" cy="24" r="15" />
+      <circle {...L} cx="24" cy="24" r="7" />
+      <circle cx="24" cy="24" r="1.6" fill="currentColor" />
+      <path {...L} d="M24 4v8M24 36v8M4 24h8M36 24h8" />
+    </>
+  ),
+  /* שכבות מדורגות */
+  layers: (
+    <>
+      <path {...L} d="M24 8 41 16.5 24 25 7 16.5z" />
+      <path {...L} d="m7 23.5 17 8.5 17-8.5" />
+      <path {...L} d="m7 30.5 17 8.5 17-8.5" />
+    </>
+  ),
+  /* גלובוס */
+  globe: (
+    <>
+      <circle {...L} cx="24" cy="24" r="17" />
+      <ellipse {...L} cx="24" cy="24" rx="7.5" ry="17" />
+      <path {...L} d="M7.5 18h33M7.5 30h33M24 7v34" />
+    </>
+  ),
+  /* תרשים תהליך / היררכי */
+  flow: (
+    <>
+      <rect {...L} x="18" y="6" width="12" height="9" rx="2" />
+      <rect {...L} x="5" y="33" width="12" height="9" rx="2" />
+      <rect {...L} x="18" y="33" width="12" height="9" rx="2" />
+      <rect {...L} x="31" y="33" width="12" height="9" rx="2" />
+      <path {...L} d="M24 15v9M11 33v-9h26v9M24 24v9" />
+    </>
+  ),
+  /* מסמך מסכם */
+  report: (
+    <>
+      <path {...L} d="M13 5h15l8 8v30H13z" />
+      <path {...L} d="M28 5v8h8" />
+      <path {...L} d="M18 22h13M18 28h13M18 34h8" />
+    </>
+  ),
+}
 
-   התמונות הן חיתוכים רוחביים (720×260) מנכסים קיימים בפרויקט
+/* חמשת הכרטיסים, מימין לשמאל, בסדר שבו חמשת המסכים מופיעים בהמשך
+   הפרק: ייעוד, רמה, תחום, תהליך ותפוקה.
+
+   התמונות הן חיתוכים (720×600) מנכסים קיימים בפרויקט
    (src/assets/images/whole-intelligence) — קישוט בלבד, alt ריק:
-     ייעוד  — חוקרת מול מסכי תמונת מצב   ("VISINT – מודיעין חזותי")
-     רמה    — כוחות בשטח                 ("תמונה פרק 3")
-     תחום   — לוויין, אנטנה וכלי טיס     ("מעגל המודיעין - פרק 2")
-     תהליך  — עמדת איסוף ומסכי ניתוח     ("1. SIGINT – מודיעין אותות")
-     תפוקה  — תצלומי אוויר וסימון מטרה   ("מעגל המודיעין - פרק 3") */
-const ROWS = [
-  { id: 'd1', list: byPurpose.items, image: purposeImage },
-  { id: 'd2', list: byLevel.levels, image: levelImage },
-  { id: 'd5', list: byDomain.domains, image: domainImage },
-  { id: 'd4', list: intelligenceCycle.stages, image: processImage },
-  { id: 'd3', list: byOutput.items, image: outputImage },
+     ייעוד  — אנליסטית מול מסכי מפה       ("VISINT – מודיעין חזותי")
+     רמה    — כוחות בשטח                  ("תמונה פרק 3")
+     תחום   — לוויין, אנטנה וכלי טיס      ("מעגל המודיעין - פרק 2")
+     תהליך  — חוקרת מול מערכות מידע       ("1. SIGINT – מודיעין אותות")
+     תפוקה  — מפות, תצלומים וניתוח קשרים  ("מעגל המודיעין - פרק 3") */
+const CARDS = [
+  { id: 'd1', list: byPurpose.items, image: purposeImage, glyph: 'target' },
+  { id: 'd2', list: byLevel.levels, image: levelImage, glyph: 'layers' },
+  { id: 'd5', list: byDomain.domains, image: domainImage, glyph: 'globe' },
+  { id: 'd4', list: intelligenceCycle.stages, image: processImage, glyph: 'flow' },
+  { id: 'd3', list: byOutput.items, image: outputImage, glyph: 'report' },
 ]
-  .map((row) => {
-    const item = wholeIntelligence.divisions.find((d) => d.id === row.id)
-    return { ...row, title: item ? item.title : '', text: facets(row.list) }
+  .map((card) => {
+    const item = wholeIntelligence.divisions.find((d) => d.id === card.id)
+    return { ...card, title: item ? item.title : '', text: facets(card.list) }
   })
-  .filter((row) => row.title)
+  .filter((card) => card.title)
 
 export default function WholeIntelligence() {
   return (
-    <section
-      className="section section--white wint"
-      id="whole-intelligence"
-      aria-labelledby="whole-intelligence-title"
-    >
+    <section className="section section--white wint" id="whole-intelligence" aria-labelledby="whole-intelligence-title">
       <div className="container wint__inner">
         <div className="wint__head">
-          <h2 className="section-title" id="whole-intelligence-title">
+          <h2 className="section-title wint__title" id="whole-intelligence-title">
             {wholeIntelligence.title}
           </h2>
-          <span className="gold-rule" aria-hidden="true" />
+          <span className="gold-rule wint__rule" aria-hidden="true" />
           {wholeIntelligence.paragraphs.map((text, i) => (
-            <p className="lead" key={i}>
+            <p className="lead wint__lead" key={i}>
               {text}
             </p>
           ))}
         </div>
 
-        {/* חמש הקטגוריות כרשימה אנכית אחת: בכל שורה התמונה משמאל,
-            והכותרת וההסבר מימין. השורות הן מידע בלבד — אין כאן לחיצה,
-            מצב, מספור, אייקון או אנימציה. התמונות קישוט (alt ריק). */}
-        <ul className="wint__rows">
-          {ROWS.map((row) => (
-            <li className="wint__row" key={row.id}>
-              <span className="wint__body">
-                <span className="wint__label">{row.title}</span>
-                <span className="wint__facets">{row.text}</span>
+        {/* חמשת הכרטיסים גלויים כולם — מידע בלבד: אין בהם לחיצה, מצב,
+            חץ או שינוי במעבר עכבר. המספר (01–05), התמונה והאייקון קישוט;
+            הכותרת והפירוט הם הטקסט. */}
+        <ol className="wint__cards">
+          {CARDS.map((card, i) => (
+            <li className="wint__card" key={card.id}>
+              <span className="wint__media" aria-hidden="true">
+                <img src={card.image} alt="" width="720" height="600" loading="lazy" decoding="async" />
+                <span className="wint__num">{String(i + 1).padStart(2, '0')}</span>
               </span>
-              <img className="wint__media" src={row.image} alt="" width="720" height="260" loading="lazy" decoding="async" />
+              <span className="wint__body">
+                <span className="wint__label">{card.title}</span>
+                <span className="wint__facets">{card.text}</span>
+                <span className="wint__line" aria-hidden="true" />
+                <svg className="wint__glyph" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+                  {GLYPHS[card.glyph]}
+                </svg>
+              </span>
             </li>
           ))}
-        </ul>
+        </ol>
       </div>
     </section>
   )

@@ -1888,132 +1888,209 @@
   }
 }
 
-/* ---------- המודיעין השלם — רשימה אנכית של חמש קטגוריות ----------
-   כל הבוררים נשענים על ‎.wint, מחלקה שאינה קיימת בשום מקום אחר
-   באתר, ולכן שום מקטע אחר אינו מושפע. אין כאן צבע חדש.
+/* ---------- המודיעין השלם — חמישה כרטיסים בשורה אחת ----------
+   כל הבוררים נשענים על ‎.wint, מחלקה שאינה קיימת בשום מקום אחר באתר,
+   ולכן שום מקטע אחר אינו מושפע. אין כאן צבע חדש: נייבי, זהב, קרם
+   והכחול-אפור של הטקסט המשני הם טוקנים קיימים.
 
-   המסך: הכותרת, קו הזהב ופסקת הפתיחה, ומתחתם חמש שורות זהות — בכל
-   אחת התמונה משמאל והכותרת וההסבר מימין. אין תרשים, עיגול, קווי חיבור,
-   אייקונים או מספרים, והשורות אינן לחיצות: אין להן hover, סמן לחיצה
-   או אנימציה.
+   המסך: הכותרת, קו זהב והפתיח ממורכזים בראשו, ומתחתם חמשת הכרטיסים
+   זה לצד זה, מימין לשמאל. הכרטיסים הם מידע בלבד: אין להם hover, סמן
+   לחיצה, חץ או אנימציה.
 
-   הריפוד האנכי של המקטע קטן מן הרגיל, כדי שהכותרת, הפתיח וכל חמש
-   השורות ייכנסו במסך אחד. ‏‎.section.wint ולא ‎.wint לבד: ‎.section
-   ב-globals.css קובע את הריפוד של כל המקטעים, ובחשיבות שווה היה גובר. */
+   ‏‎.section.wint ולא ‎.wint לבד: ‎.section ב-globals.css קובע את הריפוד
+   של כל המקטעים, ובחשיבות שווה היה גובר. */
 .section.wint {
-  padding-block: clamp(24px, 4.2vh, 56px);
+  padding-block: clamp(28px, 4vh, 48px);
 }
 
-.wint__inner {
+/* אזור התוכן של הפרק מוקף מסגרת של 5 ס״מ (‎--ch-frame). המסך הזה נפרש
+   על רוב רוחבה — עד 32 פיקסלים מכל צד — כדי שחמשת הכרטיסים יקבלו רוחב
+   ולא יישאר שטח ריק בצדדים. במסגרת צרה (24px) אין הרחבה. */
+/* ‎.chapterPage .chLayout__main .container מאפס margin-inline — לכן הבורר כאן חזק ממנו */
+.chapterPage .wint .wint__inner {
+  --wint-out: max(0px, calc(var(--ch-frame, 0px) - 32px));
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  row-gap: clamp(20px, 3vh, 34px);
+  justify-items: center;
+  row-gap: clamp(22px, 3vh, 34px);
+  width: auto;
+  margin-inline: calc(-1 * var(--wint-out));
   direction: rtl;
   container-type: inline-size;
   container-name: wint;
 }
 
+/* ---------- כותרת ופתיח ---------- */
 .wint__head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   min-width: 0;
+  text-align: center;
 }
 
-/* הרשימה: רוחב של עד 740 פיקסלים, צמודה לקצה הימני של אזור התוכן —
-   אותו קו ימני של הכותרת ושל פסקת הפתיחה (margin-inline-start: 0
-   בקונטיינר rtl), ולא ממורכזת. כל השורות באותו גובה
-   (‏grid-auto-rows: 1fr) ומתחילות ומסתיימות באותו קו. */
-.wint__rows {
-  --wint-h: 86px;
-  --wint-img: 34%;
-  display: grid;
-  grid-auto-rows: 1fr;
-  gap: 12px;
-  width: min(100%, 740px);
+.chapterPage .wint__title {
   margin: 0;
-  margin-inline: 0 auto;
+  font-size: clamp(36px, 2.75vw, 52px);
+  font-weight: 800;
+  line-height: 1.15;
+  text-align: center;
+}
+
+.wint .wint__rule {
+  margin: 14px auto 16px;
+}
+
+.chapterPage .wint__lead {
+  max-width: min(1350px, 100%);
+  margin: 0 auto;
+  font-size: clamp(18px, 1.1vw, 21px);
+  line-height: 1.65;
+  text-align: center;
+  text-wrap: balance;
+}
+
+/* ---------- הכרטיסים ---------- */
+.wint__cards {
+  --wint-img: 250px;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
+  gap: 18px;
+  width: min(100%, 1720px);
+  margin: 0;
   padding: 0;
   list-style: none;
 }
 
-/* השורה: שמנת-לבן, מסגרת דקה, צל רך ומינימלי ופינות מעוגלות. הכיוון
-   rtl, ולכן הטקסט (הראשון במקור) מימין והתמונה משמאל. */
-.wint__row {
-  position: relative;
-  display: grid;
-  min-height: var(--wint-h);
-  /* המקום של התמונה, שיושבת במיקום מוחלט בקצה השמאלי */
-  padding-left: var(--wint-img);
+/* הכרטיס: מסגרת דקה בבז׳־זהב, פינות 16px, צל עדין מאוד, ורקע הקרם של
+   האתר בחלק התחתון. אין לו מצב מעבר עכבר. */
+.wint__card {
+  display: flex;
+  flex-direction: column;
+  min-height: 510px;
   overflow: hidden;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  background: #fdfbf5;
-  box-shadow: var(--shadow-card);
+  border: 1px solid rgba(196, 163, 71, 0.42);
+  border-radius: 16px;
+  background: var(--cream);
+  box-shadow: 0 2px 10px rgba(7, 26, 45, 0.05);
+  cursor: default;
 }
 
-/* הטקסט: מיושר לימין, 28 פיקסלים מן הקצה הימני; כל הכותרות וההסברים
-   מתחילים מאותו קו */
+/* התמונה ממלאת את רוחב הכרטיס (cover), ושכבת נייבי עדינה בתחתיתה מאחורי
+   המספר */
+.wint__media {
+  position: relative;
+  flex: none;
+  display: block;
+  height: var(--wint-img);
+  overflow: hidden;
+  background: var(--navy);
+}
+
+.wint__media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.wint__media::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, rgba(7, 26, 45, 0) 52%, rgba(7, 26, 45, 0.62) 100%);
+  pointer-events: none;
+}
+
+/* המספר הזהוב — בפינה השמאלית התחתונה של התמונה */
+.wint__num {
+  position: absolute;
+  z-index: 1;
+  left: 16px;
+  bottom: 8px;
+  font-family: var(--font-heading);
+  font-size: 44px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  color: var(--gold);
+  direction: ltr;
+}
+
 .wint__body {
-  display: grid;
-  align-content: center;
-  gap: 2px;
-  min-width: 0;
-  padding: 10px 28px 10px 18px;
-  text-align: right;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 22px 18px 24px;
+  text-align: center;
 }
 
 .wint__label {
   font-family: var(--font-heading);
-  font-size: var(--font-h4-size);
+  font-size: clamp(20px, 1.3vw, 24px);
   font-weight: 700;
   line-height: 1.3;
   color: var(--navy);
 }
 
-/* ההסבר — באפור הטקסט המשני של האתר; אינו יורד מתחת ל-15px בטלפון */
 .wint__facets {
-  font-size: max(15px, 1rem);
-  line-height: 1.5;
-  color: var(--muted);
+  font-size: max(15px, min(1.05vw, 18px));
+  line-height: 1.55;
+  color: var(--ink-soft);
 }
 
-/* התמונה: ממלאת את כל גובה השורה (cover), באותו רוחב בכל החמש. הגבול
-   בינה לבין אזור הטקסט אנכי וחד — בלי פייד, גרדיאנט, טשטוש או שכבה
-   מעליה. הפינות המעוגלות הן של השורה עצמה, ולכן רק בקצה השמאלי. */
-.wint__media {
-  /* מיקום מוחלט: גובה התמונה נגזר מגובה השורה, ולא להפך */
-  position: absolute;
-  inset-block: 0;
-  left: 0;
-  display: block;
-  width: var(--wint-img);
-  height: 100%;
-  object-fit: cover;
+.wint__line {
+  width: 36px;
+  height: 2px;
+  margin-top: 4px;
+  border-radius: 2px;
+  background: var(--gold);
 }
 
-/* חלון נמוך (מחשב נייד): שורות ומרווחים בקצה התחתון של הטווח, כדי
-   שהשורה החמישית תיכנס במסך */
-@media (max-height: 820px) and (min-width: 761px) {
-  .section.wint {
-    padding-block: 18px 28px;
+/* האייקון — גדול, קווי ועדין, בזהב, בתחתית הכרטיס */
+.wint__glyph {
+  width: 52px;
+  height: 52px;
+  margin-top: auto;
+  color: var(--gold);
+  opacity: 0.85;
+}
+
+/* ---------- רוחב בינוני: שלושה בשורה (3 + 2) ---------- */
+@container wint (max-width: 1150px) {
+  .wint__cards {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
-  .wint__inner {
-    row-gap: 16px;
-  }
-
-  .wint__rows {
-    --wint-h: 82px;
-    gap: 10px;
+  .wint__card {
+    min-height: 470px;
   }
 }
 
-/* אזור תוכן צר (טלפון): התמונה נשארת משמאל אבל צרה יותר, והטקסט אינו
-   קטן — הוא נשבר לשורות, וכל השורות גדלות יחד לגובה הגבוהה שבהן */
-@container wint (max-width: 520px) {
-  .wint__rows {
-    --wint-img: 28%;
+/* ---------- טאבלט צר: שניים בשורה ---------- */
+@container wint (max-width: 700px) {
+  .wint__cards {
+    --wint-img: 200px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
   }
 
-  .wint__body {
-    padding: 12px 18px 12px 12px;
+  .wint__card {
+    min-height: 0;
+  }
+}
+
+/* ---------- טלפון: אחד בשורה ---------- */
+@container wint (max-width: 460px) {
+  .wint__cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .wint__glyph {
+    width: 44px;
+    height: 44px;
+    margin-top: 6px;
   }
 }
