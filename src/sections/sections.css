@@ -2060,3 +2060,156 @@
     margin-top: 6px;
   }
 }
+
+/* ---------- מודיעין לפי תפוקה — שלוש עמודות עם תמונה ----------
+   שלוש עמודות שוות עם קו הפרדה אנכי דק ביניהן. כל עמודה שותפה לשורות
+   הרשת (subgrid): התמונה, האייקון, הכותרת, קו הזהב, ההסבר והדוגמה בשורות
+   משותפות, ולכן כל השלוש מתחילות ומסתיימות באותו קו. */
+.byOutput .outGrid {
+  --out-pad: clamp(14px, 1.6vw, 28px);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(6, auto);
+  /* רווח אחיד בין העמודות — ולכן שלוש התמונות ברוחב זהה */
+  column-gap: calc(2 * var(--out-pad));
+  margin-top: clamp(16px, 2vh, 28px);
+}
+
+.byOutput .outCol {
+  position: relative;
+  display: grid;
+  grid-row: span 6;
+  grid-template-rows: subgrid;
+  row-gap: 0;
+  justify-items: center;
+  min-width: 0;
+  text-align: center;
+}
+
+/* קו ההפרדה האנכי — מתחת לתמונות בלבד: פריט רשת ממוקם במוחלט, ששטחו
+   הוא שורות 2–6 (מן האייקון ועד הדוגמה), בקצה העמודה */
+.byOutput .outCol__line {
+  display: none;
+}
+
+.byOutput .outCol + .outCol .outCol__line {
+  display: block;
+  position: absolute;
+  grid-row: 2 / -1;
+  grid-column: 1;
+  top: 0;
+  bottom: 0;
+  inset-inline-start: calc(-1 * var(--out-pad));
+  width: 1px;
+  background: rgba(7, 26, 45, 0.12);
+}
+
+/* התמונה: אותו רוחב, גובה ויחס בשלוש העמודות; בלי עיוות (cover), בלי
+   מסגרת עבה או צל כבד — פינות מעוגלות קלות וקו דק בגוון זהב */
+.byOutput .outCol__img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 466 / 227;
+  object-fit: cover;
+  border-radius: 6px;
+  outline: 1px solid rgba(196, 163, 71, 0.35);
+  outline-offset: -1px;
+}
+
+.byOutput .outCol__icon {
+  display: inline-flex;
+  margin-top: clamp(18px, 2vw, 24px);
+  color: var(--teal);
+}
+
+.byOutput .outCol__title {
+  margin-top: 6px;
+  font-size: clamp(1.45rem, 1.7vw, 1.75rem);
+  line-height: 1.25;
+  color: var(--navy);
+  text-align: center;
+}
+
+.byOutput .outCol__rule {
+  display: block;
+  width: 46px;
+  height: 2px;
+  margin: 12px 0 14px;
+  border-radius: 2px;
+  background: var(--gold);
+}
+
+.byOutput .outCol__text {
+  max-width: 40ch;
+  margin: 0;
+  font-size: var(--font-small-size);
+  line-height: 1.6;
+  color: var(--ink-soft);
+  text-align: center;
+}
+
+/* אזור הדוגמה — נפרד בקו דק מעליו, בתחתית העמודה. התווית מודגשת, השאר
+   במשקל רגיל */
+.byOutput .outCol__example {
+  align-self: start;
+  width: 100%;
+  max-width: 44ch;
+  margin: clamp(16px, 1.8vw, 22px) 0 0;
+  padding-top: clamp(12px, 1.4vw, 16px);
+  border-top: 1px solid rgba(7, 26, 45, 0.12);
+  font-size: var(--fs-xs);
+  line-height: 1.6;
+  color: var(--ink-soft);
+  text-align: center;
+}
+
+/* מקטע נמוך יותר: הריפוד האנכי מצומצם, והמקטע אינו נכפה לגובה מסך */
+.section.byOutput {
+  min-height: 0;
+  padding-block: clamp(28px, 3.5vh, 56px);
+}
+
+.byOutput .outCol__example .example-label {
+  font-weight: 700;
+  color: var(--navy);
+}
+
+/* איורי המפה של רקע העמוד מוחלשים מאחורי אזור הטקסט, לקריאוּת: שכבת
+   שמנת רכה שעולה מאפס בראש המקטע ונמוגה לאפס בתחתיתו — בלי קו גבול */
+.chapterPage.hasMotif .byOutput {
+  background-image: linear-gradient(
+    to bottom,
+    rgba(247, 243, 234, 0) 0%,
+    rgba(247, 243, 234, 0.55) 22%,
+    rgba(247, 243, 234, 0.7) 60%,
+    rgba(247, 243, 234, 0) 100%
+  );
+}
+
+/* עמודה אחת כשאין מקום לשלוש */
+@media (max-width: 900px) {
+  .byOutput .outGrid {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    row-gap: 36px;
+  }
+
+  .byOutput .outCol {
+    grid-row: auto;
+    grid-template-rows: none;
+  }
+
+  .byOutput .outCol + .outCol {
+    padding-top: 30px;
+    border-top: 1px solid rgba(7, 26, 45, 0.12);
+  }
+
+  .byOutput .outCol + .outCol .outCol__line {
+    display: none;
+  }
+
+  .byOutput .outCol__img {
+    max-width: 560px;
+  }
+}
