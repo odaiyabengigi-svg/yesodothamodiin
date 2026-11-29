@@ -46,6 +46,21 @@ export default function LearningMap({ image, alt, title, titleId, rows }) {
                 ) : null}
                 {row.text}
               </p>
+              {/* שורה עם הסברים ודוגמה: רשימת תבליטים ומתחתיה הדוגמה */}
+              {row.bullets ? (
+                <ul className="lmap__bullets">
+                  {row.bullets.map((b) => (
+                    <li key={b.strong}>
+                      <strong>{b.strong}</strong> {b.text}
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+              {row.example ? (
+                <p className="lmap__text lmap__example">
+                  <strong>{row.example.label}</strong> {row.example.text}
+                </p>
+              ) : null}
             </li>
           ))}
         </ul>

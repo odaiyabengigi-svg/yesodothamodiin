@@ -252,3 +252,40 @@
     margin-inline: auto;
   }
 }
+
+/* ---------- שורה עם הסברים ודוגמה ("האדום" ו"הכחול") ----------
+   הפסקה, רשימת התבליטים והדוגמה במרווח אחיד של 12 פיקסלים. התבליט —
+   ריבוע זהב קטן, כמו ברשימות האחרות באתר; ההדגשות בצבע הטקסט הכהה. */
+.lmap__bullets {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--ink-soft);
+}
+
+.lmap__bullets li {
+  position: relative;
+  padding-inline-start: 22px;
+}
+
+.lmap__bullets li::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: 2px;
+  top: 0.72em;
+  width: 7px;
+  height: 7px;
+  border-radius: 2px;
+  background: var(--gold);
+}
+
+.lmap__row strong {
+  font-weight: 700;
+  color: var(--navy);
+}
+
+.lmap .lmap__example {
+  margin-top: 12px;
+}
