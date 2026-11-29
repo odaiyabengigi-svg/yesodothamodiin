@@ -1218,9 +1218,11 @@
    אין כאן כרטיס, מסגרת, רקע, צל או נקודת לחיצה: כל ההפרדה היא
    מרווח. הצבעים והגדלים הם אלה של האתר — נייבי לכותרות, טורקיז
    לאייקונים ולפס, וזהב כהה לתווית. */
-/* יחידה אחת מאוזנת: הכותרת והפתיח ממורכזים מעל אזור ההשוואה, שתי
-   עמודות שוות — "ידיעה" מימין ו"הבנה" משמאל — עם קו אנכי דק ביניהן,
-   ומשפט "עלינו לזכור" ממורכז מתחתן. כל הקבוצה ממורכזת אנכית ואופקית
+/* יחידה אחת מאוזנת: הכותרת והפתיח מעל אזור ההשוואה, שתי עמודות
+   שוות — "ידיעה" מימין ו"הבנה" משמאל — עם קו אנכי דק ביניהן, ומשפט
+   "עלינו לזכור" מתחתן. כל הטקסט מיושר לימין; רק הגרפיקות ממורכזות
+   בתוך העמודות שלהן, ואזור העמודות (עד 1250px) ממורכז כפי שהיה.
+   הקבוצה ממורכזת אנכית
    במסך, והמרווחים קבועים ומוגדרים במשתנים — לא margin שונה לכל רכיב:
 
      כותרת → קו זהב 16 · קו → פתיח 24 · פתיח → העמודות 32
@@ -1255,16 +1257,19 @@
   padding-block: clamp(24px, 3.5vh, 44px);
 }
 
-/* ---------- כותרת ופתיח — ממורכזים ביחס לכל אזור התוכן ---------- */
+/* ---------- כותרת ופתיח — מיושרים לימין, מן הקצה הימני של אזור התוכן ----------
+   לא ממורכזים: הכותרת, קו הזהב (מתחת לצדה הימני) והפתיח מתחילים בקצה
+   הימני של אזור התוכן. ב-RTL ‏inline-start הוא ימין. */
 #knowing-understanding .kl__head {
   margin: 0 0 var(--kl-lead-row);
-  text-align: center;
+  direction: rtl;
+  text-align: right;
 }
 
 #knowing-understanding .kl__head .section-title,
 #knowing-understanding .kl__head .kl__lead {
-  margin-inline: auto;
-  text-align: center;
+  margin-inline: 0;
+  text-align: right;
 }
 
 #knowing-understanding .kl__head .section-title {
@@ -1272,7 +1277,8 @@
 }
 
 #knowing-understanding .kl__head .gold-rule {
-  margin: var(--kl-title-rule) auto var(--kl-rule-lead);
+  margin-block: var(--kl-title-rule) var(--kl-rule-lead);
+  margin-inline: 0 auto;
 }
 
 .kl__lead {
@@ -1313,11 +1319,16 @@
   grid-row: 1;
 }
 
-/* כל עמודה היא קבוצה אחת: כותרת ואייקון, ההסבר, והגרפיקה מתחתיו */
+/* כל עמודה היא קבוצה אחת: כותרת ואייקון, ההסבר, והגרפיקה מתחתיו.
+   הטקסט מיושר לימין ומתחיל מן הקצה הימני של העמודה; הגרפיקה בלבד
+   ממורכזת (‎.kl__img — align-self: center) */
 .kl__side {
   display: flex;
   flex-direction: column;
+  align-items: flex-start;
   min-width: 0;
+  direction: rtl;
+  text-align: right;
 }
 
 /* האייקון ראשון בסדר המקור ולכן ב-RTL הוא מימין לכותרת. ‏flex ולא
@@ -1367,12 +1378,15 @@
 }
 
 /* ---------- משפט הסיכום ----------
-   ממורכז ביחס לשתי העמודות, 28 פיקסלים מתחת לגרפיקות. התווית בזהב
-   הכהה, ולימינה פס טורקיז קצר (ב-RTL ‏inline-start הוא הצד הימני). */
+   מיושר לימין ולא ממורכז — מתחיל בקצה הימני של אזור התוכן, כמו הכותרת —
+   28 פיקסלים מתחת לגרפיקות. התווית בזהב הכהה, ולימינה פס טורקיז קצר
+   (ב-RTL ‏inline-start הוא הצד הימני). */
 .kl__note {
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
+  direction: rtl;
+  text-align: right;
   gap: 12px;
   flex-wrap: nowrap;
   max-width: 1250px;
