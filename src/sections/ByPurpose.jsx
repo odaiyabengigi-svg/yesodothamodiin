@@ -1,4 +1,4 @@
-import { useCallback, useLayoutEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import { byPurpose } from '../data/chapter1'
 import purposeArt from '../assets/images/מודיעין לפי ייעוד תמונת רקע.png'
 import purposeArtNegative from '../assets/images/תמונה פרק 1 מודיעין שלילי.png'
@@ -15,40 +15,25 @@ const PURPOSE_ART = {
  * "מודיעין לפי ייעוד" — רכיב אחד בשתי עמודות: התוכן מימין והאיור
  * משמאל, צמוד אליו.
  *
- * בתוכן: כותרת, קו זהב, שורת הנחיה, שורת טאבים על קו בסיס דק,
- * ומתחתיה ההסבר של הטאב שנבחר ותיבת הדוגמאות.
- *
- * קו הזהב של הטאבים הוא אלמנט אחד שנע ומתמתח בין הטאבים. מיקומו
- * ורוחבו נמדדים מן הטאב הפעיל ולא מחושבים מראש, ולכן הם מדויקים בכל
- * רוחב מסך ובכל אורך כיתוב.
+ * בתוכן: כותרת, קו זהב, שורת הנחיה, שני כפתורי לשוניות, ומתחתיהם
+ * ההסבר של הלשונית שנבחרה ותיבת הדוגמאות. הלשוניות נראות לחיצות:
+ * מסגרת ורקע לכל אחת, הפעילה בזהב. חצי המקלדת עוברים ביניהן.
  */
 export default function ByPurpose() {
   const [open, setOpen] = useState(byPurpose.items[0].id)
 
-  const rowRef = useRef(null)
-  const [rule, setRule] = useState(null)
+  const tabRefs = useRef([])
 
-  /* קצה שמאל ורוחב של הטאב הפעיל. הטאב נקרא מן ה-DOM ולא מן ה-state,
-     ולכן הפונקציה יציבה ואפשר לרשום את המאזינים פעם אחת בלבד. */
-  const measure = useCallback(() => {
-    const row = rowRef.current
-    const btn = row?.querySelector('.pchoice.is-on')
-    if (!row || !btn) return
-    const r = row.getBoundingClientRect()
-    const b = btn.getBoundingClientRect()
-    setRule({ x: Math.round(b.left - r.left), w: Math.round(b.width) })
-  }, [])
-
-  useLayoutEffect(() => {
-    measure()
-  }, [measure, open])
-
-  useLayoutEffect(() => {
-    window.addEventListener('resize', measure)
-    /* הגופן נטען אחרי הרינדור הראשון ומשנה את רוחב הכיתוב */
-    if (document.fonts?.ready) document.fonts.ready.then(measure)
-    return () => window.removeEventListener('resize', measure)
-  }, [measure])
+  /* חצי המקלדת עוברים בין הלשוניות (ב-RTL חץ שמאלה — הבאה), ובוחרים בה */
+  const onKey = (e, i) => {
+    const step = e.key === 'ArrowLeft' ? 1 : e.key === 'ArrowRight' ? -1 : 0
+    if (!step) return
+    e.preventDefault()
+    const n = byPurpose.items.length
+    const next = (i + step + n) % n
+    setOpen(byPurpose.items[next].id)
+    tabRefs.current[next]?.focus()
+  }
 
   return (
     <section
@@ -67,10 +52,9 @@ export default function ByPurpose() {
         </header>
 
         <div className="purpose">
-          {/* שורת הטאבים — קומפקטית ומיושרת לימין, וקו זהב אחד שנע אל
-              הטאב שנבחר ומקבל את רוחבו */}
-          <div className="purpose__choice" ref={rowRef} role="tablist" aria-label={byPurpose.title}>
-            {byPurpose.items.map((item) => {
+          {/* שני כפתורי לשוניות, מיושרים לימין */}
+          <div className="purpose__choice" role="tablist" aria-label={byPurpose.title}>
+            {byPurpose.items.map((item, i) => {
               const isOpen = item.id === open
               return (
                 <button
@@ -81,22 +65,18 @@ export default function ByPurpose() {
                   id={`purpose-tab-${item.id}`}
                   aria-selected={isOpen}
                   aria-controls={`purpose-${item.id}`}
+                  tabIndex={isOpen ? 0 : -1}
+                  ref={(el) => {
+                    tabRefs.current[i] = el
+                  }}
                   onClick={() => setOpen(item.id)}
+                  onKeyDown={(e) => onKey(e, i)}
                 >
                   {item.title}
                 </button>
               )
             })}
 
-            <span
-              className="purpose__rule"
-              aria-hidden="true"
-              style={
-                rule === null
-                  ? { opacity: 0 }
-                  : { width: `${rule.w}px`, transform: `translateX(${rule.x}px)` }
-              }
-            />
           </div>
 
           {/* שני ההסברים יושבים באותו תא; הלא-פעיל מוסתר ב-visibility
