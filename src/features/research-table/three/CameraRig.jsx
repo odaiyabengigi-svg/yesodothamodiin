@@ -22,46 +22,44 @@ function focusFor(mode, a) {
  * בנוסף: תנועת ריחוף עדינה בעקבות העכבר במצב הסקירה. בתוך תחנה המצלמה
  * אינה מגיבה לסמן, ובחירת תשובה אינה מזיזה אותה.
  */
-/* מקום לרשת של הגישה המערכתית ליד תיבת "מה משתנה?".
-   התיבה צפה בפינה השמאלית העליונה, ולכן רק רכיב שנמצא אופקית בתחומה
-   צריך לרדת מתחתיה; רכיבים שמימינה אינם מזיזים דבר. הרכיבים מוטלים מן
-   המצלמה עצמה (NET), ומן התוצאה מנוכה ההזזה שכבר הוחלה — כך החישוב אינו
-   תלוי במה שצויר בפריים הקודם. מחזיר:
-   shift — כמה להזיז את התמונה מטה (בפיקסלים), כך שכל רכיב שמתחת לתיבה
-   יושב 14px מתחתיה; fit — מעל 1 כשאין מקום להזזה הזו עד כפתורי הניווט,
-   ואז המצלמה מתרחקת. בטלפון התיבה אינה מעל הסצנה: shift 0, fit 1. */
+/* מקום לכדור של הגישה המערכתית. לתיבת "מה משתנה?" עמודה קבועה משלה בצד
+   שמאל של הסצנה; הכדור — כיפת הזכוכית כולה, עם הרכיבים — מתמרכז באזור
+   שנשאר מימין לה ומעל כפתורי הניווט, ומתרחק (dolly) רק אם אינו נכנס בו.
+
+   הכדור מוטל מן המצלמה עצמה (NET.globe), ומן התוצאה מנוכה ההזזה שכבר
+   הוחלה — כך החישוב אינו תלוי במה שצויר בפריים הקודם. מחזיר:
+   x, y — כמה להזיז את התמונה (בפיקסלים; x ימינה, y מטה); fit — יחס גודל
+   הכדור לאזור הפנוי (מעל 1 — המצלמה מתרחקת). בטלפון התיבה אינה בתוך
+   הסצנה: x = y = 0, fit = 1. */
 const UPV = new Vector3()
-function roomFor(camera, canvas, height, applied) {
+const GAP = 24
+function roomFor(camera, canvas, size, applied) {
   const box = document.querySelector('.rt-changesbox')
-  if (!box || !NET.ready || !NET.points.length) return null
+  if (!box || !NET.ready || !NET.globe) return null
   const c = canvas.getBoundingClientRect()
   const bx = box.getBoundingClientRect()
-  if (bx.bottom <= c.top + 1) return { shift: 0, fit: 1 }
+  /* בטלפון התיבה בשורה משלה מעל הסצנה */
+  if (bx.bottom <= c.top + 1 || bx.right <= c.left + 1) return { x: 0, y: 0, fit: 1 }
   camera.updateMatrixWorld()
-  const width = c.width
-  const toPx = (v) => ((1 - v.y) / 2) * height
-  const toX = (v) => ((v.x + 1) / 2) * width
-  const ceil = bx.bottom - c.top + 14
-  const left = bx.left - c.left - 14
-  const right = bx.right - c.left + 14
-  let top = Infinity
-  let bottom = -Infinity
-  let need = 0
-  for (const { p, r } of NET.points) {
-    const proj = p.clone().project(camera)
-    const y = toPx(proj) - applied
-    const x = toX(proj)
-    UPV.copy(camera.up).multiplyScalar(r).add(p)
-    const ry = Math.abs(toPx(UPV.project(camera)) - applied - y)
-    top = Math.min(top, y - ry)
-    bottom = Math.max(bottom, y + ry)
-    /* רק רכיב שחופף את התיבה אופקית צריך לרדת מתחתיה */
-    if (x + ry > left && x - ry < right) need = Math.max(need, ceil - (y - ry))
-  }
+  const { p, r } = NET.globe
+  const proj = p.clone().project(camera)
+  const cx = ((proj.x + 1) / 2) * size.width - applied.x
+  const cy = ((1 - proj.y) / 2) * size.height - applied.y
+  UPV.copy(camera.up).multiplyScalar(r).add(p)
+  const ry = Math.abs(((1 - UPV.project(camera).y) / 2) * size.height - applied.y - cy)
+  /* האזור הפנוי: מימין לתיבה ועד קצה הסצנה, ומראש הסצנה עד כפתורי הניווט */
   const ctl = document.querySelector('.rt-controls')
-  const floor = (ctl ? ctl.getBoundingClientRect().top : c.bottom) - c.top - 10
-  const below = Math.max(0, floor - bottom)
-  return { shift: Math.min(need, below), fit: 1 + Math.max(0, need - below) / Math.max(1, bottom - top) }
+  const left = bx.right - c.left + GAP
+  const right = size.width - 12
+  const top = 8
+  const bottom = (ctl ? ctl.getBoundingClientRect().top : c.bottom) - c.top - 10
+  const w = Math.max(1, right - left)
+  const h = Math.max(1, bottom - top)
+  return {
+    x: (left + right) / 2 - cx,
+    y: (top + bottom) / 2 - cy,
+    fit: Math.max((2 * ry) / w, (2 * ry) / h),
+  }
 }
 
 export default function CameraRig({ anchors, blurRef, reduced }) {
@@ -69,7 +67,7 @@ export default function CameraRig({ anchors, blurRef, reduced }) {
   const { camera, size, pointer, gl } = useThree()
   /* הזזת התמונה כלפי מטה (בפיקסלים) כדי שרשת הגישה המערכתית תשב מתחת
      לתיבת "מה משתנה?" — ראו shiftFor */
-  const shift = useRef(0)
+  const shift = useRef({ x: 0, y: 0 })
   /* התרחקות המצלמה בגישה המערכתית (1 = התנוחה הרגילה) */
   const dolly = useRef(1)
   const from = useRef({ pos: new Vector3(), tgt: new Vector3(), r: 1.7, fp: new Vector3() })
@@ -122,17 +120,34 @@ export default function CameraRig({ anchors, blurRef, reduced }) {
     if (dolly.current > 1.0005) {
       camera.position.sub(cur.current.tgt).multiplyScalar(dolly.current).add(cur.current.tgt)
     }
-    const room = state.mode === 'systemic' && t.current >= 1 ? roomFor(camera, gl.domElement, size.height, shift.current) : { shift: 0, fit: 1 / dolly.current }
-    /* התרחקות: גודל הרשת ביחס הפוך למרחק, ולכן היחס הדרוש הוא dolly * fit */
+    const room = state.mode === 'systemic' && t.current >= 1 ? roomFor(camera, gl.domElement, size, shift.current) : { x: 0, y: 0, fit: 1 / dolly.current }
+    /* התרחקות: גודל הכדור ביחס הפוך למרחק, ולכן היחס הדרוש הוא dolly * fit.
+       הכדור אינו גדל מעבר לתנוחה הרגילה (dolly ≥ 1) */
     const dollyWant = room ? Math.max(1, dolly.current * room.fit) : dolly.current
     dolly.current = reduced || Math.abs(dollyWant - dolly.current) < 0.002 ? dollyWant : dolly.current + (dollyWant - dolly.current) * Math.min(1, dt * 6)
-    const want = room ? room.shift : shift.current
-    const next = reduced ? want : shift.current + (want - shift.current) * Math.min(1, dt * 8)
-    if (Math.abs(next - shift.current) > 0.25 || (want === 0 && shift.current !== 0)) {
-      shift.current = Math.abs(next) < 0.5 && want === 0 ? 0 : next
-      if (shift.current === 0) camera.clearViewOffset()
-      else camera.setViewOffset(size.width, size.height, 0, -shift.current, size.width, size.height)
+    const want = room ? { x: room.x, y: room.y } : shift.current
+    const k = reduced ? 1 : Math.min(1, dt * 8)
+    const nx = shift.current.x + (want.x - shift.current.x) * k
+    const ny = shift.current.y + (want.y - shift.current.y) * k
+    if (Math.abs(nx - shift.current.x) > 0.25 || Math.abs(ny - shift.current.y) > 0.25 || ((want.x === 0 && want.y === 0) && (shift.current.x || shift.current.y))) {
+      const settle = want.x === 0 && want.y === 0 && Math.abs(nx) < 0.5 && Math.abs(ny) < 0.5
+      shift.current = settle ? { x: 0, y: 0 } : { x: nx, y: ny }
+      if (settle) camera.clearViewOffset()
+      else camera.setViewOffset(size.width, size.height, -shift.current.x, -shift.current.y, size.width, size.height)
       camera.updateProjectionMatrix()
+    }
+
+    /* בפיתוח בלבד: מיקום כיפת הזכוכית במסך, לבדיקות אוטומטיות */
+    if (import.meta.env.DEV && NET.globe) {
+      window.__globeRect = () => {
+        const c = gl.domElement.getBoundingClientRect()
+        const q = NET.globe.p.clone().project(camera)
+        const e = UPV.copy(camera.up).multiplyScalar(NET.globe.r).add(NET.globe.p).project(camera)
+        const x = c.left + ((q.x + 1) / 2) * size.width
+        const y = c.top + ((1 - q.y) / 2) * size.height
+        const r = Math.abs(((e.y - q.y) / 2) * size.height)
+        return { left: Math.round(x - r), right: Math.round(x + r), top: Math.round(y - r), bottom: Math.round(y + r) }
+      }
     }
 
     /* מרכז הטשטוש ורדיוסו בפיקסלים — על המעטפת, כדי ששכבת הטשטוש

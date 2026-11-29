@@ -105,7 +105,7 @@ function Room({ onError }) {
 
   return (
     <section className="section rt-section" id="approaches" aria-labelledby="approaches-title" ref={section} dir="rtl">
-      <div className="rt-room" ref={room}>
+      <div className={`rt-room${mode === 'systemic' ? ' rt-room--systemic' : ''}`} ref={room}>
         <Stage onError={onError} />
         {/* "מה משתנה?" של הגישה המערכתית — באזור ההמחשה, לא בטור התוכן */}
         {mode === 'systemic' ? <ChangesBox /> : null}

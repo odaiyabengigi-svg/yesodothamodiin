@@ -17,7 +17,7 @@ const SELECTED = new Color('#ffd979')
 /* מיקומי רכיבי הרשת בעולם ורדיוסיהם — מתעדכנים בכל פריים כשהרשת פתוחה.
    המצלמה (CameraRig) מטילה אותם כדי לחשב כמה להזיז את התמונה מטה,
    אל מתחת לתיבת "מה משתנה?". ready — הרשת נפתחה במלואה. */
-export const NET = { ready: false, points: [] }
+export const NET = { ready: false, points: [], globe: null }
 const UP_Y = new Vector3(0, 1, 0)
 
 /* פריסת רשת הקשרים בתוך הכדור, במישור שפונה אל המצלמה של התחנה:
@@ -149,6 +149,7 @@ export default function Globe({ gltf, anchors, reduced }) {
   const decoTubes = useMemo(() => deco.arcs.map((c) => new TubeGeometry(c, 24, 0.0017, 5, false)), [deco])
 
   const net = useRef()
+  const root = useRef()
   const spin = useRef()
   const amount = useRef(0)
   const edgeMats = useRef([])
@@ -184,6 +185,8 @@ export default function Globe({ gltf, anchors, reduced }) {
       if (NET.ready) {
         net.current.updateWorldMatrix(true, false)
         const s = net.current.getWorldScale(new Vector3()).x
+        /* כיפת הזכוכית — הכדור כולו, ולא רק הרכיבים, צריך להתרחק מן התיבה */
+        if (root.current) NET.globe = { p: root.current.getWorldPosition(new Vector3()), r: 0.333 }
         NET.points = sys.nodes.map((n) => ({
           p: net.current.localToWorld(pos[n.id].clone()),
           r: (n.id === sys.center ? 0.056 : 0.043) * s,
@@ -231,7 +234,7 @@ export default function Globe({ gltf, anchors, reduced }) {
   const center = anchors.Systemic
 
   return (
-    <group position={center}>
+    <group position={center} ref={root}>
       <mesh material={rimMaterial} renderOrder={8}>
         <sphereGeometry args={[0.333, 64, 48]} />
       </mesh>
