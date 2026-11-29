@@ -239,6 +239,7 @@ export const draft = {
 
   ui: {
     back: 'חזרה לשולחן',
+    closeDetail: 'סגירת חלונית התוכן',
     of: (i, n) => `${i} / ${n}`,
     about: 'על הגישה',
     activity: 'בתחנה',

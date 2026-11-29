@@ -47,19 +47,48 @@ function roomFor(camera, canvas, size, applied) {
   const cy = ((1 - proj.y) / 2) * size.height - applied.y
   UPV.copy(camera.up).multiplyScalar(r).add(p)
   const ry = Math.abs(((1 - UPV.project(camera).y) / 2) * size.height - applied.y - cy)
-  /* האזור הפנוי: מימין לתיבה ועד קצה הסצנה, ומראש הסצנה עד כפתורי הניווט */
   const ctl = document.querySelector('.rt-controls')
-  const left = bx.right - c.left + GAP
-  const right = size.width - 12
   const top = 8
   const bottom = (ctl ? ctl.getBoundingClientRect().top : c.bottom) - c.top - 10
-  const w = Math.max(1, right - left)
   const h = Math.max(1, bottom - top)
-  return {
-    x: (left + right) / 2 - cx,
-    y: (top + bottom) / 2 - cy,
-    fit: Math.max((2 * ry) / w, (2 * ry) / h),
+
+  /* הכדור ממורכז בסצנה — אופקית ואנכית. לפני בחירת רכיב הסצנה ממלאת את
+     כל אזור האינטראקציה (חלונית התוכן סגורה), ולכן הכדור במרכזו; אחרי
+     בחירה הסצנה מצטמצמת והכדור זז שמאלה איתה, אל מרכזה החדש.
+
+     תיבת "מה משתנה?" נשארת בפינה השמאלית העליונה: אם הכדור (כעיגול) היה
+     נוגע בה, הוא זז ימינה רק כמה שצריך כדי לפנות אותה; ואם גם אז אינו
+     נכנס — המצלמה מתרחקת מעט (fit). */
+  const my = (top + bottom) / 2
+  const need = ry + GAP
+  const bl = bx.left - c.left
+  const br = bx.right - c.left
+  const bt = bx.top - c.top
+  const bb = bx.bottom - c.top
+  const dy = Math.max(bt - my, 0, my - bb)
+  /* מיקום והתאמת גודל לסצנה ברוחב נתון */
+  const place = (width) => {
+    const left = 12
+    const right = width - 12
+    let mx = (left + right) / 2
+    if (dy < need) mx = Math.max(mx, br + Math.sqrt(need * need - dy * dy))
+    mx = Math.max(Math.min(mx, right - ry), left + ry)
+    const dx = Math.max(bl - mx, 0, mx - br)
+    const clear = Math.max(1, Math.hypot(dx, dy) - GAP)
+    return { mx, fit: Math.max((2 * ry) / Math.max(1, right - left), (2 * ry) / h, ry / clear) }
   }
+  const now = place(size.width)
+  /* גודל הכדור אחיד בשני המצבים: הוא מחושב גם לסצנה הצרה שתישאר כשחלונית
+     התוכן פתוחה (רוחב החדר פחות רוחב החלונית), ולכן פתיחת החלונית
+     מזיזה את הכדור אך אינה מקטינה אותו */
+  const roomEl = document.querySelector('.rt-room--systemic')
+  let fit = now.fit
+  if (roomEl) {
+    const rw = roomEl.getBoundingClientRect().width
+    const openW = rw - Math.max(320, rw * 0.26)
+    if (openW > 0 && openW < size.width - 1) fit = Math.max(fit, place(openW).fit)
+  }
+  return { x: now.mx - cx, y: my - cy, fit }
 }
 
 export default function CameraRig({ anchors, blurRef, reduced }) {

@@ -299,6 +299,7 @@ export default function Globe({ gltf, anchors, reduced }) {
                     className={`rt-node${n.id === sys.center ? ' rt-node--center' : ''}${selected === n.id ? ' is-on' : ''}${targets.has(n.id) ? ' is-linked' : ''}${state.systemic.visited.includes(n.id) ? ' is-visited' : ''}`}
                     style={{ '--d': `${Math.round(r * 2000)}px` }}
                     aria-pressed={selected === n.id}
+                    data-node={n.id}
                     onClick={() => dispatch({ type: 'node', id: n.id })}
                   >
                     <Icon name={n.icon} size={n.id === sys.center ? 26 : 20} />

@@ -5,6 +5,7 @@ import { initialState, reducer, ResearchContext, useResearch } from './state'
 import ApproachContent from './ui/ApproachContent'
 import SceneControls from './ui/SceneControls'
 import ChangesBox from './ui/ChangesBox'
+import Icon from './ui/icons'
 import './research-table.css'
 
 /* הסצנה (three.js) נטענת כחבילה נפרדת, רק כשהמקטע מתקרב לחלון */
@@ -49,6 +50,16 @@ function Room({ onError }) {
   const { state, dispatch } = useResearch()
   const { mode } = state
   const prev = useRef(mode)
+  /* הגישה המערכתית: חלונית התוכן פתוחה רק כשרכיב נבחר. לפני כן הכדור
+     ממורכז באזור האינטראקציה כולו, והחלונית אינה תופסת מקום */
+  const systemic = mode === 'systemic'
+  const detail = !systemic || Boolean(state.systemic.selected)
+  const closeDetail = () => {
+    const id = state.systemic.selected
+    dispatch({ type: 'node/clear' })
+    /* המיקוד חוזר לכפתור הרכיב שנבחר */
+    requestAnimationFrame(() => document.querySelector(`.rt-node[data-node="${id}"]`)?.focus({ preventScroll: true }))
+  }
 
   /* Escape מחזיר לשולחן. מאזינים לחלון: כפתור שנלחץ עשוי להיעלם,
      והמיקוד נופל אז ל-body */
@@ -85,7 +96,8 @@ function Room({ onError }) {
           el.scrollIntoView({ block: 'start', behavior: smooth ? 'smooth' : 'auto' })
         }
       }
-      head.current?.focus({ preventScroll: true })
+      /* בגישה המערכתית החלונית סגורה בכניסה — המיקוד נשאר בסצנה */
+      if (mode !== 'systemic') head.current?.focus({ preventScroll: true })
       return undefined
     }
 
@@ -105,11 +117,16 @@ function Room({ onError }) {
 
   return (
     <section className="section rt-section" id="approaches" aria-labelledby="approaches-title" ref={section} dir="rtl">
-      <div className={`rt-room${mode === 'systemic' ? ' rt-room--systemic' : ''}`} ref={room}>
+      <div className={`rt-room${systemic ? ' rt-room--systemic' : ''}${systemic && !detail ? ' is-closed' : ''}`} ref={room}>
         <Stage onError={onError} />
         {/* "מה משתנה?" של הגישה המערכתית — באזור ההמחשה, לא בטור התוכן */}
-        {mode === 'systemic' ? <ChangesBox /> : null}
-        <aside className="rt-panel" ref={panel}>
+        {systemic ? <ChangesBox /> : null}
+        <aside className="rt-panel" ref={panel} aria-hidden={!detail} inert={detail ? undefined : ''}>
+          {systemic && detail ? (
+            <button type="button" className="rt-panel__close" aria-label={draft.ui.closeDetail} onClick={closeDetail}>
+              <Icon name="close" size={20} />
+            </button>
+          ) : null}
           <ApproachContent headRef={head} />
         </aside>
       </div>

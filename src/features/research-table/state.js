@@ -69,8 +69,19 @@ export function reducer(state, action) {
     }
     case 'scientific-hover':
       return state.isScientificHovered === action.on ? state : { ...state, isScientificHovered: action.on }
+    /* כניסה לתחנה. בגישה המערכתית אף רכיב אינו נבחר בכניסה: הכדור
+       ממורכז, וחלונית התוכן נפתחת רק בלחיצה על רכיב (הרכיבים שכבר נבדקו
+       נשמרים במונה) */
     case 'open':
-      return { ...state, mode: action.station, hovered: null, hoverSrc: { scene: null, dom: null }, isScientificHovered: false, scientificPhase: action.station === 'scientific' ? 'learn' : state.scientificPhase }
+      return {
+        ...state,
+        mode: action.station,
+        hovered: null,
+        hoverSrc: { scene: null, dom: null },
+        isScientificHovered: false,
+        scientificPhase: action.station === 'scientific' ? 'learn' : state.scientificPhase,
+        systemic: action.station === 'systemic' ? { ...state.systemic, selected: null } : state.systemic,
+      }
     case 'back': {
       /* חזרה לשולחן אחרי שכל שלוש התחנות הושלמו — מעבר לתמונה המודיעינית */
       const all = STATIONS.every((s) => isComplete(state, s))
@@ -85,6 +96,9 @@ export function reducer(state, action) {
       const visited = state.systemic.visited.includes(action.id) ? state.systemic.visited : [...state.systemic.visited, action.id]
       return { ...state, systemic: { selected: action.id, visited } }
     }
+    /* סגירת חלונית התוכן: אין רכיב נבחר, והכדור חוזר למרכז */
+    case 'node/clear':
+      return state.systemic.selected === null ? state : { ...state, systemic: { ...state.systemic, selected: null } }
     /* ---- בדיקת השערה ---- */
     case 'check/answer': {
       const scientific = answer(state.scientific, action.refutes)

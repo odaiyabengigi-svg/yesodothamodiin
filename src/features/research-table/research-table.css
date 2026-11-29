@@ -39,13 +39,64 @@
   --rt-box-w: clamp(360px, 25vw, 420px);
 }
 
+/* רוחב חלונית התוכן נקבע כאורך (ולא ב-fr), כדי שאפשר יהיה להנפיש אותו
+   ברכות בין 0 (החלונית סגורה) לבין רוחבה המלא */
 .rt-room--systemic {
-  grid-template-columns: minmax(0, 74fr) minmax(320px, 26fr);
+  --rt-panel-w: max(320px, 26%);
+  grid-template-columns: minmax(0, 1fr) var(--rt-panel-w);
+  transition: grid-template-columns 460ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+/* לפני בחירת רכיב: החלונית סגורה ואינה תופסת מקום — אזור האינטראקציה
+   ממלא את הרוחב, והכדור מתמרכז בו (CameraRig). בבחירה החלונית נפתחת
+   מימין והכדור זז שמאלה איתה, באותה תנועה */
+.rt-room--systemic.is-closed {
+  grid-template-columns: minmax(0, 1fr) 0px;
+}
+
+.rt-room--systemic .rt-panel {
+  position: relative;
+  transition: visibility 0s linear 0s;
+}
+
+.rt-room--systemic.is-closed .rt-panel {
+  visibility: hidden;
+  overflow: hidden;
+  border: 0;
+  transition-delay: 460ms;
+}
+
+/* סגירת החלונית — בפינה העליונה של החלונית, בצד הפונה אל הכדור */
+.rt-panel__close {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: rgba(251, 248, 241, 0.9);
+  color: var(--navy-secondary);
+  cursor: pointer;
+}
+
+.rt-panel__close:hover {
+  border-color: var(--gold);
+  color: var(--navy);
 }
 
 /* כפתורי הניווט ממורכזים באזור הכדור — מימין לתיבה, במרחק בטוח ממנה */
 .rt-room--systemic .rt-controls {
   padding-left: calc(var(--rt-box-w) + 40px);
+}
+
+/* לפני בחירת רכיב הכדור ממורכז בסצנה כולה — וכפתורי הניווט איתו */
+.rt-room--systemic.is-closed .rt-controls {
+  padding-left: 16px;
 }
 
 /* מתחת ל-1080px פס תפריט הפרק דביק מתחת ל-Header — הרכיב קצר בהתאם,
@@ -1386,6 +1437,17 @@
     height: auto;
     min-height: 0;
     overflow: visible;
+  }
+
+  /* בטלפון החלונית יורדת אל מתחת לסצנה; כשהיא סגורה — אינה מוצגת */
+  .rt-room--systemic,
+  .rt-room--systemic.is-closed {
+    grid-template-columns: minmax(0, 1fr);
+    transition: none;
+  }
+
+  .rt-room--systemic.is-closed .rt-panel {
+    display: none;
   }
 
   /* בטלפון התיבה מעל הסצנה, ולכן כפתורי הניווט חוזרים למרכז */
