@@ -8,7 +8,8 @@ import ChangesBox from './ui/ChangesBox'
 import Icon from './ui/icons'
 import './research-table.css'
 
-/* הסצנה (three.js) נטענת כחבילה נפרדת, רק כשהמקטע מתקרב לחלון */
+/* הסצנה (three.js) נטענת כחבילה נפרדת, כשהמקטע מתקרב לחלון — מוקדם מספיק
+   כדי שתהיה מוכנה כשהלומד מגיע אליו */
 const Experience = lazy(() => import('./three/Experience'))
 
 /**
@@ -159,14 +160,8 @@ function Stage({ onError }) {
         {/* פס רך בתחתית הסצנה — עליו יושבים ההנחיה וכפתורי הניווט */}
         <div className="rt-fade" aria-hidden="true" />
 
-        {ready ? <SceneControls /> : null}
-
-        {!ready ? (
-          <div className="rt-loading" role="status">
-            <span className="rt-loading__ring" aria-hidden="true" />
-            {draft.ui.loading}
-          </div>
-        ) : null}
+        {/* כפתורי הניווט והתוכן הכללי מוצגים מיד — בלי מסך טעינה */}
+        <SceneControls />
       </div>
     </div>
   )
@@ -237,7 +232,7 @@ function useNearViewport(ref) {
       setVisible(true)
       return undefined
     }
-    const far = new IntersectionObserver(([e]) => e.isIntersecting && setNear(true), { rootMargin: '900px 0px' })
+    const far = new IntersectionObserver(([e]) => e.isIntersecting && setNear(true), { rootMargin: '2600px 0px' })
     const on = new IntersectionObserver(([e]) => setVisible(e.isIntersecting), { threshold: 0 })
     far.observe(el)
     on.observe(el)
