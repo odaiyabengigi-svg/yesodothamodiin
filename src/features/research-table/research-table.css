@@ -606,21 +606,23 @@
 }
 
 /* ---------- הגישה המערכתית: "מה משתנה?" באזור ההמחשה ----------
-   בדסקטופ התיבה יושבת באותו תא ברשת של הסצנה (grid-area: scene), בראשו,
-   מעל הכדור; המצלמה מזיזה את רשת הרכיבים אל מתחתיה (CameraRig), ולכן
-   התיבה אינה מסתירה רכיב, קשר או כפתור ניווט. רקע בהיר, מסגרת עדינה,
-   כותרת מודגשת, RTL. בטלפון — שורה משלה מעל הסצנה (ראו למטה). */
+   בדסקטופ — תיבה צפה וקומפקטית בפינה השמאלית העליונה של הסצנה (אותו תא
+   ברשת, grid-area: scene; המעטפת LTR, ולכן start הוא שמאל). רוחבה
+   320–380px וגובהה כגובה התוכן הנוכחי; היא מעוגנת לראש הסצנה, ולכן
+   מקומה זהה בכל השלבים ורק התוכן מתחלף. אם רכיב ברשת נמצא מתחתיה,
+   המצלמה מזיזה את הרשת מטה עד שאינה מוסתרת (CameraRig). בטלפון — שורה
+   משלה מעל הסצנה (ראו למטה). */
 .rt-changesbox {
   grid-area: scene;
   align-self: start;
-  justify-self: center;
+  justify-self: start;
   position: relative;
   z-index: 3;
   display: grid;
   gap: 6px;
-  width: min(100% - 28px, 900px);
-  margin-block-start: 12px;
-  padding: 10px 18px 12px;
+  width: min(100% - 28px, clamp(320px, 24vw, 380px));
+  margin: 14px 0 0 14px;
+  padding: 10px 14px 12px;
   border: 1px solid rgba(196, 163, 71, 0.55);
   border-radius: 14px;
   background: rgba(251, 248, 241, 0.96);
@@ -645,7 +647,7 @@
 .rt-changesbox__title {
   margin: 0;
   font-family: var(--font-heading);
-  font-size: 1.15rem;
+  font-size: 1.06rem;
   font-weight: 800;
   line-height: 1.25;
   color: var(--navy);
@@ -657,24 +659,28 @@
 }
 
 .rt-changesbox__progress {
-  font-size: 0.9375rem;
+  font-size: 0.85rem;
   color: var(--muted);
 }
 
-/* כל המצבים באותו תא; רק הנוכחי גלוי */
+/* רק המצב הנוכחי מוצג, ולכן גובה התיבה הוא גובה התוכן שלו — בלי שטח
+   ריק שנשמר למצב ארוך יותר */
 .rt-changesbox__stack {
   display: grid;
 }
 
 .rt-changesbox__state {
-  grid-area: 1 / 1;
   min-width: 0;
-  visibility: hidden;
+  display: none;
 }
 
 .rt-changesbox__state.is-on {
-  visibility: visible;
+  display: block;
   animation: rtBoxIn 200ms ease-out;
+}
+
+.rt-changesbox__body.is-on {
+  display: grid;
 }
 
 @keyframes rtBoxIn {
@@ -685,21 +691,14 @@
 
 .rt-changesbox__hint {
   align-self: center;
-  font-size: 1rem;
+  font-size: 0.9rem;
   font-weight: 600;
   color: var(--navy-secondary);
 }
 
-/* הרכיב והסברו מימין, ההשפעות משמאל — בתיבה רחבה; זה מתחת לזה בצרה */
+/* הרכיב והסבר שלו, ומתחתיהם רשימת השינויים — זה מתחת לזה */
 .rt-changesbox__body {
-  display: grid;
-  gap: 6px 22px;
-}
-
-@container (min-width: 600px) {
-  .rt-changesbox__body {
-    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
-  }
+  gap: 6px;
 }
 
 .rt-changesbox__node {
@@ -719,16 +718,17 @@
 
 /* בורר כפול: גובר על גודל הפסקה הכללי של הפרק */
 .rt-changesbox .rt-changesbox__text {
-  font-size: 0.95rem;
+  font-size: 0.875rem;
   line-height: 1.45;
   color: var(--ink-soft);
 }
 
+/* רשימה אנכית צפופה: כל שינוי בשורה משלו, מופרד בקו שיער */
 .rt-changesbox__list {
   display: grid;
-  gap: 3px;
   margin: 0;
-  padding: 0;
+  padding: 2px 0 0;
+  border-top: 1px solid rgba(7, 26, 45, 0.08);
   list-style: none;
 }
 
@@ -737,9 +737,16 @@
   flex-wrap: wrap;
   align-items: baseline;
   gap: 0 8px;
-  font-size: 0.95rem;
-  line-height: 1.42;
+  padding-block: 4px;
+  border-bottom: 1px solid rgba(7, 26, 45, 0.08);
+  font-size: 0.875rem;
+  line-height: 1.4;
   color: var(--text);
+}
+
+.rt-changesbox__list li:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
 }
 
 /* הרכיב שמשתנה — בטורקיז, עם חץ: אותו סימון כמו ברשת */
@@ -1368,6 +1375,7 @@
   /* בטלפון התיבה בשורה משלה, מעל הסצנה — בלי לכסות את הכדור */
   .rt-changesbox {
     grid-area: changes;
+    justify-self: stretch;
     width: auto;
     margin: 0;
     border-radius: 0;

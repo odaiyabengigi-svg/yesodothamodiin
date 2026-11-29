@@ -22,13 +22,14 @@ function focusFor(mode, a) {
  * בנוסף: תנועת ריחוף עדינה בעקבות העכבר במצב הסקירה. בתוך תחנה המצלמה
  * אינה מגיבה לסמן, ובחירת תשובה אינה מזיזה אותה.
  */
-/* מקום לרשת של הגישה המערכתית מתחת לתיבת "מה משתנה?".
-   הרכיבים מוטלים מן המצלמה עצמה (NET), ומן התוצאה מנוכה ההזזה שכבר
-   הוחלה — כך החישוב אינו תלוי במה שצויר בפריים הקודם. מחזיר:
-   shift — כמה להזיז את התמונה מטה (בפיקסלים), כך שהרכיב העליון יושב 14px
-   מתחת לתיבה; fit — יחס גובה הרשת לגובה הפנוי שבין התיבה לכפתורי
-   הניווט (מעל 1 — הרשת גבוהה מדי, והמצלמה מתרחקת). בטלפון התיבה אינה
-   מעל הסצנה: shift 0, fit 1. */
+/* מקום לרשת של הגישה המערכתית ליד תיבת "מה משתנה?".
+   התיבה צפה בפינה השמאלית העליונה, ולכן רק רכיב שנמצא אופקית בתחומה
+   צריך לרדת מתחתיה; רכיבים שמימינה אינם מזיזים דבר. הרכיבים מוטלים מן
+   המצלמה עצמה (NET), ומן התוצאה מנוכה ההזזה שכבר הוחלה — כך החישוב אינו
+   תלוי במה שצויר בפריים הקודם. מחזיר:
+   shift — כמה להזיז את התמונה מטה (בפיקסלים), כך שכל רכיב שמתחת לתיבה
+   יושב 14px מתחתיה; fit — מעל 1 כשאין מקום להזזה הזו עד כפתורי הניווט,
+   ואז המצלמה מתרחקת. בטלפון התיבה אינה מעל הסצנה: shift 0, fit 1. */
 const UPV = new Vector3()
 function roomFor(camera, canvas, height, applied) {
   const box = document.querySelector('.rt-changesbox')
@@ -37,21 +38,30 @@ function roomFor(camera, canvas, height, applied) {
   const bx = box.getBoundingClientRect()
   if (bx.bottom <= c.top + 1) return { shift: 0, fit: 1 }
   camera.updateMatrixWorld()
+  const width = c.width
   const toPx = (v) => ((1 - v.y) / 2) * height
+  const toX = (v) => ((v.x + 1) / 2) * width
+  const ceil = bx.bottom - c.top + 14
+  const left = bx.left - c.left - 14
+  const right = bx.right - c.left + 14
   let top = Infinity
   let bottom = -Infinity
+  let need = 0
   for (const { p, r } of NET.points) {
-    const y = toPx(p.clone().project(camera)) - applied
+    const proj = p.clone().project(camera)
+    const y = toPx(proj) - applied
+    const x = toX(proj)
     UPV.copy(camera.up).multiplyScalar(r).add(p)
     const ry = Math.abs(toPx(UPV.project(camera)) - applied - y)
     top = Math.min(top, y - ry)
     bottom = Math.max(bottom, y + ry)
+    /* רק רכיב שחופף את התיבה אופקית צריך לרדת מתחתיה */
+    if (x + ry > left && x - ry < right) need = Math.max(need, ceil - (y - ry))
   }
   const ctl = document.querySelector('.rt-controls')
   const floor = (ctl ? ctl.getBoundingClientRect().top : c.bottom) - c.top - 10
-  const ceil = bx.bottom - c.top + 14
-  const avail = Math.max(1, floor - ceil)
-  return { shift: Math.max(0, Math.min(ceil - top, floor - bottom)), fit: (bottom - top) / avail }
+  const below = Math.max(0, floor - bottom)
+  return { shift: Math.min(need, below), fit: 1 + Math.max(0, need - below) / Math.max(1, bottom - top) }
 }
 
 export default function CameraRig({ anchors, blurRef, reduced }) {
