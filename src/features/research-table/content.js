@@ -255,5 +255,7 @@ export const draft = {
   },
 }
 
-/* סדר התחנות — כסדר המצבים בבקשה ובתמונות ה-reference (1 / 3 … 3 / 3) */
-export const STATIONS = ['systemic', 'scientific', 'humanistic']
+/* סדר התחנות (1 / 3 … 3 / 3): המערכתית, ההומנית, המדעית — לפי הנחיה
+   מפורשת. הסדר קובע את סדר ה-Tab והחצים, את המונה, את "הקודמת/הבאה"
+   ואת סדר הסיכום; מקום התחנות בחדר עצמו אינו תלוי בו */
+export const STATIONS = ['systemic', 'humanistic', 'scientific']
