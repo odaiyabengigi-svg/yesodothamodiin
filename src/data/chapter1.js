@@ -548,7 +548,7 @@ export const intelligenceCycle = {
       title: 'תכנון והכוונה',
       icon: 'target',
       text: '',
-      outputs: 'מתן ציח',
+      outputs: 'מתן צי״ח (ציון ידיעות חשובות)',
     },
     {
       id: 'collection',
