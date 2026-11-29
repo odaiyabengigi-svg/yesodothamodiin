@@ -946,20 +946,147 @@
   }
 }
 
-/* ---------- מסך "מה מייחד את עבודת המודיעין?" ----------
-   הכותרת, הקו והשורה המנחה נשארים בראש המסך, והקרוסלה מקבלת את כל
-   הגובה שנשאר וממרכזת את עצמה בתוכו. בלי זה היא נצמדת לכותרת
-   ומשאירה רצועה ריקה גדולה בתחתית המסך. */
+/* ---------- "מאפייני עבודת המודיעין" — עמוד תדריך סטטי ----------
+   שבעת המאפיינים גלויים יחד, בשתי עמודות (ארבעה מימין, שלושה משמאל)
+   עם קו זהב דק ביניהן. כל מאפיין הוא רשומה פתוחה — בלי כרטיס, מסגרת,
+   רקע, צל, hover או סמן לחיצה. ינומת שמנת רכה במרכז המקטע מעמעמת את קווי
+   המפה שמאחורי הטקסט, והם נשארים גלויים בעיקר בשולי המסך. */
 #unique-traits {
-  /* ריפוד מצומצם מברירת המחדל, כדי שהכותרת, הקרוסלה והקשת ייכנסו
-     יחד במסך אחד ולא תיווצר גלילה נוספת בשביל הקשת */
   padding-block: clamp(40px, 5vw, 72px);
+  background-image: radial-gradient(
+    ellipse 62% 58% at 50% 50%,
+    rgba(248, 245, 238, 0.82) 0%,
+    rgba(248, 245, 238, 0.7) 55%,
+    rgba(248, 245, 238, 0) 100%
+  );
 }
 
+/* שתי העמודות נקבעות לפי רוחב אזור התוכן (שמושפע מתפריט הצד), לא לפי
+   רוחב החלון */
 #unique-traits .container {
+  container: traits / inline-size;
+}
+
+#unique-traits .traits__title {
+  font-size: clamp(1.8rem, 3.1vw, 2.25rem);
+}
+
+/* פחות רווח בין הפתיח לרשימה */
+#unique-traits .traits__intro {
+  max-width: 72ch;
+  margin-bottom: 0;
+}
+
+.traits__list {
+  --trait-gap: clamp(36px, 4vw, 64px);
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-rows: repeat(4, auto);
+  grid-auto-flow: column;
+  column-gap: var(--trait-gap);
+  margin: clamp(20px, 2.4vw, 30px) 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: none;
+}
+
+/* הקו האנכי שבין העמודות — זהב דק, באמצע המרווח */
+.traits__list::before {
+  content: '';
+  position: absolute;
+  inset-block: 6px;
+  left: 50%;
+  width: 1px;
+  background: linear-gradient(
+    to bottom,
+    rgba(196, 163, 71, 0),
+    rgba(196, 163, 71, 0.65) 12%,
+    rgba(196, 163, 71, 0.65) 88%,
+    rgba(196, 163, 71, 0)
+  );
+  transform: translateX(-50%);
+}
+
+.trait {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr);
+  align-items: start;
+  gap: 14px;
+  margin: 0;
+  padding-block: clamp(14px, 1.6vw, 20px);
+  border-bottom: 1px solid rgba(59, 85, 110, 0.16);
+}
+
+/* הרשומה האחרונה בכל עמודה — בלי קו מתחתיה */
+.trait:nth-child(4),
+.trait:last-child {
+  border-bottom: 0;
+}
+
+.trait__icon {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  margin-top: 2px;
+  color: var(--teal-ink);
+}
+
+.trait__body {
+  min-width: 0;
+}
+
+.trait__title {
   display: flex;
-  flex-direction: column;
-  flex: 1 1 auto;
+  align-items: baseline;
+  gap: 10px;
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: clamp(1.1rem, 1.35vw, 1.3rem);
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--navy);
+}
+
+.trait__num {
+  flex: none;
+  font-size: 0.82em;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--gold-ink);
+}
+
+#unique-traits .trait__text {
+  max-width: none;
+  margin: 6px 0 0;
+  font-size: var(--font-body-size);
+  font-weight: 400;
+  line-height: 1.6;
+  color: var(--text);
+}
+
+/* אזור תוכן צר: עמודה אחת, בסדר 1–7, בלי הקו האנכי */
+@container traits (max-width: 860px) {
+  .traits__list {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    grid-auto-flow: row;
+  }
+
+  .traits__list::before {
+    display: none;
+  }
+
+  .trait:nth-child(4) {
+    border-bottom: 1px solid rgba(59, 85, 110, 0.16);
+  }
+}
+
+@media (max-width: 900px) {
+  #unique-traits {
+    background-image: linear-gradient(rgba(248, 245, 238, 0.7), rgba(248, 245, 238, 0.7));
+  }
 }
 
 /* ---------- "חשוב לזכור" — בלוק פתוח ----------
