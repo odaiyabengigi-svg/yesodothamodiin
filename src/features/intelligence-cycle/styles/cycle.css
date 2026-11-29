@@ -1502,10 +1502,11 @@
   color: var(--gold);
 }
 
+/* תוכן הדוגמה במשקל רגיל — רק התווית מודגשת (כלל אחיד לכל האתר) */
 .icy-example__value {
   font-family: var(--font-heading);
   font-size: var(--font-h4-size);
-  font-weight: 700;
+  font-weight: 400;
   color: var(--white);
 }
 

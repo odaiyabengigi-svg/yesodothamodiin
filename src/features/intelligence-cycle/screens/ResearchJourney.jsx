@@ -2,6 +2,7 @@ import { useId, useState } from 'react'
 import Screen, { ScreenHead } from '../components/Screen'
 import { splitTerm, Term } from '../components/Text'
 import { bidi } from '../components/Bidi'
+import { withExampleLabel } from '../../../components/ExampleLabel/ExampleLabel'
 import { markExercise, markSeen } from '../progress/progress'
 import ScreenRenderer from './ScreenRenderer'
 import { VideoScreen } from './MediaScreens'
@@ -658,7 +659,7 @@ function QuestionTypes({ screen: s }) {
                 </button>
               </h3>
               <div className="icy-acc__panel" id={`${uid}-p${i}`} hidden={!on}>
-                <p className="icy-acc__text">{bidi(rest)}</p>
+                <p className="icy-acc__text">{withExampleLabel(rest, bidi)}</p>
               </div>
             </section>
           )

@@ -5,6 +5,7 @@ import strategicImage from '../assets/images/level-strategic.webp'
 import systemicImage from '../assets/images/level-systemic.webp'
 import operationalImage from '../assets/images/level-operational.webp'
 import './sections.css'
+import { withExampleLabel } from '../components/ExampleLabel/ExampleLabel'
 
 /* תמונה לכל רמה, לפי המזהה שבנתונים. התמונות דקורטיביות: הן ממחישות
    את מה שכתוב בכרטיס ואינן מוסיפות מידע, ולכן alt ריק.
@@ -95,7 +96,7 @@ export default function ByLevel() {
                         <span className="kicker">רמת מודיעין</span>
                         <h3 className="card-title">{level.title}</h3>
                         <span className="gold-rule gold-rule--sm" aria-hidden="true" />
-                        <p>{level.text}</p>
+                        <p>{withExampleLabel(level.text)}</p>
                       </div>
                     </div>
                   )
