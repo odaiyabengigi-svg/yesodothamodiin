@@ -15,17 +15,22 @@ export default function ResearchApproaches() {
             <span className="gold-rule gold-rule--sm" aria-hidden="true" />
             <div className="approaches__row">
               <span className="approaches__label">{approaches.labels.principle}</span>
-              <p>{tab.principle}</p>
+              {/* עיקרון שהוא מערך — פסקאות נפרדות */}
+              {[].concat(tab.principle).map((text, i) => (
+                <p key={i}>{text}</p>
+              ))}
             </div>
             <div className="approaches__row">
               <span className="approaches__label">{approaches.labels.method}</span>
               <p>{tab.method}</p>
             </div>
           </div>
-          <aside className="callout callout--example approaches__example">
-            <span className="callout__label">{approaches.labels.example}</span>
-            <p>{tab.example}</p>
-          </aside>
+          {tab.example ? (
+            <aside className="callout callout--example approaches__example">
+              <span className="callout__label">{approaches.labels.example}</span>
+              <p>{tab.example}</p>
+            </aside>
+          ) : null}
         </div>
       )}
     />

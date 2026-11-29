@@ -182,8 +182,37 @@ function Scientific() {
 }
 
 /** עיקרון · דרך עבודה · דוגמה — זה מתחת לזה, מופרדים בקו דק. בהתחלה
-    המשפט הראשון של כל אחד; "הצגת ההסבר המלא" פותח את כולם במקום */
+    המשפט הראשון של כל אחד; "הצגת ההסבר המלא" פותח את כולם במקום.
+    גישה עם fullText (הגישה המערכתית) מוצגת תמיד במלואה, בלי כפתור;
+    חלק שהוא מערך מוצג כפסקאות נפרדות, וחלק שאין לו טקסט אינו מוצג. */
 function About({ id }) {
+  const s = source[id]
+  if (s.fullText) return <AboutFull id={id} />
+  return <AboutShort id={id} />
+}
+
+function AboutFull({ id }) {
+  const s = source[id]
+  const parts = KEYS.filter((k) => s[k]).map((k) => ({ k, paras: [].concat(s[k]) }))
+  return (
+    <section className="rt-about" aria-label={`${ui.about} — ${s.title}`}>
+      <div className="rt-about__grid">
+        {parts.map((p) => (
+          <div className="rt-about__col" key={p.k}>
+            <h4 className="rt-about__label">{source.labels[p.k]}</h4>
+            {p.paras.map((text, i) => (
+              <p className="rt-about__text" key={i}>
+                {text}
+              </p>
+            ))}
+          </div>
+        ))}
+      </div>
+    </section>
+  )
+}
+
+function AboutShort({ id }) {
   const [open, setOpen] = useState(false)
   const s = source[id]
   const parts = KEYS.map((k) => ({ k, ...split(s[k]) }))
