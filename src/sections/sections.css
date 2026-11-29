@@ -1897,8 +1897,9 @@
    ולכן שום מקטע אחר אינו מושפע. אין כאן צבע חדש: נייבי, זהב, קרם
    והכחול-אפור של הטקסט המשני הם טוקנים קיימים.
 
-   המסך: הכותרת, קו זהב והפתיח ממורכזים בראשו, ומתחתם חמשת הכרטיסים
-   זה לצד זה, מימין לשמאל. הכרטיסים הם מידע בלבד: אין להם hover, סמן
+   המסך: הכותרת, קו זהב והפתיח מיושרים לימין בראשו — לקצה הימני של
+   שורת הכרטיסים — ומתחתם חמשת הכרטיסים זה לצד זה, מימין לשמאל. גם
+   הטקסט שבתוך הכרטיסים מיושר לימין. הכרטיסים הם מידע בלבד: אין להם hover, סמן
    לחיצה, חץ או אנימציה.
 
    ‏‎.section.wint ולא ‎.wint לבד: ‎.section ב-globals.css קובע את הריפוד
@@ -1923,13 +1924,18 @@
   container-name: wint;
 }
 
-/* ---------- כותרת ופתיח ---------- */
+/* ---------- כותרת ופתיח ----------
+   אזור הכותרת ברוחב שורת הכרטיסים (אותו min) וממורכז כמוה, ולכן הקצה
+   הימני שלו הוא הקצה הימני של הכרטיס הראשון. בתוכו הכול מיושר לימין
+   (flex-start ב-RTL), כולל קו הזהב. */
 .wint__head {
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: flex-start;
+  width: min(100%, 1720px);
   min-width: 0;
-  text-align: center;
+  direction: rtl;
+  text-align: right;
 }
 
 .chapterPage .wint__title {
@@ -1937,20 +1943,20 @@
   font-size: clamp(36px, 2.75vw, 52px);
   font-weight: 800;
   line-height: 1.15;
-  text-align: center;
+  text-align: right;
 }
 
 .wint .wint__rule {
-  margin: 14px auto 16px;
+  margin: 14px 0 16px;
 }
 
 .chapterPage .wint__lead {
   max-width: min(1350px, 100%);
-  margin: 0 auto;
+  margin: 0;
   font-size: clamp(18px, 1.1vw, 21px);
   line-height: 1.65;
-  text-align: center;
-  text-wrap: balance;
+  text-align: right;
+  text-wrap: pretty;
 }
 
 /* ---------- הכרטיסים ---------- */
@@ -2021,14 +2027,17 @@
   direction: ltr;
 }
 
+/* הכותרת, הפירוט וקו הזהב הקצר מיושרים לימין, מאותו ריפוד ימני (18px)
+   בכל הכרטיסים. האייקון נשאר במרכז התחתית, כפי שהיה. */
 .wint__body {
   flex: 1;
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: flex-start;
   gap: 10px;
   padding: 22px 18px 24px;
-  text-align: center;
+  direction: rtl;
+  text-align: right;
 }
 
 .wint__label {
@@ -2055,6 +2064,7 @@
 
 /* האייקון — גדול, קווי ועדין, בזהב, בתחתית הכרטיס */
 .wint__glyph {
+  align-self: center;
   width: 52px;
   height: 52px;
   margin-top: auto;
