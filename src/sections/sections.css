@@ -1246,6 +1246,24 @@
    אין כאן כרטיס, מסגרת, רקע, צל או נקודת לחיצה: כל ההפרדה היא
    מרווח. הצבעים והגדלים הם אלה של האתר — נייבי לכותרות, טורקיז
    לאייקונים ולפס, וזהב כהה לתווית. */
+/* יחידה אחת מאוזנת: הכותרת והפתיח ממורכזים מעל אזור ההשוואה, שתי
+   עמודות שוות — "ידיעה" מימין ו"הבנה" משמאל — עם קו אנכי דק ביניהן,
+   ומשפט "עלינו לזכור" ממורכז מתחתן. כל הקבוצה ממורכזת אנכית ואופקית
+   במסך, והמרווחים קבועים ומוגדרים במשתנים — לא margin שונה לכל רכיב:
+
+     כותרת → קו זהב 16 · קו → פתיח 24 · פתיח → העמודות 32
+     כותרת עמודה → הסבר 14 · הסבר → גרפיקה 24 · גרפיקות → סיכום 28
+     עמודה → קו ההפרדה 48 */
+#knowing-understanding {
+  --kl-title-rule: 16px;
+  --kl-rule-lead: 24px;
+  --kl-lead-row: 32px;
+  --kl-term-text: 14px;
+  --kl-text-img: 24px;
+  --kl-img-note: 28px;
+  --kl-col-gap: 48px;
+}
+
 .kl {
   direction: rtl;
   text-align: right;
@@ -1255,30 +1273,34 @@
   text-align: right;
 }
 
-/* המקטע אינו נכפה לגובה מסך מלא ואינו ממרכז את תוכנו אנכית. מוגבל
-   למקטע הזה — הבורר נושא את ה-id, ומשום כך הוא גם גובר על הכלל
-   הכללי של "המקטע שאחרי שער 1" שלמעלה; הריפוד העליון חייב להיקבע
-   כאן, ולא שם.
-
-   ‏90 ולא 48: שני המקטעים נוגעים זה בזה בלי רווח ביניהם, ולכן
-   הריפוד הזה הוא כל המרחק שבין סוף שער 1 לכותרת "בין ידיעה לבין
-   הבנה" — ובו הוא מתחיל להיקרא כמקטע נפרד ולא כהמשך שלו. */
+/* המקטע ממלא את גובה החלון וממרכז בו את הקבוצה כולה. הריפוד העליון
+   מצומצם — המרכוז, ולא הריפוד, הוא שקובע את מקום הכותרת */
 .section#knowing-understanding {
-  justify-content: flex-start;
-  min-height: 0;
+  justify-content: center;
+  min-height: calc(100vh - var(--header-h));
+  min-height: calc(100svh - var(--header-h));
   height: auto;
-  /* מרווחים מצומצמים: כל המסך — הכותרת, שני האזורים והשורה התחתונה —
-     נכנס בגובה החלון בלי גלילה */
-  padding-top: clamp(48px, 6vh, 80px);
-  padding-bottom: clamp(32px, 4.5vh, 56px);
+  padding-block: clamp(24px, 3.5vh, 44px);
 }
 
-.kl__head {
-  margin-bottom: clamp(16px, 2.4vh, 28px);
+/* ---------- כותרת ופתיח — ממורכזים ביחס לכל אזור התוכן ---------- */
+#knowing-understanding .kl__head {
+  margin: 0 0 var(--kl-lead-row);
+  text-align: center;
 }
 
-.kl__head .gold-rule {
-  margin-block: 12px 14px;
+#knowing-understanding .kl__head .section-title,
+#knowing-understanding .kl__head .kl__lead {
+  margin-inline: auto;
+  text-align: center;
+}
+
+#knowing-understanding .kl__head .section-title {
+  margin-block: 0;
+}
+
+#knowing-understanding .kl__head .gold-rule {
+  margin: var(--kl-title-rule) auto var(--kl-rule-lead);
 }
 
 .kl__lead {
@@ -1287,33 +1309,43 @@
   color: var(--ink-soft);
 }
 
-/* שני אזורים שווים ברוחבם — "ידיעה" מימין, "הבנה" משמאל (ב-RTL הטור
-   הראשון הוא הימני) — וביניהם קו אנכי דק. בכל אזור: הכותרת, ההסבר
-   והגרפיקה שלו מתחתיו. */
+/* ---------- אזור ההשוואה ----------
+   שלושה טורים: עמודה · קו · עמודה (ב-RTL הטור הראשון הוא הימני). שתי
+   העמודות באותו רוחב, ובאותו גובה — הגריד מותח אותן לגובה הגבוהה. */
 .kl__row {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr) 1px minmax(0, 1fr);
+  column-gap: var(--kl-col-gap);
   align-items: stretch;
+  width: 100%;
+  max-width: 1250px;
+  margin-inline: auto;
 }
 
+/* קו ההפרדה: מגובה כותרות העמודות ועד מעט מתחת לגרפיקות */
+.kl__row::before {
+  content: '';
+  grid-column: 2;
+  grid-row: 1;
+  margin-bottom: -10px;
+  background: rgba(7, 26, 45, 0.14);
+}
+
+.kl__side--knowing {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.kl__side--understanding {
+  grid-column: 3;
+  grid-row: 1;
+}
+
+/* כל עמודה היא קבוצה אחת: כותרת ואייקון, ההסבר, והגרפיקה מתחתיו */
 .kl__side {
   display: flex;
   flex-direction: column;
   min-width: 0;
-  padding-inline: clamp(20px, 3vw, 48px);
-}
-
-.kl__side:first-child {
-  padding-inline-start: 0;
-}
-
-.kl__side:last-child {
-  padding-inline-end: 0;
-}
-
-/* הקו האנכי שבין שני האזורים — בקצה הימני של האזור השמאלי */
-.kl__side + .kl__side {
-  border-inline-start: 1px solid rgba(7, 26, 45, 0.14);
 }
 
 /* האייקון ראשון בסדר המקור ולכן ב-RTL הוא מימין לכותרת. ‏flex ולא
@@ -1322,7 +1354,7 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  margin: 0 0 8px;
+  margin: 0 0 var(--kl-term-text);
   font-size: var(--font-h3-size);
   line-height: var(--font-h3-line-height);
   color: var(--navy);
@@ -1341,17 +1373,19 @@
   color: var(--ink-soft);
 }
 
-/* הגרפיקה של כל אזור: מתחת להסבר, ממורכזת בו ובאותו גובה בשני האזורים,
-   כך ששני האזורים מאוזנים. ‏contain וגובה קבוע שומרים על יחס הממדים
-   של כל חיתוך — בלי חיתוך נוסף ובלי מתיחה. מונחת ישירות על הרקע: בלי
-   מסגרת, רקע או צל. ‏margin-top: auto מצמיד את שתי הגרפיקות לאותו קו
-   תחתון גם כשאחד ההסברים נשבר לשורה נוספת. */
+/* שתי הגרפיקות באותו גודל (280×190), ממורכזות מתחת לטקסט של העמודה
+   שלהן. ‏margin-top: auto מצמיד את שתיהן לאותו קו גם כשאחד ההסברים
+   ארוך יותר, ו-padding-top שומר על 24 פיקסלים לפחות מן ההסבר. ‏contain
+   שומר על יחס הממדים של כל חיתוך — בלי חיתוך נוסף ובלי מתיחה. */
 .kl__img {
   display: block;
-  width: 100%;
-  height: clamp(150px, 24vh, 250px);
+  align-self: center;
+  box-sizing: content-box;
+  width: 280px;
+  max-width: 100%;
+  height: 190px;
   margin-top: auto;
-  padding-top: clamp(14px, 2vh, 24px);
+  padding-top: var(--kl-text-img);
   object-fit: contain;
   object-position: center;
   background: none;
@@ -1360,14 +1394,17 @@
   box-shadow: none;
 }
 
-/* השורה התחתונה. התווית בזהב הכהה — הזהב הבהיר נכשל בניגודיות על רקע
-   בהיר — ולימינה פס טורקיז קצר: ב-RTL ‏inline-start הוא הצד הימני. */
+/* ---------- משפט הסיכום ----------
+   ממורכז ביחס לשתי העמודות, 28 פיקסלים מתחת לגרפיקות. התווית בזהב
+   הכהה, ולימינה פס טורקיז קצר (ב-RTL ‏inline-start הוא הצד הימני). */
 .kl__note {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 12px;
-  flex-wrap: wrap;
-  margin: clamp(18px, 3vh, 32px) 0 0;
+  flex-wrap: nowrap;
+  max-width: 1250px;
+  margin: var(--kl-img-note) auto 0;
   font-size: var(--font-body-size);
   line-height: var(--font-body-line-height);
   color: var(--ink-soft);
@@ -1385,48 +1422,43 @@
   min-width: 0;
 }
 
-/* התווית והמשפט יושבים זה לצד זה, ולכן במסך מחשב השורה התחתונה היא
-   שורה אחת: היא תובעת 762 פיקסלים בגודל הגופן הקיים, ולאזור התוכן יש
-   יותר מכך מ-1440 ומעלה.
-
-   ‏flex-wrap: nowrap ולא white-space: nowrap — זו ההבחנה שמונעת באג:
-   ‏white-space היה כופה שורה אחת גם כשאין לה מקום, ובאזור תוכן של 542
-   פיקסלים (חלון 1200, שבו תפריט הצד גורע 280) הוא פרץ את העמוד לרוחב
-   1231. כך המשפט נשאר בשורה אחת בכל רוחב שבו הוא נכנס, ונשבר מעצמו
-   כשאין מקום — בלי גלילה אופקית באף רוחב. */
-.kl__note {
-  flex-wrap: nowrap;
-}
-
-/* מסך צר: טור אחד — ידיעה ואחריה הבנה, כל אחת עם הגרפיקה שלה — והכול
-   נשאר מיושר לימין ובכיוון RTL. הקו האנכי הופך לקו אופקי בין השתיים. */
+/* מסך צר: טור אחד — ידיעה ואחריה הבנה, כל אחת עם הגרפיקה שלה; הקו
+   האנכי הופך לקו אופקי בין השתיים. בלי לכפות גובה מסך מלא. */
 @media (max-width: 860px) {
+  .section#knowing-understanding {
+    min-height: 0;
+    padding-block: clamp(34px, 7vw, 52px);
+  }
   .kl__row {
-    grid-template-columns: 1fr;
-    gap: clamp(22px, 5vw, 32px);
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: clamp(22px, 5vw, 32px);
   }
-  .kl__side,
-  .kl__side:first-child,
-  .kl__side:last-child {
-    padding-inline: 0;
+  .kl__row::before {
+    display: none;
   }
-  .kl__side + .kl__side {
+  .kl__side--knowing,
+  .kl__side--understanding {
+    grid-column: 1;
+    grid-row: auto;
+  }
+  .kl__side--understanding {
     padding-top: clamp(22px, 5vw, 32px);
-    border-inline-start: 0;
     border-top: 1px solid rgba(7, 26, 45, 0.14);
   }
   .kl__img {
-    height: clamp(140px, 42vw, 200px);
+    width: min(280px, 100%);
+    height: auto;
+    aspect-ratio: 280 / 190;
   }
   .kl__note {
     flex-wrap: wrap;
+    justify-content: flex-start;
   }
 }
 
-/* תקרת רוחב הקריאוּת הכללית (68ch) חלה על כל פסקה בפרק דרך ".ch1 p",
-   והיא זו ששברה את השורה התחתונה לשתיים גם כשהיה לה מקום בשפע.
-   הבורר כאן נושא שתי מחלקות כדי לגבור עליה — מחלקה אחת בלבד מפסידה
-   ל-".ch1 p" שהוא מחלקה ותג. השורה הזאת נקראת לרוחב אזור התוכן. */
+/* תקרת רוחב הקריאוּת הכללית (68ch) חלה על כל פסקה בפרק דרך ".ch1 p";
+   הבורר כאן נושא שתי מחלקות כדי לגבור עליה, כך שהשורה התחתונה נקראת
+   לרוחב אזור ההשוואה. */
 .ch1 .kl__note {
   max-width: none;
 }
