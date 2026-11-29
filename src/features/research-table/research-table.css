@@ -1172,19 +1172,15 @@
   }
 }
 
-.rt-node.is-linked {
+/* קבוצת ההשפעה: הרכיב הנבחר (is-on) והרכיבים שהוא משנה (is-linked) —
+   כולם באותה מסגרת טורקיז. הבורר הכפול גובר גם על מסגרת הזהב של הריחוף,
+   כך שהרכיב שנלחץ אינו נשאר זהוב בזמן שהעכבר עדיין עליו */
+.rt-node.rt-node.is-on,
+.rt-node.rt-node.is-linked {
   box-shadow: 0 0 0 2px rgba(69, 227, 223, 0.6), 0 0 16px rgba(69, 227, 223, 0.35);
 }
 
-/* הרכיב הנבחר — המקור: זהב בהיר. הרכיבים שהוא משנה — טורקיז (is-linked) */
-.rt-node.is-on {
-  box-shadow: 0 0 0 3px #ffd979, 0 0 26px rgba(255, 217, 121, 0.7), inset 0 0 16px rgba(255, 217, 121, 0.3);
-}
-
-.rt-node.is-on svg {
-  color: #ffe6a3;
-}
-
+.rt-node.is-on svg,
 .rt-node.is-linked svg {
   color: #9ff3ef;
 }

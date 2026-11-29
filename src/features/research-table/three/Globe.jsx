@@ -12,7 +12,6 @@ const TEAL = new Color('#45e3df')
 /* צבע הבסיס של קשר שאינו פעיל — עדין ולא זהוב, כדי שהרשת במנוחה לא
    תיקרא כ"הכול מחובר להכול" */
 const BASE = new Color('#7d97a3')
-const SELECTED = new Color('#ffd979')
 
 /* מיקומי רכיבי הרשת בעולם ורדיוסיהם — מתעדכנים בכל פריים כשהרשת פתוחה.
    המצלמה (CameraRig) מטילה אותם כדי לחשב כמה להזיז את התמונה מטה,
@@ -216,11 +215,11 @@ export default function Globe({ gltf, anchors, reduced }) {
       const a = arrows.current[i]
       if (a) a.visible = hot && k > 0.5
     })
-    /* הרכיב הנבחר — זהב בהיר (המקור); הרכיבים שהוא משנה — טורקיז; השאר זהב עמום */
+    /* הרכיב הנבחר והרכיבים שהוא משנה — טורקיז (קבוצת ההשפעה); השאר זהב עמום */
     for (const n of sys.nodes) {
       const m = nodeMats.current[n.id]
       if (!m) continue
-      m.color.lerp(n.id === selected ? SELECTED : targets.has(n.id) ? TEAL : GOLD, 0.15)
+      m.color.lerp(n.id === selected || targets.has(n.id) ? TEAL : GOLD, 0.15)
     }
     /* זרימה לאורך הקשרים מן הרכיב הנבחר אל הרכיבים שהוא משפיע עליהם */
     sparks.current.forEach((s, i) => {
