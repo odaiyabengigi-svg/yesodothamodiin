@@ -109,14 +109,17 @@ function Station({ id, headRef }) {
           practice — בדיקת ההשערה בלבד. */}
       {id === 'scientific' ? <Scientific /> : <About id={id} />}
 
-      {id !== 'scientific' ? (
+      {/* הגישה המערכתית: הטור מציג רק את ההסבר הכללי — ההנחיה, "מה משתנה?"
+          והמונה נמצאים בתיבה שבאזור ההמחשה (ChangesBox). אחרי שכל הרכיבים
+          נבדקו מתווסף כאן משפט הסיכום, שהוא הסבר כללי על הגישה */}
+      {id === 'systemic' ? <SystemicDone /> : null}
+      {id === 'humanistic' ? (
         <section className="rt-activity" aria-labelledby="rt-activity-title">
           <h4 className="rt-activity__title" id="rt-activity-title">
             {ui.activity}
           </h4>
           <p className="rt-activity__lead">{draft[id].instruction}</p>
-          {id === 'systemic' ? <Systemic /> : null}
-          {id === 'humanistic' ? <Humanistic /> : null}
+          <Humanistic />
         </section>
       ) : null}
     </article>
@@ -200,47 +203,10 @@ function About({ id }) {
   )
 }
 
-/* ---------------- הגישה המערכתית ---------------- */
-function Systemic() {
+/* ---------------- הגישה המערכתית: משפט הסיכום ---------------- */
+function SystemicDone() {
   const { state } = useResearch()
-  const sys = draft.systemic
-  const node = sys.nodes.find((n) => n.id === state.systemic.selected)
-  const outer = sys.nodes.filter((n) => n.id !== sys.center)
-  const seen = outer.filter((n) => state.systemic.visited.includes(n.id)).length
-  const label = (id) => sys.nodes.find((n) => n.id === id)
-  return (
-    <div className="rt-block" aria-live="polite">
-      {node ? (
-        <div className="rt-node-detail">
-          <div>
-            <p className="rt-node-title">
-              <Icon name={node.icon} size={20} />
-              {node.label}
-            </p>
-            <p className="rt-text">{node.text}</p>
-          </div>
-          <div>
-            <h5 className="rt-minihead">{sys.changesTitle}</h5>
-            <ul className="rt-changes">
-              {node.effects.map((e) => (
-                <li key={e.to}>
-                  <span className="rt-changes__icon">
-                    <Icon name={label(e.to).icon} size={18} />
-                  </span>
-                  <span>
-                    {e.text}
-                    <small>{label(e.to).label}</small>
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-      ) : null}
-      <p className="rt-progress">{sys.progress(seen, outer.length)}</p>
-      {seen === outer.length ? <p className="rt-done">{sys.done}</p> : null}
-    </div>
-  )
+  return <div aria-live="polite">{isComplete(state, 'systemic') ? <p className="rt-done">{draft.systemic.done}</p> : null}</div>
 }
 
 /* ---------------- הגישה ההומנית ---------------- */

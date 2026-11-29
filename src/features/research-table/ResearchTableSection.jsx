@@ -4,6 +4,7 @@ import { draft, source, STATIONS } from './content'
 import { initialState, reducer, ResearchContext, useResearch } from './state'
 import ApproachContent from './ui/ApproachContent'
 import SceneControls from './ui/SceneControls'
+import ChangesBox from './ui/ChangesBox'
 import './research-table.css'
 
 /* הסצנה (three.js) נטענת כחבילה נפרדת, רק כשהמקטע מתקרב לחלון */
@@ -106,6 +107,8 @@ function Room({ onError }) {
     <section className="section rt-section" id="approaches" aria-labelledby="approaches-title" ref={section} dir="rtl">
       <div className="rt-room" ref={room}>
         <Stage onError={onError} />
+        {/* "מה משתנה?" של הגישה המערכתית — באזור ההמחשה, לא בטור התוכן */}
+        {mode === 'systemic' ? <ChangesBox /> : null}
         <aside className="rt-panel" ref={panel}>
           <ApproachContent headRef={head} />
         </aside>

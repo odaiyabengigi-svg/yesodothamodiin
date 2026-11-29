@@ -605,6 +605,153 @@
   color: var(--gold-ink);
 }
 
+/* ---------- הגישה המערכתית: "מה משתנה?" באזור ההמחשה ----------
+   בדסקטופ התיבה יושבת באותו תא ברשת של הסצנה (grid-area: scene), בראשו,
+   מעל הכדור; המצלמה מזיזה את רשת הרכיבים אל מתחתיה (CameraRig), ולכן
+   התיבה אינה מסתירה רכיב, קשר או כפתור ניווט. רקע בהיר, מסגרת עדינה,
+   כותרת מודגשת, RTL. בטלפון — שורה משלה מעל הסצנה (ראו למטה). */
+.rt-changesbox {
+  grid-area: scene;
+  align-self: start;
+  justify-self: center;
+  position: relative;
+  z-index: 3;
+  display: grid;
+  gap: 6px;
+  width: min(100% - 28px, 900px);
+  margin-block-start: 12px;
+  padding: 10px 18px 12px;
+  border: 1px solid rgba(196, 163, 71, 0.55);
+  border-radius: 14px;
+  background: rgba(251, 248, 241, 0.96);
+  box-shadow: 0 10px 28px rgba(7, 26, 45, 0.22);
+  color: var(--text);
+  font-family: var(--font-body);
+  text-align: right;
+  container-type: inline-size;
+}
+
+/* שורת הכותרת: "מה משתנה?" מימין, המונה משמאל */
+.rt-changesbox__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 16px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid rgba(196, 163, 71, 0.35);
+}
+
+.rt-changesbox__title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 1.15rem;
+  font-weight: 800;
+  line-height: 1.25;
+  color: var(--navy);
+}
+
+.rt-changesbox p {
+  max-width: none;
+  margin: 0;
+}
+
+.rt-changesbox__progress {
+  font-size: 0.9375rem;
+  color: var(--muted);
+}
+
+/* כל המצבים באותו תא; רק הנוכחי גלוי */
+.rt-changesbox__stack {
+  display: grid;
+}
+
+.rt-changesbox__state {
+  grid-area: 1 / 1;
+  min-width: 0;
+  visibility: hidden;
+}
+
+.rt-changesbox__state.is-on {
+  visibility: visible;
+  animation: rtBoxIn 200ms ease-out;
+}
+
+@keyframes rtBoxIn {
+  from {
+    opacity: 0;
+  }
+}
+
+.rt-changesbox__hint {
+  align-self: center;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--navy-secondary);
+}
+
+/* הרכיב והסברו מימין, ההשפעות משמאל — בתיבה רחבה; זה מתחת לזה בצרה */
+.rt-changesbox__body {
+  display: grid;
+  gap: 6px 22px;
+}
+
+@container (min-width: 600px) {
+  .rt-changesbox__body {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  }
+}
+
+.rt-changesbox__node {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 2px !important;
+  font-family: var(--font-heading);
+  font-size: 1.02rem;
+  font-weight: 700;
+  color: var(--navy);
+}
+
+.rt-changesbox__node svg {
+  color: var(--gold-ink);
+}
+
+/* בורר כפול: גובר על גודל הפסקה הכללי של הפרק */
+.rt-changesbox .rt-changesbox__text {
+  font-size: 0.95rem;
+  line-height: 1.45;
+  color: var(--ink-soft);
+}
+
+.rt-changesbox__list {
+  display: grid;
+  gap: 3px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rt-changesbox__list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 8px;
+  font-size: 0.95rem;
+  line-height: 1.42;
+  color: var(--text);
+}
+
+/* הרכיב שמשתנה — בטורקיז, עם חץ: אותו סימון כמו ברשת */
+.rt-changesbox__to {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+  font-weight: 700;
+  color: var(--teal-ink);
+}
+
 /* ---------- הגישה המערכתית ---------- */
 .rt-node-detail {
   display: grid;
@@ -924,11 +1071,15 @@
   box-shadow: 0 0 0 2px rgba(69, 227, 223, 0.6), 0 0 16px rgba(69, 227, 223, 0.35);
 }
 
+/* הרכיב הנבחר — המקור: זהב בהיר. הרכיבים שהוא משנה — טורקיז (is-linked) */
 .rt-node.is-on {
-  box-shadow: 0 0 0 3px #45e3df, 0 0 28px rgba(69, 227, 223, 0.8), inset 0 0 18px rgba(69, 227, 223, 0.35);
+  box-shadow: 0 0 0 3px #ffd979, 0 0 26px rgba(255, 217, 121, 0.7), inset 0 0 16px rgba(255, 217, 121, 0.3);
 }
 
-.rt-node.is-on svg,
+.rt-node.is-on svg {
+  color: #ffe6a3;
+}
+
 .rt-node.is-linked svg {
   color: #9ff3ef;
 }
@@ -1207,11 +1358,21 @@
   }
 
   .rt-room {
-    grid-template-areas: 'scene' 'panel';
+    grid-template-areas: 'changes' 'scene' 'panel';
     grid-template-columns: minmax(0, 1fr);
     height: auto;
     min-height: 0;
     overflow: visible;
+  }
+
+  /* בטלפון התיבה בשורה משלה, מעל הסצנה — בלי לכסות את הכדור */
+  .rt-changesbox {
+    grid-area: changes;
+    width: auto;
+    margin: 0;
+    border-radius: 0;
+    border-inline: 0;
+    box-shadow: none;
   }
 
   .rt-stage {

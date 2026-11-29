@@ -3,6 +3,7 @@ import { useFrame, useThree } from '@react-three/fiber'
 import { Vector3 } from 'three'
 import { useResearch } from '../state'
 import { ease, poseFor } from './scene'
+import { NET } from './Globe'
 
 const DURATION = 1.25
 
@@ -21,9 +22,46 @@ function focusFor(mode, a) {
  * בנוסף: תנועת ריחוף עדינה בעקבות העכבר במצב הסקירה. בתוך תחנה המצלמה
  * אינה מגיבה לסמן, ובחירת תשובה אינה מזיזה אותה.
  */
+/* מקום לרשת של הגישה המערכתית מתחת לתיבת "מה משתנה?".
+   הרכיבים מוטלים מן המצלמה עצמה (NET), ומן התוצאה מנוכה ההזזה שכבר
+   הוחלה — כך החישוב אינו תלוי במה שצויר בפריים הקודם. מחזיר:
+   shift — כמה להזיז את התמונה מטה (בפיקסלים), כך שהרכיב העליון יושב 14px
+   מתחת לתיבה; fit — יחס גובה הרשת לגובה הפנוי שבין התיבה לכפתורי
+   הניווט (מעל 1 — הרשת גבוהה מדי, והמצלמה מתרחקת). בטלפון התיבה אינה
+   מעל הסצנה: shift 0, fit 1. */
+const UPV = new Vector3()
+function roomFor(camera, canvas, height, applied) {
+  const box = document.querySelector('.rt-changesbox')
+  if (!box || !NET.ready || !NET.points.length) return null
+  const c = canvas.getBoundingClientRect()
+  const bx = box.getBoundingClientRect()
+  if (bx.bottom <= c.top + 1) return { shift: 0, fit: 1 }
+  camera.updateMatrixWorld()
+  const toPx = (v) => ((1 - v.y) / 2) * height
+  let top = Infinity
+  let bottom = -Infinity
+  for (const { p, r } of NET.points) {
+    const y = toPx(p.clone().project(camera)) - applied
+    UPV.copy(camera.up).multiplyScalar(r).add(p)
+    const ry = Math.abs(toPx(UPV.project(camera)) - applied - y)
+    top = Math.min(top, y - ry)
+    bottom = Math.max(bottom, y + ry)
+  }
+  const ctl = document.querySelector('.rt-controls')
+  const floor = (ctl ? ctl.getBoundingClientRect().top : c.bottom) - c.top - 10
+  const ceil = bx.bottom - c.top + 14
+  const avail = Math.max(1, floor - ceil)
+  return { shift: Math.max(0, Math.min(ceil - top, floor - bottom)), fit: (bottom - top) / avail }
+}
+
 export default function CameraRig({ anchors, blurRef, reduced }) {
   const { state } = useResearch()
-  const { camera, size, pointer } = useThree()
+  const { camera, size, pointer, gl } = useThree()
+  /* הזזת התמונה כלפי מטה (בפיקסלים) כדי שרשת הגישה המערכתית תשב מתחת
+     לתיבת "מה משתנה?" — ראו shiftFor */
+  const shift = useRef(0)
+  /* התרחקות המצלמה בגישה המערכתית (1 = התנוחה הרגילה) */
+  const dolly = useRef(1)
   const from = useRef({ pos: new Vector3(), tgt: new Vector3(), r: 1.7, fp: new Vector3() })
   const to = useRef(null)
   const cur = useRef({ tgt: new Vector3(0, 0.82, -0.02), r: 1.7, fp: new Vector3(0, 0.78, -0.12), blur: 4 })
@@ -65,6 +103,27 @@ export default function CameraRig({ anchors, blurRef, reduced }) {
       camera.position.add(tmp.current)
     }
     camera.lookAt(cur.current.tgt)
+
+    /* בגישה המערכתית: התמונה זזה מטה עד שהרכיב העליון ברשת נמצא מתחת
+       לתיבת "מה משתנה?". setViewOffset מזיז את ההטלה בלבד — המצלמה,
+       המרחק וגודל הכדור אינם משתנים, וכפתורי הרכיבים (Html) זזים איתה. */
+    /* קודם ההתרחקות הנוכחית, ורק אחריה המדידה — כך המדידה רואה את המצלמה
+       כפי שתצויר */
+    if (dolly.current > 1.0005) {
+      camera.position.sub(cur.current.tgt).multiplyScalar(dolly.current).add(cur.current.tgt)
+    }
+    const room = state.mode === 'systemic' && t.current >= 1 ? roomFor(camera, gl.domElement, size.height, shift.current) : { shift: 0, fit: 1 / dolly.current }
+    /* התרחקות: גודל הרשת ביחס הפוך למרחק, ולכן היחס הדרוש הוא dolly * fit */
+    const dollyWant = room ? Math.max(1, dolly.current * room.fit) : dolly.current
+    dolly.current = reduced || Math.abs(dollyWant - dolly.current) < 0.002 ? dollyWant : dolly.current + (dollyWant - dolly.current) * Math.min(1, dt * 6)
+    const want = room ? room.shift : shift.current
+    const next = reduced ? want : shift.current + (want - shift.current) * Math.min(1, dt * 8)
+    if (Math.abs(next - shift.current) > 0.25 || (want === 0 && shift.current !== 0)) {
+      shift.current = Math.abs(next) < 0.5 && want === 0 ? 0 : next
+      if (shift.current === 0) camera.clearViewOffset()
+      else camera.setViewOffset(size.width, size.height, 0, -shift.current, size.width, size.height)
+      camera.updateProjectionMatrix()
+    }
 
     /* מרכז הטשטוש ורדיוסו בפיקסלים — על המעטפת, כדי ששכבת הטשטוש
        ושכבת ההצללה (שתיהן יורשות את המשתנים) ישתמשו באותו מוקד */

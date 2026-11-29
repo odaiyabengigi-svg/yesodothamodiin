@@ -1,7 +1,7 @@
 import { useMemo, useRef } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import { Html } from '@react-three/drei'
-import { AdditiveBlending, Color, MeshBasicMaterial, QuadraticBezierCurve3, ShaderMaterial, TubeGeometry, Vector3 } from 'three'
+import { AdditiveBlending, Color, MeshBasicMaterial, QuadraticBezierCurve3, Quaternion, ShaderMaterial, TubeGeometry, Vector3 } from 'three'
 import { useResearch } from '../state'
 import { draft } from '../content'
 import Icon from '../ui/icons'
@@ -9,6 +9,16 @@ import Icon from '../ui/icons'
 const sys = draft.systemic
 const GOLD = new Color('#d9b65c')
 const TEAL = new Color('#45e3df')
+/* צבע הבסיס של קשר שאינו פעיל — עדין ולא זהוב, כדי שהרשת במנוחה לא
+   תיקרא כ"הכול מחובר להכול" */
+const BASE = new Color('#7d97a3')
+const SELECTED = new Color('#ffd979')
+
+/* מיקומי רכיבי הרשת בעולם ורדיוסיהם — מתעדכנים בכל פריים כשהרשת פתוחה.
+   המצלמה (CameraRig) מטילה אותם כדי לחשב כמה להזיז את התמונה מטה,
+   אל מתחת לתיבת "מה משתנה?". ready — הרשת נפתחה במלואה. */
+export const NET = { ready: false, points: [] }
+const UP_Y = new Vector3(0, 1, 0)
 
 /* פריסת רשת הקשרים בתוך הכדור, במישור שפונה אל המצלמה של התחנה:
    הרכיב המרכזי מעט קרוב יותר, וחמשת הרכיבים סביבו — כמו בתמונת התחנה.
@@ -29,7 +39,13 @@ function layout() {
   return pos
 }
 
-/* כל זוג רכיבים שיש ביניהם השפעה — קשת אחת, בכל כיוון */
+/* קשת אחת לכל זוג רכיבים שמוגדרת ביניהם השפעה במפת הקשרים (effects) —
+   ורק להם: אין קשר שאינו במפה. הקשת משותפת לשני הכיוונים; הכיוון
+   הפעיל מסומן בחץ (ראו למטה).
+
+   קשת בין שני רכיבים חיצוניים שעוברת קרוב למרכז מוסטת החוצה, כך שאינה
+   נראית כאילו היא נכנסת אל "תוכנית הגרעין". */
+const CLEAR = 0.13
 function edges(pos) {
   const seen = new Map()
   for (const n of sys.nodes) {
@@ -39,12 +55,38 @@ function edges(pos) {
       const a = pos[n.id]
       const b = pos[e.to]
       const mid = a.clone().add(b).multiplyScalar(0.5)
-      const bend = mid.clone().setZ(0).multiplyScalar(0.18)
-      const ctrl = mid.add(bend).add(new Vector3(0, 0, 0.035))
+      let ctrl
+      const outer = n.id !== sys.center && e.to !== sys.center
+      const flat = mid.clone().setZ(0)
+      if (outer && flat.length() < CLEAR) {
+        /* נקודת האמצע של העקומה במרחק CLEAR מן המרכז, לכיוון אמצע המיתר */
+        const dir = flat.length() > 1e-4 ? flat.normalize() : new Vector3(-(b.y - a.y), b.x - a.x, 0).normalize()
+        const peak = dir.multiplyScalar(CLEAR).setZ(mid.z + 0.035)
+        ctrl = peak.multiplyScalar(2).sub(mid)
+      } else {
+        const bend = flat.multiplyScalar(0.18)
+        ctrl = mid.add(bend).add(new Vector3(0, 0, 0.035))
+      }
       seen.set(key, { key, from: n.id, to: e.to, curve: new QuadraticBezierCurve3(a.clone(), ctrl, b.clone()) })
     }
   }
   return [...seen.values()]
+}
+
+/* נקודת החץ על הקשת: ליד הרכיב שמושפע, ממש מחוץ לכדור שלו */
+function arrowAt(curve, towardEnd, target, radius) {
+  let best = towardEnd ? 0.8 : 0.2
+  for (let k = 0; k <= 40; k++) {
+    const u = towardEnd ? 1 - k / 40 : k / 40
+    if (curve.getPoint(u).distanceTo(target) >= radius + 0.016) {
+      best = u
+      break
+    }
+  }
+  const p = curve.getPoint(best)
+  const t = curve.getTangent(best)
+  if (!towardEnd) t.negate()
+  return { p, q: new Quaternion().setFromUnitVectors(UP_Y, t.normalize()) }
 }
 
 /* קצה כיפת הזכוכית: זוהר שמתחזק ככל שפני הכדור נוטים מן המצלמה
@@ -110,6 +152,7 @@ export default function Globe({ gltf, anchors, reduced }) {
   const spin = useRef()
   const amount = useRef(0)
   const edgeMats = useRef([])
+  const arrows = useRef([])
   const nodeMats = useRef({})
   const sparks = useRef([])
   const decoMat = useMemo(
@@ -117,8 +160,19 @@ export default function Globe({ gltf, anchors, reduced }) {
     [],
   )
 
-  /* הרכיבים שהרכיב הנבחר משפיע עליהם */
+  /* הרכיבים שהרכיב הנבחר משפיע עליהם — רק הם "משתנים" */
   const targets = useMemo(() => new Set((sys.nodes.find((n) => n.id === selected)?.effects || []).map((e) => e.to)), [selected])
+  /* קשר פעיל: מן הרכיב הנבחר אל רכיב שהוא משפיע עליו — ורק בכיוון הזה */
+  const isHot = (l) => Boolean(selected) && ((l.from === selected && targets.has(l.to)) || (l.to === selected && targets.has(l.from)))
+  /* לכל קשת שני חיצים אפשריים: אל קצה to ואל קצה from */
+  const heads = useMemo(
+    () =>
+      links.map((l) => ({
+        to: arrowAt(l.curve, true, pos[l.to], l.to === sys.center ? 0.056 : 0.043),
+        from: arrowAt(l.curve, false, pos[l.from], l.from === sys.center ? 0.056 : 0.043),
+      })),
+    [links, pos],
+  )
 
   useFrame(({ clock }, dt) => {
     amount.current += ((open ? 1 : 0) - amount.current) * Math.min(1, dt * 4)
@@ -126,6 +180,15 @@ export default function Globe({ gltf, anchors, reduced }) {
     if (net.current) {
       net.current.visible = k > 0.01
       net.current.scale.setScalar(0.6 + 0.4 * k)
+      NET.ready = open && k > 0.985
+      if (NET.ready) {
+        net.current.updateWorldMatrix(true, false)
+        const s = net.current.getWorldScale(new Vector3()).x
+        NET.points = sys.nodes.map((n) => ({
+          p: net.current.localToWorld(pos[n.id].clone()),
+          r: (n.id === sys.center ? 0.056 : 0.043) * s,
+        }))
+      }
     }
     const earth = gltf.nodes.Globe_Earth
     earth.scale.setScalar(1 - (1 - EARTH_OPEN) * k)
@@ -136,26 +199,28 @@ export default function Globe({ gltf, anchors, reduced }) {
     }
     decoMat.opacity = 0.75 * (1 - k * 0.7)
 
+    /* קשר פעיל — טורקיז מלא; כל השאר בצבע הבסיס העדין */
     links.forEach((l, i) => {
       const m = edgeMats.current[i]
       if (!m) return
-      const hot = selected && ((l.from === selected && targets.has(l.to)) || (l.to === selected && targets.has(l.from)))
-      m.color.lerp(hot ? TEAL : GOLD, 0.15)
-      m.opacity = k * (selected ? (hot ? 1 : 0.22) : 0.6)
+      const hot = isHot(l)
+      m.color.lerp(hot ? TEAL : BASE, 0.15)
+      m.opacity = k * (hot ? 1 : selected ? 0.14 : 0.3)
+      const a = arrows.current[i]
+      if (a) a.visible = hot && k > 0.5
     })
+    /* הרכיב הנבחר — זהב בהיר (המקור); הרכיבים שהוא משנה — טורקיז; השאר זהב עמום */
     for (const n of sys.nodes) {
       const m = nodeMats.current[n.id]
       if (!m) continue
-      const on = n.id === selected
-      const lit = on || targets.has(n.id)
-      m.color.lerp(on || lit ? TEAL : GOLD, 0.15)
+      m.color.lerp(n.id === selected ? SELECTED : targets.has(n.id) ? TEAL : GOLD, 0.15)
     }
     /* זרימה לאורך הקשרים מן הרכיב הנבחר אל הרכיבים שהוא משפיע עליהם */
     sparks.current.forEach((s, i) => {
       if (!s) return
       const l = links[Math.floor(i / 3)]
-      const hot = selected && ((l.from === selected && targets.has(l.to)) || (l.to === selected && targets.has(l.from)))
-      s.visible = Boolean(hot) && k > 0.5
+      const hot = isHot(l)
+      s.visible = hot && k > 0.5
       if (!s.visible) return
       let u = reduced ? 0.5 + (i % 3) * 0.15 : (clock.elapsedTime * 0.45 + (i % 3) / 3) % 1
       if (l.to === selected) u = 1 - u
@@ -192,6 +257,16 @@ export default function Globe({ gltf, anchors, reduced }) {
             <meshBasicMaterial ref={(m) => (edgeMats.current[i] = m)} color={GOLD} transparent opacity={0} blending={AdditiveBlending} depthWrite={false} toneMapped={false} />
           </mesh>
         ))}
+        {/* חץ הכיוון: אל הרכיב שמושפע. גלוי רק על קשר פעיל */}
+        {links.map((l, i) => {
+          const h = selected && l.to === selected ? heads[i].from : heads[i].to
+          return (
+            <mesh key={`${l.key}-arrow`} ref={(a) => (arrows.current[i] = a)} position={h.p} quaternion={h.q} visible={false} renderOrder={5}>
+              <coneGeometry args={[0.011, 0.026, 14]} />
+              <meshBasicMaterial color={TEAL} toneMapped={false} transparent />
+            </mesh>
+          )
+        })}
         {links.flatMap((l, i) =>
           [0, 1, 2].map((k) => (
             <mesh key={`${l.key}-${k}`} ref={(s) => (sparks.current[i * 3 + k] = s)} visible={false}>
