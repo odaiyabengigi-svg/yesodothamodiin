@@ -1141,11 +1141,18 @@
   justify-content: flex-start;
   min-height: 0;
   height: auto;
-  padding-top: clamp(90px, 9vh, 120px);
+  /* מרווחים מצומצמים: כל המסך — הכותרת, שני האזורים והשורה התחתונה —
+     נכנס בגובה החלון בלי גלילה */
+  padding-top: clamp(48px, 6vh, 80px);
+  padding-bottom: clamp(32px, 4.5vh, 56px);
 }
 
 .kl__head {
-  margin-bottom: clamp(26px, 3vw, 42px);
+  margin-bottom: clamp(16px, 2.4vh, 28px);
+}
+
+.kl__head .gold-rule {
+  margin-block: 12px 14px;
 }
 
 .kl__lead {
@@ -1154,17 +1161,33 @@
   color: var(--ink-soft);
 }
 
-/* שלושה טורים: הטקסט משני הצדדים והאיור ביניהם. האיור רחב מהם —
-   יחס הקובץ הוא 2.52 — ולכן הטור שלו גדול יותר. */
+/* שני אזורים שווים ברוחבם — "ידיעה" מימין, "הבנה" משמאל (ב-RTL הטור
+   הראשון הוא הימני) — וביניהם קו אנכי דק. בכל אזור: הכותרת, ההסבר
+   והגרפיקה שלו מתחתיו. */
 .kl__row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, 1fr);
-  align-items: center;
-  gap: clamp(18px, 2.6vw, 44px);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
 }
 
 .kl__side {
+  display: flex;
+  flex-direction: column;
   min-width: 0;
+  padding-inline: clamp(20px, 3vw, 48px);
+}
+
+.kl__side:first-child {
+  padding-inline-start: 0;
+}
+
+.kl__side:last-child {
+  padding-inline-end: 0;
+}
+
+/* הקו האנכי שבין שני האזורים — בקצה הימני של האזור השמאלי */
+.kl__side + .kl__side {
+  border-inline-start: 1px solid rgba(7, 26, 45, 0.14);
 }
 
 /* האייקון ראשון בסדר המקור ולכן ב-RTL הוא מימין לכותרת. ‏flex ולא
@@ -1173,7 +1196,7 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  margin: 0 0 10px;
+  margin: 0 0 8px;
   font-size: var(--font-h3-size);
   line-height: var(--font-h3-line-height);
   color: var(--navy);
@@ -1192,18 +1215,19 @@
   color: var(--ink-soft);
 }
 
-/* האיור מונח ישירות על הרקע: בלי כרטיסייה, מסגרת, צל או רקע נוסף.
-   ‏contain וגובה auto שומרים על יחס הממדים המקורי (1991×789), ולכן
-   הוא אינו נחתך ואינו נמתח. */
-.kl__art {
-  min-width: 0;
-}
-
+/* הגרפיקה של כל אזור: מתחת להסבר, ממורכזת בו ובאותו גובה בשני האזורים,
+   כך ששני האזורים מאוזנים. ‏contain וגובה קבוע שומרים על יחס הממדים
+   של כל חיתוך — בלי חיתוך נוסף ובלי מתיחה. מונחת ישירות על הרקע: בלי
+   מסגרת, רקע או צל. ‏margin-top: auto מצמיד את שתי הגרפיקות לאותו קו
+   תחתון גם כשאחד ההסברים נשבר לשורה נוספת. */
 .kl__img {
   display: block;
   width: 100%;
-  height: auto;
+  height: clamp(150px, 24vh, 250px);
+  margin-top: auto;
+  padding-top: clamp(14px, 2vh, 24px);
   object-fit: contain;
+  object-position: center;
   background: none;
   border: 0;
   border-radius: 0;
@@ -1217,7 +1241,7 @@
   align-items: center;
   gap: 12px;
   flex-wrap: wrap;
-  margin: clamp(28px, 3.2vw, 46px) 0 0;
+  margin: clamp(18px, 3vh, 32px) 0 0;
   font-size: var(--font-body-size);
   line-height: var(--font-body-line-height);
   color: var(--ink-soft);
@@ -1248,12 +1272,25 @@
   flex-wrap: nowrap;
 }
 
-/* מסך צר: טור אחד. הסדר נשמר — ידיעה, האיור, הבנה — והכול נשאר
-   מיושר לימין ובכיוון RTL. */
+/* מסך צר: טור אחד — ידיעה ואחריה הבנה, כל אחת עם הגרפיקה שלה — והכול
+   נשאר מיושר לימין ובכיוון RTL. הקו האנכי הופך לקו אופקי בין השתיים. */
 @media (max-width: 860px) {
   .kl__row {
     grid-template-columns: 1fr;
     gap: clamp(22px, 5vw, 32px);
+  }
+  .kl__side,
+  .kl__side:first-child,
+  .kl__side:last-child {
+    padding-inline: 0;
+  }
+  .kl__side + .kl__side {
+    padding-top: clamp(22px, 5vw, 32px);
+    border-inline-start: 0;
+    border-top: 1px solid rgba(7, 26, 45, 0.14);
+  }
+  .kl__img {
+    height: clamp(140px, 42vw, 200px);
   }
   .kl__note {
     flex-wrap: wrap;
