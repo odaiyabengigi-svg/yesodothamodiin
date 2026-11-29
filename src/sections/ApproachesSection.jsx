@@ -24,7 +24,8 @@ export default function ApproachesSection() {
 
           {/* ארבעת הגורמים גלויים במלואם: אין כאן תשובה שממתינה לחשיפה,
               אלא ארבעה הסברים שנועדו להיקרא ברצף */}
-          <ExpandCards items={choosingApproach.factors} columns={2} alwaysOpen />
+          {/* הדוגמה שבכל כרטיס ("לדוגמה, …") מוצגת בשורה נפרדת מן ההסבר */}
+          <ExpandCards items={choosingApproach.factors} columns={2} alwaysOpen separateExample />
         </div>
       </section>
     </>

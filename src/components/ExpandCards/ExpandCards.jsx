@@ -2,6 +2,41 @@ import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from
 import Icon from '../Icons/Icons'
 import './ExpandCards.css'
 
+/* פיצול הטקסט לפני הדוגמה: המשפט שנפתח ב"לדוגמה" או "למשל" (בתחילת
+   הטקסט או אחרי סוף משפט) עובר לפסקה משלו, ומילת הפתיחה שלו מודגשת.
+   הנוסח עצמו אינו משתנה — רק הרווח שבין שני המשפטים הופך למעבר פסקה. */
+const EXAMPLE_RE = /(^|[.!?]\s+)(לדוגמה|למשל)/
+
+function splitExample(text, exampleFrom) {
+  /* פריט יכול לסמן במפורש היכן מתחילה הדוגמה שלו (exampleFrom), כשהיא
+     אינה נפתחת ב"לדוגמה" או "למשל"; אז אין מילה מודגשת */
+  const at = exampleFrom ? text.indexOf(exampleFrom) : -1
+  if (at > 0) return { lead: text.slice(0, at).trimEnd(), word: '', rest: text.slice(at) }
+  const m = EXAMPLE_RE.exec(text)
+  if (!m) return null
+  const start = m.index + m[1].length
+  return {
+    lead: text.slice(0, m.index + m[1].trimEnd().length),
+    word: m[2],
+    rest: text.slice(start + m[2].length),
+  }
+}
+
+/** גוף הכרטיס הפתוח: ההסבר, ואם יש בו דוגמה — הדוגמה בפסקה נפרדת */
+function OpenText({ text, exampleFrom, separateExample }) {
+  const parts = separateExample ? splitExample(text, exampleFrom) : null
+  if (!parts) return <p className="xcards__panelText xcard__openText">{text}</p>
+  return (
+    <>
+      {parts.lead ? <p className="xcards__panelText xcard__openText">{parts.lead}</p> : null}
+      <p className="xcards__panelText xcard__openText xcard__example">
+        {parts.word ? <strong>{parts.word}</strong> : null}
+        {parts.rest}
+      </p>
+    </>
+  )
+}
+
 /**
  * שלוש התנהגויות, אותו עיצוב כרטיס:
  *
@@ -11,6 +46,9 @@ import './ExpandCards.css'
  * alwaysOpen  — בלי מנגנון לחיצה כלל: הכותרת והתוכן המלא של כל נושא
  *               מוצגים יחד עם טעינת העמוד. מתאים למקום שבו כל הנושאים
  *               נועדו להיקרא ברצף, והלחיצה רק הסתירה אותם.
+ *
+ * separateExample (עם alwaysOpen) — דוגמה שבתוך הטקסט ("לדוגמה…" /
+ *               "למשל…") מוצגת בפסקה נפרדת, ומילת הפתיחה שלה מודגשת.
  */
 export default function ExpandCards({
   items,
@@ -20,6 +58,7 @@ export default function ExpandCards({
   completedMessage,
   inline = false,
   alwaysOpen = false,
+  separateExample = false,
 }) {
   const uid = useId()
   const panelId = `${uid}-panel`
@@ -140,7 +179,7 @@ export default function ExpandCards({
                   <h3 className="xcard__title">{item.title2 || item.title}</h3>
                   <span className="xcard__rule" aria-hidden="true" />
                   {/* פריט שכל תוכנו הוא הכותרת אינו מרנדר פסקה ריקה */}
-                  {item.text ? <p className="xcards__panelText xcard__openText">{item.text}</p> : null}
+                  {item.text ? <OpenText text={item.text} exampleFrom={item.exampleFrom} separateExample={separateExample} /> : null}
                 </div>
               </article>
             </li>
