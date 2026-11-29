@@ -138,10 +138,14 @@ function decorative() {
 }
 
 export default function Globe({ gltf, anchors, reduced }) {
-  const { state, dispatch } = useResearch()
+  const { state, dispatch, screen } = useResearch()
   const { size } = useThree()
   const open = state.mode === 'systemic'
-  const selected = state.systemic.selected
+  /* preview — שלב הקריאה (ובזמן המעבר): הרכיבים מוצגים במצב ניטרלי ואחיד,
+     בלי ריחוף ובלי לחיצה. active — הפעילות: הרכיבים לחיצים */
+  const live = screen.nodes === 'active'
+  const selected = live ? state.systemic.selected : null
+  const visited = live ? state.systemic.visited : []
   const pos = useMemo(layout, [])
   const links = useMemo(() => edges(pos), [pos])
   const deco = useMemo(decorative, [])
@@ -291,19 +295,31 @@ export default function Globe({ gltf, anchors, reduced }) {
                 <meshBasicMaterial ref={(m) => (nodeMats.current[n.id] = m)} color={GOLD} toneMapped={false} transparent />
               </mesh>
               {/* הכפתור בגודל הכדור עצמו: ‏1 פיקסל = 1 מ"מ, ו-distanceFactor
-                  מקטין אותו עם המרחק בדיוק כמו את הכדור (גובה החלון / 1000) */}
+                  מקטין אותו עם המרחק בדיוק כמו את הכדור (גובה החלון / 1000).
+                  בשלב הקריאה הכפתור מושבת (is-preview): אינו לחיץ, אינו
+                  במעבר ה-Tab ואינו מגיב לריחוף — ההסבר נמצא באזור התוכן */}
               {open ? (
                 <Html center distanceFactor={size.height / 1000} zIndexRange={[40, 0]}>
                   <button
                     type="button"
-                    className={`rt-node${n.id === sys.center ? ' rt-node--center' : ''}${selected === n.id ? ' is-on' : ''}${targets.has(n.id) ? ' is-linked' : ''}${state.systemic.visited.includes(n.id) ? ' is-visited' : ''}`}
+                    className={`rt-node${n.id === sys.center ? ' rt-node--center' : ''}${live ? '' : ' is-preview'}${selected === n.id ? ' is-on' : ''}${targets.has(n.id) ? ' is-linked' : ''}${visited.includes(n.id) && selected !== n.id ? ' is-visited' : ''}`}
                     style={{ '--d': `${Math.round(r * 2000)}px` }}
-                    aria-pressed={selected === n.id}
+                    aria-pressed={live ? selected === n.id : undefined}
+                    aria-hidden={live ? undefined : true}
+                    disabled={!live}
+                    tabIndex={live ? undefined : -1}
                     data-node={n.id}
-                    onClick={() => dispatch({ type: 'node', id: n.id })}
+                    onClick={live ? () => dispatch({ type: 'node', id: n.id }) : undefined}
                   >
                     <Icon name={n.icon} size={n.id === sys.center ? 26 : 20} />
                     <span>{n.label}</span>
+                    {/* רכיב שכבר נבדק (ואינו הפעיל) — סימון עדין של "הושלם" */}
+                    {live && visited.includes(n.id) && selected !== n.id ? (
+                      <span className="rt-node__check">
+                        <Icon name="check" size={11} />
+                        <span className="sr-only">{draft.ui.done}</span>
+                      </span>
+                    ) : null}
                   </button>
                 </Html>
               ) : null}

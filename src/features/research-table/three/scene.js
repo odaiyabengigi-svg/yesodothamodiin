@@ -39,7 +39,9 @@ export function onSurface(center, yaw, dx, dy, lift = 0) {
 const POSE = {
   overview: { target: () => new Vector3(0, 0.8, 0.02), offset: new Vector3(0, 1.36, 2.42), fit: 2.05 },
   summary: { target: () => new Vector3(0, 0.8, -0.04), offset: new Vector3(0, 1.62, 2.14), fit: 2.05 },
-  systemic: { target: (a) => a.Systemic.clone().add(new Vector3(0, -0.02, 0)), offset: new Vector3(0, 0.14, 1.3), fit: 0.95 },
+  /* הגישה המערכתית: התנוחה היא התצוגה המקדימה של שלב הקריאה (הכדור קטן
+     מעט). בפעילות המצלמה מתקרבת ממנה עד פי 0.8 — ראו ACTIVE_DOLLY ב-CameraRig */
+  systemic: { target: (a) => a.Systemic.clone().add(new Vector3(0, -0.02, 0)), offset: new Vector3(0, 0.175, 1.625), fit: 0.95 },
   /* yaw — המצלמה עומדת מול החזית של המגש או של התיק, כך שהם נראים ישרים */
   scientific: { target: (a) => a.Scientific.clone().add(new Vector3(0, 0, 0.03)), offset: new Vector3(0, 0.84, 0.74), fit: 1.3, yaw: YAW.scientific },
   humanistic: { target: (a) => a.Humanistic.clone().add(new Vector3(0.03, 0, 0.03)), offset: new Vector3(0, 0.84, 0.74), fit: 1.3, yaw: YAW.humanistic },

@@ -33,70 +33,54 @@
   background: #f8f3e9;
 }
 
-/* הגישה המערכתית: אזור האינטראקציה רחב מעט יותר על חשבון אזור ההסבר,
-   כי בתוכו יושבות שתי עמודות — תיבת "מה משתנה?" משמאל והכדור מימינה */
+/* רוחב כרטיס "מה משתנה?" שבפעילות של הגישה המערכתית */
 .rt-room {
   --rt-box-w: clamp(360px, 25vw, 420px);
 }
 
-/* רוחב חלונית התוכן נקבע כאורך (ולא ב-fr), כדי שאפשר יהיה להנפיש אותו
-   ברכות בין 0 (החלונית סגורה) לבין רוחבה המלא */
-.rt-room--systemic {
-  --rt-panel-w: max(320px, 26%);
-  grid-template-columns: minmax(0, 1fr) var(--rt-panel-w);
-  transition: grid-template-columns 460ms cubic-bezier(0.2, 0.7, 0.2, 1);
-}
-
-/* לפני בחירת רכיב: החלונית סגורה ואינה תופסת מקום — אזור האינטראקציה
-   ממלא את הרוחב, והכדור מתמרכז בו (CameraRig). בבחירה החלונית נפתחת
-   מימין והכדור זז שמאלה איתה, באותה תנועה */
-.rt-room--systemic.is-closed {
-  grid-template-columns: minmax(0, 1fr) 0px;
-}
-
-.rt-room--systemic .rt-panel {
+/* כותרת המקטע לקוראי מסך בלבד, כשאין אזור תוכן (systemActivity) — בתוך
+   החדר, כדי שהשוליים השליליים של sr-only לא ייצרו גלילה אופקית */
+.rt-room {
   position: relative;
-  transition: visibility 0s linear 0s;
 }
 
-.rt-room--systemic.is-closed .rt-panel {
-  visibility: hidden;
+.rt-room > .sr-only {
+  top: 0;
+  left: 0;
+  margin: 0;
+}
+
+/* ---------- הגישה המערכתית: שלושה מצבי פריסה ----------
+   rt-room--<view> נקבע לפי screenOf (state.js).
+
+   systemIntro — הכדור משמאל, תוכן הגישה מימין, באותו יחס כמו מסך השולחן
+   (68 / 32, ולפחות 340px לתוכן). רוחב אזור התוכן נקבע כאורך (ולא ב-fr),
+   כדי שאפשר יהיה להנפיש אותו ברכות אל 0 כשהפעילות מתחילה. */
+.rt-room--systemic {
+  --rt-panel-w: max(340px, 32%);
+  grid-template-columns: minmax(0, 1fr) var(--rt-panel-w);
+}
+
+/* systemActivity — אזור התוכן יוצא מן הפריסה והסצנה ממלאת את כל הרוחב.
+   המעבר (is-closing): העמודה מתכווצת ל-0 בתנועה קצרה, והכדור מתרחב אל
+   המרכז איתה (CameraRig). בסוף המעבר אזור התוכן כבר אינו קיים ב-DOM — בלי
+   עמודה ריקה, בלי שטח שמור ובלי פס גלילה */
+.rt-room--systemActivity {
+  grid-template-columns: minmax(0, 1fr) 0px;
+  transition: grid-template-columns 420ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* בזמן הסגירה התוכן אינו נגלל ומתפוגג; רוחבו מוקפא (ApproachContent), כך
+   שהטקסט אינו נשבר מחדש בזמן שהעמודה מתכווצת */
+.rt-room.is-closing .rt-panel {
   overflow: hidden;
-  border: 0;
-  transition-delay: 460ms;
+  scrollbar-width: none;
 }
 
-/* סגירת החלונית — בפינה העליונה של החלונית, בצד הפונה אל הכדור */
-.rt-panel__close {
-  position: absolute;
-  top: 12px;
-  left: 12px;
-  z-index: 2;
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  padding: 0;
-  border: 1px solid var(--border);
-  border-radius: 50%;
-  background: rgba(251, 248, 241, 0.9);
-  color: var(--navy-secondary);
-  cursor: pointer;
-}
-
-.rt-panel__close:hover {
-  border-color: var(--gold);
-  color: var(--navy);
-}
-
-/* כפתורי הניווט ממורכזים באזור הכדור — מימין לתיבה, במרחק בטוח ממנה */
-.rt-room--systemic .rt-controls {
-  padding-left: calc(var(--rt-box-w) + 40px);
-}
-
-/* לפני בחירת רכיב הכדור ממורכז בסצנה כולה — וכפתורי הניווט איתו */
-.rt-room--systemic.is-closed .rt-controls {
-  padding-left: 16px;
+.rt-room.is-closing .rt-panel__inner {
+  opacity: 0;
+  animation: none;
+  transition: opacity 200ms ease-out;
 }
 
 /* מתחת ל-1080px פס תפריט הפרק דביק מתחת ל-Header — הרכיב קצר בהתאם,
@@ -673,6 +657,44 @@
   text-align: right;
 }
 
+/* בזמן המעבר אל הפעילות הכרטיס תופס את מקומו (המצלמה מפנה לו מקום) אך
+   אינו מוצג; בסוף המעבר הוא מופיע בהתפוגגות קצרה */
+.rt-changesbox.is-reserved {
+  visibility: hidden;
+}
+
+.rt-changesbox.is-shown {
+  animation: rtCardIn 260ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes rtCardIn {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+.rt-changesbox__title:focus {
+  outline: none;
+}
+
+.rt-changesbox__title:focus-visible {
+  outline: 3px solid var(--teal);
+  outline-offset: 3px;
+}
+
+/* משפט הסיכום — אחרי שכל חמשת הרכיבים נבדקו */
+.rt-changesbox .rt-changesbox__done {
+  margin-top: 8px;
+  padding: 8px 12px;
+  border-inline-start: 3px solid var(--teal);
+  border-radius: 0 8px 8px 0;
+  background: var(--teal-soft);
+  font-size: 0.875rem;
+  line-height: 1.45;
+  color: var(--navy);
+}
+
 .rt-changesbox__head {
   display: flex;
   flex-wrap: wrap;
@@ -1101,6 +1123,12 @@
   transition: box-shadow 220ms ease;
 }
 
+/* שלב הקריאה: הרכיבים תצוגה מקדימה — אינם לחיצים ואינם מגיבים לריחוף */
+.rt-node.is-preview {
+  pointer-events: none;
+  cursor: default;
+}
+
 .rt-node svg {
   color: #f0cf78;
 }
@@ -1109,8 +1137,39 @@
   font-size: 15px;
 }
 
-.rt-node:hover {
+.rt-node:not(.is-preview):hover {
   box-shadow: 0 0 0 2px rgba(240, 207, 120, 0.7), 0 0 18px rgba(240, 207, 120, 0.45);
+}
+
+/* רכיב שכבר נבדק (ואינו הפעיל) — תג "הושלם" קטן בשולי הכדור */
+.rt-node {
+  position: relative;
+}
+
+.rt-node__check {
+  position: absolute;
+  top: 7%;
+  right: 7%;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #f0cf78;
+  box-shadow: 0 0 0 1.5px rgba(7, 22, 34, 0.75);
+  animation: rtCheckIn 220ms ease-out both;
+}
+
+/* בורר כפול — גובר על צבע האייקון של רכיב מקושר (is-linked) */
+.rt-node.rt-node .rt-node__check svg {
+  color: #0b2236;
+}
+
+@keyframes rtCheckIn {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
 }
 
 .rt-node.is-linked {
@@ -1411,20 +1470,16 @@
     overflow: visible;
   }
 
-  /* בטלפון החלונית יורדת אל מתחת לסצנה; כשהיא סגורה — אינה מוצגת */
+  /* בטלפון אזור התוכן יורד אל מתחת לסצנה; כשהפעילות מתחילה הוא יורד מן
+     העמוד מיד, בלי הנפשה */
   .rt-room--systemic,
-  .rt-room--systemic.is-closed {
+  .rt-room--systemActivity {
     grid-template-columns: minmax(0, 1fr);
     transition: none;
   }
 
-  .rt-room--systemic.is-closed .rt-panel {
+  .rt-room.is-closing .rt-panel {
     display: none;
-  }
-
-  /* בטלפון התיבה מעל הסצנה, ולכן כפתורי הניווט חוזרים למרכז */
-  .rt-room--systemic .rt-controls {
-    padding-left: 16px;
   }
 
   /* בטלפון התיבה בשורה משלה, מעל הסצנה — בלי לכסות את הכדור */
@@ -1482,9 +1537,15 @@
   .rt-stage *,
   .rt-stage *::before,
   .rt-stage *::after,
-  .rt-panel * {
+  .rt-panel *,
+  .rt-changesbox {
     animation-duration: 1ms !important;
     transition-duration: 1ms !important;
+  }
+
+  /* המעבר אל הפעילות — בלי הנפשת הפריסה */
+  .rt-room {
+    transition: none !important;
   }
 }
 
@@ -1786,6 +1847,50 @@
   padding: 10px 20px;
   font-size: var(--font-small-size);
   white-space: nowrap;
+}
+
+/* "התחל פעילות" — בסוף תוכן הגישה המערכתית (שלב הקריאה). הכפתור המרכזי
+   של אזור התוכן: נייבי מלא, מסגרת זהב עדינה, ריחוף רך */
+.rt-start {
+  margin-block-start: 26px;
+  padding-block-start: 22px;
+  border-block-start: 1px solid var(--gold-soft);
+}
+
+#approaches .rt-start__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 52px;
+  min-width: 220px;
+  padding: 12px 30px;
+  border: 1px solid rgba(196, 163, 71, 0.7);
+  border-radius: var(--radius);
+  background: var(--navy);
+  box-shadow: 0 6px 16px rgba(7, 26, 45, 0.18);
+  font-family: var(--font-heading);
+  font-size: 1.12rem;
+  font-weight: 700;
+  color: #fff;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 180ms ease, border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+}
+
+#approaches .rt-start__btn svg {
+  color: #f0cf78;
+}
+
+#approaches .rt-start__btn:hover {
+  background: var(--navy-secondary);
+  border-color: var(--gold);
+  box-shadow: 0 10px 22px rgba(7, 26, 45, 0.24);
+  transform: translateY(-1px);
+}
+
+#approaches .rt-start__btn:active {
+  transform: translateY(0);
 }
 
 /* "חזרה להסבר" — קישור טקסטואלי קטן בראש המשחק */

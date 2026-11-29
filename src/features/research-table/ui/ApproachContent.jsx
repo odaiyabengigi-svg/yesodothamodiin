@@ -109,10 +109,10 @@ function Station({ id, headRef }) {
           practice — בדיקת ההשערה בלבד. */}
       {id === 'scientific' ? <Scientific /> : <About id={id} />}
 
-      {/* הגישה המערכתית: הטור מציג רק את ההסבר הכללי — ההנחיה, "מה משתנה?"
-          והמונה נמצאים בתיבה שבאזור ההמחשה (ChangesBox). אחרי שכל הרכיבים
-          נבדקו מתווסף כאן משפט הסיכום, שהוא הסבר כללי על הגישה */}
-      {id === 'systemic' ? <SystemicDone /> : null}
+      {/* הגישה המערכתית: שלב הקריאה (systemIntro). בסוף התוכן — "התחל
+          פעילות"; ההנחיה, "מה משתנה?" והמונה מופיעים רק בפעילות עצמה
+          (ChangesBox), אחרי שאזור התוכן נסגר */}
+      {id === 'systemic' ? <SystemicStart /> : null}
       {id === 'humanistic' ? (
         <section className="rt-activity" aria-labelledby="rt-activity-title">
           <h4 className="rt-activity__title" id="rt-activity-title">
@@ -203,10 +203,26 @@ function About({ id }) {
   )
 }
 
-/* ---------------- הגישה המערכתית: משפט הסיכום ---------------- */
-function SystemicDone() {
-  const { state } = useResearch()
-  return <div aria-live="polite">{isComplete(state, 'systemic') ? <p className="rt-done">{draft.systemic.done}</p> : null}</div>
+/* ---------------- הגישה המערכתית: "התחל פעילות" ----------------
+   הכפתור המרכזי של אזור התוכן, אחרי הפסקה האחרונה. הלחיצה סוגרת את אזור
+   התוכן: רוחב התוכן מוקפא לפני כן, כך שהטקסט אינו נשבר מחדש בזמן שהאזור
+   מתכווץ — הוא רק מתפוגג */
+function SystemicStart() {
+  const { dispatch } = useResearch()
+  const start = (e) => {
+    const inner = e.currentTarget.closest('.rt-panel__inner')
+    if (inner) inner.style.width = `${inner.getBoundingClientRect().width}px`
+    const instant = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches
+    dispatch({ type: 'systemic/start', instant })
+  }
+  return (
+    <div className="rt-start">
+      <button type="button" className="btn rt-start__btn" onClick={start}>
+        {draft.systemic.start}
+        <Icon name="arrow" size={18} />
+      </button>
+    </div>
+  )
 }
 
 /* ---------------- הגישה ההומנית ---------------- */

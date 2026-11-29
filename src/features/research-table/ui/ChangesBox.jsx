@@ -1,34 +1,34 @@
 import { draft } from '../content'
-import { useResearch } from '../state'
+import { allNodesVisited, OUTER_NODES, useResearch } from '../state'
 import Icon from './icons'
 
 const sys = draft.systemic
 const nodeOf = (id) => sys.nodes.find((n) => n.id === id)
 
 /**
- * "מה משתנה?" — התיבה שבאזור ההמחשה של הגישה המערכתית.
+ * "מה משתנה?" — כרטיס ההנחיה של הפעילות בגישה המערכתית (systemActivity).
  *
- * בדסקטופ תיבה צפה וקומפקטית בפינה השמאלית העליונה של הסצנה (אם רכיב
- * נמצא מתחתיה, המצלמה מזיזה את הרשת — ראו CameraRig), ובשורה משלה מעל
- * הסצנה בטלפון. מציגה את הרכיב הנבחר, את ההסבר שלו ואת כל ההשפעות שלו
- * כרשימה אנכית; לפני בחירה — ההנחיה. בשורת הכותרת — כמה רכיבים נבדקו.
+ * מוצג רק אחרי "התחל פעילות" — לא במסך השולחן ולא בשלב הקריאה. בדסקטופ
+ * כרטיס צף וקומפקטי בפינה השמאלית העליונה של אזור הפעילות (המצלמה מזיזה
+ * את הכדור כך שהכרטיס אינו מכסה אותו — ראו CameraRig), ובשורה משלו מעל
+ * הסצנה בטלפון. לפני בחירה — ההנחיה; אחרי בחירה — הרכיב, ההסבר שלו וכל
+ * ההשפעות שלו כרשימה אנכית. בשורת הכותרת — כמה רכיבים נבדקו.
  *
- * רק המצב הנוכחי מוצג, ולכן גובה התיבה כגובה התוכן שלו. התיבה מעוגנת
- * לראש הסצנה: מקומה אינו משתנה בין השלבים, רק התוכן.
+ * reserved — בזמן המעבר אל הפעילות: הכרטיס תופס את מקומו (כדי שהמצלמה
+ * תמקם את הכדור לפיו) אך אינו מוצג, וקוראי מסך אינם רואים אותו.
  */
-export default function ChangesBox() {
+export default function ChangesBox({ reserved = false }) {
   const { state } = useResearch()
   const { selected, visited } = state.systemic
-  const outer = sys.nodes.filter((n) => n.id !== sys.center)
-  const seen = outer.filter((n) => visited.includes(n.id)).length
+  const seen = OUTER_NODES.filter((n) => visited.includes(n.id)).length
 
   return (
-    <section className="rt-changesbox" dir="rtl" aria-labelledby="rt-changesbox-title">
+    <section className={`rt-changesbox${reserved ? ' is-reserved' : ' is-shown'}`} dir="rtl" aria-labelledby="rt-changesbox-title" aria-hidden={reserved || undefined}>
       <header className="rt-changesbox__head">
-        <h4 className="rt-changesbox__title" id="rt-changesbox-title">
+        <h4 className="rt-changesbox__title" id="rt-changesbox-title" tabIndex={-1}>
           {sys.changesTitle}
         </h4>
-        <p className="rt-changesbox__progress">{sys.progress(seen, outer.length)}</p>
+        <p className="rt-changesbox__progress">{sys.progress(seen, OUTER_NODES.length)}</p>
       </header>
 
       <div className="rt-changesbox__stack" aria-live="polite">
@@ -60,6 +60,8 @@ export default function ChangesBox() {
             </div>
           )
         })}
+        {/* אחרי שכל חמשת הרכיבים נבדקו — משפט הסיכום של הגישה */}
+        {allNodesVisited(visited) ? <p className="rt-changesbox__done">{sys.done}</p> : null}
       </div>
     </section>
   )

@@ -22,24 +22,31 @@ function focusFor(mode, a) {
  * בנוסף: תנועת ריחוף עדינה בעקבות העכבר במצב הסקירה. בתוך תחנה המצלמה
  * אינה מגיבה לסמן, ובחירת תשובה אינה מזיזה אותה.
  */
-/* מקום לכדור של הגישה המערכתית. לתיבת "מה משתנה?" עמודה קבועה משלה בצד
-   שמאל של הסצנה; הכדור — כיפת הזכוכית כולה, עם הרכיבים — מתמרכז באזור
-   שנשאר מימין לה ומעל כפתורי הניווט, ומתרחק (dolly) רק אם אינו נכנס בו.
+/* מקום לכדור של הגישה המערכתית — כיפת הזכוכית כולה, עם הרכיבים. הכדור
+   מתמרכז בסצנה, אופקית ואנכית, בין ראש הסצנה לבין כפתורי הניווט:
+
+   - שלב הקריאה (systemIntro): הסצנה היא הצד השמאלי, והכדור — תצוגה מקדימה
+     בגודל התנוחה של התחנה (קטן ממנה רק אם אינו נכנס).
+   - הפעילות (systemActivity): אזור התוכן יצא מן הפריסה והסצנה ממלאת את
+     הרוחב. הכדור מתקרב (dolly עד ACTIVE_DOLLY) וגדל עד הגודל הגדול ביותר
+     שנכנס בגובה הפנוי ולצד כרטיס "מה משתנה?" שבפינה השמאלית העליונה. אם
+     הכדור (כעיגול) היה נוגע בכרטיס, הוא זז ימינה רק כמה שצריך כדי לפנות
+     אותו. בטלפון הכרטיס בשורה משלו מעל הסצנה.
 
    הכדור מוטל מן המצלמה עצמה (NET.globe), ומן התוצאה מנוכה ההזזה שכבר
    הוחלה — כך החישוב אינו תלוי במה שצויר בפריים הקודם. מחזיר:
    x, y — כמה להזיז את התמונה (בפיקסלים; x ימינה, y מטה); fit — יחס גודל
-   הכדור לאזור הפנוי (מעל 1 — המצלמה מתרחקת). בטלפון התיבה אינה בתוך
-   הסצנה: x = y = 0, fit = 1. */
+   הכדור לאזור הפנוי (מעל 1 — המצלמה מתרחקת). */
 const UPV = new Vector3()
+/* בין הכדור לכרטיס, ובין הכדור לשולי הסצנה ולכפתורי הניווט */
 const GAP = 24
+const EDGE = 14
+/* כמה קרוב המצלמה מתקרבת בפעילות (1 = תנוחת התחנה, שבה הכדור בגודל
+   התצוגה המקדימה). 0.8 — הכדור גדל עד פי 1.25 */
+const ACTIVE_DOLLY = 0.8
 function roomFor(camera, canvas, size, applied) {
-  const box = document.querySelector('.rt-changesbox')
-  if (!box || !NET.ready || !NET.globe) return null
+  if (!NET.ready || !NET.globe) return null
   const c = canvas.getBoundingClientRect()
-  const bx = box.getBoundingClientRect()
-  /* בטלפון התיבה בשורה משלה מעל הסצנה */
-  if (bx.bottom <= c.top + 1 || bx.right <= c.left + 1) return { x: 0, y: 0, fit: 1 }
   camera.updateMatrixWorld()
   const { p, r } = NET.globe
   const proj = p.clone().project(camera)
@@ -48,56 +55,46 @@ function roomFor(camera, canvas, size, applied) {
   UPV.copy(camera.up).multiplyScalar(r).add(p)
   const ry = Math.abs(((1 - UPV.project(camera).y) / 2) * size.height - applied.y - cy)
   const ctl = document.querySelector('.rt-controls')
-  const top = 8
-  const bottom = (ctl ? ctl.getBoundingClientRect().top : c.bottom) - c.top - 10
-  const h = Math.max(1, bottom - top)
-
-  /* הכדור ממורכז בסצנה — אופקית ואנכית. לפני בחירת רכיב הסצנה ממלאת את
-     כל אזור האינטראקציה (חלונית התוכן סגורה), ולכן הכדור במרכזו; אחרי
-     בחירה הסצנה מצטמצמת והכדור זז שמאלה איתה, אל מרכזה החדש.
-
-     תיבת "מה משתנה?" נשארת בפינה השמאלית העליונה: אם הכדור (כעיגול) היה
-     נוגע בה, הוא זז ימינה רק כמה שצריך כדי לפנות אותה; ואם גם אז אינו
-     נכנס — המצלמה מתרחקת מעט (fit). */
+  const top = EDGE
+  const bottom = (ctl ? ctl.getBoundingClientRect().top : c.bottom) - c.top - EDGE
+  const left = EDGE
+  const right = size.width - EDGE
   const my = (top + bottom) / 2
-  const need = ry + GAP
-  const bl = bx.left - c.left
-  const br = bx.right - c.left
-  const bt = bx.top - c.top
-  const bb = bx.bottom - c.top
-  const dy = Math.max(bt - my, 0, my - bb)
-  /* מיקום והתאמת גודל לסצנה ברוחב נתון */
-  const place = (width) => {
-    const left = 12
-    const right = width - 12
-    let mx = (left + right) / 2
-    if (dy < need) mx = Math.max(mx, br + Math.sqrt(need * need - dy * dy))
-    mx = Math.max(Math.min(mx, right - ry), left + ry)
-    const dx = Math.max(bl - mx, 0, mx - br)
-    const clear = Math.max(1, Math.hypot(dx, dy) - GAP)
-    return { mx, fit: Math.max((2 * ry) / Math.max(1, right - left), (2 * ry) / h, ry / clear) }
+  let mx = (left + right) / 2
+  /* הכרטיס — רק כשהוא בתוך הסצנה (בטלפון הוא בשורה משלו, מעליה) */
+  const el = document.querySelector('.rt-changesbox')?.getBoundingClientRect()
+  const box = el && el.bottom > c.top + 1 && el.right > c.left + 1 ? { l: el.left - c.left, r: el.right - c.left, t: el.top - c.top, b: el.bottom - c.top } : null
+  /* המרחק האנכי בין מרכז הכדור לכרטיס (0 — באותו גובה) */
+  const dy = box ? Math.max(box.t - my, 0, my - box.b) : 0
+  const clearOf = (x) => Math.hypot(Math.max(box.l - x, 0, x - box.r), dy)
+
+  /* הרדיוס הגדול ביותר שנכנס: בגובה וברוחב הפנויים, ובמרחק GAP מן הכרטיס
+     כשהכדור צמוד לשוליים הרחוקים ממנו (חיפוש בינארי) */
+  const fits = (R) => 2 * R <= right - left && 2 * R <= bottom - top && (!box || clearOf(right - R) >= R + GAP)
+  let lo = 1
+  let hi = Math.max(1, Math.min(right - left, bottom - top) / 2)
+  for (let i = 0; i < 22; i++) {
+    const mid = (lo + hi) / 2
+    if (fits(mid)) lo = mid
+    else hi = mid
   }
-  const now = place(size.width)
-  /* גודל הכדור אחיד בשני המצבים: הוא מחושב גם לסצנה הצרה שתישאר כשחלונית
-     התוכן פתוחה (רוחב החדר פחות רוחב החלונית), ולכן פתיחת החלונית
-     מזיזה את הכדור אך אינה מקטינה אותו */
-  const roomEl = document.querySelector('.rt-room--systemic')
-  let fit = now.fit
-  if (roomEl) {
-    const rw = roomEl.getBoundingClientRect().width
-    const openW = rw - Math.max(320, rw * 0.26)
-    if (openW > 0 && openW < size.width - 1) fit = Math.max(fit, place(openW).fit)
-  }
-  return { x: now.mx - cx, y: my - cy, fit }
+  const fit = ry / lo
+
+  /* מיקום לגודל הנוכחי: במרכז, ואם הכרטיס בדרך — ימינה רק כמה שצריך */
+  if (box && dy < ry + GAP) mx = Math.max(mx, box.r + Math.sqrt((ry + GAP) ** 2 - dy * dy))
+  mx = Math.max(Math.min(mx, right - ry), left + ry)
+  return { x: mx - cx, y: my - cy, fit }
 }
 
 export default function CameraRig({ anchors, blurRef, reduced }) {
-  const { state } = useResearch()
+  const { state, screen } = useResearch()
   const { camera, size, pointer, gl } = useThree()
-  /* הזזת התמונה כלפי מטה (בפיקסלים) כדי שרשת הגישה המערכתית תשב מתחת
-     לתיבת "מה משתנה?" — ראו shiftFor */
+  /* הזזת התמונה (בפיקסלים) כדי שהכדור של הגישה המערכתית יתמרכז באזור
+     הפנוי — ראו roomFor */
   const shift = useRef({ x: 0, y: 0 })
-  /* התרחקות המצלמה בגישה המערכתית (1 = התנוחה הרגילה) */
+  /* גודל הקנבס שלפיו הוחלה ההזזה — כשהוא משתנה, ההזזה מוחלת מחדש */
+  const shiftSize = useRef({ w: 0, h: 0 })
+  /* מרחק המצלמה בגישה המערכתית ביחס לתנוחה (1 = התנוחה; פחות — קרוב יותר) */
   const dolly = useRef(1)
   const from = useRef({ pos: new Vector3(), tgt: new Vector3(), r: 1.7, fp: new Vector3() })
   const to = useRef(null)
@@ -111,7 +108,11 @@ export default function CameraRig({ anchors, blurRef, reduced }) {
   useEffect(() => {
     const pose = poseFor(state.mode, anchors, aspect)
     const focus = focusFor(state.mode, anchors)
-    to.current = { ...pose, focus }
+    /* רק רוחב הסצנה השתנה (למשל אזור התוכן נסגר) והתנוחה זהה — בלי מעבר
+       מצלמה חדש; המרכוז וההתקרבות (roomFor) ממשיכים בלי המתנה */
+    const g = to.current
+    if (!first.current && g && g.mode === state.mode && g.position.distanceToSquared(pose.position) < 1e-8 && g.target.distanceToSquared(pose.target) < 1e-8) return
+    to.current = { ...pose, focus, mode: state.mode }
     from.current.pos.copy(camera.position)
     from.current.tgt.copy(cur.current.tgt)
     from.current.r = cur.current.r
@@ -141,26 +142,31 @@ export default function CameraRig({ anchors, blurRef, reduced }) {
     }
     camera.lookAt(cur.current.tgt)
 
-    /* בגישה המערכתית: התמונה זזה מטה עד שהרכיב העליון ברשת נמצא מתחת
-       לתיבת "מה משתנה?". setViewOffset מזיז את ההטלה בלבד — המצלמה,
-       המרחק וגודל הכדור אינם משתנים, וכפתורי הרכיבים (Html) זזים איתה. */
-    /* קודם ההתרחקות הנוכחית, ורק אחריה המדידה — כך המדידה רואה את המצלמה
+    /* בגישה המערכתית: הכדור מתמרכז באזור הפנוי (roomFor). setViewOffset
+       מזיז את ההטלה בלבד, וכפתורי הרכיבים (Html) זזים איתה; ההתקרבות
+       וההתרחקות (dolly) משנות את גודל הכדור. */
+    /* קודם המרחק הנוכחי, ורק אחריו המדידה — כך המדידה רואה את המצלמה
        כפי שתצויר */
-    if (dolly.current > 1.0005) {
+    if (Math.abs(dolly.current - 1) > 0.0005) {
       camera.position.sub(cur.current.tgt).multiplyScalar(dolly.current).add(cur.current.tgt)
     }
-    const room = state.mode === 'systemic' && t.current >= 1 ? roomFor(camera, gl.domElement, size, shift.current) : { x: 0, y: 0, fit: 1 / dolly.current }
-    /* התרחקות: גודל הכדור ביחס הפוך למרחק, ולכן היחס הדרוש הוא dolly * fit.
-       הכדור אינו גדל מעבר לתנוחה הרגילה (dolly ≥ 1) */
-    const dollyWant = room ? Math.max(1, dolly.current * room.fit) : dolly.current
-    dolly.current = reduced || Math.abs(dollyWant - dolly.current) < 0.002 ? dollyWant : dolly.current + (dollyWant - dolly.current) * Math.min(1, dt * 6)
+    const systemic = state.mode === 'systemic'
+    const room = systemic && t.current >= 1 ? roomFor(camera, gl.domElement, size, shift.current) : { x: 0, y: 0, fit: 1 / dolly.current }
+    /* גודל הכדור ביחס הפוך למרחק, ולכן המרחק הדרוש הוא dolly * fit. בשלב
+       הקריאה הכדור אינו גדל מעבר לתנוחה (תצוגה מקדימה, dolly ≥ 1); בפעילות
+       הוא גדל עד ACTIVE_DOLLY — ובתנועה מופחתת, בלי מעבר */
+    const floor = systemic && screen.view === 'systemActivity' ? ACTIVE_DOLLY : 1
+    const dollyWant = room ? Math.max(floor, dolly.current * room.fit) : dolly.current
+    dolly.current = reduced || Math.abs(dollyWant - dolly.current) < 0.002 ? dollyWant : dolly.current + (dollyWant - dolly.current) * Math.min(1, dt * 7)
     const want = room ? { x: room.x, y: room.y } : shift.current
     const k = reduced ? 1 : Math.min(1, dt * 8)
     const nx = shift.current.x + (want.x - shift.current.x) * k
     const ny = shift.current.y + (want.y - shift.current.y) * k
-    if (Math.abs(nx - shift.current.x) > 0.25 || Math.abs(ny - shift.current.y) > 0.25 || ((want.x === 0 && want.y === 0) && (shift.current.x || shift.current.y))) {
+    const resized = shiftSize.current.w !== size.width || shiftSize.current.h !== size.height
+    if (resized || Math.abs(nx - shift.current.x) > 0.25 || Math.abs(ny - shift.current.y) > 0.25 || ((want.x === 0 && want.y === 0) && (shift.current.x || shift.current.y))) {
       const settle = want.x === 0 && want.y === 0 && Math.abs(nx) < 0.5 && Math.abs(ny) < 0.5
       shift.current = settle ? { x: 0, y: 0 } : { x: nx, y: ny }
+      shiftSize.current = { w: size.width, h: size.height }
       if (settle) camera.clearViewOffset()
       else camera.setViewOffset(size.width, size.height, -shift.current.x, -shift.current.y, size.width, size.height)
       camera.updateProjectionMatrix()

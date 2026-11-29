@@ -6,6 +6,55 @@ import { draft, STATIONS } from './content'
    mode: overview | systemic | scientific | humanistic | summary
    ההתקדמות נשמרת בזיכרון בלבד: הפרק אינו שומר דבר באחסון הדפדפן. */
 
+/* ---------------- מצבי התצוגה ----------------
+   הגישה המערכתית עוברת שלושה מצבי ממשק נפרדים, וכל אחד מהם קובע במפורש
+   מה מוצג, מה מוסתר, מה פעיל ללחיצה ומהו מבנה הפריסה:
+
+   overview       — השולחן משמאל, התוכן הכללי מימין (גלילה עצמאית).
+   systemIntro    — הכדור משמאל כתצוגה מקדימה (הרכיבים אינם לחיצים), תוכן
+                    הגישה המערכתית מימין, ובסופו "התחל פעילות".
+   systemActivity — אזור התוכן יוצא מן הפריסה; הכדור במרכז אזור הפעילות
+                    המלא, כרטיס "מה משתנה?" בפינה השמאלית העליונה, הרכיבים
+                    פעילים והמונה פועל.
+
+   layout     — split: סצנה + אזור תוכן; full: הסצנה לבדה ברוחב המלא
+   panel      — מה מוצג באזור התוכן; null — אין אזור תוכן בפריסה
+   changesBox — האם כרטיס "מה משתנה?" מוצג
+   nodes      — רכיבי הכדור: hidden — אינם מוצגים; preview — מוצגים
+                במצב ניטרלי ואינם לחיצים; active — לחיצים
+   counter    — האם מונה הרכיבים שנבדקו פעיל */
+export const VIEWS = {
+  overview: { layout: 'split', panel: 'overview', changesBox: false, nodes: 'hidden', counter: false },
+  systemIntro: { layout: 'split', panel: 'systemic', changesBox: false, nodes: 'preview', counter: false },
+  systemActivity: { layout: 'full', panel: null, changesBox: true, nodes: 'active', counter: true },
+  scientific: { layout: 'split', panel: 'scientific', changesBox: false, nodes: 'hidden', counter: false },
+  humanistic: { layout: 'split', panel: 'humanistic', changesBox: false, nodes: 'hidden', counter: false },
+  summary: { layout: 'split', panel: 'summary', changesBox: false, nodes: 'hidden', counter: false },
+}
+
+/** מצב התצוגה הנוכחי. בגישה המערכתית — לפי השלב (systemicPhase) */
+export function viewOf(state) {
+  if (state.mode === 'systemic') return state.systemicPhase === 'intro' ? 'systemIntro' : 'systemActivity'
+  return state.mode
+}
+
+/* משך המעבר מן הקריאה אל הפעילות (systemicPhase: opening). בזמן הזה אזור
+   התוכן נסגר והכדור מתרחב אל מרכז האזור; רק בסופו מופיע הכרטיס והרכיבים
+   נעשים לחיצים */
+export const OPENING_MS = 440
+
+/** מה בדיוק מוצג עכשיו: VIEWS של המצב, ובזמן המעבר אל הפעילות — אזור
+    התוכן עדיין בפריסה (נסגר), הכרטיס שמור במקומו אך אינו מוצג, והרכיבים
+    עדיין אינם לחיצים. כך השניים לעולם אינם מוצגים יחד. */
+export function screenOf(state) {
+  const view = viewOf(state)
+  const base = { view, ...VIEWS[view], panelClosing: false, changesBoxReserved: false }
+  if (view === 'systemActivity' && state.systemicPhase === 'opening') {
+    return { ...base, panel: 'systemic', panelClosing: true, changesBox: false, changesBoxReserved: true, nodes: 'preview', counter: false }
+  }
+  return base
+}
+
 const sci = draft.scientific
 const sys = draft.systemic
 const hum = draft.humanistic
@@ -23,11 +72,9 @@ export const initialCheck = {
   isCompleted: false,
 }
 
-/* המסך נפתח ישר בגישה המערכתית: הכדור, חמשת הרכיבים, הקשרים, תיבת "מה
-   משתנה?" עם ההנחיה והמונה, וכפתורי הניווט — בלי לחיצה מקדימה. אף רכיב
-   אינו נבחר, וחלונית התוכן נפתחת רק בלחיצה על רכיב */
+/* המסך נפתח בשולחן ובתוכן הכללי (overview). כל תחנה נפתחת בלחיצה */
 export const initialState = {
-  mode: 'systemic',
+  mode: 'overview',
   hovered: null,
   /* מקורות הריחוף על תחנה במבט על השולחן: scene — אזור הפגיעה התלת־ממדי;
      dom — כפתור התחנה (HTML) או הכפתור באזור התוכן. התחנה "מרחפת" כל עוד
@@ -36,7 +83,13 @@ export const initialState = {
   /* ריחוף על התחנה המדעית במבט על השולחן — מצב יחיד ונפרד. משנה רק את
      טבעת האור שמתחת לתחנה ואת צבע הכפתור שלה; התחנה עצמה אינה זזה */
   isScientificHovered: false,
-  systemic: { selected: null, visited: [] },
+  /* selected — הרכיב הפעיל; visited — הרכיבים שנבדקו בכניסה הנוכחית (מתאפס
+     בכל כניסה מן השולחן); done — כל הרכיבים נבדקו פעם אחת לפחות. done נשמר:
+     הוא מסמן את התחנה כהושלמה בשולחן ופותח את התמונה המודיעינית */
+  systemic: { selected: null, visited: [], done: false },
+  /* הגישה המערכתית בשלבים: intro — קריאת ההסבר; opening — המעבר (אזור
+     התוכן נסגר); activity — הפעילות. כל כניסה לתחנה מתחילה ב-intro */
+  systemicPhase: 'intro',
   scientific: initialCheck,
   /* הגישה המדעית בשני שלבים: learn — ההסבר; practice — בדיקת ההשערה.
      בכל כניסה לתחנה מתחילים בהסבר; ההתקדמות במשחק נשמרת בנפרד */
@@ -72,10 +125,10 @@ export function reducer(state, action) {
     }
     case 'scientific-hover':
       return state.isScientificHovered === action.on ? state : { ...state, isScientificHovered: action.on }
-    /* כניסה לתחנה. בגישה המערכתית אף רכיב אינו נבחר בכניסה: הכדור
-       ממורכז, וחלונית התוכן נפתחת רק בלחיצה על רכיב (הרכיבים שכבר נבדקו
-       נשמרים במונה) */
-    case 'open':
+    /* כניסה לתחנה. הגישה המערכתית נפתחת תמיד בשלב הקריאה (systemIntro):
+       אין רכיב נבחר, והבחירה והמונה מתאפסים */
+    case 'open': {
+      const toSystemic = action.station === 'systemic'
       return {
         ...state,
         mode: action.station,
@@ -83,25 +136,40 @@ export function reducer(state, action) {
         hoverSrc: { scene: null, dom: null },
         isScientificHovered: false,
         scientificPhase: action.station === 'scientific' ? 'learn' : state.scientificPhase,
-        systemic: action.station === 'systemic' ? { ...state.systemic, selected: null } : state.systemic,
+        systemicPhase: 'intro',
+        systemic: toSystemic ? { ...state.systemic, selected: null, visited: [] } : state.systemic,
       }
+    }
     case 'back': {
       /* חזרה לשולחן אחרי שכל שלוש התחנות הושלמו — מעבר לתמונה המודיעינית */
       const all = STATIONS.every((s) => isComplete(state, s))
-      if (all && !state.summarySeen) return { ...state, mode: 'summary', summarySeen: true }
-      return { ...state, mode: 'overview' }
+      if (all && !state.summarySeen) return { ...state, mode: 'summary', summarySeen: true, systemicPhase: 'intro' }
+      return { ...state, mode: 'overview', systemicPhase: 'intro' }
     }
+    /* "התחל פעילות": מן הקריאה אל הפעילות, במצב 0 מתוך 5 ובלי רכיב נבחר.
+       instant — תנועה מופחתת: בלי שלב המעבר */
+    case 'systemic/start':
+      if (state.mode !== 'systemic' || state.systemicPhase !== 'intro') return state
+      return {
+        ...state,
+        systemicPhase: action.instant ? 'activity' : 'opening',
+        systemic: { ...state.systemic, selected: null, visited: [] },
+      }
+    /* סוף המעבר: הכרטיס מופיע והרכיבים נעשים לחיצים */
+    case 'systemic/ready':
+      return state.systemicPhase === 'opening' ? { ...state, systemicPhase: 'activity' } : state
     case 'phase':
       return state.scientificPhase === action.phase ? state : { ...state, scientificPhase: action.phase }
     case 'summary':
       return { ...state, mode: 'summary', summarySeen: true }
+    /* לחיצה על רכיב — רק בשלב הפעילות. רכיב נספר במונה פעם אחת בלבד */
     case 'node': {
+      if (state.mode !== 'systemic' || state.systemicPhase !== 'activity') return state
+      if (state.systemic.selected === action.id) return state
       const visited = state.systemic.visited.includes(action.id) ? state.systemic.visited : [...state.systemic.visited, action.id]
-      return { ...state, systemic: { selected: action.id, visited } }
+      const done = state.systemic.done || allNodesVisited(visited)
+      return { ...state, systemic: { selected: action.id, visited, done } }
     }
-    /* סגירת חלונית התוכן: אין רכיב נבחר, והכדור חוזר למרכז */
-    case 'node/clear':
-      return state.systemic.selected === null ? state : { ...state, systemic: { ...state.systemic, selected: null } }
     /* ---- בדיקת השערה ---- */
     case 'check/answer': {
       const scientific = answer(state.scientific, action.refutes)
@@ -136,8 +204,15 @@ export function hypothesisStates(check) {
   return out
 }
 
+/* חמשת הרכיבים שסביב המרכז — הם שנספרים במונה */
+export const OUTER_NODES = sys.nodes.filter((n) => n.id !== sys.center)
+
+export function allNodesVisited(visited) {
+  return OUTER_NODES.every((n) => visited.includes(n.id))
+}
+
 export function isComplete(state, station) {
-  if (station === 'systemic') return sys.nodes.filter((n) => n.id !== sys.center).every((n) => state.systemic.visited.includes(n.id))
+  if (station === 'systemic') return state.systemic.done
   if (station === 'scientific') return state.scientific.isCompleted
   if (station === 'humanistic') return hum.layers.every((l) => state.humanistic.visited.includes(l.id))
   return false

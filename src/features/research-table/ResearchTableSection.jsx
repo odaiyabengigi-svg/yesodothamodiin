@@ -1,11 +1,10 @@
 import { Component, lazy, Suspense, useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react'
 import ResearchApproaches from '../../components/ResearchApproaches/ResearchApproaches'
-import { draft, source, STATIONS } from './content'
-import { initialState, reducer, ResearchContext, useResearch } from './state'
+import { source, STATIONS } from './content'
+import { initialState, OPENING_MS, reducer, ResearchContext, screenOf, useResearch } from './state'
 import ApproachContent from './ui/ApproachContent'
 import SceneControls from './ui/SceneControls'
 import ChangesBox from './ui/ChangesBox'
-import Icon from './ui/icons'
 import './research-table.css'
 
 /* הסצנה (three.js) נטענת כחבילה נפרדת, כשהמקטע מתקרב לחלון — מוקדם מספיק
@@ -23,12 +22,15 @@ const Experience = lazy(() => import('./three/Experience'))
  * - מימין, רכיב התוכן היחיד (ApproachContent), שמחליף את תוכנו לפי
  *   המצב. בטלפון (מתחת ל-768px) הוא יורד אל מתחת לסצנה.
  *
+ * מה מוצג בכל רגע נקבע ב-screenOf (state.js): בפעילות של הגישה המערכתית
+ * (systemActivity) אזור התוכן יוצא מן הפריסה והסצנה ממלאת את הרוחב.
+ *
  * בלי WebGL, או אם הטעינה נכשלה, המקטע חוזר לתצוגת הלשוניות הקודמת
  * עם אותו טקסט בדיוק — התוכן הלימודי אינו תלוי בסצנה.
  */
 export default function ResearchTableSection() {
   const [state, dispatch] = useReducer(reducer, initialState)
-  const ctx = useMemo(() => ({ state, dispatch }), [state])
+  const ctx = useMemo(() => ({ state, dispatch, screen: screenOf(state) }), [state])
   /* בפיתוח בלבד: גישה למצב מן הקונסולה ומבדיקות אוטומטיות */
   if (import.meta.env.DEV && typeof window !== 'undefined') window.__researchTable = { state, dispatch }
   const webgl = useWebGL()
@@ -48,19 +50,31 @@ function Room({ onError }) {
   const room = useRef(null)
   const panel = useRef(null)
   const head = useRef(null)
-  const { state, dispatch } = useResearch()
-  const { mode } = state
+  const { state, dispatch, screen } = useResearch()
+  const { mode, systemicPhase } = state
   const prev = useRef(mode)
-  /* הגישה המערכתית: חלונית התוכן פתוחה רק כשרכיב נבחר. לפני כן הכדור
-     ממורכז באזור האינטראקציה כולו, והחלונית אינה תופסת מקום */
-  const systemic = mode === 'systemic'
-  const detail = !systemic || Boolean(state.systemic.selected)
-  const closeDetail = () => {
-    const id = state.systemic.selected
-    dispatch({ type: 'node/clear' })
-    /* המיקוד חוזר לכפתור הרכיב שנבחר */
-    requestAnimationFrame(() => document.querySelector(`.rt-node[data-node="${id}"]`)?.focus({ preventScroll: true }))
-  }
+
+  /* המעבר מן הקריאה אל הפעילות (opening): אזור התוכן נסגר והכדור מתרחב
+     אל המרכז. בסופו אזור התוכן יוצא מן הפריסה, כרטיס "מה משתנה?" מופיע
+     והרכיבים נעשים לחיצים */
+  useEffect(() => {
+    if (systemicPhase !== 'opening') return undefined
+    const id = setTimeout(() => dispatch({ type: 'systemic/ready' }), OPENING_MS)
+    return () => clearTimeout(id)
+  }, [systemicPhase, dispatch])
+
+  /* תחילת הפעילות: המיקוד עובר לכותרת הכרטיס (הכפתור שנלחץ כבר אינו
+     קיים). בטלפון הסצנה והכרטיס חוזרים אל החלון — אזור התוכן שמתחתיהם
+     ירד מן העמוד */
+  useEffect(() => {
+    if (mode !== 'systemic' || systemicPhase !== 'activity') return
+    const el = room.current
+    if (el && getComputedStyle(el).overflow !== 'hidden') {
+      const top = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--header-h')) || 0
+      if (el.getBoundingClientRect().top < top - 4) el.scrollIntoView({ block: 'start' })
+    }
+    document.getElementById('rt-changesbox-title')?.focus({ preventScroll: true })
+  }, [mode, systemicPhase])
 
   /* Escape מחזיר לשולחן. מאזינים לחלון: כפתור שנלחץ עשוי להיעלם,
      והמיקוד נופל אז ל-body */
@@ -97,8 +111,7 @@ function Room({ onError }) {
           el.scrollIntoView({ block: 'start', behavior: smooth ? 'smooth' : 'auto' })
         }
       }
-      /* בגישה המערכתית החלונית סגורה בכניסה — המיקוד נשאר בסצנה */
-      if (mode !== 'systemic') head.current?.focus({ preventScroll: true })
+      head.current?.focus({ preventScroll: true })
       return undefined
     }
 
@@ -118,18 +131,22 @@ function Room({ onError }) {
 
   return (
     <section className="section rt-section" id="approaches" aria-labelledby="approaches-title" ref={section} dir="rtl">
-      <div className={`rt-room${systemic ? ' rt-room--systemic' : ''}${systemic && !detail ? ' is-closed' : ''}`} ref={room}>
+      {/* rt-room--<view>: מבנה הפריסה של המצב (screen.layout) */}
+      <div className={`rt-room rt-room--${screen.view}${mode === 'systemic' ? ' rt-room--systemic' : ''}${screen.panelClosing ? ' is-closing' : ''}`} ref={room}>
         <Stage onError={onError} />
-        {/* "מה משתנה?" של הגישה המערכתית — באזור ההמחשה, לא בטור התוכן */}
-        {systemic ? <ChangesBox /> : null}
-        <aside className="rt-panel" ref={panel} aria-hidden={!detail} inert={detail ? undefined : ''}>
-          {systemic && detail ? (
-            <button type="button" className="rt-panel__close" aria-label={draft.ui.closeDetail} onClick={closeDetail}>
-              <Icon name="close" size={20} />
-            </button>
-          ) : null}
-          <ApproachContent headRef={head} />
-        </aside>
+        {/* "מה משתנה?" — רק בפעילות של הגישה המערכתית. בזמן המעבר הוא שמור
+            במקומו (המצלמה מפנה לו מקום) אך אינו מוצג */}
+        {screen.changesBox || screen.changesBoxReserved ? <ChangesBox reserved={screen.changesBoxReserved} /> : null}
+        {screen.panel ? (
+          <aside className="rt-panel" ref={panel} aria-hidden={screen.panelClosing || undefined} inert={screen.panelClosing ? '' : undefined}>
+            <ApproachContent headRef={head} />
+          </aside>
+        ) : (
+          /* בלי אזור תוכן — כותרת המקטע נשארת לקוראי מסך (aria-labelledby) */
+          <h2 className="sr-only" id="approaches-title">
+            {source.title}
+          </h2>
+        )}
       </div>
     </section>
   )
