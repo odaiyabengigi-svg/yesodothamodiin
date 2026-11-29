@@ -490,31 +490,6 @@
   color: var(--text);
 }
 
-.rt-more {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  margin-block-start: 10px;
-  padding: 6px 2px;
-  background: none;
-  border: 0;
-  font: inherit;
-  font-size: var(--font-label-size);
-  font-weight: 700;
-  color: var(--teal-ink);
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 4px;
-  cursor: pointer;
-}
-
-.rt-more svg {
-  transition: transform 200ms ease;
-}
-
-.rt-more.is-open svg {
-  transform: rotate(180deg);
-}
 
 /* ---------- הפעילות שבתחנה ---------- */
 .rt-activity {

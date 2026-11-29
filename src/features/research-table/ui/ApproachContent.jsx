@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef } from 'react'
 import { draft, source, STATIONS } from '../content'
 import { isComplete, useResearch } from '../state'
 import HypothesisCheck from './HypothesisCheck'
@@ -9,12 +9,6 @@ const KEYS = ['principle', 'method', 'example']
 
 /* המשפט האחרון בפסקת הפתיחה שבמקור — סוגר את התמונה המודיעינית */
 const NO_SINGLE_WAY = source.intro.slice(source.intro.indexOf('אין גישה'))
-
-/** המשפט הראשון, ומה שאחריו. נקודה כפולה ("וכדומה..") נשארת במשפט */
-function split(text) {
-  const m = text.match(/^(.+?[.!?])\s+(.+)$/s)
-  return m ? { first: m[1], rest: m[2] } : { first: text, rest: '' }
-}
 
 /**
  * רכיב התוכן היחיד של המקטע — יושב ב-panel שמימין לסצנה ומחליף את
@@ -181,17 +175,11 @@ function Scientific() {
   )
 }
 
-/** עיקרון · דרך עבודה · דוגמה — זה מתחת לזה, מופרדים בקו דק. בהתחלה
-    המשפט הראשון של כל אחד; "הצגת ההסבר המלא" פותח את כולם במקום.
-    גישה עם fullText (הגישה המערכתית) מוצגת תמיד במלואה, בלי כפתור;
+/** עיקרון · דרך עבודה · דוגמה — זה מתחת לזה, מופרדים בקו דק. כל
+    ההסבר גלוי במלואו כבר בכניסה לגישה — בלי קיצור, בלי כפתור "הצגת
+    ההסבר המלא" ובלי אזור נפתח; תוכן ארוך נגלל בגלילה הרגילה של הטור.
     חלק שהוא מערך מוצג כפסקאות נפרדות, וחלק שאין לו טקסט אינו מוצג. */
 function About({ id }) {
-  const s = source[id]
-  if (s.fullText) return <AboutFull id={id} />
-  return <AboutShort id={id} />
-}
-
-function AboutFull({ id }) {
   const s = source[id]
   const parts = KEYS.filter((k) => s[k]).map((k) => ({ k, paras: [].concat(s[k]) }))
   return (
@@ -208,34 +196,6 @@ function AboutFull({ id }) {
           </div>
         ))}
       </div>
-    </section>
-  )
-}
-
-function AboutShort({ id }) {
-  const [open, setOpen] = useState(false)
-  const s = source[id]
-  const parts = KEYS.map((k) => ({ k, ...split(s[k]) }))
-  const long = parts.some((p) => p.rest)
-  return (
-    <section className="rt-about" aria-label={`${ui.about} — ${s.title}`}>
-      <div className="rt-about__grid" id={`rt-about-${id}`}>
-        {parts.map((p) => (
-          <div className="rt-about__col" key={p.k}>
-            <h4 className="rt-about__label">{source.labels[p.k]}</h4>
-            <p className="rt-about__text">
-              {p.first}
-              {p.rest ? <span hidden={!open}> {p.rest}</span> : null}
-            </p>
-          </div>
-        ))}
-      </div>
-      {long ? (
-        <button type="button" className={`rt-more${open ? ' is-open' : ''}`} aria-expanded={open} aria-controls={`rt-about-${id}`} onClick={() => setOpen((o) => !o)}>
-          {open ? ui.less : ui.more}
-          <Icon name="chevron" size={16} />
-        </button>
-      ) : null}
     </section>
   )
 }
