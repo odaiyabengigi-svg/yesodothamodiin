@@ -2083,8 +2083,7 @@
   cursor: default;
 }
 
-/* התמונה ממלאת את רוחב הכרטיס (cover), ושכבת נייבי עדינה בתחתיתה מאחורי
-   המספר */
+/* התמונה ממלאת את רוחב הכרטיס (cover), בלי שכבה מעליה */
 .wint__media {
   position: relative;
   flex: none;
@@ -2099,29 +2098,6 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-}
-
-.wint__media::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(to bottom, rgba(7, 26, 45, 0) 52%, rgba(7, 26, 45, 0.62) 100%);
-  pointer-events: none;
-}
-
-/* המספר הזהוב — בפינה השמאלית התחתונה של התמונה */
-.wint__num {
-  position: absolute;
-  z-index: 1;
-  left: 16px;
-  bottom: 8px;
-  font-family: var(--font-heading);
-  font-size: 44px;
-  font-weight: 700;
-  line-height: 1;
-  letter-spacing: 0.02em;
-  color: var(--gold);
-  direction: ltr;
 }
 
 /* הכותרת, הפירוט וקו הזהב הקצר מיושרים לימין, מאותו ריפוד ימני (18px)

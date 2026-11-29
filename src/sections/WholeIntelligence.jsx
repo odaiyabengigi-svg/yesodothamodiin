@@ -78,12 +78,14 @@ const GLYPHS = {
 /* חמשת הכרטיסים, מימין לשמאל, בסדר שבו חמשת המסכים מופיעים בהמשך
    הפרק: ייעוד, רמה, תחום, תהליך ותפוקה.
 
-   התמונות הן חיתוכים (720×600) מנכסים קיימים בפרויקט
-   (src/assets/images/whole-intelligence) — קישוט בלבד, alt ריק:
+   התמונות (720×600, src/assets/images/whole-intelligence) — קישוט בלבד,
+   alt ריק. כולן הובהרו באותה צביעה (צללים כחולים-טורקיז, אורות קרם-זהב)
+   כדי שייראו כסדרה אחת:
      ייעוד  — אנליסטית מול מסכי מפה       ("VISINT – מודיעין חזותי")
      רמה    — כוחות בשטח                  ("תמונה פרק 3")
      תחום   — לוויין, אנטנה וכלי טיס      ("מעגל המודיעין - פרק 2")
-     תהליך  — חוקרת מול מערכות מידע       ("1. SIGINT – מודיעין אותות")
+     תהליך  — מבט על על שולחן עבודה: צוות מסדר ומנתח מפות, תצלומי אוויר
+              ומסמכים (מן המוקאפ של המסך)
      תפוקה  — מפות, תצלומים וניתוח קשרים  ("מעגל המודיעין - פרק 3") */
 const CARDS = [
   { id: 'd1', list: byPurpose.items, image: purposeImage, glyph: 'target' },
@@ -115,14 +117,13 @@ export default function WholeIntelligence() {
         </div>
 
         {/* חמשת הכרטיסים גלויים כולם — מידע בלבד: אין בהם לחיצה, מצב,
-            חץ או שינוי במעבר עכבר. המספר (01–05), התמונה והאייקון קישוט;
+            חץ או שינוי במעבר עכבר. התמונה והאייקון קישוט, בלי מספרים;
             הכותרת והפירוט הם הטקסט. */}
         <ol className="wint__cards">
-          {CARDS.map((card, i) => (
+          {CARDS.map((card) => (
             <li className="wint__card" key={card.id}>
               <span className="wint__media" aria-hidden="true">
                 <img src={card.image} alt="" width="720" height="600" loading="lazy" decoding="async" />
-                <span className="wint__num">{String(i + 1).padStart(2, '0')}</span>
               </span>
               <span className="wint__body">
                 <span className="wint__label">{card.title}</span>
