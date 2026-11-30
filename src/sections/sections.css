@@ -1325,32 +1325,19 @@
 }
 
 /* ---------- "בין ידיעה לבין הבנה" (שקופית 6) ----------
-   שורה אופקית אחת ולא כרטיסיות: מימין "ידיעה", במרכז האיור, ומשמאל
-   "הבנה". ב-RTL כיוון הקריאה הוא כיוון התהליך שהאיור מראה — מן
-   הנקודות המפוזרות אל קווי המפה — ולכן סדר המקור הוא גם סדר המסך,
-   בלי כלל היפוך.
+   תהליך אופקי אחד, הנקרא מימין לשמאל: ידיעה ← עיבוד וניתוח ← הבנה.
+   שלושה טורים על אותה רשת (460 : 330 : 460 — יחס הרוחב של שלושת
+   האיורים): ב-RTL הטור הראשון הוא הימני, ולכן סדר המקור הוא סדר המסך.
 
-   אין כאן כרטיס, מסגרת, רקע, צל או נקודת לחיצה: כל ההפרדה היא
-   מרווח. הצבעים והגדלים הם אלה של האתר — נייבי לכותרות, טורקיז
-   לאייקונים ולפס, וזהב כהה לתווית. */
-/* יחידה אחת מאוזנת: הכותרת והפתיח מעל אזור ההשוואה, שתי עמודות
-   שוות — "ידיעה" מימין ו"הבנה" משמאל — עם קו אנכי דק ביניהן, ומשפט
-   "עלינו לזכור" מתחתן. כל הטקסט מיושר לימין; רק הגרפיקות ממורכזות
-   בתוך העמודות שלהן, ואזור העמודות (עד 1250px) ממורכז כפי שהיה.
-   הקבוצה ממורכזת אנכית
-   במסך, והמרווחים קבועים ומוגדרים במשתנים — לא margin שונה לכל רכיב:
+     שורה 1 — הכותרת וההסבר של "ידיעה" (מימין) ושל "הבנה" (משמאל). שתיהן
+              באותה שורת רשת, ולכן הכותרות, האייקונים וההסברים מתחילים
+              בדיוק באותו גובה.
+     שורה 2 — רצועת האיורים, משותפת לשלושת הטורים. שלושת ה-SVG באותו גובה
+              והמסלול הזהוב עובר מאחד לשני באותו קו — מסלול רציף.
 
-     כותרת → קו זהב 16 · קו → פתיח 24 · פתיח → העמודות 32
-     כותרת עמודה → הסבר 14 · הסבר → גרפיקה 24 · גרפיקות → סיכום 28
-     עמודה → קו ההפרדה 48 */
+   בלי כרטיס, מסגרת, קו הפרדה, צל, hover או סמן לחיצה. */
 #knowing-understanding {
-  --kl-title-rule: 16px;
-  --kl-rule-lead: 24px;
-  --kl-lead-row: 32px;
-  --kl-term-text: 14px;
-  --kl-text-img: 24px;
-  --kl-img-note: 28px;
-  --kl-col-gap: 48px;
+  --kl-cols: minmax(0, 460fr) minmax(0, 330fr) minmax(0, 460fr);
 }
 
 .kl {
@@ -1362,23 +1349,19 @@
   text-align: right;
 }
 
-/* המקטע ממלא את גובה החלון וממרכז בו את הקבוצה כולה. הריפוד העליון
-   מצומצם — המרכוז, ולא הריפוד, הוא שקובע את מקום הכותרת */
+/* המקטע ממלא את גובה החלון וממרכז בו את הקבוצה כולה */
 .section#knowing-understanding {
   justify-content: center;
   min-height: calc(100vh - var(--header-h));
   min-height: calc(100svh - var(--header-h));
   height: auto;
-  padding-block: clamp(24px, 3.5vh, 44px);
+  padding-block: clamp(20px, 3vh, 40px);
 }
 
-/* ---------- כותרת ופתיח — מיושרים לימין, מן הקצה הימני של אזור התוכן ----------
-   לא ממורכזים: הכותרת, קו הזהב (מתחת לצדה הימני) והפתיח מתחילים בקצה
-   הימני של אזור התוכן. ב-RTL ‏inline-start הוא ימין. */
+/* ---------- כותרת ופתיח — מיושרים לימין ----------
+   כותרת → קו זהב 14 · קו → פתיח 18 · פתיח → התהליך 22 */
 #knowing-understanding .kl__head {
-  margin: 0 0 var(--kl-lead-row);
-  direction: rtl;
-  text-align: right;
+  margin: 0 0 22px;
 }
 
 #knowing-understanding .kl__head .section-title,
@@ -1392,7 +1375,7 @@
 }
 
 #knowing-understanding .kl__head .gold-rule {
-  margin-block: var(--kl-title-rule) var(--kl-rule-lead);
+  margin-block: 14px 18px;
   margin-inline: 0 auto;
 }
 
@@ -1402,57 +1385,38 @@
   color: var(--ink-soft);
 }
 
-/* ---------- אזור ההשוואה ----------
-   שלושה טורים: עמודה · קו · עמודה (ב-RTL הטור הראשון הוא הימני). שתי
-   העמודות באותו רוחב, ובאותו גובה — הגריד מותח אותן לגובה הגבוהה. */
-.kl__row {
+/* ---------- התהליך ---------- */
+.kl__flow {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 1px minmax(0, 1fr);
-  column-gap: var(--kl-col-gap);
-  align-items: stretch;
+  grid-template-columns: var(--kl-cols);
+  grid-template-rows: auto auto;
+  row-gap: 14px;
   width: 100%;
   max-width: 1250px;
   margin-inline: auto;
 }
 
-/* קו ההפרדה: מגובה כותרות העמודות ועד מעט מתחת לגרפיקות */
-.kl__row::before {
-  content: '';
-  grid-column: 2;
+.kl__step {
   grid-row: 1;
-  margin-bottom: -10px;
-  background: rgba(7, 26, 45, 0.14);
-}
-
-.kl__side--knowing {
-  grid-column: 1;
-  grid-row: 1;
-}
-
-.kl__side--understanding {
-  grid-column: 3;
-  grid-row: 1;
-}
-
-/* כל עמודה היא קבוצה אחת: כותרת ואייקון, ההסבר, והגרפיקה מתחתיו.
-   הטקסט מיושר לימין ומתחיל מן הקצה הימני של העמודה; הגרפיקה בלבד
-   ממורכזת (‎.kl__img — align-self: center) */
-.kl__side {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
   min-width: 0;
-  direction: rtl;
-  text-align: right;
+  max-width: 400px;
+  padding-inline-start: 8px;
 }
 
-/* האייקון ראשון בסדר המקור ולכן ב-RTL הוא מימין לכותרת. ‏flex ולא
-   inline: כך הוא מיושר למרכז השורה גם כשהכותרת נשברת. */
+.kl__step--knowing {
+  grid-column: 1;
+}
+
+.kl__step--understanding {
+  grid-column: 3;
+}
+
+/* האייקון ראשון בסדר המקור ולכן ב-RTL הוא מימין לכותרת */
 .kl__term {
   display: flex;
   align-items: center;
   gap: 10px;
-  margin: 0 0 var(--kl-term-text);
+  margin: 0 0 10px;
   font-size: var(--font-h3-size);
   line-height: var(--font-h3-line-height);
   color: var(--navy);
@@ -1464,104 +1428,100 @@
   color: var(--teal);
 }
 
-.kl__text {
+.ch1 .kl__text {
+  max-width: none;
   margin: 0;
   font-size: var(--font-body-size);
   line-height: var(--font-body-line-height);
   color: var(--ink-soft);
 }
 
-/* שתי הגרפיקות באותו גודל (280×190), ממורכזות מתחת לטקסט של העמודה
-   שלהן. ‏margin-top: auto מצמיד את שתיהן לאותו קו גם כשאחד ההסברים
-   ארוך יותר, ו-padding-top שומר על 24 פיקסלים לפחות מן ההסבר. ‏contain
-   שומר על יחס הממדים של כל חיתוך — בלי חיתוך נוסף ובלי מתיחה. */
-.kl__img {
-  display: block;
-  align-self: center;
-  box-sizing: content-box;
-  width: 280px;
-  max-width: 100%;
-  height: 190px;
-  margin-top: auto;
-  padding-top: var(--kl-text-img);
-  object-fit: contain;
-  object-position: center;
-  background: none;
-  border: 0;
-  border-radius: 0;
-  box-shadow: none;
+/* רצועת האיורים: אותה רשת בדיוק, בלי רווח בין הטורים — כך קצות המסלול
+   של כל איור נוגעים בקצות האיור שלצדו. כל איור ברוחב הטור שלו ובגובה
+   לפי יחס הממדים שלו; שלושתם באותו גובה. */
+.kl__band {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  display: grid;
+  grid-template-columns: var(--kl-cols);
+  align-items: center;
 }
 
-/* ---------- משפט הסיכום ----------
-   מיושר לימין ולא ממורכז — מתחיל בקצה הימני של אזור התוכן, כמו הכותרת —
-   28 פיקסלים מתחת לגרפיקות. התווית בזהב הכהה, ולימינה פס טורקיז קצר
-   (ב-RTL ‏inline-start הוא הצד הימני). */
+.kl__art {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: auto;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* ---------- "עלינו לזכור" — בצד ימין למטה, לא לכל הרוחב ----------
+   אייקון נורה בזהב, קו טורקיז אנכי דק, התווית בזהב ומתחתיה המשפט.
+   בלי כרטיס, מסגרת או צל. */
 .kl__note {
   display: flex;
-  align-items: center;
-  justify-content: flex-start;
-  direction: rtl;
-  text-align: right;
-  gap: 12px;
-  flex-wrap: nowrap;
+  align-items: flex-start;
+  gap: 14px;
+  width: 100%;
   max-width: 1250px;
-  margin: var(--kl-img-note) auto 0;
+  margin: 18px auto 0;
+}
+
+.kl__noteIcon {
+  display: inline-flex;
+  flex: none;
+  padding-top: 2px;
+  color: var(--gold);
+}
+
+.ch1 .kl__noteBody {
+  max-width: 820px;
+  margin: 0;
+  padding-inline-start: 14px;
+  border-inline-start: 3px solid var(--teal);
   font-size: var(--font-body-size);
   line-height: var(--font-body-line-height);
   color: var(--ink-soft);
 }
 
 .kl__noteLabel {
-  flex: none;
-  padding-inline-start: 12px;
-  border-inline-start: 3px solid var(--teal);
+  display: block;
+  font-family: var(--font-heading);
+  font-size: 1.2em;
   font-weight: 700;
   color: var(--gold-ink);
 }
 
 .kl__noteText {
-  min-width: 0;
+  display: block;
 }
 
-/* מסך צר: טור אחד — ידיעה ואחריה הבנה, כל אחת עם הגרפיקה שלה; הקו
-   האנכי הופך לקו אופקי בין השתיים. בלי לכפות גובה מסך מלא. */
+/* אזור תוכן צר: "ידיעה", אחריה רצועת האיורים, ואחריה "הבנה" — זה מתחת
+   לזה. הרצועה נשארת רציפה ומוקטנת ביחס. */
 @media (max-width: 860px) {
   .section#knowing-understanding {
     min-height: 0;
     padding-block: clamp(34px, 7vw, 52px);
   }
-  .kl__row {
+
+  .kl__flow {
     grid-template-columns: minmax(0, 1fr);
-    row-gap: clamp(22px, 5vw, 32px);
+    grid-template-rows: none;
+    row-gap: 18px;
   }
-  .kl__row::before {
-    display: none;
-  }
-  .kl__side--knowing,
-  .kl__side--understanding {
+
+  .kl__step--knowing,
+  .kl__step--understanding,
+  .kl__band {
     grid-column: 1;
     grid-row: auto;
+    max-width: none;
   }
-  .kl__side--understanding {
-    padding-top: clamp(22px, 5vw, 32px);
-    border-top: 1px solid rgba(7, 26, 45, 0.14);
-  }
-  .kl__img {
-    width: min(280px, 100%);
-    height: auto;
-    aspect-ratio: 280 / 190;
-  }
-  .kl__note {
-    flex-wrap: wrap;
-    justify-content: flex-start;
-  }
-}
 
-/* תקרת רוחב הקריאוּת הכללית (68ch) חלה על כל פסקה בפרק דרך ".ch1 p";
-   הבורר כאן נושא שתי מחלקות כדי לגבור עליה, כך שהשורה התחתונה נקראת
-   לרוחב אזור ההשוואה. */
-.ch1 .kl__note {
-  max-width: none;
+  .kl__step--understanding {
+    order: 3;
+  }
 }
 
 /* ---------- מסך "הקדמה" (שקופיות 2 ו-3) ----------

@@ -1,36 +1,48 @@
 import Icon from '../components/Icons/Icons'
 import { knowingUnderstanding, infoVsKnowledge } from '../data/chapter1'
-/* שתי הגרפיקות הן שני חלקי האיור "ידיעה להבנה.png", חתוכים ממנו בלי שינוי:
-   הנקודות המפוזרות (ידיעה) וקווי המפה עם המסלול (הבנה) */
-import knowingImage from '../assets/images/knowing-understanding/knowing-dots.webp'
-import understandingImage from '../assets/images/knowing-understanding/understanding-map.webp'
+/* שלושת חלקי התהליך: הנתונים הגולמיים, מוקד הניתוח והמפה המאורגנת. שלושתם
+   SVG בגובה זהה, והמסלול הזהוב יוצא ונכנס בכל אחד באותו גובה — כך שכשהם
+   עומדים זה לצד זה הוא רציף */
+import knowingArt from '../assets/images/knowing-understanding/knowledge-data.svg'
+import lensArt from '../assets/images/knowing-understanding/analysis-lens.svg'
+import understandingArt from '../assets/images/knowing-understanding/understanding-map.svg'
 import iknImage from '../assets/images/between-information-and-knowledge.png'
 import './sections.css'
 
-/* שקופיות 6 ו-7 — "בין ידיעה לבין הבנה" ו"בין מידע לידע".
-   שני המסכים לא היו קודם באתר: מסך "מודיעין כמערכת לומדת" הציג את
-   חמש השורות הקצרות בלבד, וכל מלל שתי השקופיות האלה לא הופיע כלל.
+/* אייקון נורה קווי (24×24) — לשורת "עלינו לזכור" */
+function BulbIcon() {
+  return (
+    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+      <path d="M9 18h6M10 21h4" />
+      <path d="M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3z" />
+      <path d="M3.6 4.4l1.1 1M20.4 4.4l-1.1 1M1.4 9h1.6M21 9h1.6" />
+    </svg>
+  )
+}
 
-   "בין ידיעה לבין הבנה": שני אזורים שווים זה לצד זה — מימין "ידיעה",
-   משמאל "הבנה" — ובכל אחד כותרת, הסבר וגרפיקה משלו מתחתיו (הנקודות
-   המפוזרות / קווי המפה), עם קו אנכי דק ביניהם. כיוון הקריאה ב-RTL הוא
-   גם כיוון התהליך, מן הנקודות המפוזרות אל קווי המפה. אין כאן כרטיס,
-   מסגרת, רקע, צל או נקודת לחיצה. */
+/* שקופיות 6 ו-7 — "בין ידיעה לבין הבנה" ו"בין מידע לידע".
+
+   "בין ידיעה לבין הבנה": תהליך אופקי אחד, הנקרא מימין לשמאל —
+   ידיעה ← עיבוד וניתוח ← הבנה. שלושה טורים על אותה רשת: מימין "ידיעה"
+   והנתונים הגולמיים, במרכז מוקד הניתוח, ומשמאל "הבנה" והמפה המאורגנת.
+   שתי הכותרות וההסברים יושבים באותה שורה של הרשת — ולכן מתחילים בדיוק
+   באותו גובה — ורצועת האיורים שמתחתם משותפת לשלושת הטורים, כך שהמסלול
+   הזהוב עובר ברצף מן הנתונים, דרך המוקד, אל היעד שבמפה.
+
+   סטטי לחלוטין: בלי כרטיס, קו הפרדה, לחיצה, hover או אנימציה. */
 export default function KnowledgeLayers() {
   const [knowing, understanding] = knowingUnderstanding.layers
 
-  const side = (layer, image) => (
-    <div className={`kl__side kl__side--${layer.id}`} key={layer.id}>
+  const step = (layer) => (
+    <div className={`kl__step kl__step--${layer.id}`} key={layer.id}>
       <h3 className="kl__term">
         {/* האייקון ראשון בסדר המקור, ולכן ב-RTL הוא מימין לכותרת */}
         <span className="kl__icon" aria-hidden="true">
-          <Icon name={layer.icon} size={24} />
+          <Icon name={layer.icon} size={34} />
         </span>
         {layer.term}
       </h3>
       <p className="kl__text">{layer.text}</p>
-      {/* הגרפיקה ממחישה את ההסבר שמעליה ואינה מוסיפה עליו — קישוט בלבד */}
-      <img className="kl__img" src={image} alt="" aria-hidden="true" />
     </div>
   )
 
@@ -50,15 +62,26 @@ export default function KnowledgeLayers() {
             <p className="kl__lead">{knowingUnderstanding.lead}</p>
           </header>
 
-          <div className="kl__row">
-            {side(knowing, knowingImage)}
-            {side(understanding, understandingImage)}
+          <div className="kl__flow">
+            {step(knowing)}
+            {step(understanding)}
+            {/* רצועת האיורים: קישוטית, עם תיאור אחד לקורא המסך */}
+            <div className="kl__band" role="img" aria-label={knowingUnderstanding.art.alt}>
+              <img className="kl__art kl__art--knowing" src={knowingArt} alt="" width="460" height="300" />
+              <img className="kl__art kl__art--lens" src={lensArt} alt="" width="330" height="300" />
+              <img className="kl__art kl__art--understanding" src={understandingArt} alt="" width="460" height="300" />
+            </div>
           </div>
 
-          <p className="kl__note">
-            <span className="kl__noteLabel">{knowingUnderstanding.callout.label}</span>
-            <span className="kl__noteText">{knowingUnderstanding.callout.text}</span>
-          </p>
+          <div className="kl__note">
+            <span className="kl__noteIcon">
+              <BulbIcon />
+            </span>
+            <p className="kl__noteBody">
+              <strong className="kl__noteLabel">{knowingUnderstanding.callout.label}</strong>
+              <span className="kl__noteText">{knowingUnderstanding.callout.text}</span>
+            </p>
+          </div>
         </div>
       </section>
 
