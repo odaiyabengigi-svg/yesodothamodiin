@@ -127,6 +127,9 @@ export default function S2Levels() {
           <span className="gold-rule" aria-hidden="true" />
         </header>
 
+        {/* משפט ההנחיה — ממורכז מעל שורת הרמות, בלי מסגרת */}
+        <p className="lvl__lead">{levels.chooseHint}</p>
+
         {/* הבורר. כל רמה היא כפתור אמיתי; החצים והכיתובים אינם לשוניות,
             ולכן החצים מוסתרים מקורא המסך והכיתוב נמסר כתיאור הכפתור. */}
         <div className="lvl__tabs" role="tablist" aria-label={levels.title} onKeyDown={onKeyDown}>

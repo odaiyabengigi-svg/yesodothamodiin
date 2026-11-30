@@ -101,6 +101,18 @@
   margin-bottom: 0;
 }
 
+/* משפט ההנחיה: ממורכז ביחס לשורת הרמות (שנפרשת על כל רוחב אזור התוכן),
+   במשקל רגיל ובכחול-אפור עדין, 20 פיקסלים מעל הרמות. בלי מסגרת. */
+.chapterPage.ch3 .lvl__lead {
+  max-width: none;
+  margin: 0 0 20px;
+  font-size: clamp(18px, 1.05vw, 20px);
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--lvl-muted);
+  text-align: center;
+}
+
 /* ---- הבורר ---- */
 .lvl__tabs {
   display: flex;
@@ -141,8 +153,12 @@
     color 180ms ease-out;
 }
 
-.lvl__btn:hover {
+/* מעבר עכבר עדין — רקע מעט בהיר יותר ומסגרת כהה יותר — כדי להבהיר
+   שהרמות לחיצות. לרמה הפעילה אין מצב מעבר. */
+.lvl__btn:not(.is-active):hover {
+  background: #fff;
   border-color: var(--lvl-navy-soft);
+  box-shadow: 0 2px 8px rgba(7, 31, 51, 0.08);
 }
 
 .lvl__btn.is-active {
