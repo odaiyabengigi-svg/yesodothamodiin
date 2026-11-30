@@ -19,8 +19,18 @@ export default function S3Operational() {
       <div className="container opsec__wrap">
         {/* ---------- כיצד המודיעין ממלא את מטרתו ---------- */}
         <div className="opscreen">
+          {/* הכותרת הראשית של המקטע, מעל התרשים — באותו עיצוב של שאר
+              כותרות הפרק, וקו זהב קצר מתחתיה */}
+          <header className="s3head opsec__head">
+            <h2 className="section-title" id="ch3-op-title">
+              {op.title}
+            </h2>
+            <span className="gold-rule" aria-hidden="true" />
+          </header>
+
           <AnalysisWheel items={op.how}>
-            <h3 className="opsec__sub opsec__sub--lead" id="ch3-op-title">
+            {/* כותרת משנה — מעט קטנה מן הכותרת הראשית */}
+            <h3 className="opsec__sub opsec__sub--lead" id="ch3-op-how">
               {op.howTitle}
             </h3>
             <span className="gold-rule gold-rule--sm" aria-hidden="true" />

@@ -1599,6 +1599,29 @@
   margin-top: 0;
 }
 
+/* "מודיעין אופרטיבי" — הכותרת הראשית של המקטע. מרווח ברור אך מצומצם
+   בינה (ובין קו הזהב שמתחתיה) לבין כותרת המשנה "כיצד הוא ממלא את
+   מטרתו?", שקטנה ממנה מעט */
+/* ארבע מחלקות ומזהה: גוברות על כלל המרווח הכללי של כותרות הפרק
+   (chapter3-rtl.css) */
+.chapterPage.ch3 #ch3-operational .opsec__head {
+  margin-bottom: clamp(14px, 1.4vw, 22px);
+}
+
+.chapterPage.ch3 #ch3-operational .opsec__head > .gold-rule {
+  margin-bottom: 0;
+}
+
+/* כדי שהכותרת הראשית, התרשים ושורת התוצרים ייכנסו יחד במסך, המרווח
+   בין קו ההפרדה הקצר שבראש המקטע לבין הכותרת מצומצם כאן בלבד */
+.chapterPage.ch3 .chLayout__main > section + #ch3-operational::before {
+  margin-bottom: 16px;
+}
+
+#ch3-operational .opsec__sub--lead {
+  font-size: clamp(1.4rem, 2.2vw, 1.6rem);
+}
+
 
 .opsec__hint {
   margin: 12px 0 0;
