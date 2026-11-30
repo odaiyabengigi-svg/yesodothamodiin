@@ -159,3 +159,66 @@
     object-position: 15% center;
   }
 }
+
+/* ---------- מעבר גלילה אל המקטע ----------
+   מעבר זמני שמחובר להתקדמות הגלילה בלבד (scroll-driven animation), בלי
+   JS ובלי אנימציה שמופעלת בבת אחת:
+   - המקטע נכנס מ-opacity 0.15 ו-brightness 0.65 עד מלוא האטימות והבהירות.
+     הוא אינו מוסתר לגמרי, ולכן אין שטח ריק בזמן הגלילה.
+   - המקטע שלפניו (‎:has(+ #c1-affinities)) נחלש באותו טווח גלילה בדיוק —
+     שניהם קשורים לאותו ציר (‎--c1-aff-enter), שמוכרז על האב המשותף
+     (timeline-scope).
+   - הטווח: מרגע שראש המקטע נכנס בתחתית המסך (entry 0%) ועד שהוא מגיע ל-30%
+     מגובה המסך מלמעלה (entry 70%). מעבר לזה האנימציה של המקטע אינה חלה
+     כלל — בלי שום פייד או filter קבוע. בגלילה חזרה הכול חוזר לאחור באותו
+     מסלול.
+   - אין תזוזה, זום, סיבוב או אנימציה נפרדת לרכיבים: המקטע כולו — הרקע,
+     התמונה, הכותרת, המלל והתרשים — נחשף יחד.
+   - דפדפן שאינו תומך ב-animation-timeline, או משתמש שביקש פחות תנועה
+     (prefers-reduced-motion), רואים את המקטע מיד ובמלואו. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .wrn-c1:has(#c1-affinities) {
+      timeline-scope: --c1-aff-enter;
+    }
+
+    .wrn-c1 #c1-affinities.c1-sec--navy {
+      view-timeline: --c1-aff-enter block;
+      /* backwards ולא both: אחרי סוף הטווח האנימציה אינה חלה כלל, ולכן לא
+         נשאר על המקטע שום ערך שלה (גם לא brightness(1)) */
+      animation: c1-aff-enter linear backwards;
+      animation-timeline: --c1-aff-enter;
+      animation-range: entry 0% entry 70%;
+    }
+
+    .wrn-c1 .c1-sec:has(+ #c1-affinities) {
+      animation: c1-aff-leave linear both;
+      animation-timeline: --c1-aff-enter;
+      animation-range: entry 0% entry 70%;
+    }
+  }
+}
+
+@keyframes c1-aff-enter {
+  from {
+    opacity: 0.15;
+    filter: brightness(0.65);
+  }
+
+  to {
+    opacity: 1;
+    filter: none;
+  }
+}
+
+@keyframes c1-aff-leave {
+  from {
+    opacity: 1;
+    filter: none;
+  }
+
+  to {
+    opacity: 0.25;
+    filter: brightness(0.65);
+  }
+}
