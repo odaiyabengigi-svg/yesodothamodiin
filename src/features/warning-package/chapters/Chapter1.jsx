@@ -10,6 +10,8 @@ import PrinciplesTable from './chapter1/PrinciplesTable'
 /* מפת ישראל הזוהרת — חיתוך מן התמונה שהמשתמש צירף (src/assets/images/
    "מבוא למודיעין_ מפת ישראל זוהרת.png"), 576×790, בלי שינוי בתוכן התמונה */
 import introArt from '../assets/intro-israel-map.webp'
+/* מפת ההתרעה — הקובץ המקורי (1672×941), כמות שהוא */
+import affinitiesArt from '../../../assets/images/שלוש הזיקות להתרעה.png'
 import '../styles/chapter-1.css'
 import '../styles/c1-principles-video.css'
 import '../styles/c1-compass.css'
@@ -135,7 +137,7 @@ export default function Chapter1() {
             לפתיח. בחירת פריט אינה משנה את גודלה או את מיקומה. */}
         <img
           className="c1-aff-visual"
-          src="/images/three-links-warning-map.webp"
+          src={affinitiesArt}
           alt=""
           aria-hidden="true"
           width="1672"
