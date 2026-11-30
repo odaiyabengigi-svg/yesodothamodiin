@@ -1,12 +1,12 @@
-/* ---------- "שלוש הזיקות להתרעה" — תמונת רקע ----------
-   הכללים חלים על המקטע הזה בלבד (‎#c1-affinities). התמונה היא רקע CSS
-   של שכבה נפרדת — לא <img> בתוכן, בלי מסגרת, פינות או שכפול. העין
-   והטופוגרפיה בצד שמאל, והאזור הכחול הנקי בצד ימין — שם הטקסט
-   והתרשים (RTL).
+/* ---------- "שלוש הזיקות להתרעה" — רקע כחול ומפת ההתרעה ----------
+   הכללים חלים על המקטע הזה בלבד (‎#c1-affinities). רקע המקטע כחול כהה
+   אחיד (בלי העין וגלי האור שהיו בו). מפת ההתרעה — שלושה אמצעי גילוי
+   ששולחים אלומות אל נקודת מטרה אחת — היא שכבה נפרדת בצד השמאלי של שורת
+   התרשים (ראו "מפת ההתרעה" למטה), מאחורי התוכן.
 
    השכבות, מלמטה למעלה:
    - המקטע עצמו שקוף: רקע השמנת של העמוד נמצא מתחתיו.
-   - ‎::before — שכבת הרקע: הכחול, התמונה והגרדיאנט העדין שמעליה. עליה
+   - ‎::before — שכבת הרקע הכחולה. עליה
      בלבד חלה מסכת פייד אנכית (90px למעלה, 100px למטה), ולכן במעבר
      מן המקטע שלפני ואל המקטע שאחרי הכחול נמוג בהדרגה אל השמנת — בלי
      קו חיתוך ובלי פס. אין פייד בצדדים, אין טשטוש ואין opacity.
@@ -35,12 +35,6 @@
   transform: none;
   pointer-events: none;
   background-color: #061d31;
-  background-image:
-    linear-gradient(to right, rgba(5, 25, 44, 0.02) 0%, rgba(5, 25, 44, 0.12) 48%, rgba(5, 25, 44, 0.42) 100%),
-    url('/images/three-links-warning-background.png');
-  background-size: cover, cover;
-  background-position: center, left center;
-  background-repeat: no-repeat, no-repeat;
   /* עצירות ביניים בכל קצה, כדי שהמעבר יהיה הדרגתי ולא ייקרא כקו */
   --c1-aff-top: 90px;
   --c1-aff-bottom: 100px;
@@ -81,15 +75,76 @@
   z-index: 1;
 }
 
-/* מסך צר: התמונה ממוקמת כך שהעין נשארת בתוך המסך, השכבה הכהה מעט
-   חזקה יותר (הטקסט יושב שם גם מעל אזור העין), והפייד קצר יותר */
+/* מסך צר: הפייד העליון והתחתון קצרים יותר */
 @media (max-width: 760px) {
   .wrn-c1 #c1-affinities.c1-sec--navy::before {
-    background-image:
-      linear-gradient(to bottom, rgba(5, 25, 44, 0.5) 0%, rgba(5, 25, 44, 0.62) 100%),
-      url('/images/three-links-warning-background.png');
-    background-position: center, 25% center;
     --c1-aff-top: 56px;
     --c1-aff-bottom: 60px;
+  }
+}
+
+/* ---------- מפת ההתרעה ----------
+   התמונה (1672×941, ‏16:9) כפי שהיא — בלי טקסט ובלי שינוי. היא שכבה
+   (‎::before) של שורת התרשים ‎.c1-aff, שנפרשת על כל רוחב אזור התוכן:
+   צמודה לקצה השמאלי שלה, ברוחב 54% ממנה, ממורכזת אנכית — וביחס 16:9
+   היא בגובה השורה בקירוב. ‏z-index שלילי מניח אותה מתחת לתרשים,
+   לכפתורים ולמלל (שנשארים חדים ולחיצים), ו-pointer-events: none — היא
+   אינה תופסת לחיצות.
+
+   אמצעי הגילוי ונקודת המטרה נמצאים ב-55% השמאליים של הקובץ; ממנו
+   ימינה הקובץ כחול ריק. מלל הפריט שנבחר (בצד שמאל של השורה) מוגבל
+   ברוחבו ונצמד לימין הטור שלו, כך שהוא יושב על הכחול הריק — מימין
+   לנקודת המטרה — ולא על האלומות. ‏contain — בלי חיתוך, מתיחה או מעיכה.
+
+   המסכה: מעבר ארוך ועדין מן הקצה הימני של התמונה אל הכחול של המקטע,
+   ומעבר קצר בשאר הקצוות — כדי שלא תיראה כמלבן מודבק. בלי מסגרת, צל
+   או פינות מעוגלות. */
+.wrn-c1 #c1-affinities .c1-aff {
+  position: relative;
+}
+
+.wrn-c1 #c1-affinities .c1-aff::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 0;
+  z-index: -1;
+  width: 54%;
+  aspect-ratio: 16 / 9;
+  transform: translateY(-50%);
+  background: url('/images/three-links-warning-map.webp') center / contain no-repeat;
+  pointer-events: none;
+  --c1-map-x: linear-gradient(to right, transparent 0, #000 5%, #000 62%, rgba(0, 0, 0, 0.55) 82%, transparent 100%);
+  --c1-map-y: linear-gradient(to bottom, transparent 0, #000 8%, #000 92%, transparent 100%);
+  -webkit-mask-image: var(--c1-map-x), var(--c1-map-y);
+  -webkit-mask-composite: source-in;
+  mask-image: var(--c1-map-x), var(--c1-map-y);
+  mask-composite: intersect;
+}
+
+.wrn-c1 #c1-affinities .c1-aff__panels {
+  justify-items: start;
+}
+
+.wrn-c1 #c1-affinities .c1-aff__panels > .c1-stack__item {
+  max-width: 360px;
+}
+
+/* אזור תוכן שאין בו מקום לתמונה לצד המלל (מתחת ל-1200px — כבר ב-1366
+   עם תפריט הפרק): התמונה עוברת לשורה משלה מעל התרשים, צמודה לשמאל,
+   עד 760px ובגודל יחסי — כל שלושת אמצעי הגילוי ונקודת המטרה גלויים, ושום
+   מלל אינו יושב עליה. המלל של הפריט חוזר לרוחבו המלא. */
+@container (max-width: 1199px) {
+  .wrn-c1 #c1-affinities .c1-aff::before {
+    position: static;
+    grid-column: 1 / -1;
+    justify-self: end;
+    width: 100%;
+    max-width: 760px;
+    transform: none;
+  }
+
+  .wrn-c1 #c1-affinities .c1-aff__panels > .c1-stack__item {
+    max-width: none;
   }
 }
