@@ -71,24 +71,28 @@ const ICON = 34
    למטה באותו סדר של השורות — והקווים המחברים אינם נחתכים. */
 const CENTERS = [306, 18, 90, 162, 234]
 
-/* נקודת היציאה של הקו מכל מקטע, וזווית העזיבה של המעגל. המקטעים
-   שבצד הרחוק מן הרשימה עוקפים את התרשים בקשת צמודה מעליו או מתחתיו. */
+/* קווי החיבור. כל קו נפתח בנקודה חלולה על המקטע שלו (בזווית `from`,
+   בחלק החיצוני של הטבעת — הרחק מן האייקון), יוצא מן התרשים ומסתיים
+   בנקודה מלאה לפני השורה המתאימה. שני המקטעים שבצד הרחוק מן הרשימה
+   (המשקפת והגרף) עוקפים את התרשים בקשת צמודה מעליו או מתחתיו עד
+   הזווית `to`, ומשם אל השורה — כך הקווים קצרים ואינם נחתכים. */
 const LINK = [
-  { from: 322, to: 24, cw: true },
-  { from: 44 },
+  { from: 326, to: 12, cw: true },
+  { from: 40 },
   { from: 90 },
-  { from: 136 },
-  { from: 218, to: 156, cw: false },
+  { from: 140 },
+  { from: 214, to: 168, cw: false },
 ]
-const R_LINK = R_OUT + 4
+const R_DOT = R_OUT - 11
 const R_ARC = R_OUT + 13
 
+/* הצבע של כל מקטע משמש גם את קו החיבור שלו ואת הסימון בשורה */
 const SEG_COLORS = [
-  { fill: '#071f33', ink: '#f7f3ea' }, // כחול כהה
-  { fill: '#7894a4', ink: '#071f33' }, // כחול־אפור
-  { fill: '#5ba3ae', ink: '#071f33' }, // טורקיז מעומעם
-  { fill: '#c5a044', ink: '#071f33' }, // זהב מט
-  { fill: '#a3b3a6', ink: '#071f33' }, // אפור־ירקרק
+  { fill: '#071f33', ink: '#f7f3ea' }, // כחול כהה — הבנה של יכולותיו
+  { fill: '#7894a4', ink: '#071f33' }, // כחול־אפור — הגיון פעולותיו
+  { fill: '#5ba3ae', ink: '#071f33' }, // טורקיז מעודן — היערכותו
+  { fill: '#c5a044', ink: '#071f33' }, // זהב — דרכי הפעולה האפשריות שלו
+  { fill: '#a3b3a6', ink: '#071f33' }, // ירוק־אפור בהיר — מצב הכשירות שלו
 ]
 
 const rad = (deg) => (deg * Math.PI) / 180
@@ -153,29 +157,34 @@ export default function AnalysisWheel({ items, children }) {
     }
     const next = LINK.map((ln, i) => {
       const row = rowRefs.current[i]
-      if (!row) return ''
+      if (!row) return null
       const rb = row.getBoundingClientRect()
-      /* הקו נעצר בקצה השמאלי של השורה — הרחק מן הטקסט, שמיושר לימין */
-      const ex = rb.left - box.left - 6
+      /* הקו נעצר לפני הקצה השמאלי של השורה — הרחק מן הטקסט, שמיושר לימין */
+      const ex = rb.left - box.left - 10
       const ey = rb.top - box.top + rb.height / 2
-      const [sx, sy] = px(ln.from, R_LINK)
+      const [sx, sy] = px(ln.from, R_DOT)
+      let d
       if (ln.to === undefined) {
-        const [qx, qy] = px(ln.from, R_ARC + 6)
-        const reach = Math.max(12, (ex - qx) * 0.5)
-        return `M${f(sx)} ${f(sy)}L${f(qx)} ${f(qy)}C${f(qx + reach * Math.sin(rad(ln.from)))} ${f(qy - reach * Math.cos(rad(ln.from)) * 0.4)} ${f(ex - reach)} ${f(ey)} ${f(ex)} ${f(ey)}`
+        /* מקטע שפונה אל הרשימה: הקו יוצא אופקית מן הנקודה ומתעקל בעדינות
+           אל גובה השורה — בלי לולאה ובלי לחזור לאחור */
+        const reach = Math.max(12, (ex - sx) * 0.5)
+        d = `M${f(sx)} ${f(sy)}C${f(sx + reach)} ${f(sy)} ${f(ex - reach)} ${f(ey)} ${f(ex)} ${f(ey)}`
+      } else {
+        /* עוקף: יוצא מן המקטע, נצמד לתרשים בקשת, ומשם אל השורה */
+        const { cw } = ln
+        const [ax, ay] = px(ln.from, R_ARC)
+        const [bx, by] = px(ln.to, R_ARC)
+        const dir = cw ? 1 : -1
+        const tx = dir * Math.cos(rad(ln.to))
+        const ty = dir * Math.sin(rad(ln.to))
+        const reach = Math.max(12, (ex - bx) * 0.45)
+        const ra = f(R_ARC * k)
+        d = `M${f(sx)} ${f(sy)}L${f(ax)} ${f(ay)}A${ra} ${ra} 0 0 ${cw ? 1 : 0} ${f(bx)} ${f(by)}C${f(bx + tx * reach)} ${f(by + ty * reach)} ${f(ex - reach)} ${f(ey)} ${f(ex)} ${f(ey)}`
       }
-      /* עוקף: יוצא מן המקטע, נצמד לתרשים בקשת, ומשם אל השורה */
-      const { cw } = ln
-      const [ax, ay] = px(ln.from, R_ARC)
-      const [bx, by] = px(ln.to, R_ARC)
-      const dir = cw ? 1 : -1
-      const tx = dir * Math.cos(rad(ln.to))
-      const ty = dir * Math.sin(rad(ln.to))
-      const reach = Math.max(12, (ex - bx) * 0.45)
-      const ra = f(R_ARC * k)
-      return `M${f(sx)} ${f(sy)}L${f(ax)} ${f(ay)}A${ra} ${ra} 0 0 ${cw ? 1 : 0} ${f(bx)} ${f(by)}C${f(bx + tx * reach)} ${f(by + ty * reach)} ${f(ex - reach)} ${f(ey)} ${f(ex)} ${f(ey)}`
+      return { d, sx: f(sx), sy: f(sy), ex: f(ex), ey: f(ey) }
     })
-    setLinks((prev) => (prev.join('|') === next.join('|') ? prev : next))
+    const key = (list) => list.map((l) => (l ? l.d : '')).join('|')
+    setLinks((prev) => (key(prev) === key(next) ? prev : next))
   }, [])
 
   useLayoutEffect(() => {
@@ -189,10 +198,17 @@ export default function AnalysisWheel({ items, children }) {
 
   return (
     <div className="anl" ref={layoutRef}>
+      {/* קווי החיבור — קו אחד לכל מקטע, בצבע המקטע, בלי חצים ובלי אנימציה */}
       <svg className="anl__links" aria-hidden="true" focusable="false">
-        {links.map((d, i) => (
-          <path key={items[i].id} d={d} />
-        ))}
+        {links.map((ln, i) =>
+          ln ? (
+            <g key={items[i].id} className="anl__link" style={{ '--c': SEG_COLORS[i].fill }}>
+              <path d={ln.d} />
+              <circle className="anl__linkStart" cx={ln.sx} cy={ln.sy} r="4" />
+              <circle className="anl__linkEnd" cx={ln.ex} cy={ln.ey} r="3.5" />
+            </g>
+          ) : null,
+        )}
       </svg>
 
       {/* הכותרת והפתיח — ראשונים במקור, ולכן ראשונים גם בפריסה הצרה */}
@@ -240,13 +256,16 @@ export default function AnalysisWheel({ items, children }) {
           <li
             key={item.id}
             className="anl__row"
+            style={{ '--c': SEG_COLORS[i].fill }}
             ref={(el) => {
               rowRefs.current[i] = el
             }}
           >
+            {/* מימין לשמאל: האייקון, סימון הצבע של המקטע, הכותרת */}
             <svg className="anl__rowIcon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
               {GLYPHS[item.id]}
             </svg>
+            <span className="anl__rowMark" aria-hidden="true" />
             <span className="anl__rowTitle">{item.title}</span>
           </li>
         ))}

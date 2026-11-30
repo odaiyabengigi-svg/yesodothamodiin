@@ -1612,10 +1612,10 @@
   margin-bottom: 0;
 }
 
-/* כדי שהכותרת הראשית, התרשים ושורת התוצרים ייכנסו יחד במסך, המרווח
-   בין קו ההפרדה הקצר שבראש המקטע לבין הכותרת מצומצם כאן בלבד */
+/* בלי קו ההפרדה הקצר שבראש המקטע: הכותרת "מודיעין אופרטיבי" פותחת את
+   המסך, וקו הזהב היחיד הוא זה שמתחתיה */
 .chapterPage.ch3 .chLayout__main > section + #ch3-operational::before {
-  margin-bottom: 16px;
+  content: none;
 }
 
 #ch3-operational .opsec__sub--lead {
@@ -1699,6 +1699,16 @@
   --an-cyan: #45b8c8;
   --an-blue-gray: #7894a4;
   --an-muted: #647382;
+  --an-teal: #5ba3ae;
+  /* מידות היחידה תרשים + רשימה. cqi נמדד מול רוחב המסך (‎.opscreen),
+     ולכן הן מתאימות את עצמן לעמודת התוכן ולא לחלון. התרשים גדול בכ-15%
+     מן הגודל הקודם (400px). */
+  --anl-d: min(460px, 37cqi);
+  --anl-gap: clamp(56px, 9cqi, 128px);
+  /* הרשימה מצטמצמת לפני שהיחידה גולשת: סכום שלושת הרכיבים לא עולה על
+     רוחב המסך, ואותו סכום קובע גם את רוחב "מה התוצרים?" */
+  --anl-list-w: min(480px, 100cqi - var(--anl-d) - var(--anl-gap));
+  --anl-row: 66px;
   container: anl / inline-size;
   max-width: 1440px;
   padding-block: 0 clamp(28px, 3.2vw, 44px);
@@ -1706,6 +1716,7 @@
 
 .anl {
   position: relative;
+  isolation: isolate;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 22px;
@@ -1713,11 +1724,18 @@
   direction: ltr;
 }
 
-/* הכותרת והפתיח יושבים בטור הרשימה, מעליה — כך התרשים מתחיל בגובה
-   הכותרת ולא מתחתיה, והאזור כולו נכנס במסך אחד */
 .anl__head {
   direction: rtl;
   text-align: right;
+}
+
+/* "ע״י ניתוח מקיף של האויב:" — צמוד לכותרת המשנה, כחלק מאותה יחידה:
+   קטן ממנה, במשקל רגיל ובכחול־אפור */
+#ch3-operational .anl__head .opsec__purpose {
+  margin-top: 6px;
+  font-size: calc(var(--font-body-size) * 0.94);
+  font-weight: 400;
+  color: #4d6475;
 }
 
 .anl__chart {
@@ -1733,8 +1751,8 @@
   overflow: visible;
 }
 
-/* הקווים המחברים — שכבה אחת מעל הפריסה כולה. מוצגת רק כשהתרשים
-   והרשימה יושבים זה לצד זה. */
+/* קווי החיבור — שכבה אחת מעל היחידה כולה. מוצגת רק כשהתרשים והרשימה
+   יושבים זה לצד זה. דקים, בשקיפות בינונית, בצבע המקטע. */
 .anl__links {
   position: absolute;
   inset: 0;
@@ -1745,13 +1763,28 @@
   display: none;
 }
 
-/* כל חמשת הקווים באותה עוצמה — אף אחד אינו מודגש */
-.anl__links path {
+.anl__link path {
   fill: none;
-  stroke: var(--an-gold);
-  stroke-width: 1;
+  stroke: var(--c);
+  stroke-width: 1.5;
   stroke-linecap: round;
-  opacity: 0.7;
+  stroke-linejoin: round;
+  opacity: 0.75;
+}
+
+/* נקודת ההתחלה — עיגול חלול על המקטע; נקודת הסיום — עיגול מלא לפני השורה */
+.anl__linkStart {
+  fill: var(--an-ivory);
+  stroke: var(--c);
+  stroke-width: 1.6;
+}
+
+.anl__link:first-child .anl__linkStart {
+  stroke: var(--an-ivory);
+}
+
+.anl__linkEnd {
+  fill: var(--c);
 }
 
 /* ---------- התרשים ---------- */
@@ -1797,8 +1830,14 @@
   opacity: 1;
 }
 
+#ch3-operational .anl,
+#ch3-operational .anl * {
+  cursor: default;
+}
+
 /* ---------- הרשימה ---------- */
 .anl__list {
+  position: relative;
   direction: rtl;
   width: 100%;
   margin: 0;
@@ -1806,19 +1845,21 @@
   list-style: none;
 }
 
-/* חמש שורות מידע זהות — אותו משקל, אותו צבע, בלי רקע ובלי מצב פעיל.
-   רק קו הפרדה עדין בין שורה לשורה. */
+
+/* חמש שורות זהות בגובה קבוע — אותו משקל, אותו צבע, בלי רקע ובלי מצב
+   פעיל. רק קו הפרדה עדין בין שורה לשורה, ברוחב הרשימה בלבד. */
 .anl__list .anl__row {
+  box-sizing: border-box;
   display: flex;
   align-items: center;
   gap: 14px;
   min-height: 52px;
   margin: 0;
-  padding: 10px 18px;
-  border-bottom: 1px solid rgba(7, 31, 51, 0.14);
+  padding: 10px 8px;
+  border-bottom: 1px solid rgba(7, 31, 51, 0.12);
   font-family: var(--font-heading);
   font-size: var(--font-body-size);
-  font-weight: 500;
+  font-weight: 700;
   line-height: 1.35;
   color: var(--an-navy);
   text-align: right;
@@ -1826,48 +1867,76 @@
 
 .anl__rowIcon {
   flex: none;
-  width: 26px;
-  height: 26px;
-  color: var(--an-blue-gray);
+  width: 28px;
+  height: 28px;
+  color: var(--an-navy-soft);
+}
+
+/* סימון הצבע — קו קצר בצבע המקטע המקביל בתרשים */
+.anl__rowMark {
+  flex: none;
+  width: 24px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--c);
 }
 
 /* ---------- שני טורים ---------- */
 /* גם רוחב החלון וגם רוחב העמודה: מתחת ל-1000px הפריסה תמיד טור אחד,
-   ומעליו — רק כשעמודת התוכן רחבה דיה לשני הטורים */
+   ומעליו — רק כשעמודת התוכן רחבה דיה לשני הטורים.
+
+   התרשים משמאל, הכותרת והרשימה מימין, והיחידה כולה צמודה לימין.
+   מרכז התרשים מיושר מול מרכז הרשימה בלי מיקום שרירותי: התרשים יושב
+   בשורת הרשימה (align-self: center), ושוליים שליליים של חצי קוטר מכל
+   צד מבטלים את גובהו בחישוב השורה. מה שבולט ממנו מעל השורה ומתחתיה
+   (--anl-rise) נשמר כגובה מינימלי לשורת הכותרת וכריפוד תחתון. */
 @media (min-width: 1000px) {
   @container anl (min-width: 660px) {
     .anl {
-      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+      --anl-rise: max(0px, (var(--anl-d) - 5 * var(--anl-row)) / 2);
+      grid-template-columns: var(--anl-d) minmax(0, var(--anl-list-w));
       grid-template-areas:
-        "chart head"
+        ". head"
         "chart list";
-      grid-template-rows: auto auto;
-      column-gap: clamp(40px, 6cqi, 96px);
-      row-gap: 18px;
+      grid-template-rows: minmax(var(--anl-rise), auto) auto;
+      justify-content: end;
+      column-gap: var(--anl-gap);
+      row-gap: 0;
+      padding-bottom: var(--anl-rise);
     }
     .anl__head {
       grid-area: head;
       align-self: end;
+      padding-bottom: 14px;
     }
     .anl__chart {
       grid-area: chart;
-      max-width: 400px;
+      align-self: center;
+      width: var(--anl-d);
+      max-width: none;
+      height: var(--anl-d);
+      margin-block: calc(var(--anl-d) / -2);
     }
     .anl__list {
       grid-area: list;
-      align-self: start;
+    }
+    .anl__list .anl__row {
+      height: var(--anl-row);
+      min-height: 0;
+      padding-block: 0;
     }
     .anl__links {
       display: block;
     }
-  }
-
-  @container anl (min-width: 1100px) {
-    .anl {
-      grid-template-columns: minmax(430px, 0.9fr) minmax(560px, 1.1fr);
-    }
-    .anl__list .anl__row {
-      min-height: 56px;
+    /* עיטורי הרקע (המצפן וקווי המפה) מוחלשים מאחורי הרשימה והכותרת:
+       הינומה בצבע הרקע השמנתי, שנמוגה בשוליה — לא כרטיס ולא מסגרת */
+    .anl__list::before {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      inset: -170px -130px -80px -40px;
+      pointer-events: none;
+      background: radial-gradient(closest-side, rgba(247, 243, 234, 0.96) 62%, rgba(247, 243, 234, 0.8) 82%, rgba(247, 243, 234, 0));
     }
   }
 }
@@ -1879,22 +1948,29 @@
 }
 
 /* ---------- התוצרים ---------- */
-/* בלי הקו האנכי של ‎.opnote: כאן הפסקה נסגרת בקו הפרדה אופקי דק */
+/* אזור סיכום: קו אנכי טורקיז דק מימין, הכותרת מודגשת והטקסט אחריה —
+   בלי כרטיס, מסגרת, צל או קו זהב לרוחב המסך. ברוחב היחידה תרשים + רשימה. */
 .opnote--out {
   max-width: none;
   margin-top: clamp(22px, 2.6vw, 34px);
-  padding-block-end: clamp(16px, 1.8vw, 22px);
-  border-bottom: 1px solid rgba(197, 160, 68, 0.4);
-  color: var(--an-navy-soft);
+  padding-block: 4px;
+  padding-inline-start: 18px;
+  border-inline-start: 3px solid var(--an-teal);
+  color: var(--an-navy);
+}
+
+@media (min-width: 1000px) {
+  @container anl (min-width: 660px) {
+    #ch3-operational .opnote--out {
+      box-sizing: border-box;
+      width: calc(var(--anl-d) + var(--anl-gap) + var(--anl-list-w));
+      max-width: 100%;
+    }
+  }
 }
 
 .opnote--out::before {
   content: none;
-}
-
-.opnote--out .opnote__dot {
-  background: transparent;
-  border-color: var(--an-gold);
 }
 
 .opnote--out .opnote__label {

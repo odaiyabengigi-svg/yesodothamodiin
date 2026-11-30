@@ -33,13 +33,11 @@ export default function S3Operational() {
             <h3 className="opsec__sub opsec__sub--lead" id="ch3-op-how">
               {op.howTitle}
             </h3>
-            <span className="gold-rule gold-rule--sm" aria-hidden="true" />
             <p className="opsec__purpose">{op.howLead}</p>
           </AnalysisWheel>
 
-          {/* התוצר — טקסט על הרקע, סימון זהב חלול וקו הפרדה דק מתחתיו */}
+          {/* התוצר — אזור סיכום: קו אנכי טורקיז דק מימין, בלי כרטיס ובלי מסגרת */}
           <p className="opnote opnote--out">
-            <span className="opnote__dot opnote__dot--gold" aria-hidden="true" />
             <span className="opnote__label">{op.outcomeLabel}</span>
             {op.outcome}
           </p>
