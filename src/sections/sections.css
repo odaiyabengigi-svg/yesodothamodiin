@@ -1029,6 +1029,8 @@
    אנימציה. */
 .traits__list {
   display: grid;
+  /* כל שבעת הפסים באותו גובה — גובה הפס הגבוה ביותר */
+  grid-auto-rows: 1fr;
   max-width: 1350px;
   margin: 32px 0 0;
   padding: 0;
@@ -1036,12 +1038,13 @@
   border-block: 1px solid rgba(196, 163, 71, 0.35);
 }
 
-/* הפס: מימין לשמאל (RTL) — פס הדגשה, אייקון, כותרת, הסבר. הכותרת בעמודה
-   ברוחב קבוע, כך שכל ההסברים מתחילים מאותו קו */
+/* הפס: מימין לשמאל (RTL) — פס הדגשה, אייקון, כותרת (כ-30%), הסבר (כ-50%)
+   ותמונת המחשה (כ-20%). העמודות זהות בכל הפסים, כך שכל ההסברים מתחילים
+   מאותו קו וכל התמונות עומדות זו מתחת לזו */
 .trait {
   position: relative;
   display: grid;
-  grid-template-columns: 34px minmax(200px, 300px) minmax(0, 1fr);
+  grid-template-columns: 34px minmax(200px, 0.27fr) minmax(0, 0.53fr) minmax(160px, 0.2fr);
   align-items: start;
   column-gap: 18px;
   margin: 0;
@@ -1075,6 +1078,24 @@
   width: 34px;
   height: 34px;
   color: var(--teal);
+}
+
+/* תמונת ההמחשה: 160×85 קבוע, ממורכזת אנכית בפס ומוצמדת לקצה השמאלי.
+   פינות מעוגלות קלות וקו כחול-אפור עדין — בלי מסגרת עבה, צל כבד, hover
+   או אנימציה. אם התמונה אינה נטענת, התא שומר על מידותיו והפס אינו נשבר */
+.trait__art {
+  display: block;
+  align-self: center;
+  justify-self: end;
+  width: 160px;
+  height: 85px;
+  margin-inline-start: 14px;
+  object-fit: cover;
+  object-position: center;
+  border: 1px solid rgba(59, 85, 110, 0.18);
+  border-radius: 5px;
+  background: #efe7d6;
+  box-shadow: 0 1px 3px rgba(7, 26, 45, 0.06);
 }
 
 /* ‏contents: הכותרת וההסבר הם שני תאים נפרדים ברשת של הפס */
@@ -1125,6 +1146,17 @@
 
   #unique-traits .trait__text {
     grid-column: 2;
+  }
+
+  .trait__art {
+    grid-column: 2;
+    justify-self: start;
+    margin: 6px 0 0;
+  }
+
+  /* בעמודה אחת התמונה יורדת מתחת להסבר; כל פס בגובה שלו, בלי חלל ריק */
+  .traits__list {
+    grid-auto-rows: auto;
   }
 }
 
