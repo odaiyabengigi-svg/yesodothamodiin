@@ -1,5 +1,5 @@
 import * as d from '../data/chapter-2.js'
-import { Prose, Section, SubHead, TopicLinks, VideoArea } from '../components/parts'
+import { Prose, Section, SubHead, VideoArea } from '../components/parts'
 import Explorer from '../interactions/Explorer'
 import { PagedChoice, QuizStepper } from '../interactions/exercises'
 import { FourMs, ReadinessBalance, SpaceTimeline } from '../interactions/visuals'
@@ -14,7 +14,6 @@ const COLLECTION = d.space1.paras[0].match(/יכולות האיסוף והמחק
 export const meta = {
   hero: d.hero,
   topics: [
-    { id: 'c2-intro', label: d.intro.topicsTitle },
     { id: 'c2-basics', label: d.basicsVideo.title },
     { id: 'c2-concepts', label: d.concepts.title },
     { id: 'c2-four-m', label: d.fourM.title },
@@ -40,12 +39,8 @@ const body = (item) => (
 export default function Chapter2() {
   return (
     <>
-      {/* שקף 29 */}
-      <Section id="c2-intro" slides={29} label={d.intro.topicsTitle}>
-        <Prose paras={d.intro.paras} />
-        <p className="wrn-instr">{d.intro.hint}</p>
-        <TopicLinks title={d.intro.topicsTitle} items={d.intro.topics} />
-      </Section>
+      {/* שקף 29 ("נושאי הלמידה") הוסר בכוונה — הפרק נפתח ישר בסרטון, כמו
+          פרקי "מעגל המודיעין". ראו REMOVED ב-qa/check-content.mjs. */}
 
       {/* שקפים 30–31 */}
       <Section id="c2-basics" slides={[30, 31]} title={d.basicsVideo.title}>
