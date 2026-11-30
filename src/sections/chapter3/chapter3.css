@@ -687,6 +687,11 @@
   align-self: center;
   justify-self: stretch;
   min-width: 0;
+  /* התצלום מוסט 90 פיקסלים שמאלה, אל תוך מסגרת ה-5 ס״מ שמשמאל לאזור
+     התוכן. ‏transform ולא margin: הפריסה — הכותרת, הטקסט והמרווחים —
+     אינה זזה. ההסטה מוגבלת כך שבין התצלום לשפת החלון יישארו תמיד 99
+     פיקסלים לפחות; במסגרת צרה (24px) אין הסטה כלל. */
+  transform: translateX(calc(-1 * clamp(0px, var(--ch-frame, 0px) - 99px, 90px)));
 }
 
 .lm__img {
