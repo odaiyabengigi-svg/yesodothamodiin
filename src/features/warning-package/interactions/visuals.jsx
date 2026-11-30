@@ -1,6 +1,10 @@
 import { useId, useRef, useState } from 'react'
 import Icon from '../../../components/Icons/Icons'
 import { OptionGroup } from '../components/parts'
+import whoArt from '../assets/four-ms/who.jpg'
+import whatArt from '../assets/four-ms/what.jpg'
+import whenArt from '../assets/four-ms/when.jpg'
+import whereArt from '../assets/four-ms/where.jpg'
 
 /* ההמחשות של הלומדה. כל הכיתובים הם טקסט HTML חי מקובצי הפרקים; הגרפיקה
    עצמה (SVG / CSS) קישוט בלבד (aria-hidden), ואין בה טקסט. */
@@ -107,35 +111,37 @@ export function ArtCaptions({ title, groups }) {
 }
 
 /* ---------- ארבעת המ״מים ----------
-   מבנה אחד: ארבעה רבעים סביב מוקד — תמונת ההתרעה על הפיגוע. כל רבע הוא
-   כפתור שנפתח במקומו ומציג את השאלה שלו; אפשר לפתוח את כולם יחד. */
-const M_ICONS = ['people', 'target', 'clock', 'map']
+   ארבעה כרטיסי קריאה במערך 2×2 (מימין לשמאל: מי? · מה? · מתי? · מקום).
+   בכל כרטיס הטקסט מימין והדימוי משמאל; צד הדימוי הפונה לטקסט נמוג אל
+   הקרם של הכרטיס (mask ב-CSS). הדימויים קישוט בלבד — המשמעות בטקסט.
+   השיוך לפי השאלה עצמה, כך ששינוי סדר בנתונים לא יחליף תמונות. */
+const M_ART = {
+  'מי?': { src: whoArt, pos: '30% 50%' },
+  'מה?': { src: whatArt, pos: '38% 50%' },
+  'מתי?': { src: whenArt, pos: '40% 55%' },
+  מקום: { src: whereArt, pos: '34% 50%' },
+}
 
 export function FourMs({ items }) {
-  const base = useId()
-  const [open, setOpen] = useState([])
-  const toggle = (i) => setOpen((list) => (list.includes(i) ? list.filter((x) => x !== i) : [...list, i]))
   return (
-    <div className="wrn-4m">
-      <span className="wrn-4m__hub" aria-hidden="true">
-        <Icon name="radar" size={30} />
-      </span>
-      {items.map((item, i) => {
-        const on = open.includes(i)
+    <ul className="wrn-4m">
+      {items.map((item) => {
+        const art = M_ART[item.q]
         return (
-          <div key={item.q} className={`wrn-4m__cell${on ? ' is-on' : ''}`}>
-            <button type="button" className="wrn-4m__btn" aria-expanded={on} aria-controls={`${base}-${i}`} onClick={() => toggle(i)}>
-              <Icon name={M_ICONS[i]} size={26} className="wrn-4m__icon" />
-              <span className="wrn-4m__q">{item.q}</span>
-              <Icon name="chevron" size={18} className="wrn-4m__chev" />
-            </button>
-            <p className="wrn-4m__text" id={`${base}-${i}`} hidden={!on}>
-              {item.text}
-            </p>
-          </div>
+          <li key={item.q} className="wrn-4m__card">
+            <div className="wrn-4m__body">
+              <p className="wrn-4m__q">{item.q}</p>
+              <p className="wrn-4m__text">{item.text}</p>
+            </div>
+            {art && (
+              <div className="wrn-4m__media" aria-hidden="true">
+                <img src={art.src} alt="" loading="lazy" decoding="async" style={{ objectPosition: art.pos }} />
+              </div>
+            )}
+          </li>
         )
       })}
-    </div>
+    </ul>
   )
 }
 
