@@ -11,8 +11,9 @@ import '../../styles/c1-affinities-bg.css'
    ורק הנבחר נראה), ושום פעולה שמזיזה את הגלילה או את המיקוד מעצמה. */
 
 /* ---------- שלוש הזיקות להתרעה ----------
-   "התרעה" במרכז, ושלושת העקרונות האחרים סביבה. הלחיצה על עיקרון מדגישה
-   את הקו שמחבר אותו אל המרכז ומציגה את הזיקה בלוח הקבוע שלצד התרשים. */
+   "התרעה" במרכז, ושלושת העקרונות האחרים סביבה. ההנחיה יושבת מעל
+   התרשים. הלחיצה על עיקרון מדגישה את הקו שמחבר אותו אל המרכז ומציגה את
+   הזיקה באזור ההסבר שמתחת לתרשים. */
 const MAP_W = 400
 const MAP_H = 340
 const HUB = [200, 196]
@@ -29,6 +30,7 @@ export function AffinityMap({ label, center, nodeLabels, items }) {
 
   return (
     <div className="c1-aff">
+      <p className="c1-aff__hint">{ui.chooseItem}</p>
       <div className="c1-aff__map" role="group" aria-label={label}>
         <svg viewBox={`0 0 ${MAP_W} ${MAP_H}`} aria-hidden="true" focusable="false">
           <circle className="c1-aff__orbit" cx={HUB[0]} cy={HUB[1]} r="150" />
@@ -57,8 +59,7 @@ export function AffinityMap({ label, center, nodeLabels, items }) {
         })}
       </div>
 
-      <div className="c1-stack c1-aff__panels" aria-live="polite">
-        <p className={`c1-stack__item c1-placeholder${active == null ? ' is-on' : ''}`}>{ui.chooseItem}</p>
+      <div className={`c1-stack c1-aff__panels${active == null ? ' is-empty' : ''}`} aria-live="polite">
         {items.map((item, i) => (
           <div key={item.title} id={`${base}-panel-${i}`} className={`c1-stack__item c1-panel${i === active ? ' is-on' : ''}`} role="region" aria-labelledby={`${base}-title-${i}`}>
             <h3 className="c1-panel__title" id={`${base}-title-${i}`}>

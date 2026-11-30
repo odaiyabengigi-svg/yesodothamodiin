@@ -130,6 +130,18 @@ export default function Chapter1() {
       {/* שקף 8: התרעה במרכז, ושלושת העקרונות האחרים סביבה */}
       <Sec id="c1-affinities" slides={8} title={d.affinities.title} tone="navy" className="c1-affinities">
         <Paras paras={d.affinities.intro} className="c1-prose--wide" />
+        {/* מפת ההתרעה — דקורטיבית (המלל כולו בתרשים ובהסבר). במסך רחב היא
+            הטור השמאלי של המקטע, בגודל קבוע; במסך צר — שורה מלאה מתחת
+            לפתיח. בחירת פריט אינה משנה את גודלה או את מיקומה. */}
+        <img
+          className="c1-aff-visual"
+          src="/images/three-links-warning-map.webp"
+          alt=""
+          aria-hidden="true"
+          width="1672"
+          height="941"
+          decoding="async"
+        />
         <AffinityMap label={d.affinities.title} center={WARNING} nodeLabels={[DETERRENCE, DECISION, DEFENCE]} items={d.affinities.items} />
       </Sec>
 

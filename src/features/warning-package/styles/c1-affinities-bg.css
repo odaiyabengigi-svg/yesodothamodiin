@@ -34,7 +34,11 @@
   height: auto;
   transform: none;
   pointer-events: none;
-  background-color: #061d31;
+  /* ‎background מלא ולא background-color: אחרת נשארת תמונת הרקע של קו
+     המעבר הכללי (קו זהב דק עם נקודה), שנמתחה לגובה המקטע ונראתה כקו
+     באמצעו. הגוון זהה לכחול שבקובץ מפת ההתרעה (#011c30), כך שהקצה הימני
+     של התמונה נבלע ברקע בלי גרדיאנט */
+  background: #011c30;
   /* עצירות ביניים בכל קצה, כדי שהמעבר יהיה הדרגתי ולא ייקרא כקו */
   --c1-aff-top: 90px;
   --c1-aff-bottom: 100px;
@@ -83,68 +87,109 @@
   }
 }
 
-/* ---------- מפת ההתרעה ----------
-   התמונה (1672×941, ‏16:9) כפי שהיא — בלי טקסט ובלי שינוי. היא שכבה
-   (‎::before) של שורת התרשים ‎.c1-aff, שנפרשת על כל רוחב אזור התוכן:
-   צמודה לקצה השמאלי שלה, ברוחב 54% ממנה, ממורכזת אנכית — וביחס 16:9
-   היא בגובה השורה בקירוב. ‏z-index שלילי מניח אותה מתחת לתרשים,
-   לכפתורים ולמלל (שנשארים חדים ולחיצים), ו-pointer-events: none — היא
-   אינה תופסת לחיצות.
+/* ---------- מפת ההתרעה והפריסה ----------
+   התמונה (1672×941) היא אלמנט <img> אמיתי (‎.c1-aff-visual) ולא שכבת
+   רקע. הפייד מוטמע בקובץ עצמו (חציו הימני כחול ריק), ולכן אין כאן מסכה
+   או גרדיאנט.
 
-   אמצעי הגילוי ונקודת המטרה נמצאים ב-55% השמאליים של הקובץ; ממנו
-   ימינה הקובץ כחול ריק. מלל הפריט שנבחר (בצד שמאל של השורה) מוגבל
-   ברוחבו ונצמד לימין הטור שלו, כך שהוא יושב על הכחול הריק — מימין
-   לנקודת המטרה — ולא על האלומות. ‏contain — בלי חיתוך, מתיחה או מעיכה.
+   מסך רחב (אזור תוכן של 1180px ומעלה — כלומר מעל 1366): שני טורים.
+   מימין הכותרת, הפתיח, ההנחיה, התרשים ואזור ההסבר; משמאל התמונה —
+   52% מרוחב אזור התוכן (בלי תפריט הפרק), בגובה קבוע וצמודה לקצה השמאלי.
+   היא נעוצה בראש הטור (align-self: start) ואינה תלויה בגובה הטור הימני,
+   ולכן פתיחת הסבר מאריכה את העמוד בלבד — בלי להזיז או להקטין אותה.
 
-   המסכה: מעבר ארוך ועדין מן הקצה הימני של התמונה אל הכחול של המקטע,
-   ומעבר קצר בשאר הקצוות — כדי שלא תיראה כמלבן מודבק. בלי מסגרת, צל
-   או פינות מעוגלות. */
-.wrn-c1 #c1-affinities .c1-aff {
-  position: relative;
-}
-
-.wrn-c1 #c1-affinities .c1-aff::before {
-  content: '';
-  position: absolute;
-  top: 50%;
-  left: 0;
-  z-index: -1;
-  width: 54%;
-  aspect-ratio: 16 / 9;
-  transform: translateY(-50%);
-  background: url('/images/three-links-warning-map.webp') center / contain no-repeat;
+   מסך צר: טור אחד — כותרת, פתיח, התמונה בשורה מלאה, ואחריה ההנחיה,
+   התרשים וההסבר. */
+.wrn-c1 #c1-affinities .c1-aff-visual {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-inline: 0;
   pointer-events: none;
-  --c1-map-x: linear-gradient(to right, transparent 0, #000 5%, #000 62%, rgba(0, 0, 0, 0.55) 82%, transparent 100%);
-  --c1-map-y: linear-gradient(to bottom, transparent 0, #000 8%, #000 92%, transparent 100%);
-  -webkit-mask-image: var(--c1-map-x), var(--c1-map-y);
-  -webkit-mask-composite: source-in;
-  mask-image: var(--c1-map-x), var(--c1-map-y);
-  mask-composite: intersect;
+  user-select: none;
 }
 
-.wrn-c1 #c1-affinities .c1-aff__panels {
+/* התרשים וההסבר — תמיד טור אחד, צמוד לימין: ההנחיה, התרשים, ואזור
+   ההסבר ברוחב התרשים */
+.wrn-c1 #c1-affinities .c1-aff {
+  --c1-aff-w: min(100%, 460px);
+  grid-template-columns: minmax(0, 1fr);
   justify-items: start;
+  gap: clamp(18px, 2cqi, 28px);
 }
 
-.wrn-c1 #c1-affinities .c1-aff__panels > .c1-stack__item {
-  max-width: 360px;
+.wrn-c1 #c1-affinities .c1-aff__hint {
+  margin: 0;
+  color: var(--teal-light);
 }
 
-/* אזור תוכן שאין בו מקום לתמונה לצד המלל (מתחת ל-1200px — כבר ב-1366
-   עם תפריט הפרק): התמונה עוברת לשורה משלה מעל התרשים, צמודה לשמאל,
-   עד 760px ובגודל יחסי — כל שלושת אמצעי הגילוי ונקודת המטרה גלויים, ושום
-   מלל אינו יושב עליה. המלל של הפריט חוזר לרוחבו המלא. */
-@container (max-width: 1199px) {
-  .wrn-c1 #c1-affinities .c1-aff::before {
-    position: static;
-    grid-column: 1 / -1;
-    justify-self: end;
-    width: 100%;
-    max-width: 760px;
-    transform: none;
+.wrn-c1 #c1-affinities .c1-aff__map {
+  width: var(--c1-aff-w);
+  margin-inline: 0;
+}
+
+/* אזור ההסבר: נפתח רק אחרי בחירה (לפני כן אינו תופס מקום), ברוחב
+   התרשים, מיושר לימין, עם קו טורקיז דק בצד ימין */
+.wrn-c1 #c1-affinities .c1-aff__panels {
+  width: var(--c1-aff-w);
+}
+
+.wrn-c1 #c1-affinities .c1-aff__panels.is-empty {
+  display: none;
+}
+
+.wrn-c1 #c1-affinities .c1-aff__panels > .c1-stack__item:not(.is-on) {
+  display: none;
+}
+
+.wrn-c1 #c1-affinities .c1-panel {
+  text-align: right;
+  border-inline-start: 2px solid var(--c1-turq);
+}
+
+@container (min-width: 1180px) {
+  /* התמונה צמודה לקצה השמאלי של אזור התוכן: בלי שולי המסגרת משמאל */
+  .wrn-c1 #c1-affinities.c1-sec {
+    padding-inline-end: 0;
   }
 
-  .wrn-c1 #c1-affinities .c1-aff__panels > .c1-stack__item {
+  .wrn-c1 #c1-affinities .c1-sec__in {
+    display: grid;
+    /* ב-RTL הטור הראשון הוא הימני: התוכן, ואחריו (משמאל) התמונה */
+    grid-template-columns: minmax(0, 1fr) 52cqi;
+    grid-template-rows: auto auto 1fr;
+    column-gap: clamp(40px, 4cqi, 72px);
+    align-items: start;
     max-width: none;
+    margin-inline: 0;
+    /* הקצה הימני של התוכן נשאר בקו של שאר המקטעים (1280px ממורכזים) */
+    padding-inline-start: max(0px, (100cqi - 1280px) / 2 - var(--wrn-frame));
+  }
+
+  .wrn-c1 #c1-affinities .c1-sec__in > .c1-title {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .wrn-c1 #c1-affinities .c1-sec__in > .c1-prose {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .wrn-c1 #c1-affinities .c1-sec__in > .c1-aff {
+    grid-column: 1;
+    grid-row: 3;
+  }
+
+  .wrn-c1 #c1-affinities .c1-sec__in > .c1-aff-visual {
+    grid-column: 2;
+    grid-row: 1 / span 3;
+    align-self: start;
+    height: clamp(520px, 37cqi, 600px);
+    margin-top: 0;
+    /* חציו הימני של הקובץ כחול ריק: הקצה השמאלי — אמצעי הגילוי ונקודת
+       המטרה — נשאר גלוי במלואו */
+    object-fit: cover;
+    object-position: left center;
   }
 }
