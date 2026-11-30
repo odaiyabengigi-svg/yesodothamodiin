@@ -5,6 +5,8 @@ import { ui } from '../../data/ui'
 import { Paras } from './base'
 import { CasePlate, GapFigure, LensGlyph } from './figures'
 import '../../styles/c1-affinities-bg.css'
+import '../../styles/c1-warning.css'
+import { withExampleLabel } from '../../../../components/ExampleLabel/ExampleLabel'
 
 /* הרכיבים האינטראקטיביים של פרק 1. בכולם: כפתורי button אמיתיים, לוח
    קריאה קבוע שאינו משנה את גובה העמוד בהחלפה (כל הלוחות יושבים באותו תא
@@ -277,50 +279,42 @@ export function CaseTimeline({ id, cases, minimum = 2 }) {
   )
 }
 
-/* ---------- סוגי ההתרעות — ארבע שורות גדולות ----------
-   אותה טבלה ואותם נתונים: סוג ההתרעה מימין, הדוגמה משמאל, וקו דק שמקשר
-   ביניהם. נשארת טבלה לכל דבר (role מפורש, כי התצוגה אינה תצוגת טבלה),
-   ובמסך צר כל שורה מוצגת זו מתחת לזו עם כותרת העמודה מעל כל תא. */
-export function TypeRows({ caption, head, rows }) {
+/* ---------- סוגי ההתרעות — ארבעה כרטיסים ----------
+   כרטיס לכל סוג: אייקון עגול מימין, שם הסוג בכותרת מודגשת, ומתחתיו
+   הדוגמה שבטבלת המקור. כותרת העמודה "דוגמה" משמשת כתווית, והמילה
+   "דוגמה:" מודגשת לפי הכלל של האתר (withExampleLabel). אין כאן הסבר
+   נפרד לכל סוג — בטבלת המקור יש רק שם ודוגמה. */
+const TYPE_ICONS = ['globe', 'target', 'radar', 'chart']
+const TYPE_TONES = ['turq', 'gold', 'gold', 'turq']
+
+export function TypeCards({ head, rows }) {
   return (
-    <table className="c1-types" role="table">
-      <caption className="sr-only">{caption}</caption>
-      <thead role="rowgroup">
-        <tr role="row">
-          {head.map((h) => (
-            <th key={h} role="columnheader" scope="col">
-              {h}
-            </th>
-          ))}
-        </tr>
-      </thead>
-      <tbody role="rowgroup">
-        {rows.map(([type, example]) => (
-          <tr key={type} role="row">
-            <th role="rowheader" scope="row" data-label={head[0]}>
-              <span className="c1-types__icon" aria-hidden="true">
-                <Icon name="radar" size={22} />
-              </span>
-              <span>{type}</span>
-            </th>
-            <td role="cell" data-label={head[1]}>
-              <span>{example}</span>
-            </td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
+    <ul className="c1-tcards">
+      {rows.map(([type, example], i) => (
+        <li key={type} className={`c1-tcard c1-tcard--${TYPE_TONES[i % TYPE_TONES.length]}`}>
+          <span className="c1-tcard__icon" aria-hidden="true">
+            <Icon name={TYPE_ICONS[i % TYPE_ICONS.length]} size={22} />
+          </span>
+          <div className="c1-tcard__body">
+            <h4 className="c1-tcard__title">{type}</h4>
+            <p className="c1-tcard__ex">{withExampleLabel(`${head[1]}: ${example}`)}</p>
+          </div>
+        </li>
+      ))}
+    </ul>
   )
 }
 
-/* ---------- "אין התרעה בחלל ריק" — הדגשה טיפוגרפית ----------
-   הפסקה כפי שהיא, בפריסה של שיח: המשפט הפותח, ואחריו ארבעת חלקי השיח
-   שבהמשך הפסקה — כל חלק בתא משלו. הפיצול נעשה לפי הפיסוק של הפסקה עצמה
-   (אחרי הנקודתיים, בפסיק ובוי"ו החיבור); שום מילה אינה משתנה, ואם המבנה
-   אינו כצפוי — הפסקה מוצגת כפסקה אחת מודגשת. */
+/* ---------- "אין התרעה בחלל ריק" — תרשים שיח קמ״ן–מפקד ----------
+   הפסקה כפי שהיא: המשפט הפותח (עד הנקודתיים) הוא כותרת המשנה, וארבעת
+   חלקי השיח שאחריו הם ארבעת הרכיבים סביב המרכז — מימין לשמאל, לפי סדרם
+   בפסקה. הפיצול נעשה לפי הפיסוק של הפסקה עצמה (אחרי הנקודתיים, בפסיק
+   ובוי"ו החיבור); בכותרות הרכיבים יורד סימן הפיסוק שבסופן, ובשני יורדת
+   וי"ו החיבור ("מה אתה נדרש לעשות"). אם המבנה אינו כצפוי — הפסקה
+   מוצגת כפסקה אחת. התרשים סטטי: בלי לחיצה, hover או מצב נבחר. */
 const BEAT_ICONS = ['eye', 'target', 'clock', 'scale']
 
-export function DialogueLine({ text }) {
+export function WarningDialogue({ text, center, link }) {
   const at = text.indexOf(': ')
   const lead = at < 0 ? text : text.slice(0, at + 1)
   const beats =
@@ -331,21 +325,54 @@ export function DialogueLine({ text }) {
           .split(/(?<=,)\s+|\s+(?=ו\S+\s)/)
           .filter(Boolean)
 
-  if (beats.length !== BEAT_ICONS.length) return <p className="c1-say c1-say--plain">{text}</p>
+  if (beats.length !== BEAT_ICONS.length) return <p className="c1-dlg__plain">{text}</p>
+
+  const labels = beats.map((b, i) => {
+    const t = b.replace(/[,.]$/, '')
+    return i === 1 ? t.replace(/^ו/, '') : t
+  })
 
   return (
-    <p className="c1-say">
-      <span className="c1-say__lead">{lead}</span>{' '}
-      <span className="c1-say__beats">
-        {beats.map((beat, i) => (
-          <span key={i} className="c1-say__beat">
-            <span className="c1-say__icon" aria-hidden="true">
-              <Icon name={BEAT_ICONS[i]} size={24} />
+    <div className="c1-dlg">
+      <h3 className="c1-dlg__lead">{lead}</h3>
+
+      <div className="c1-dlg__radar">
+        {/* המרכז — עיגול כחול כהה בתוך טבעות רדאר דקות */}
+        <div className="c1-dlg__center">
+          <svg className="c1-dlg__rings" viewBox="0 0 280 280" aria-hidden="true" focusable="false">
+            <circle className="c1-dlg__ring c1-dlg__ring--dash" cx="140" cy="140" r="132" />
+            <circle className="c1-dlg__ring" cx="140" cy="140" r="112" />
+            <path className="c1-dlg__arc c1-dlg__arc--gold" d="M140 8 A132 132 0 0 1 268 108" />
+            <path className="c1-dlg__arc c1-dlg__arc--turq" d="M20 192 A132 132 0 0 0 110 269" />
+            <path className="c1-dlg__tick" d="M140 0v22M140 258v22" />
+            <circle className="c1-dlg__blip c1-dlg__blip--gold" cx="232" cy="74" r="3.5" />
+            <circle className="c1-dlg__blip c1-dlg__blip--turq" cx="58" cy="210" r="3.5" />
+          </svg>
+          <div className="c1-dlg__hub">
+            <span className="c1-dlg__hubIcon" aria-hidden="true">
+              <Icon name="radar" size={22} />
             </span>
-            <span className="c1-say__text">{beat}</span>{' '}
-          </span>
-        ))}
-      </span>
-    </p>
+            {center.map((line) => (
+              <span key={line} className="c1-dlg__hubLine">
+                {line}
+              </span>
+            ))}
+          </div>
+        </div>
+
+        <ol className="c1-dlg__nodes">
+          {labels.map((label, i) => (
+            <li key={label} className={`c1-dlg__node c1-dlg__node--${i + 1}`}>
+              <span className="c1-dlg__icon" aria-hidden="true">
+                <Icon name={BEAT_ICONS[i]} size={30} />
+              </span>
+              <span className="c1-dlg__label">{label}</span>
+            </li>
+          ))}
+        </ol>
+      </div>
+
+      {link ? <p className="c1-dlg__link">{link}</p> : null}
+    </div>
   )
 }

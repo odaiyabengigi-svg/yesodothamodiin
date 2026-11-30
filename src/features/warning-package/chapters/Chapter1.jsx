@@ -3,7 +3,7 @@ import { VideoArea, rich } from '../components/parts'
 import { ui } from '../data/ui'
 import { Paras, Sec, goldQuotes, splitFirstSentence } from './chapter1/base'
 import { GapFigure } from './chapter1/figures'
-import { AffinityMap, CaseTimeline, DialogueLine, LanirModel, SurpriseLenses, TypeRows } from './chapter1/interactive'
+import { AffinityMap, CaseTimeline, LanirModel, SurpriseLenses, TypeCards, WarningDialogue } from './chapter1/interactive'
 import { Oct7Tasks, StatementStepper } from './chapter1/exercises'
 import SecurityCompass from './chapter1/SecurityCompass'
 import PrinciplesTable from './chapter1/PrinciplesTable'
@@ -122,10 +122,10 @@ export default function Chapter1() {
       {/* שקף 7 — ההתרעה, וסוגי ההתרעות */}
       <Sec id="c1-warning" slides={7} title={d.warning.title} className="c1-warning">
         <Paras paras={d.warning.paras.slice(0, WARNING_KEY)} className="c1-prose--wide" />
-        <DialogueLine text={d.warning.paras[WARNING_KEY]} />
+        <WarningDialogue text={d.warning.paras[WARNING_KEY]} center={ui.warningDialogueCenter} link={ui.warningDialogueLink} />
         <div className="c1-typesBlock">
-          <h3 className="c1-sub">{d.warning.tableTitle}</h3>
-          <TypeRows caption={d.warning.tableTitle} head={d.warning.head} rows={d.warning.rows} />
+          <h3 className="c1-typesBlock__title">{d.warning.tableTitle}</h3>
+          <TypeCards head={d.warning.head} rows={d.warning.rows} />
         </div>
       </Sec>
 
