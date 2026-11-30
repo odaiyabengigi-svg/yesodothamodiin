@@ -2024,7 +2024,7 @@
   --wint-out: max(0px, calc(var(--ch-frame, 0px) - 32px));
   display: grid;
   justify-items: center;
-  row-gap: clamp(22px, 3vh, 34px);
+  row-gap: 20px;
   width: auto;
   margin-inline: calc(-1 * var(--wint-out));
   direction: rtl;
@@ -2067,12 +2067,15 @@
   text-wrap: pretty;
 }
 
-/* ---------- הכרטיסים ---------- */
+/* ---------- הכרט/* ---------- הכרטיסים ----------
+   חמישה כרטיסים שווים בשורה אחת, 18px ביניהם. כל כרטיס: תמונה ביחס
+   הממדים של הקבצים (720×496 — בלי חיתוך נוסף) ומתחתיה אזור תוכן קומפקטי:
+   שורת כותרת (כותרת · קו זהב אנכי · אייקון) ותיאור שתופס בדיוק שתי
+   שורות — כך שכל הכותרות וכל התיאורים מתחילים באותו גובה ואין שטח ריק
+   בתחתית. מידע בלבד: בלי hover, סמן לחיצה, מצב נבחר או אנימציה. */
 .wint__cards {
-  --wint-img: 250px;
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  grid-auto-rows: 1fr;
   gap: 18px;
   width: min(100%, 1720px);
   margin: 0;
@@ -2080,28 +2083,27 @@
   list-style: none;
 }
 
-/* הכרטיס: מסגרת דקה בבז׳־זהב, פינות 16px, צל עדין מאוד, ורקע הקרם של
-   האתר בחלק התחתון. אין לו מצב מעבר עכבר. */
+/* רקע שמנת בהיר מאוד, מסגרת כחולה-אפורה דקה, פינות 10px וצל חלש מאוד */
 .wint__card {
   display: flex;
   flex-direction: column;
-  min-height: 510px;
   overflow: hidden;
-  border: 1px solid rgba(196, 163, 71, 0.42);
-  border-radius: 16px;
-  background: var(--cream);
-  box-shadow: 0 2px 10px rgba(7, 26, 45, 0.05);
+  border: 1px solid rgba(59, 85, 110, 0.2);
+  border-radius: 10px;
+  background: #fbf8f1;
+  box-shadow: 0 1px 4px rgba(7, 26, 45, 0.04);
   cursor: default;
 }
 
-/* התמונה ממלאת את רוחב הכרטיס (cover), בלי שכבה מעליה */
+/* התמונה ממלאת את כל רוחב הכרטיס, צמודה למסגרת; הפינות העליונות שלה
+   נחתכות לפי פינות הכרטיס (overflow). אם אינה נטענת — נשאר משטח בגובה
+   זהה, והכרטיס אינו נשבר */
 .wint__media {
-  position: relative;
   flex: none;
   display: block;
-  height: var(--wint-img);
+  aspect-ratio: 720 / 496;
   overflow: hidden;
-  background: var(--navy);
+  background: #e6e0d2;
 }
 
 .wint__media img {
@@ -2109,51 +2111,58 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: center;
 }
 
-/* הכותרת, הפירוט וקו הזהב הקצר מיושרים לימין, מאותו ריפוד ימני (18px)
-   בכל הכרטיסים. האייקון נשאר במרכז התחתית, כפי שהיה. */
 .wint__body {
-  flex: 1;
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: 10px;
-  padding: 22px 18px 24px;
+  align-items: stretch;
+  gap: 8px;
+  padding: 16px 18px 18px;
   direction: rtl;
   text-align: right;
 }
 
+/* שורת הכותרת: ב-RTL מימין לשמאל — הכותרת, קו זהב אנכי קצר, האייקון */
+.wint__heading {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+  min-width: 0;
+}
+
 .wint__label {
+  min-width: 0;
   font-family: var(--font-heading);
-  font-size: clamp(20px, 1.3vw, 24px);
+  font-size: clamp(18px, 1.15vw, 21px);
   font-weight: 700;
   line-height: 1.3;
   color: var(--navy);
 }
 
-.wint__facets {
-  font-size: max(15px, min(1.05vw, 18px));
-  line-height: 1.55;
-  color: var(--ink-soft);
-}
-
 .wint__line {
-  width: 36px;
-  height: 2px;
-  margin-top: 4px;
+  flex: none;
+  width: 2px;
+  height: 20px;
   border-radius: 2px;
   background: var(--gold);
 }
 
-/* האייקון — גדול, קווי ועדין, בזהב, בתחתית הכרטיס */
 .wint__glyph {
-  align-self: center;
-  width: 52px;
-  height: 52px;
-  margin-top: auto;
+  flex: none;
+  width: 24px;
+  height: 24px;
   color: var(--gold);
-  opacity: 0.85;
+}
+
+/* התיאור: כחול-אפור כהה, תמיד בגובה של שתי שורות — גם כשהוא קצר יותר */
+.wint__facets {
+  min-height: calc(2em * 1.55);
+  font-size: max(15px, min(0.95vw, 17px));
+  line-height: 1.55;
+  color: #4a5d70;
 }
 
 /* ---------- רוחב בינוני: שלושה בשורה (3 + 2) ---------- */
@@ -2161,22 +2170,13 @@
   .wint__cards {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
-
-  .wint__card {
-    min-height: 470px;
-  }
 }
 
 /* ---------- טאבלט צר: שניים בשורה ---------- */
 @container wint (max-width: 700px) {
   .wint__cards {
-    --wint-img: 200px;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 14px;
-  }
-
-  .wint__card {
-    min-height: 0;
   }
 }
 
@@ -2185,15 +2185,9 @@
   .wint__cards {
     grid-template-columns: minmax(0, 1fr);
   }
-
-  .wint__glyph {
-    width: 44px;
-    height: 44px;
-    margin-top: 6px;
-  }
 }
 
-/* ---------- מודיעין לפי תפוקה — שלוש עמודות עם תמונה ----------
+עין לפי תפוקה — שלוש עמודות עם תמונה ----------
    שלוש עמודות שוות עם קו הפרדה אנכי דק ביניהן. כל עמודה שותפה לשורות
    הרשת (subgrid): התמונה, האייקון, הכותרת, קו הזהב, ההסבר והדוגמה בשורות
    משותפות, ולכן כל השלוש מתחילות ומסתיימות באותו קו. */

@@ -6,11 +6,11 @@ import {
   intelligenceCycle,
   wholeIntelligence,
 } from '../data/chapter1'
-import purposeImage from '../assets/images/whole-intelligence/card-purpose.webp'
-import levelImage from '../assets/images/whole-intelligence/card-level.webp'
-import domainImage from '../assets/images/whole-intelligence/card-domain.webp'
-import processImage from '../assets/images/whole-intelligence/card-process.webp'
-import outputImage from '../assets/images/whole-intelligence/card-output.webp'
+import purposeImage from '../assets/images/complete-intelligence/intelligence-by-purpose.webp'
+import levelImage from '../assets/images/complete-intelligence/intelligence-by-level.webp'
+import domainImage from '../assets/images/complete-intelligence/intelligence-by-domain.webp'
+import processImage from '../assets/images/complete-intelligence/intelligence-by-process.webp'
+import outputImage from '../assets/images/complete-intelligence/intelligence-by-output.webp'
 import './sections.css'
 
 /* שורת ההסבר של כל פן היא שמות תת-הסוגים שבתוכו, נקראים מקובצי
@@ -27,7 +27,7 @@ const strip = (title) => title.replace(/^מודיעין\s+/, '')
    אינה נפתחת ב"·" */
 const facets = (list) => list.map((x) => strip(x.title)).join(' · ')
 
-/* אייקוני קו גדולים בזהב, רשת 48×48 — קישוט בלבד */
+/* אייקוני קו בזהב, רשת 48×48 — קישוט בלבד, לצד הכותרת */
 const L = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.5, strokeLinecap: 'round', strokeLinejoin: 'round' }
 const GLYPHS = {
   /* כוונת */
@@ -78,21 +78,20 @@ const GLYPHS = {
 /* חמשת הכרטיסים, מימין לשמאל, בסדר שבו חמשת המסכים מופיעים בהמשך
    הפרק: ייעוד, רמה, תחום, תהליך ותפוקה.
 
-   התמונות (720×600, src/assets/images/whole-intelligence) — קישוט בלבד,
-   alt ריק. כולן הובהרו באותה צביעה (צללים כחולים-טורקיז, אורות קרם-זהב)
-   כדי שייראו כסדרה אחת:
-     ייעוד  — אנליסטית מול מסכי מפה       ("VISINT – מודיעין חזותי")
-     רמה    — כוחות בשטח                  ("תמונה פרק 3")
-     תחום   — לוויין, אנטנה וכלי טיס      ("מעגל המודיעין - פרק 2")
-     תהליך  — מבט על על שולחן עבודה: צוות מסדר ומנתח מפות, תצלומי אוויר
-              ומסמכים (מן המוקאפ של המסך)
-     תפוקה  — מפות, תצלומים וניתוח קשרים  ("מעגל המודיעין - פרק 3") */
+   התמונות (720×496, src/assets/images/complete-intelligence) עברו צביעה
+   אחת — רוויה מופחתת, הבהרה קלה וגוונים של כחול כהה, כחול-אפור, שמנת
+   וחול — כדי שייראו כסדרה אחת:
+     ייעוד  — אנליסטית מול מסכי מפות ותצלומי אוויר
+     רמה    — מפת עולם לתכנון אסטרטגי (במקום תמונת הלוחמים הכהה)
+     תחום   — לוויין ואנטנת תקשורת מעל נוף רחב
+     תהליך  — שולחן עבודה משותף: מפות, מסמכים ותרשים תהליך
+     תפוקה  — מפות ותצלומי אוויר המתחברים למוקד אחד */
 const CARDS = [
-  { id: 'd1', list: byPurpose.items, image: purposeImage, glyph: 'target' },
-  { id: 'd2', list: byLevel.levels, image: levelImage, glyph: 'layers' },
-  { id: 'd5', list: byDomain.domains, image: domainImage, glyph: 'globe' },
-  { id: 'd4', list: intelligenceCycle.stages, image: processImage, glyph: 'flow' },
-  { id: 'd3', list: byOutput.items, image: outputImage, glyph: 'report' },
+  { id: 'd1', list: byPurpose.items, image: purposeImage, alt: 'חוקרת מודיעין מול מפות ומסכי מידע', glyph: 'target' },
+  { id: 'd2', list: byLevel.levels, image: levelImage, alt: 'מפת עולם לתכנון אסטרטגי', glyph: 'layers' },
+  { id: 'd5', list: byDomain.domains, image: domainImage, alt: 'לוויין ואנטנת תקשורת לאיסוף מידע', glyph: 'globe' },
+  { id: 'd4', list: intelligenceCycle.stages, image: processImage, alt: 'תהליך מחקר מודיעיני על שולחן עבודה', glyph: 'flow' },
+  { id: 'd3', list: byOutput.items, image: outputImage, alt: 'מפות ודוחות המחוברים לתוצר מודיעיני', glyph: 'report' },
 ]
   .map((card) => {
     const item = wholeIntelligence.divisions.find((d) => d.id === card.id)
@@ -117,21 +116,23 @@ export default function WholeIntelligence() {
         </div>
 
         {/* חמשת הכרטיסים גלויים כולם — מידע בלבד: אין בהם לחיצה, מצב,
-            חץ או שינוי במעבר עכבר. התמונה והאייקון קישוט, בלי מספרים;
-            הכותרת והפירוט הם הטקסט. */}
+            חץ או שינוי במעבר עכבר. בלי מספרים; הכותרת והפירוט הם הטקסט. */}
         <ol className="wint__cards">
           {CARDS.map((card) => (
             <li className="wint__card" key={card.id}>
-              <span className="wint__media" aria-hidden="true">
-                <img src={card.image} alt="" width="720" height="600" loading="lazy" decoding="async" />
+              <span className="wint__media">
+                <img src={card.image} alt={card.alt} width="720" height="496" loading="lazy" decoding="async" />
               </span>
               <span className="wint__body">
-                <span className="wint__label">{card.title}</span>
+                {/* ב-RTL: הכותרת מימין, קו זהב אנכי, והאייקון משמאל */}
+                <span className="wint__heading">
+                  <span className="wint__label">{card.title}</span>
+                  <span className="wint__line" aria-hidden="true" />
+                  <svg className="wint__glyph" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+                    {GLYPHS[card.glyph]}
+                  </svg>
+                </span>
                 <span className="wint__facets">{card.text}</span>
-                <span className="wint__line" aria-hidden="true" />
-                <svg className="wint__glyph" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
-                  {GLYPHS[card.glyph]}
-                </svg>
               </span>
             </li>
           ))}
