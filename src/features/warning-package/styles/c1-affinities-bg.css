@@ -6,10 +6,9 @@
 
    השכבות, מלמטה למעלה:
    - המקטע עצמו שקוף: רקע השמנת של העמוד נמצא מתחתיו.
-   - ‎::before — שכבת הרקע הכחולה. עליה
-     בלבד חלה מסכת פייד אנכית (90px למעלה, 100px למטה), ולכן במעבר
-     מן המקטע שלפני ואל המקטע שאחרי הכחול נמוג בהדרגה אל השמנת — בלי
-     קו חיתוך ובלי פס. אין פייד בצדדים, אין טשטוש ואין opacity.
+   - ‎::before — שכבת הרקע הכחולה. עליה בלבד חלה מסכת פייד בתחתית
+     (100px), ולכן במעבר אל המקטע שאחריו הכחול נמוג בהדרגה אל השמנת.
+     בראש המקטע אין פייד: הכחול מתחיל מיד מתחת לסרגל העליון.
    - ‎.c1-sec__in — הטקסט, התרשים והכפתורים, מעל השכבה (z-index), בלי
      מסכה ובאטימות מלאה.
 
@@ -39,8 +38,9 @@
      באמצעו. הגוון זהה לכחול שבקובץ מפת ההתרעה (#011c30), כך שהקצה הימני
      של התמונה נבלע ברקע בלי גרדיאנט */
   background: #011c30;
-  /* עצירות ביניים בכל קצה, כדי שהמעבר יהיה הדרגתי ולא ייקרא כקו */
-  --c1-aff-top: 90px;
+  /* עצירות ביניים בקצה התחתון, כדי שהמעבר יהיה הדרגתי ולא ייקרא כקו.
+     למעלה 0 — בלי פייד ובלי פס מדורג מתחת לסרגל העליון */
+  --c1-aff-top: 0px;
   --c1-aff-bottom: 100px;
   --c1-aff-fade: linear-gradient(
     to bottom,
@@ -79,10 +79,9 @@
   z-index: 1;
 }
 
-/* מסך צר: הפייד העליון והתחתון קצרים יותר */
+/* מסך צר: הפייד התחתון קצר יותר */
 @media (max-width: 760px) {
   .wrn-c1 #c1-affinities.c1-sec--navy::before {
-    --c1-aff-top: 56px;
     --c1-aff-bottom: 60px;
   }
 }
@@ -147,19 +146,38 @@
   border-inline-start: 2px solid var(--c1-turq);
 }
 
+/* ---------- מסך רחב (אזור תוכן של 1180px ומעלה) ----------
+   המקטע ממלא את המסך שמתחת לסרגל העליון:
+   - הגלילה אליו נעצרת בדיוק מתחת לסרגל (בלי 16 הפיקסלים של
+     scroll-padding), ואין לו ריפוד עליון — הכחול והתמונה מתחילים בשפת
+     הסרגל.
+   - התמונה: שכבה מאחורי התוכן, בגובה החלון פחות הסרגל העליון,
+     object-fit: cover, מוסטת 100px שמאלה. החלק המצויר שלה — אמצעי הגילוי,
+     האלומות ונקודת המטרה עם הכוונת — תופס את ~53% השמאליים של אזור התוכן;
+     מימינו נמשך הפייד המוטמע בקובץ עצמו אל הכחול שלו (#011c30, גם רקע
+     המקטע). התמונה נפרשת גם מאחורי הטור הימני כדי שהפייד הזה יגיע עד
+     סופו: חיתוך שלה ב-53% נפל על קווי הרשת שבקובץ ונראה כקו אנכי. אין
+     פייד או מסכה בקוד.
+   - הריפוד התחתון (110px) מרחיק את פייד התחתית של שכבת הרקע אל מתחת
+     לתמונה — הוא אינו נוגע בה.
+   - הטור הימני: הכותרת, שתי פסקאות הפתיח, ההנחיה והתרשים — מלמעלה, ברצף
+     ובמרווחים קטנים ואחידים. ההסבר נפתח מתחת לתרשים ומאריך את המקטע
+     בלבד; התמונה והתרשים אינם זזים. */
 @container (min-width: 1180px) {
-  /* התמונה צמודה לקצה השמאלי של אזור התוכן: בלי שולי המסגרת משמאל */
   .wrn-c1 #c1-affinities.c1-sec {
+    padding-block: 0 110px;
     padding-inline-end: 0;
+    scroll-margin-top: -16px;
   }
 
   .wrn-c1 #c1-affinities .c1-sec__in {
     display: grid;
-    /* ב-RTL הטור הראשון הוא הימני: התוכן, ואחריו (משמאל) התמונה */
-    grid-template-columns: minmax(0, 1fr) 52cqi;
+    /* טור התוכן בלבד, צמוד לימין (ב-RTL ‏start); התמונה שכבה מתחתיו */
+    grid-template-columns: minmax(0, 530px);
     grid-template-rows: auto auto 1fr;
-    column-gap: clamp(40px, 4cqi, 72px);
+    justify-content: start;
     align-items: start;
+    min-height: calc(100svh - var(--c1-top-h, var(--header-h)));
     max-width: none;
     margin-inline: 0;
     /* הקצה הימני של התוכן נשאר בקו של שאר המקטעים (1280px ממורכזים) */
@@ -169,26 +187,41 @@
   .wrn-c1 #c1-affinities .c1-sec__in > .c1-title {
     grid-column: 1;
     grid-row: 1;
+    margin: clamp(36px, 5vh, 56px) 0 0;
   }
 
   .wrn-c1 #c1-affinities .c1-sec__in > .c1-prose {
     grid-column: 1;
     grid-row: 2;
+    margin: 20px 0 0;
+  }
+
+  .wrn-c1 #c1-affinities .c1-prose p {
+    max-width: none;
+    margin-bottom: 12px;
+  }
+
+  .wrn-c1 #c1-affinities .c1-prose p:last-child {
+    margin-bottom: 0;
   }
 
   .wrn-c1 #c1-affinities .c1-sec__in > .c1-aff {
     grid-column: 1;
     grid-row: 3;
+    margin-top: 22px;
+    gap: 18px;
   }
 
   .wrn-c1 #c1-affinities .c1-sec__in > .c1-aff-visual {
-    grid-column: 2;
-    grid-row: 1 / span 3;
-    align-self: start;
-    height: clamp(520px, 37cqi, 600px);
-    margin-top: 0;
-    /* חציו הימני של הקובץ כחול ריק: הקצה השמאלי — אמצעי הגילוי ונקודת
-       המטרה — נשאר גלוי במלואו */
+    position: absolute;
+    top: 0;
+    /* ב-RTL, כשגם left וגם right קבועים, הדפדפן מתעלם מ-left ומחשב את
+       רוחב התמונה לפי יחס הממדים שלה — לכן הרוחב נקבע במפורש */
+    right: 0;
+    z-index: -1;
+    width: calc(100% + 100px);
+    height: calc(100svh - var(--c1-top-h, var(--header-h)));
+    margin: 0;
     object-fit: cover;
     object-position: left center;
   }
