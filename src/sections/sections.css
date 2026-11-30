@@ -1326,23 +1326,22 @@
 
 /* ---------- "בין ידיעה לבין הבנה" (שקופית 6) ----------
    תהליך אופקי אחד, הנקרא מימין לשמאל: ידיעה ← עיבוד וניתוח ← הבנה.
-   שלושה טורים על אותה רשת (460 : 330 : 460 — יחס הרוחב של שלושת
-   האיורים): ב-RTL הטור הראשון הוא הימני, ולכן סדר המקור הוא סדר המסך.
+   האיור הוא תמונה אחת רציפה, חתוכה מתמונת ההשראה (1405×440, רקע שקוף).
+   הכותרות וההסברים הם HTML המונח מעליה, באותם מקומות שבהם הם עומדים
+   בתמונת ההשראה — באזורים הריקים שמעל הנתונים ומעל המפה.
 
-     שורה 1 — הכותרת וההסבר של "ידיעה" (מימין) ושל "הבנה" (משמאל). שתיהן
-              באותה שורת רשת, ולכן הכותרות, האייקונים וההסברים מתחילים
-              בדיוק באותו גובה.
-     שורה 2 — רצועת האיורים, משותפת לשלושת הטורים. שלושת ה-SVG באותו גובה
-              והמסלול הזהוב עובר מאחד לשני באותו קו — מסלול רציף.
+   מסגרת הייחוס היא רוחב התהליך בתמונת ההשראה (1505 פיקסלים — מקצה האיור
+   השמאלי ועד הקצה הימני של "ידיעה"), וכל המידות באחוזים ממנה:
+     האיור — 1405/1505 מן הרוחב, צמוד לשמאל;
+     "ידיעה" — צמודה לימין;
+     "הבנה" — הקצה הימני שלה 995/1505 משמאל לקצה הימני.
+   שתי הכותרות מתחילות באותו top, ולכן באותו גובה בדיוק.
 
    בלי כרטיס, מסגרת, קו הפרדה, צל, hover או סמן לחיצה. */
-#knowing-understanding {
-  --kl-cols: minmax(0, 460fr) minmax(0, 330fr) minmax(0, 460fr);
-}
-
 .kl {
   direction: rtl;
   text-align: right;
+  container: kl / inline-size;
 }
 
 .kl :is(h2, h3, p) {
@@ -1387,28 +1386,28 @@
 
 /* ---------- התהליך ---------- */
 .kl__flow {
-  display: grid;
-  grid-template-columns: var(--kl-cols);
-  grid-template-rows: auto auto;
-  row-gap: 14px;
+  position: relative;
   width: 100%;
   max-width: 1250px;
   margin-inline: auto;
+  /* הכותרות מתחילות מעט מעל ראש האיור, כמו בתמונת ההשראה */
+  padding-top: 3.2%;
 }
 
 .kl__step {
-  grid-row: 1;
+  position: absolute;
+  top: 0;
   min-width: 0;
-  max-width: 400px;
-  padding-inline-start: 8px;
 }
 
 .kl__step--knowing {
-  grid-column: 1;
+  right: 0;
+  width: 24%;
 }
 
 .kl__step--understanding {
-  grid-column: 3;
+  right: 66.1%;
+  width: 31%;
 }
 
 /* האייקון ראשון בסדר המקור ולכן ב-RTL הוא מימין לכותרת */
@@ -1416,9 +1415,9 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  margin: 0 0 10px;
+  margin: 0 0 8px;
   font-size: var(--font-h3-size);
-  line-height: var(--font-h3-line-height);
+  line-height: 1.2;
   color: var(--navy);
 }
 
@@ -1432,28 +1431,67 @@
   max-width: none;
   margin: 0;
   font-size: var(--font-body-size);
-  line-height: var(--font-body-line-height);
+  line-height: 1.55;
   color: var(--ink-soft);
 }
 
-/* רצועת האיורים: אותה רשת בדיוק, בלי רווח בין הטורים — כך קצות המסלול
-   של כל איור נוגעים בקצות האיור שלצדו. כל איור ברוחב הטור שלו ובגובה
-   לפי יחס הממדים שלו; שלושתם באותו גובה. */
-.kl__band {
-  grid-column: 1 / -1;
-  grid-row: 2;
-  display: grid;
-  grid-template-columns: var(--kl-cols);
-  align-items: center;
-}
-
+/* האיור: תמונה אחת, ביחס הממדים המקורי — בלי מתיחה וללא חיתוך */
 .kl__art {
   display: block;
-  width: 100%;
+  width: 93.36%;
   height: auto;
-  aspect-ratio: auto;
+  margin-inline: auto 0;
+  object-fit: contain;
   pointer-events: none;
   user-select: none;
+}
+
+/* אזור תוכן צר: אין די מקום להניח את הטקסטים מעל האיור, ולכן הם עוברים
+   לשורה משלהם מעליו — "ידיעה" מימין ו"הבנה" משמאל, באותו גובה — והאיור
+   מתחתם ברוחב מלא */
+@container kl (max-width: 1050px) {
+  .kl__flow {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 32px;
+    row-gap: 12px;
+    padding-top: 0;
+  }
+
+  .kl__step {
+    position: static;
+    width: auto;
+  }
+
+  .kl__step--knowing {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .kl__step--understanding {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .kl__art {
+    grid-column: 1 / -1;
+    width: 100%;
+  }
+}
+
+@container kl (max-width: 560px) {
+  .kl__flow {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .kl__step--understanding {
+    grid-column: 1;
+    grid-row: 3;
+  }
+
+  .kl__art {
+    grid-row: 2;
+  }
 }
 
 /* ---------- "עלינו לזכור" — בצד ימין למטה, לא לכל הרוחב ----------
@@ -1497,30 +1535,11 @@
   display: block;
 }
 
-/* אזור תוכן צר: "ידיעה", אחריה רצועת האיורים, ואחריה "הבנה" — זה מתחת
-   לזה. הרצועה נשארת רציפה ומוקטנת ביחס. */
+/* מסך צר: בלי לכפות גובה מסך מלא */
 @media (max-width: 860px) {
   .section#knowing-understanding {
     min-height: 0;
     padding-block: clamp(34px, 7vw, 52px);
-  }
-
-  .kl__flow {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: none;
-    row-gap: 18px;
-  }
-
-  .kl__step--knowing,
-  .kl__step--understanding,
-  .kl__band {
-    grid-column: 1;
-    grid-row: auto;
-    max-width: none;
-  }
-
-  .kl__step--understanding {
-    order: 3;
   }
 }
 

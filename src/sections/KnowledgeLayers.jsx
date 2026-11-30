@@ -1,11 +1,9 @@
 import Icon from '../components/Icons/Icons'
 import { knowingUnderstanding, infoVsKnowledge } from '../data/chapter1'
-/* שלושת חלקי התהליך: הנתונים הגולמיים, מוקד הניתוח והמפה המאורגנת. שלושתם
-   SVG בגובה זהה, והמסלול הזהוב יוצא ונכנס בכל אחד באותו גובה — כך שכשהם
-   עומדים זה לצד זה הוא רציף */
-import knowingArt from '../assets/images/knowing-understanding/knowledge-data.svg'
-import lensArt from '../assets/images/knowing-understanding/analysis-lens.svg'
-import understandingArt from '../assets/images/knowing-understanding/understanding-map.svg'
+/* האיור המדויק מתמונת ההשראה "בין ידיעה לבין הבנה.png" — הנתונים, המסלול
+   הזהוב, מוקד הניתוח והמפה — כיחידה אחת, בלי הטקסטים ועיטורי הרקע, על רקע
+   שקוף (1405×440) */
+import flowArt from '../assets/images/knowing-understanding/knowledge-to-understanding-flow.png'
 import iknImage from '../assets/images/between-information-and-knowledge.png'
 import './sections.css'
 
@@ -25,9 +23,8 @@ function BulbIcon() {
    "בין ידיעה לבין הבנה": תהליך אופקי אחד, הנקרא מימין לשמאל —
    ידיעה ← עיבוד וניתוח ← הבנה. שלושה טורים על אותה רשת: מימין "ידיעה"
    והנתונים הגולמיים, במרכז מוקד הניתוח, ומשמאל "הבנה" והמפה המאורגנת.
-   שתי הכותרות וההסברים יושבים באותה שורה של הרשת — ולכן מתחילים בדיוק
-   באותו גובה — ורצועת האיורים שמתחתם משותפת לשלושת הטורים, כך שהמסלול
-   הזהוב עובר ברצף מן הנתונים, דרך המוקד, אל היעד שבמפה.
+   האיור הוא תמונה אחת רציפה, והכותרות וההסברים הם HTML שמונח מעליה —
+   באותם מקומות שבהם הם עומדים בתמונת ההשראה. שתי הכותרות באותו גובה.
 
    סטטי לחלוטין: בלי כרטיס, קו הפרדה, לחיצה, hover או אנימציה. */
 export default function KnowledgeLayers() {
@@ -66,11 +63,7 @@ export default function KnowledgeLayers() {
             {step(knowing)}
             {step(understanding)}
             {/* רצועת האיורים: קישוטית, עם תיאור אחד לקורא המסך */}
-            <div className="kl__band" role="img" aria-label={knowingUnderstanding.art.alt}>
-              <img className="kl__art kl__art--knowing" src={knowingArt} alt="" width="460" height="300" />
-              <img className="kl__art kl__art--lens" src={lensArt} alt="" width="330" height="300" />
-              <img className="kl__art kl__art--understanding" src={understandingArt} alt="" width="460" height="300" />
-            </div>
+            <img className="kl__art" src={flowArt} alt={knowingUnderstanding.art.alt} width="1405" height="440" />
           </div>
 
           <div className="kl__note">
