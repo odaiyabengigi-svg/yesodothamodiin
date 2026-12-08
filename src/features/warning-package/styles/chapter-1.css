@@ -908,8 +908,12 @@
     align-items: stretch;
   }
 
+  /* אזור המצפן הוא כל השטח שמשמאל לכרטיסיות: העמודה השמאלית ועוד המרווח
+     שבין העמודות (margin שלילי בצד הימני, ב-RTL ‏inline-start). כך המצפן
+     ממורכז באמצע השטח הזה — ואזור התוכן הימני אינו זז. */
   .wrn-c1 .c1-lenses__art {
     min-height: 360px;
+    margin-inline-start: -56px;
   }
 
   .wrn-c1 .c1-lenses__art .c1-compass {
@@ -937,7 +941,6 @@
   overflow: visible;
 }
 
-.wrn-c1 .c1-compass__aim,
 .wrn-c1 .c1-compass__dash {
   fill: none;
   stroke: var(--c1-turq);
@@ -951,7 +954,6 @@
   stroke-dasharray: 5 5;
 }
 
-.wrn-c1 .c1-compass__cross,
 .wrn-c1 .c1-compass__tick {
   stroke: var(--c1-navy);
   stroke-width: 1.5;

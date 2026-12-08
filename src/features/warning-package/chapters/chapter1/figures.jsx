@@ -255,33 +255,14 @@ const CY = 165
 const at = (deg, r) => [CX + r * Math.sin((deg * Math.PI) / 180), CY - r * Math.cos((deg * Math.PI) / 180)]
 const kite = (deg, len, half) => [at(deg - 90, half), at(deg, len), at(deg + 90, half), [CX, CY]].map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(' ')
 const ROSE = [0, 45, 90, 135, 180, 225, 270, 315].map((deg) => ({ deg, long: deg % 90 === 0 }))
-const BRACKET = 112
 const NEEDLE_TURN = [0, -78]
 
+/* המצפן בלבד — בלי סוגרי הכוונת והצלבים שהיו מסביבו. ה-viewBox חתוך סביב
+   הגוף והעינית (x ‏30–230, y ‏28–265), והמרכז נשאר ב-(CX, CY) = (130, 165),
+   כך שנקודת הסיבוב של המחוג (transform-origin ב-chapter-1.css) לא השתנתה. */
 export function SurpriseCompass({ turn = 0 }) {
-  const b = BRACKET
-  const corners = [
-    [-1, -1],
-    [1, -1],
-    [-1, 1],
-    [1, 1],
-  ]
   return (
-    <svg className="c1-compass" viewBox="0 0 260 300" aria-hidden="true" focusable="false">
-      {/* סוגרי כוונת בפינות */}
-      {corners.map(([sx, sy]) => {
-        const x = CX + sx * b
-        const y = CY + sy * b
-        return <path key={`${sx}${sy}`} className="c1-compass__aim" d={`M${x} ${y - sy * 16} L${x} ${y} L${x - sx * 16} ${y}`} />
-      })}
-      {/* צלבי כוונה משני הצדדים ומתחת */}
-      {[
-        [10, CY],
-        [250, CY],
-        [CX, 292],
-      ].map(([x, y]) => (
-        <path key={`${x}-${y}`} className="c1-compass__cross" d={`M${x - 8} ${y} H${x + 8} M${x} ${y - 8} V${y + 8}`} />
-      ))}
+    <svg className="c1-compass" viewBox="30 28 200 237" aria-hidden="true" focusable="false">
       {/* עינית וצוואר */}
       <circle className="c1-compass__ring" cx={CX} cy={44} r={13} />
       <circle className="c1-compass__thin" cx={CX} cy={44} r={8} />
