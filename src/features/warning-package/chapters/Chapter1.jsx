@@ -2,7 +2,6 @@ import * as d from '../data/chapter-1.js'
 import { VideoArea, rich } from '../components/parts'
 import { ui } from '../data/ui'
 import { Paras, Sec, goldQuotes, splitFirstSentence } from './chapter1/base'
-import { GapFigure } from './chapter1/figures'
 import { AffinityMap, CaseTimeline, LanirModel, SurpriseLenses, TypeCards, WarningDialogue } from './chapter1/interactive'
 import { Oct7Tasks, StatementStepper } from './chapter1/exercises'
 import SecurityCompass from './chapter1/SecurityCompass'
@@ -12,7 +11,12 @@ import PrinciplesTable from './chapter1/PrinciplesTable'
 import introArt from '../assets/intro-israel-map.webp'
 /* מפת ההתרעה — הקובץ המקורי (1672×941), כמות שהוא */
 import affinitiesArt from '../../../assets/images/שלוש הזיקות להתרעה.png'
+/* "ההבדל בין הפתעה בסיסית למצבית" — שתי שכבות מפה על שולחן ניתוח:
+   הערכת המודיעין והמציאות בפועל, שני המסלולים והפער ביניהם. חיתוך מן
+   האיור שהמשתמש צירף (588×538); התוויות הן חלק מן האיור */
+import surpriseGapArt from '../assets/surprise-gap-maps.webp'
 import '../styles/chapter-1.css'
+import '../styles/c1-surprise-diff.css'
 import '../styles/c1-principles-video.css'
 import '../styles/c1-compass.css'
 
@@ -28,6 +32,9 @@ const TYPE_OPTIONS = [...new Set(d.typesQuiz.rows.map((r) => r.answer))]
 const INTRO_KEY = 1 // "העיסוק בהתרעה נוגע לשירות והצלת חיי אדם." — המשפט הראשון בפסקה
 const WARNING_KEY = d.warning.paras.length - 1 // "אין התרעה בחלל ריק…"
 const DUTY_KEY = 3 // "זו איננה זכותכם אלא חובתכם האישית."
+/* תיאור האיור לקורא מסך — התוויות שבאיור ומה שהוא מראה */
+const SURPRISE_GAP_ALT =
+  'שתי שכבות מפה על שולחן ניתוח: המפה התחתונה, הכחולה הכהה, היא הערכת המודיעין, והמפה העליונה, הטורקיזית, היא המציאות בפועל. שני מסלולים יוצאים מאותה נקודה ומתרחקים זה מזה בהדרגה. טבעת זהב על המסלול הטורקיזי מסמנת הפתעה מצבית, וסוגר זהב בין נקודות הסיום מסמן פער הולך וגדל — הפתעה בסיסית.'
 
 export const meta = {
   hero: d.hero,
@@ -169,16 +176,12 @@ export default function Chapter1() {
       <Sec id="c1-surprise-diff" slides={12} title={d.surpriseDiff.title} className="c1-diff">
         <div className="c1-split">
           <Paras paras={d.surpriseDiff.paras} />
-          <GapFigure
-            title={d.surpriseDiff.captionsTitle}
-            titleId="c1-diff-figure"
-            labels={{
-              basic: d.surpriseDiff.captions[0],
-              situational: d.surpriseDiff.captions[1],
-              trends: d.surpriseDiff.captions[2],
-              reality: d.surpriseDiff.captions[3],
-            }}
-          />
+          <figure className="c1-diffArt" aria-labelledby="c1-diff-figure">
+            <figcaption className="c1-diffArt__title" id="c1-diff-figure">
+              {d.surpriseDiff.captionsTitle}
+            </figcaption>
+            <img className="c1-diffArt__img" src={surpriseGapArt} alt={SURPRISE_GAP_ALT} width="588" height="538" loading="lazy" decoding="async" />
+          </figure>
         </div>
       </Sec>
 
