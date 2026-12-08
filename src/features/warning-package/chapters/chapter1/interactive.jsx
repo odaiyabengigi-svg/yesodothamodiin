@@ -15,7 +15,7 @@ import { withExampleLabel } from '../../../../components/ExampleLabel/ExampleLab
 /* ---------- שלוש הזיקות להתרעה ----------
    "התרעה" במרכז, ושלושת העקרונות האחרים סביבה. ההנחיה יושבת מעל
    התרשים. הלחיצה על עיקרון מדגישה את הקו שמחבר אותו אל המרכז ומציגה את
-   הזיקה באזור ההסבר שמתחת לתרשים. */
+   הזיקה בכרטיס ההסבר שמשמאל לתרשים (במסך צר מדי — מתחתיו). */
 const MAP_W = 400
 const MAP_H = 340
 const HUB = [200, 196]
@@ -61,7 +61,13 @@ export function AffinityMap({ label, center, nodeLabels, items }) {
         })}
       </div>
 
+      {/* כרטיס ההסבר: כל ההסברים יושבים באותו תא, ולכן גודלו קבוע (לפי
+          הארוך שבהם) ורק התוכן שבתוכו מתחלף. לפני בחירה הכרטיס ריק —
+          סמל קישוטי בלבד, בלי מלל. */}
       <div className={`c1-stack c1-aff__panels${active == null ? ' is-empty' : ''}`} aria-live="polite">
+        <div className={`c1-stack__item c1-aff__idle${active == null ? ' is-on' : ''}`} aria-hidden="true">
+          <Icon name="link" size={30} />
+        </div>
         {items.map((item, i) => (
           <div key={item.title} id={`${base}-panel-${i}`} className={`c1-stack__item c1-panel${i === active ? ' is-on' : ''}`} role="region" aria-labelledby={`${base}-title-${i}`}>
             <h3 className="c1-panel__title" id={`${base}-title-${i}`}>
