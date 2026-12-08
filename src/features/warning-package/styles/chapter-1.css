@@ -874,7 +874,149 @@
   }
 }
 
-/* ---------- התרעה והפתעה: שתי עדשות ---------- */
+/* ---------- התרעה והפתעה: שתי עדשות ----------
+   שתי עמודות: מימין (העמודה הראשונה ב-RTL) הכפתורים וההסבר — 60%; משמאל
+   המצפן — 40%, ממורכז אופקית ואנכית מול כל העמודה הימנית. */
+.wrn-c1 .c1-lenses {
+  display: grid;
+  gap: clamp(28px, 4cqi, 40px);
+  margin-top: clamp(22px, 2.8cqi, 32px);
+}
+
+.wrn-c1 .c1-lenses__main {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+}
+
+.wrn-c1 .c1-lenses__art {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+}
+
+.wrn-c1 .c1-lenses__art .c1-compass {
+  width: min(100%, 200px);
+}
+
+@container (min-width: 880px) {
+  .wrn-c1 .c1-lenses {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    column-gap: 56px;
+    align-items: stretch;
+  }
+
+  .wrn-c1 .c1-lenses__art {
+    min-height: 360px;
+  }
+
+  .wrn-c1 .c1-lenses__art .c1-compass {
+    width: min(100%, 300px);
+  }
+
+  /* בעמודה של 60% הכפתורים צרים יותר — בלי הסמל הקטן (המצפן כבר משמש
+     כאיור), כדי שהכותרת תישאר בשורה אחת */
+  .wrn-c1 .c1-lenses .c1-lens {
+    padding-inline: 22px 18px;
+  }
+
+  .wrn-c1 .c1-lenses .c1-lens__glyph {
+    display: none;
+  }
+
+  .wrn-c1 .c1-lenses .c1-lens__title {
+    white-space: nowrap;
+  }
+}
+
+.wrn-c1 .c1-compass {
+  display: block;
+  height: auto;
+  overflow: visible;
+}
+
+.wrn-c1 .c1-compass__aim,
+.wrn-c1 .c1-compass__dash {
+  fill: none;
+  stroke: var(--c1-turq);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.wrn-c1 .c1-compass__dash {
+  stroke-width: 1.5;
+  stroke-dasharray: 5 5;
+}
+
+.wrn-c1 .c1-compass__cross,
+.wrn-c1 .c1-compass__tick {
+  stroke: var(--c1-navy);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+
+.wrn-c1 .c1-compass__ring,
+.wrn-c1 .c1-compass__face {
+  fill: none;
+  stroke: var(--c1-navy);
+  stroke-width: 3;
+}
+
+.wrn-c1 .c1-compass__face {
+  fill: rgba(255, 255, 255, 0.55);
+}
+
+.wrn-c1 .c1-compass__thin,
+.wrn-c1 .c1-compass__inner {
+  fill: none;
+  stroke: var(--c1-navy);
+  stroke-width: 1.2;
+}
+
+.wrn-c1 .c1-compass__inner {
+  stroke: rgba(79, 183, 201, 0.7);
+}
+
+.wrn-c1 .c1-compass__rose {
+  fill: var(--c1-ivory);
+  stroke: var(--c1-navy);
+  stroke-width: 1.3;
+  stroke-linejoin: round;
+}
+
+.wrn-c1 .c1-compass__needle {
+  transform-box: view-box;
+  transform-origin: 130px 165px;
+  transition: transform 600ms cubic-bezier(0.34, 1.3, 0.5, 1);
+}
+
+.wrn-c1 .c1-compass__north {
+  fill: var(--c1-gold);
+}
+
+.wrn-c1 .c1-compass__south {
+  fill: var(--c1-navy);
+}
+
+.wrn-c1 .c1-compass__hub {
+  fill: var(--c1-ivory);
+  stroke: var(--c1-gold);
+  stroke-width: 3;
+}
+
+.wrn-c1 .c1-compass__pin {
+  fill: var(--c1-navy);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wrn-c1 .c1-compass__needle {
+    transition: none;
+  }
+}
+
 .wrn-c1 .c1-lenses__pick {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

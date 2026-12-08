@@ -245,3 +245,68 @@ export function CasePlate({ index }) {
     </svg>
   )
 }
+
+/* ---------- מצפן "התרעה והפתעה" ----------
+   איור קישוטי (aria-hidden) לצד שתי העדשות: טבעת עם עינית, ורד רוחות,
+   עיגול מקווקו בטורקיז, סוגרי כוונת בפינות ומחוג זהב/נייבי. המחוג פונה
+   לכיוון אחר לכל אחת משתי ההפתעות (turn = האינדקס של העדשה שנבחרה). */
+const CX = 130
+const CY = 165
+const at = (deg, r) => [CX + r * Math.sin((deg * Math.PI) / 180), CY - r * Math.cos((deg * Math.PI) / 180)]
+const kite = (deg, len, half) => [at(deg - 90, half), at(deg, len), at(deg + 90, half), [CX, CY]].map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(' ')
+const ROSE = [0, 45, 90, 135, 180, 225, 270, 315].map((deg) => ({ deg, long: deg % 90 === 0 }))
+const BRACKET = 112
+const NEEDLE_TURN = [0, -78]
+
+export function SurpriseCompass({ turn = 0 }) {
+  const b = BRACKET
+  const corners = [
+    [-1, -1],
+    [1, -1],
+    [-1, 1],
+    [1, 1],
+  ]
+  return (
+    <svg className="c1-compass" viewBox="0 0 260 300" aria-hidden="true" focusable="false">
+      {/* סוגרי כוונת בפינות */}
+      {corners.map(([sx, sy]) => {
+        const x = CX + sx * b
+        const y = CY + sy * b
+        return <path key={`${sx}${sy}`} className="c1-compass__aim" d={`M${x} ${y - sy * 16} L${x} ${y} L${x - sx * 16} ${y}`} />
+      })}
+      {/* צלבי כוונה משני הצדדים ומתחת */}
+      {[
+        [10, CY],
+        [250, CY],
+        [CX, 292],
+      ].map(([x, y]) => (
+        <path key={`${x}-${y}`} className="c1-compass__cross" d={`M${x - 8} ${y} H${x + 8} M${x} ${y - 8} V${y + 8}`} />
+      ))}
+      {/* עינית וצוואר */}
+      <circle className="c1-compass__ring" cx={CX} cy={44} r={13} />
+      <circle className="c1-compass__thin" cx={CX} cy={44} r={8} />
+      <rect className="c1-compass__ring" x={CX - 9} y={57} width={18} height={12} rx={2.5} />
+      {/* גוף המצפן */}
+      <circle className="c1-compass__face" cx={CX} cy={CY} r={96} />
+      <circle className="c1-compass__thin" cx={CX} cy={CY} r={88} />
+      {[0, 90, 180, 270].map((deg) => {
+        const [x1, y1] = at(deg, 88)
+        const [x2, y2] = at(deg, 79)
+        return <line key={deg} className="c1-compass__tick" x1={x1} y1={y1} x2={x2} y2={y2} />
+      })}
+      <circle className="c1-compass__dash" cx={CX} cy={CY} r={62} />
+      <circle className="c1-compass__inner" cx={CX} cy={CY} r={42} />
+      {/* ורד הרוחות */}
+      {ROSE.map(({ deg, long }) => (
+        <polygon key={deg} className="c1-compass__rose" points={kite(deg, long ? 74 : 44, long ? 9 : 7)} />
+      ))}
+      {/* המחוג */}
+      <g className="c1-compass__needle" style={{ transform: `rotate(${NEEDLE_TURN[turn] ?? 0}deg)` }}>
+        <polygon className="c1-compass__north" points={kite(45, 80, 8)} />
+        <polygon className="c1-compass__south" points={kite(225, 80, 8)} />
+      </g>
+      <circle className="c1-compass__hub" cx={CX} cy={CY} r={9} />
+      <circle className="c1-compass__pin" cx={CX} cy={CY} r={3} />
+    </svg>
+  )
+}

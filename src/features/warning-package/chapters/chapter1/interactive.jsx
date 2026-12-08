@@ -3,7 +3,7 @@ import Icon from '../../../../components/Icons/Icons'
 import { markDone, useSaved } from '../../progress/progress'
 import { ui } from '../../data/ui'
 import { Paras } from './base'
-import { CasePlate, GapFigure, LensGlyph } from './figures'
+import { CasePlate, GapFigure, LensGlyph, SurpriseCompass } from './figures'
 import '../../styles/c1-affinities-bg.css'
 import '../../styles/c1-warning.css'
 import { withExampleLabel } from '../../../../components/ExampleLabel/ExampleLabel'
@@ -76,7 +76,9 @@ export function AffinityMap({ label, center, nodeLabels, items }) {
 }
 
 /* ---------- שתי ההפתעות — שתי עדשות ----------
-   שני כפתורים גדולים (aria-pressed); הנבחר מציג את ההגדרה שלו. */
+   שני כפתורים גדולים (aria-pressed); הנבחר מציג את ההגדרה שלו.
+   שתי עמודות: מימין הכפתורים וההסבר (60%), משמאל איור המצפן (40%),
+   ממורכז אופקית ואנכית מול כל העמודה הימנית. */
 export function SurpriseLenses({ label, items }) {
   const base = useId()
   const [active, setActive] = useState(0)
@@ -84,34 +86,39 @@ export function SurpriseLenses({ label, items }) {
 
   return (
     <div className="c1-lenses">
-      <div className="c1-lenses__pick" role="group" aria-label={label}>
-        {items.map((item, i) => {
-          const on = i === active
-          return (
-            <button
-              key={item.title}
-              type="button"
-              id={`${base}-lens-${i}`}
-              className={`c1-lens${on ? ' is-on' : ''}`}
-              aria-pressed={on}
-              aria-controls={`${base}-panel-${i}`}
-              onClick={() => setActive(i)}
-            >
-              <LensGlyph kind={kinds[i]} />
-              <span className="c1-lens__title">{item.title}</span>
-              <span className="c1-lens__mark" aria-hidden="true">
-                <Icon name="check" size={16} />
-              </span>
-            </button>
-          )
-        })}
+      <div className="c1-lenses__main">
+        <div className="c1-lenses__pick" role="group" aria-label={label}>
+          {items.map((item, i) => {
+            const on = i === active
+            return (
+              <button
+                key={item.title}
+                type="button"
+                id={`${base}-lens-${i}`}
+                className={`c1-lens${on ? ' is-on' : ''}`}
+                aria-pressed={on}
+                aria-controls={`${base}-panel-${i}`}
+                onClick={() => setActive(i)}
+              >
+                <LensGlyph kind={kinds[i]} />
+                <span className="c1-lens__title">{item.title}</span>
+                <span className="c1-lens__mark" aria-hidden="true">
+                  <Icon name="check" size={16} />
+                </span>
+              </button>
+            )
+          })}
+        </div>
+        <div className="c1-stack c1-lenses__panels" aria-live="polite">
+          {items.map((item, i) => (
+            <div key={item.title} id={`${base}-panel-${i}`} className={`c1-stack__item c1-lensPanel${i === active ? ' is-on' : ''}`} role="region" aria-labelledby={`${base}-lens-${i}`}>
+              <Paras paras={item.paras} />
+            </div>
+          ))}
+        </div>
       </div>
-      <div className="c1-stack c1-lenses__panels" aria-live="polite">
-        {items.map((item, i) => (
-          <div key={item.title} id={`${base}-panel-${i}`} className={`c1-stack__item c1-lensPanel${i === active ? ' is-on' : ''}`} role="region" aria-labelledby={`${base}-lens-${i}`}>
-            <Paras paras={item.paras} />
-          </div>
-        ))}
+      <div className="c1-lenses__art">
+        <SurpriseCompass turn={active} />
       </div>
     </div>
   )
