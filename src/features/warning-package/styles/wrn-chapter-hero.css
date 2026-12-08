@@ -1,0 +1,204 @@
+/* ---------- מסך הפתיחה של פרק — תבנית אחת לשלושת הפרקים ----------
+   (‎ChapterHero ב-components/chrome.jsx). אותו מבנה ואותן מידות בכל
+   הלומדות; לכל פרק משתנים רק התמונה, התיאור שלה ונקודת המוקד
+   (object-position, מועבר מן העמוד).
+
+   - הגובה: כל השטח שמתחת לסרגל העליון, ולפחות 720px. אין גלילה פנימית.
+   - Grid של שתי עמודות: הכותרת 42% (ב-RTL העמודה הראשונה — מימין) והתמונה
+     58% (משמאל).
+   - התמונה ממלאת את העמודה (object-fit: cover), בלי מסגרת, כרטיס או טקסט.
+     שכבת כחול כהה עדינה מאוד (10%) מאחדת את הגוונים, ושפת התמונה הפונה
+     אל הכותרת נמסה ברכות אל הרקע — בלי קו חד באמצע המסך.
+   - הכותרת: "מארז התרעה • לומדה N", שם הלומדה וקו זהב קצר — באותו גודל
+     ובאותו מיקום בשלושת הפרקים.
+   - רמז הגלילה (ScrollIndicator המשותף) במרכז התחתון של המסך, 34px מן
+     התחתית, בניגודיות מעט גבוהה יותר. פעולת הגלילה עצמה לא השתנתה. */
+.wrn-chero {
+  position: relative;
+  width: 100%;
+  height: calc(100vh - var(--header-h));
+  height: calc(100svh - var(--header-h));
+  min-height: 720px;
+  overflow: hidden;
+  background: #061d31;
+  color: #fff;
+}
+
+.wrn-chero__layout {
+  display: grid;
+  grid-template-columns: 42% 58%;
+  width: 100%;
+  height: 100%;
+}
+
+.wrn-chero__content {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  min-width: 0;
+  /* ב-RTL: inline-start הוא הצד הימני (שפת המסך), inline-end הוא הצד
+     הפונה אל התמונה */
+  padding-inline: 7vw 4vw;
+  padding-bottom: 64px;
+  direction: rtl;
+  text-align: right;
+  animation: wrn-chero-text 600ms 120ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+
+.wrn-chero__visual {
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+}
+
+/* שכבת כחול כהה עדינה בלבד — מאחדת את שלוש התמונות לסדרה אחת */
+.wrn-chero__visual::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: rgba(4, 23, 39, 0.1);
+}
+
+.wrn-chero__image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  user-select: none;
+  /* השפה הימנית (אל הכותרת) נמסה אל הרקע */
+  -webkit-mask-image: linear-gradient(to left, transparent 0, #000 9%);
+  mask-image: linear-gradient(to left, transparent 0, #000 9%);
+  animation: wrn-chero-image 650ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+
+/* "מארז התרעה • לומדה N" */
+.wrn-chero__eyebrow {
+  max-width: none;
+  margin: 0 0 22px;
+  font-family: var(--font-heading);
+  font-size: clamp(18px, 1.15vw, 22px);
+  font-weight: 700;
+  line-height: 1;
+  color: #d1aa43;
+}
+
+.wrn .wrn-chero__title {
+  margin: 0;
+  font-size: clamp(58px, 4.1vw, 82px);
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+  color: #fff;
+  white-space: nowrap;
+}
+
+.wrn-chero__line {
+  display: block;
+  width: 68px;
+  height: 3px;
+  margin-top: 30px;
+  margin-inline-start: 0;
+  border-radius: 999px;
+  background: #d1aa43;
+}
+
+/* רמז הגלילה — במרכז התחתון של כל המסך, בניגודיות מעט גבוהה יותר */
+.wrn-chero .wrn-chero__scroll {
+  bottom: 34px;
+  gap: 8px;
+}
+
+.wrn-chero .wrn-chero__scroll .scroll-indicator__label {
+  color: rgba(255, 255, 255, 0.86);
+}
+
+.wrn-chero .wrn-chero__scroll .scroll-indicator__circle {
+  border-color: rgba(255, 255, 255, 0.78);
+}
+
+.wrn-chero .wrn-chero__scroll:hover .scroll-indicator__circle,
+.wrn-chero .wrn-chero__scroll:focus-visible .scroll-indicator__circle {
+  transform: translateY(3px);
+  border-color: #d1aa43;
+}
+
+@keyframes wrn-chero-image {
+  from {
+    opacity: 0;
+    transform: scale(1.015);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes wrn-chero-text {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* טאבלט: אותה חלוקה; הכותרת קטנה יותר, כך שגם השם הארוך ("איך חוקרים
+   התרעה") נשאר בשורה אחת — ושלוש הכותרות באותו מיקום */
+@media (max-width: 1100px) {
+  .wrn-chero__content {
+    padding-inline: 5vw 3vw;
+  }
+
+  .wrn .wrn-chero__title {
+    font-size: clamp(34px, 4.2vw, 58px);
+  }
+}
+
+/* טלפון: התמונה למעלה והכותרת מתחתיה */
+@media (max-width: 760px) {
+  .wrn-chero {
+    min-height: 600px;
+  }
+
+  .wrn-chero__layout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 50% 50%;
+  }
+
+  .wrn-chero__visual {
+    grid-row: 1;
+  }
+
+  .wrn-chero__content {
+    grid-row: 2;
+    justify-content: flex-start;
+    padding: 28px 24px 120px;
+  }
+
+  .wrn-chero__image {
+    -webkit-mask-image: linear-gradient(to top, transparent 0, #000 16%);
+    mask-image: linear-gradient(to top, transparent 0, #000 16%);
+  }
+
+  .wrn .wrn-chero__title {
+    font-size: clamp(36px, 10vw, 46px);
+  }
+
+  .wrn-chero__line {
+    margin-top: 22px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wrn-chero__image,
+  .wrn-chero__content {
+    animation: none;
+  }
+}

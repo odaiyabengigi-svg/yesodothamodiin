@@ -6,27 +6,33 @@ import { chapters, COURSE_TITLE } from '../data/course'
 import { chapterStatus, markSeen, useProgress } from '../progress/progress'
 import { warningRoutes } from '../routes'
 import { ui } from '../data/ui'
+import '../styles/wrn-chapter-hero.css'
 
 /**
- * מסך הפתיחה של פרק — בגובה המסך. הטקסט הוא שקף הכותרת של הלומדה:
- * השורה הקטנה (kicker) והכותרת. התמונה קישוט בלבד (alt ריק).
- * scrollTo — מזהה המקטע הראשון: רמז הגלילה המשותף (ScrollIndicator) בתחתית.
+ * מסך הפתיחה של פרק — תבנית אחת לשלושת הפרקים (‎wrn-chapter-hero.css):
+ * Grid של שתי עמודות בגובה המסך שמתחת לסרגל העליון — הכותרת מימין (42%)
+ * והתמונה משמאל (58%). לכל פרק מועברים רק:
+ * n — מספר הלומדה (לשורה "מארז התרעה • לומדה n") · title — שם הלומדה ·
+ * image / imageAlt — התמונה והתיאור שלה · focus — ה-object-position שלה.
+ * scrollTo — מזהה המקטע הראשון: רמז הגלילה המשותף (ScrollIndicator) בתחתית,
+ * באותה פעולת גלילה כמו קודם.
  */
-export function ChapterHero({ id, slide, kicker, title, image, scrollTo }) {
+export function ChapterHero({ id, slide, n, title, image, imageAlt, focus, scrollTo }) {
   return (
-    <section className="wrn-hero" id={id} data-source-slides={slide} aria-labelledby={`${id}-title`}>
-      <img className="wrn-hero__bg" src={image} alt="" width="1920" height="1072" loading="eager" decoding="async" fetchpriority="high" />
-      <span className="wrn-hero__shade" aria-hidden="true" />
-      <div className="wrn-hero__inner">
-        <div className="wrn-hero__text">
-          {kicker ? <p className="wrn-hero__kicker">{kicker}</p> : null}
-          <h1 className="wrn-hero__title" id={`${id}-title`}>
+    <section className={`wrn-chero wrn-chero--${n}`} id={id} data-source-slides={slide} aria-labelledby={`${id}-title`}>
+      <div className="wrn-chero__layout">
+        <div className="wrn-chero__content">
+          <p className="wrn-chero__eyebrow">{ui.heroEyebrow(COURSE_TITLE, n)}</p>
+          <h1 className="wrn-chero__title" id={`${id}-title`}>
             {title}
           </h1>
-          <span className="wrn-hero__rule" aria-hidden="true" />
+          <span className="wrn-chero__line" aria-hidden="true" />
+        </div>
+        <div className="wrn-chero__visual">
+          <img className="wrn-chero__image" src={image} alt={imageAlt} style={focus ? { objectPosition: focus } : undefined} loading="eager" decoding="async" fetchpriority="high" draggable="false" />
         </div>
       </div>
-      <ScrollIndicator targetId={scrollTo} ariaLabel={ui.scrollToContent} />
+      <ScrollIndicator targetId={scrollTo} ariaLabel={ui.scrollToContent} className="wrn-chero__scroll" />
     </section>
   )
 }

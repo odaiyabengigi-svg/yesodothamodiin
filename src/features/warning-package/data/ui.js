@@ -6,6 +6,8 @@ export const ui = {
   chaptersCount: '3 פרקים',
   scrollToChapters: 'גלילה לאזור הפרקים',
   scrollToContent: 'גלילה לתוכן הפרק',
+  /* השורה הקטנה שמעל שם הלומדה במסך הפתיחה — אותו פורמט בשלושת הפרקים */
+  heroEyebrow: (course, n) => `${course} • לומדה ${n}`,
   status: { none: 'טרם התחיל', progress: 'בתהליך', done: 'הושלם' },
 
   navLabel: 'ניווט בלומדה',
