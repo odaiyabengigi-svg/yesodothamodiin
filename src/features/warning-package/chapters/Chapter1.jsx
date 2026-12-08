@@ -6,6 +6,7 @@ import { AffinityMap, CaseTimeline, LanirModel, SurpriseLenses, TypeCards, Warni
 import { Oct7Tasks, StatementStepper } from './chapter1/exercises'
 import SecurityCompass from './chapter1/SecurityCompass'
 import PrinciplesTable from './chapter1/PrinciplesTable'
+import { DutyRadar } from './chapter1/DutyRadar'
 /* מפת ישראל הזוהרת — חיתוך מן התמונה שהמשתמש צירף (src/assets/images/
    "מבוא למודיעין_ מפת ישראל זוהרת.png"), 576×790, בלי שינוי בתוכן התמונה */
 import introArt from '../assets/intro-israel-map.webp'
@@ -17,6 +18,7 @@ import affinitiesArt from '../../../assets/images/שלוש הזיקות להתר
 import surpriseGapArt from '../assets/surprise-gap-maps.webp'
 import '../styles/chapter-1.css'
 import '../styles/c1-surprise-diff.css'
+import '../styles/c1-duty-radar.css'
 import '../styles/c1-principles-video.css'
 import '../styles/c1-compass.css'
 
@@ -217,7 +219,7 @@ export default function Chapter1() {
       </Sec>
 
       {/* שקף 27 — רצועת נייבי מלאה */}
-      <Sec id="c1-duty" slides={27} title={d.duty.title} tone="navy" className="c1-duty">
+      <Sec id="c1-duty" slides={27} title={d.duty.title} tone="navy" className="c1-duty" after={<DutyRadar />}>
         <div className="c1-prose c1-prose--wide">
           {d.duty.paras.map((p, i) =>
             i === DUTY_KEY ? (

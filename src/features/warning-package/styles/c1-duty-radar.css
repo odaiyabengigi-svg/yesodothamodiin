@@ -1,0 +1,111 @@
+/* ---------- "חובת ההתרעה האישית" — רקע המכ"ם (‎DutyRadar.jsx) ----------
+   שינוי רקע בלבד: הכותרת, המלל, המשפט המרכזי, ההדגשות והקווים המפרידים
+   נשארים כפי שהם ובאותו מקום.
+   - הרקע כחול כהה עמוק, #071D33.
+   - המכ"ם: מרכזו על השפה השמאלית של המקטע, ברדיוס של כ-30% מרוחב אזור
+     התוכן — כך שהחלק הנראה אינו מגיע אל המלל (ב-1920 נשארים כ-40px).
+   - הקשתות בפינה הימנית התחתונה חלשות יותר, ומחוץ לטור המלל.
+   - מאחורי המשפט המרכזי — שינוי גוון עדין מאוד (גרדיאנט רדיאלי שנעלם לפני
+     השוליים), בלי כרטיס, מלבן או מסגרת. */
+.wrn-c1 .c1-duty {
+  position: relative;
+  overflow: hidden;
+  background: #071d33;
+}
+
+.wrn-c1 .c1-duty .c1-sec__in {
+  position: relative;
+  z-index: 1;
+}
+
+.wrn-c1 .c1-radarBg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* רדיוס הטבעת החיצונית; ה-SVG מעט גדול ממנה (‎viewBox 200 ↔ טבעת 96) */
+.wrn-c1 .c1-radarBg {
+  --radar-r: clamp(220px, 30cqi, 520px);
+  --radar-box: calc(var(--radar-r) * 200 / 96);
+}
+
+.wrn-c1 .c1-radar {
+  position: absolute;
+  top: calc(46% - var(--radar-box) / 2);
+  left: calc(var(--radar-box) / -2);
+  width: var(--radar-box);
+  height: var(--radar-box);
+  overflow: visible;
+}
+
+.wrn-c1 .c1-radar--corner {
+  --corner-box: clamp(240px, 22cqi, 360px);
+  top: auto;
+  right: calc(var(--corner-box) / -2);
+  bottom: calc(var(--corner-box) / -2);
+  left: auto;
+  width: var(--corner-box);
+  height: var(--corner-box);
+  opacity: 0.45;
+}
+
+.wrn-c1 .c1-radar__ring {
+  fill: none;
+  stroke: rgba(79, 183, 201, 0.34);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.wrn-c1 .c1-radar__ring--outer {
+  stroke: rgba(79, 183, 201, 0.55);
+  stroke-width: 1.5;
+}
+
+.wrn-c1 .c1-radar__ticks {
+  fill: none;
+  stroke: rgba(79, 183, 201, 0.42);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.wrn-c1 .c1-radar__edge {
+  stroke: rgba(199, 163, 62, 0.7);
+  stroke-width: 1.2;
+  vector-effect: non-scaling-stroke;
+}
+
+.wrn-c1 .c1-radar__alert {
+  fill: #c7a33e;
+}
+
+/* גוון עדין מאחורי המשפט המרכזי — בלי צורה גלויה */
+.wrn-c1 .c1-duty .c1-prose .c1-pull {
+  background: radial-gradient(ellipse 60% 70% at 55% 50%, rgba(79, 183, 201, 0.075), rgba(79, 183, 201, 0) 70%);
+}
+
+/* כשהמלל ממלא את כל רוחב אזור התוכן (1366 ומטה), המכ"ם זז עוד שמאלה
+   ונחלש, כדי לא לעמוד מאחורי הפסקאות */
+@container (max-width: 1300px) {
+  .wrn-c1 .c1-radar:not(.c1-radar--corner) {
+    left: calc(var(--radar-box) * -0.78);
+    opacity: 0.55;
+  }
+
+  .wrn-c1 .c1-radar--corner {
+    opacity: 0.3;
+  }
+}
+
+/* טלפון: רק שפת המכ"ם, עמומה */
+@container (max-width: 760px) {
+  .wrn-c1 .c1-radar:not(.c1-radar--corner) {
+    left: calc(var(--radar-box) * -0.8);
+    opacity: 0.35;
+  }
+
+  .wrn-c1 .c1-radar--corner {
+    display: none;
+  }
+}
