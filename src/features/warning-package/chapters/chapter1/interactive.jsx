@@ -3,9 +3,16 @@ import Icon from '../../../../components/Icons/Icons'
 import { markDone, useSaved } from '../../progress/progress'
 import { ui } from '../../data/ui'
 import { Paras } from './base'
-import { CasePlate, LensGlyph, SurpriseCompass } from './figures'
+import { LensGlyph, SurpriseCompass } from './figures'
 import { LanirLens } from './LanirLens'
 import '../../styles/c1-lanir-lens.css'
+import '../../styles/c1-cases-photos.css'
+/* תמונות חמשת האירועים (720×540) */
+import caseSinai from '../../assets/cases/case-1960-sinai.webp'
+import caseBerlin from '../../assets/cases/case-1989-berlin.webp'
+import caseTowers from '../../assets/cases/case-2001-twin-towers.webp'
+import caseLibya from '../../assets/cases/case-2003-libya.webp'
+import caseElections from '../../assets/cases/case-2006-elections.webp'
 import '../../styles/c1-affinities-bg.css'
 import '../../styles/c1-warning.css'
 import { withExampleLabel } from '../../../../components/ExampleLabel/ExampleLabel'
@@ -222,6 +229,15 @@ export function LanirModel({ id, label, stages }) {
    בחלון קופץ. אותו מצב שמור ואותו כלל השלמה כמו קודם: שני אירועים לפחות. */
 const yearOf = (text) => text.match(/\d{4}/)?.[0] ?? ''
 
+/* תמונת האירוע בראש כל כרטיס — לפי השנה, לא לפי המיקום ברשימה */
+const CASE_ART = {
+  1960: { src: caseSinai, alt: 'כוחות מצריים נעים בתוך חצי האי סיני' },
+  1989: { src: caseBerlin, alt: 'התמוטטות חומת ברלין וברית המועצות' },
+  2001: { src: caseTowers, alt: 'קו הרקיע של ניו יורק ומגדלי התאומים' },
+  2003: { src: caseLibya, alt: 'מתקן מחקר גרעיני בלוב' },
+  2006: { src: caseElections, alt: 'קלפי והצבעה בבחירות לרשות הפלסטינית' },
+}
+
 export function CaseTimeline({ id, cases, minimum = 2 }) {
   const panelId = useId()
   const [state, setState] = useSaved(id, { opened: [], current: null })
@@ -246,24 +262,26 @@ export function CaseTimeline({ id, cases, minimum = 2 }) {
         {cases.map((c, i) => {
           const on = state.current === i
           const read = state.opened.includes(i)
+          const year = yearOf(c.name)
+          const art = CASE_ART[year]
           return (
             <li key={c.slide} className={`c1-cases__item${read ? ' is-read' : ''}${on ? ' is-on' : ''}`}>
               <span className="c1-cases__year" aria-hidden="true">
                 {yearOf(c.name)}
               </span>
               <span className="c1-cases__dot" aria-hidden="true" />
-              <button type="button" className={`c1-case${on ? ' is-on' : ''}${read ? ' is-read' : ''}`} aria-expanded={on} aria-controls={panelId} onClick={() => open(i)}>
+              <button type="button" className={`c1-case c1-case--${year}${on ? ' is-on' : ''}${read ? ' is-read' : ''}`} aria-expanded={on} aria-controls={panelId} onClick={() => open(i)}>
                 <span className="c1-case__art">
-                  <CasePlate index={i} />
+                  {art ? <img className="c1-case__img" src={art.src} alt={art.alt} width="720" height="540" loading="lazy" decoding="async" draggable="false" /> : null}
                 </span>
                 <span className="c1-case__body">
                   <span className="c1-case__name">{c.name}</span>
-                  {read ? (
-                    <span className="c1-case__read">
-                      <Icon name="check" size={14} />
-                      {ui.caseRead}
-                    </span>
-                  ) : null}
+                  {/* השורה שמורה גם לפני הקריאה (בלתי נראית), כדי שהופעת
+                      "נקרא" לא תשנה את גובה הכרטיסים */}
+                  <span className={`c1-case__read${read ? '' : ' is-pending'}`} aria-hidden={read ? undefined : 'true'}>
+                    <Icon name="check" size={14} />
+                    {ui.caseRead}
+                  </span>
                 </span>
               </button>
             </li>

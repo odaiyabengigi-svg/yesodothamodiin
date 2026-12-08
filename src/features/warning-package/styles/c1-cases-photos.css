@@ -1,0 +1,126 @@
+/* ---------- מקרי הבוחן — תמונות האירועים בכרטיסים ----------
+   שינוי חזותי בלבד: תמונה בראש כל כרטיס (במקום האיור הקווי), ומתחתיה שם
+   האירוע ו"נקרא". הציר, השנים, הסדר, הלחיצה ואזור הקריאה ללא שינוי.
+
+   - התמונה ברוחב הכרטיס ובגובה אחיד (165px), object-fit: cover, עם נקודת
+     מוקד לכל אירוע. בלי מסגרת פנימית ובלי טקסט על התמונה.
+   - החלק התחתון: שמנת-לבן, השם ממורכז בשטח קבוע (גם כשהוא בכמה שורות),
+     ו"נקרא" בתחתית — כך שכל חמשת הכרטיסים באותו גובה.
+   - מסגרת דקה: כחול-אפרפר (לא נפתח), טורקיז (נקרא), זהב (פעיל). הזהב
+     "עבה" יותר בעזרת box-shadow, כדי שהכרטיס לא יזוז בפיקסל. */
+.wrn-c1 .c1-cases .c1-case {
+  border: 1px solid #aab9c3;
+  border-radius: 14px;
+  background: #fff;
+  transition:
+    transform 180ms ease,
+    border-color 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.wrn-c1 .c1-cases .c1-case:hover {
+  border-color: #18aeb3;
+  box-shadow: 0 8px 22px rgba(8, 34, 57, 0.1);
+  transform: translateY(-4px);
+}
+
+.wrn-c1 .c1-cases .c1-case.is-read {
+  border-color: #18aeb3;
+}
+
+.wrn-c1 .c1-cases .c1-case.is-on,
+.wrn-c1 .c1-cases .c1-case.is-on:hover {
+  border-color: #c9a441;
+  box-shadow:
+    0 0 0 1px #c9a441,
+    0 6px 18px rgba(201, 164, 65, 0.15);
+}
+
+/* התמונה ממלאת את המסגרת שלה; במסך צר המסגרת היא רצועה בצד הכרטיס */
+.wrn-c1 .c1-cases .c1-case__art {
+  position: relative;
+  overflow: hidden;
+  background: #082239;
+}
+
+.wrn-c1 .c1-cases .c1-case__img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  user-select: none;
+  pointer-events: none;
+}
+
+/* נקודת המוקד של כל תמונה */
+.wrn-c1 .c1-case--1960 .c1-case__img {
+  object-position: center 55%;
+}
+
+.wrn-c1 .c1-case--1989 .c1-case__img {
+  object-position: center 45%;
+}
+
+.wrn-c1 .c1-case--2001 .c1-case__img {
+  object-position: center 40%;
+}
+
+.wrn-c1 .c1-case--2003 .c1-case__img {
+  object-position: center 50%;
+}
+
+.wrn-c1 .c1-case--2006 .c1-case__img {
+  object-position: center 45%;
+}
+
+.wrn-c1 .c1-cases .c1-case__name {
+  color: #082239;
+}
+
+/* "נקרא" לפני הקריאה: שומר את מקומו אבל אינו נראה ואינו נקרא */
+.wrn-c1 .c1-cases .c1-case__read.is-pending {
+  visibility: hidden;
+}
+
+/* ציר אופקי: תמונה למעלה ופרטי האירוע מתחתיה */
+@container (min-width: 900px) {
+  .wrn-c1 .c1-cases .c1-case__art {
+    height: 165px;
+    aspect-ratio: auto;
+    border-radius: 14px 14px 0 0;
+  }
+
+  .wrn-c1 .c1-cases .c1-case__body {
+    align-items: center;
+    min-height: 132px;
+    padding: 16px 14px 14px;
+    text-align: center;
+    direction: rtl;
+  }
+
+  .wrn-c1 .c1-cases .c1-case__name {
+    min-height: 58px;
+    margin: 0;
+    font-weight: 700;
+    line-height: 1.35;
+    text-align: center;
+  }
+
+  .wrn-c1 .c1-cases .c1-case__read {
+    justify-content: center;
+    margin-top: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wrn-c1 .c1-cases .c1-case {
+    transition: none;
+  }
+
+  .wrn-c1 .c1-cases .c1-case:hover {
+    transform: none;
+  }
+}
