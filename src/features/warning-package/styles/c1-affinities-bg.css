@@ -53,8 +53,8 @@
 }
 
 /* ---------- מפת ההתרעה והפריסה ----------
-   מסך צר (אזור תוכן מתחת ל-1180px — 1366 ומטה): טור אחד — כותרת, פתיח,
-   התמונה בשורה מלאה, ואחריה ההנחיה, התרשים וההסבר. */
+   מסך צר (אזור תוכן מתחת ל-1440px — מסך של כ-1770px ומטה): כותרת, פתיח,
+   התמונה בשורה מלאה, ואחריהם ההנחיה, ושורה של התרשים וכרטיס ההסבר. */
 .wrn-c1 #c1-affinities .c1-aff-visual {
   display: block;
   width: 100%;
@@ -64,57 +64,82 @@
   user-select: none;
 }
 
-/* התרשים וההסבר — תמיד טור אחד, צמוד לימין: ההנחיה, התרשים, ואזור
-   ההסבר ברוחב התרשים */
+/* התרשים וכרטיס ההסבר — שתי עמודות: מימין התרשים (רוחב קבוע) ומשמאל
+   הכרטיס. ההנחיה בשורה משלה מעליהם. כשאין מקום לשניהם זה לצד זה (טלפון)
+   הכרטיס יורד אל מתחת לתרשים — flex-wrap, בלי נקודת שבירה קשיחה. */
 .wrn-c1 #c1-affinities .c1-aff {
-  --c1-aff-w: min(100%, 460px);
-  grid-template-columns: minmax(0, 1fr);
-  justify-items: start;
-  gap: clamp(18px, 2cqi, 28px);
+  --c1-aff-w: min(100%, 400px);
+  --c1-aff-card-min: 300px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: clamp(18px, 2cqi, 28px) clamp(20px, 2.4cqi, 32px);
 }
 
 .wrn-c1 #c1-affinities .c1-aff__hint {
+  flex: 0 0 100%;
+  /* רוחב השורה כולה (בלי מגבלת אורך השורה הכללית), כדי שהתרשים והכרטיס
+     יתחילו תמיד בשורה הבאה */
+  max-width: none;
   margin: 0;
   color: var(--teal-light);
 }
 
 .wrn-c1 #c1-affinities .c1-aff__map {
+  flex: 0 0 var(--c1-aff-w);
   width: var(--c1-aff-w);
   margin-inline: 0;
 }
 
-/* אזור ההסבר: נפתח רק אחרי בחירה (לפני כן אינו תופס מקום), ברוחב
-   התרשים, מיושר לימין, עם קו טורקיז דק בצד ימין */
+/* כרטיס ההסבר: רוחב קבוע (מה שנשאר בשורה) וגובה קבוע — כל ההסברים
+   יושבים באותו תא (‎.c1-stack), ולכן הגובה הוא של הארוך שבהם, והוא אינו
+   משתנה בין הבחירות. אין גלילה פנימית: הכרטיס תמיד גבוה דיו לתוכן. */
 .wrn-c1 #c1-affinities .c1-aff__panels {
-  width: var(--c1-aff-w);
-}
-
-.wrn-c1 #c1-affinities .c1-aff__panels.is-empty {
-  display: none;
-}
-
-.wrn-c1 #c1-affinities .c1-aff__panels > .c1-stack__item:not(.is-on) {
-  display: none;
-}
-
-.wrn-c1 #c1-affinities .c1-panel {
-  text-align: right;
+  flex: 1 1 var(--c1-aff-card-min);
+  min-width: min(100%, var(--c1-aff-card-min));
+  max-width: 560px;
+  box-sizing: border-box;
+  padding: clamp(20px, 2cqi, 28px) clamp(20px, 2cqi, 28px);
   border-inline-start: 2px solid var(--c1-turq);
+  border-start-end-radius: 6px;
+  border-end-end-radius: 6px;
+  background: #0b2741;
+  text-align: right;
+  direction: rtl;
 }
 
-/* ---------- מסך רחב (אזור תוכן של 1180px ומעלה) ----------
-   המקטע ממלא את המסך שמתחת לסרגל העליון:
+/* בכרטיס עצמו הקו והריפוד — הלוח שבתוכו בלי קו משלו */
+.wrn-c1 #c1-affinities .c1-panel {
+  align-self: start;
+  padding: 0;
+  border: 0;
+  text-align: right;
+}
+
+.wrn-c1 #c1-affinities .c1-panel .c1-prose p:last-child {
+  margin-bottom: 0;
+}
+
+/* לפני בחירה: הכרטיס בגודלו הקבוע, ובמרכזו סמל קישורי עמום בלבד */
+.wrn-c1 #c1-affinities .c1-aff__idle {
+  place-self: center;
+  color: rgba(79, 183, 201, 0.4);
+}
+
+/* ---------- מסך רחב (אזור תוכן של 1440px ומעלה) ----------
+   הסף נקבע כך שבאזור הימני יש מקום לתרשים (300px) ולכרטיס (300px לפחות)
+   זה לצד זה. המקטע ממלא את המסך שמתחת לסרגל העליון:
    - הגלילה אליו נעצרת בדיוק מתחת לסרגל (בלי 16 הפיקסלים של
      scroll-padding), ואין לו ריפוד עליון — הכחול והתמונה מתחילים בשפת
      הסרגל.
-   - התמונה: בצד שמאל, 54% מרוחב אזור התוכן ובגובה החלון פחות הסרגל
-     העליון, object-fit: cover. ב-cover נראה חלון מן הקובץ; ‏15% ממקם את
-     החלון כך שכל שלושת אמצעי הגילוי ונקודת המטרה עם הכוונת שלה בתוכו.
-     השפה הימנית של התמונה ישרה וחדה.
-   - הטור הימני (530px, צמוד לימין): הכותרת, שתי פסקאות הפתיח, ההנחיה
-     והתרשים — מלמעלה, ברצף ובמרווחים קטנים ואחידים. ההסבר נפתח מתחת
-     לתרשים ומאריך את המקטע בלבד; התמונה והתרשים אינם זזים. */
-@container (min-width: 1180px) {
+   - התמונה: בצד שמאל, 50% מרוחב אזור התוכן ובגובה החלון פחות הסרגל
+     העליון, object-fit: cover. ב-cover נראה חלון מן הקובץ; ‏16.5% ממקם
+     את החלון כך שאמצעי הגילוי ונקודת המטרה עם הכוונת שלה בתוכו. השפה
+     הימנית של התמונה ישרה וחדה.
+   - האזור הימני (כל מה שמימין לתמונה, פחות 40px): הכותרת ושתי פסקאות
+     הפתיח (עד 530px, צמודות לימין), ההנחיה, ושורה של התרשים מימין וכרטיס
+     ההסבר משמאלו. כרטיס בגודל קבוע — הבחירה מחליפה רק את התוכן שבו. */
+@container (min-width: 1440px) {
   .wrn-c1 #c1-affinities.c1-sec {
     padding-block: 0;
     padding-inline-end: 0;
@@ -122,9 +147,13 @@
   }
 
   .wrn-c1 #c1-affinities .c1-sec__in {
+    --c1-aff-pad: max(0px, (100cqi - 1280px) / 2 - var(--wrn-frame));
+    --c1-aff-img: 0.5;
     display: grid;
-    /* טור התוכן בלבד, צמוד לימין (ב-RTL ‏start); התמונה ממוקמת בנפרד */
-    grid-template-columns: minmax(0, 530px);
+    /* טור התוכן בלבד, צמוד לימין (ב-RTL ‏start); התמונה ממוקמת בנפרד.
+       הטור ממלא את כל מה שנשאר מימין לתמונה, פחות מרווח של 40px ממנה
+       (100% כאן הוא רוחב התוכן, ולכן מוסיפים ומחסירים את הריפוד) */
+    grid-template-columns: minmax(0, calc((100% + var(--c1-aff-pad)) * (1 - var(--c1-aff-img)) - var(--c1-aff-pad) - 40px));
     grid-template-rows: auto auto 1fr;
     justify-content: start;
     align-items: start;
@@ -132,18 +161,22 @@
     max-width: none;
     margin-inline: 0;
     /* הקצה הימני של התוכן נשאר בקו של שאר המקטעים (1280px ממורכזים) */
-    padding-inline-start: max(0px, (100cqi - 1280px) / 2 - var(--wrn-frame));
+    padding-inline-start: var(--c1-aff-pad);
   }
 
   .wrn-c1 #c1-affinities .c1-sec__in > .c1-title {
     grid-column: 1;
     grid-row: 1;
+    justify-self: start;
+    max-width: 530px;
     margin: clamp(36px, 5vh, 56px) 0 0;
   }
 
   .wrn-c1 #c1-affinities .c1-sec__in > .c1-prose {
     grid-column: 1;
     grid-row: 2;
+    justify-self: start;
+    max-width: 530px;
     margin: 20px 0 0;
   }
 
@@ -159,8 +192,31 @@
   .wrn-c1 #c1-affinities .c1-sec__in > .c1-aff {
     grid-column: 1;
     grid-row: 3;
+    --c1-aff-w: 300px;
+    --c1-aff-card-min: 300px;
     margin: 22px 0 48px;
-    gap: 18px;
+    gap: 18px 24px;
+  }
+
+  /* התרשים קטן יותר כאן כדי לפנות מקום לכרטיס — הצמתים בהתאם */
+  .wrn-c1 #c1-affinities .c1-aff__node {
+    min-width: 104px;
+    min-height: 48px;
+    padding-inline: 14px;
+    font-size: 1.125rem;
+  }
+
+  .wrn-c1 #c1-affinities .c1-aff__hub {
+    font-size: 1.1875rem;
+  }
+
+  .wrn-c1 #c1-affinities .c1-aff__panels .c1-panel__title {
+    font-size: 1.375rem;
+  }
+
+  .wrn-c1 #c1-affinities .c1-aff__panels .c1-prose p {
+    font-size: 1.125rem;
+    line-height: 1.65;
   }
 
   /* left בלבד (right: auto) — כך גם ב-RTL המיקום נקבע מן הקצה השמאלי */
@@ -168,11 +224,11 @@
     position: absolute;
     top: 0;
     left: 0;
-    width: 54%;
+    width: calc(var(--c1-aff-img) * 100%);
     height: calc(100svh - var(--c1-top-h, var(--header-h)));
     margin: 0;
     object-fit: cover;
-    object-position: 15% center;
+    object-position: 16.5% center;
   }
 }
 
