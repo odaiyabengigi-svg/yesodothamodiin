@@ -3,7 +3,9 @@ import Icon from '../../../../components/Icons/Icons'
 import { markDone, useSaved } from '../../progress/progress'
 import { ui } from '../../data/ui'
 import { Paras } from './base'
-import { CasePlate, GapFigure, LensGlyph, SurpriseCompass } from './figures'
+import { CasePlate, LensGlyph, SurpriseCompass } from './figures'
+import { LanirLens } from './LanirLens'
+import '../../styles/c1-lanir-lens.css'
 import '../../styles/c1-affinities-bg.css'
 import '../../styles/c1-warning.css'
 import { withExampleLabel } from '../../../../components/ExampleLabel/ExampleLabel'
@@ -135,7 +137,6 @@ export function SurpriseLenses({ label, items }) {
    הכיתובים שבאיור והתרשים עם הכיתובים שלו. כל ארבעת השלבים נשארים
    ב-DOM (באותו תא), כך שהמעבר אינו משנה את גובה העמוד; השלב שנבחר נשמר
    (useSaved), ולכן אינו מתאפס בגלילה, במעבר בין פרקים או ברענון. */
-const chartLabels = ([failure, basic, situational, assessment, reality]) => ({ failure, basic, situational, assessment, reality })
 
 export function LanirModel({ id, label, stages }) {
   const base = useId()
@@ -162,6 +163,9 @@ export function LanirModel({ id, label, stages }) {
         })}
       </ol>
 
+      {/* מימין ההסבר של השלב (כל ארבעת השלבים באותו תא), משמאל עדשת
+          התצפית — איור אחד לכל השלבים, שמשתנה לפי השלב שנבחר */}
+      <div className="c1-lanir__body">
       <div className="c1-stack c1-lanir__stack">
         {stages.map((s, i) => (
           <article key={s.slide} id={`${base}-stage-${i}`} className={`c1-stack__item c1-stage${i === active ? ' is-on' : ''}`} aria-labelledby={`${base}-stage-title-${i}`} data-source-slide={s.slide}>
@@ -188,9 +192,10 @@ export function LanirModel({ id, label, stages }) {
                 </div>
               ) : null}
             </div>
-            <GapFigure labels={chartLabels(s.chart)} stages={names} active={i} title={s.chartTitle} titleId={`${base}-chart-${i}`} />
           </article>
         ))}
+      </div>
+        <LanirLens stage={active} title={stages[active].chartTitle} titleId={`${base}-chart`} />
       </div>
 
       <div className="c1-lanir__nav">
