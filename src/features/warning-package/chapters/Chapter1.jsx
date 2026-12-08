@@ -167,9 +167,9 @@ export default function Chapter1() {
       </Sec>
 
       {/* שקפים 10–11: הטקסט, ושתי ההפתעות כשתי עדשות */}
-      <Sec id="c1-surprise" slides={[10, 11]} title={d.surprise.title} className="c1-surprise">
-        <Paras paras={d.surprise.paras} className="c1-prose--wide" />
-        <SurpriseLenses label={d.surprise.title} items={d.surpriseTypes.items} />
+      {/* הכותרת והפסקאות בתוך הרכיב — בעמודת הטקסט שליד המצפן */}
+      <Sec id="c1-surprise" slides={[10, 11]} title={d.surprise.title} titleInside className="c1-surprise">
+        <SurpriseLenses label={d.surprise.title} items={d.surpriseTypes.items} title={d.surprise.title} titleId="c1-surprise-title" intro={d.surprise.paras} />
       </Sec>
 
       {/* שקף 12 — הפסקאות, והתרשים עם הכיתובים שבאיור */}

@@ -874,54 +874,56 @@
   }
 }
 
-/* ---------- התרעה והפתעה: שתי עדשות ----------
-   שתי עמודות: מימין (העמודה הראשונה ב-RTL) הכפתורים וההסבר — 60%; משמאל
-   המצפן — 40%, ממורכז אופקית ואנכית מול כל העמודה הימנית. */
-.wrn-c1 .c1-lenses {
+/* ---------- התרעה והפתעה: שתי עמודות — טקסט ומצפן ----------
+   Grid אמיתי של שתי עמודות על כל תוכן המקטע (‎SurpriseLenses):
+   - עמודת הטקסט — 62% (העמודה הראשונה ב-RTL, מימין): הכותרת, פסקאות
+     הפתיחה, הכפתורים וההסבר.
+   - עמודת האיור — 38% (משמאל): המצפן בלבד, ממורכז בה אופקית ואנכית
+     (flex, בלי position, margin שלילי או transform).
+   הרוחבים הם של אזור התוכן בלבד — תפריט הפרק אינו חלק ממנו. ההסברים
+   יושבים באותו תא, ולכן החלפת הבחירה אינה משנה את גובה העמודה ואינה
+   מזיזה את המצפן. */
+.wrn-c1 .c1-surprise__layout {
   display: grid;
-  gap: clamp(28px, 4cqi, 40px);
-  margin-top: clamp(22px, 2.8cqi, 32px);
+  grid-template-columns: 62% 38%;
+  align-items: center;
+  width: 100%;
+  min-height: 520px;
 }
 
-.wrn-c1 .c1-lenses__main {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
+.wrn-c1 .c1-surprise__text {
   min-width: 0;
+  direction: rtl;
+  text-align: right;
 }
 
-.wrn-c1 .c1-lenses__art {
+.wrn-c1 .c1-surprise__visual {
   display: flex;
   align-items: center;
   justify-content: center;
+  width: 100%;
+  height: 100%;
   min-width: 0;
+  direction: rtl;
 }
 
-.wrn-c1 .c1-lenses__art .c1-compass {
-  width: min(100%, 200px);
+.wrn-c1 .c1-surprise__visual .c1-compass {
+  display: block;
+  width: clamp(280px, 20vw, 360px);
+  max-width: 80%;
+  height: auto;
+  margin: 0;
 }
 
-@container (min-width: 880px) {
-  .wrn-c1 .c1-lenses {
-    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
-    column-gap: 56px;
-    align-items: stretch;
-  }
+/* אותם מרווחים בין הכותרת, הפסקאות והכפתורים כמו בשאר המקטעים
+   (‎.c1-sec__in > * + *) — עכשיו הם בתוך עמודת הטקסט */
+.wrn-c1 .c1-surprise__text > * + * {
+  margin-top: clamp(24px, 2.8cqi, 40px);
+}
 
-  /* אזור המצפן הוא כל השטח שמשמאל לכרטיסיות: העמודה השמאלית ועוד המרווח
-     שבין העמודות (margin שלילי בצד הימני, ב-RTL ‏inline-start). כך המצפן
-     ממורכז באמצע השטח הזה — ואזור התוכן הימני אינו זז. */
-  .wrn-c1 .c1-lenses__art {
-    min-height: 360px;
-    margin-inline-start: -56px;
-  }
-
-  .wrn-c1 .c1-lenses__art .c1-compass {
-    width: min(100%, 300px);
-  }
-
-  /* בעמודה של 60% הכפתורים צרים יותר — בלי הסמל הקטן (המצפן כבר משמש
-     כאיור), כדי שהכותרת תישאר בשורה אחת */
+/* בשתי עמודות הכפתורים צרים יותר — בלי הסמל הקטן (המצפן כבר משמש
+   כאיור), כדי שהכותרת תישאר בשורה אחת */
+@container (min-width: 761px) {
   .wrn-c1 .c1-lenses .c1-lens {
     padding-inline: 22px 18px;
   }
@@ -932,6 +934,29 @@
 
   .wrn-c1 .c1-lenses .c1-lens__title {
     white-space: nowrap;
+  }
+}
+
+@media (max-width: 1366px) {
+  .wrn-c1 .c1-surprise__layout {
+    grid-template-columns: 66% 34%;
+  }
+
+  .wrn-c1 .c1-surprise__visual .c1-compass {
+    width: 260px;
+  }
+}
+
+/* מסך צר (טלפון): אין מקום לשתי עמודות — המצפן מתחת לטקסט, ממורכז */
+@container (max-width: 760px) {
+  .wrn-c1 .c1-surprise__layout {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 28px;
+    min-height: 0;
+  }
+
+  .wrn-c1 .c1-surprise__visual .c1-compass {
+    width: min(70%, 220px);
   }
 }
 

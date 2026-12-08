@@ -90,49 +90,61 @@ export function AffinityMap({ label, center, nodeLabels, items }) {
   )
 }
 
-/* ---------- שתי ההפתעות — שתי עדשות ----------
-   שני כפתורים גדולים (aria-pressed); הנבחר מציג את ההגדרה שלו.
-   שתי עמודות: מימין הכפתורים וההסבר (60%), משמאל איור המצפן (40%),
-   ממורכז אופקית ואנכית מול כל העמודה הימנית. */
-export function SurpriseLenses({ label, items }) {
+/* ---------- התרעה והפתעה — שתי עדשות ומצפן ----------
+   כל תוכן המקטע בפריסת Grid אחת של שתי עמודות (‎.c1-surprise__layout):
+   - עמודת הטקסט (62%, מימין): הכותרת, פסקאות הפתיחה, שני הכפתורים
+     (aria-pressed) וההסבר של הנבחר.
+   - עמודת האיור (38%, משמאל): המצפן בלבד, ממורכז בה אופקית ואנכית.
+   הכותרת מוצגת כאן (Sec עם titleInside), כדי שתהיה בעמודת הטקסט. כל
+   ההסברים יושבים באותו תא (‎.c1-stack), כך שהחלפת הבחירה אינה משנה את גובה
+   העמודה — והמצפן אינו זז. */
+export function SurpriseLenses({ label, items, title, titleId, intro }) {
   const base = useId()
   const [active, setActive] = useState(0)
   const kinds = ['basic', 'situational']
 
   return (
-    <div className="c1-lenses">
-      <div className="c1-lenses__main">
-        <div className="c1-lenses__pick" role="group" aria-label={label}>
-          {items.map((item, i) => {
-            const on = i === active
-            return (
-              <button
-                key={item.title}
-                type="button"
-                id={`${base}-lens-${i}`}
-                className={`c1-lens${on ? ' is-on' : ''}`}
-                aria-pressed={on}
-                aria-controls={`${base}-panel-${i}`}
-                onClick={() => setActive(i)}
-              >
-                <LensGlyph kind={kinds[i]} />
-                <span className="c1-lens__title">{item.title}</span>
-                <span className="c1-lens__mark" aria-hidden="true">
-                  <Icon name="check" size={16} />
-                </span>
-              </button>
-            )
-          })}
-        </div>
-        <div className="c1-stack c1-lenses__panels" aria-live="polite">
-          {items.map((item, i) => (
-            <div key={item.title} id={`${base}-panel-${i}`} className={`c1-stack__item c1-lensPanel${i === active ? ' is-on' : ''}`} role="region" aria-labelledby={`${base}-lens-${i}`}>
-              <Paras paras={item.paras} />
-            </div>
-          ))}
+    <div className="c1-surprise__layout">
+      <div className="c1-surprise__text">
+        {title ? (
+          <h2 className="c1-title" id={titleId}>
+            {title}
+          </h2>
+        ) : null}
+        {intro ? <Paras paras={intro} className="c1-prose--wide" /> : null}
+        <div className="c1-lenses">
+          <div className="c1-lenses__pick" role="group" aria-label={label}>
+            {items.map((item, i) => {
+              const on = i === active
+              return (
+                <button
+                  key={item.title}
+                  type="button"
+                  id={`${base}-lens-${i}`}
+                  className={`c1-lens${on ? ' is-on' : ''}`}
+                  aria-pressed={on}
+                  aria-controls={`${base}-panel-${i}`}
+                  onClick={() => setActive(i)}
+                >
+                  <LensGlyph kind={kinds[i]} />
+                  <span className="c1-lens__title">{item.title}</span>
+                  <span className="c1-lens__mark" aria-hidden="true">
+                    <Icon name="check" size={16} />
+                  </span>
+                </button>
+              )
+            })}
+          </div>
+          <div className="c1-stack c1-lenses__panels" aria-live="polite">
+            {items.map((item, i) => (
+              <div key={item.title} id={`${base}-panel-${i}`} className={`c1-stack__item c1-lensPanel${i === active ? ' is-on' : ''}`} role="region" aria-labelledby={`${base}-lens-${i}`}>
+                <Paras paras={item.paras} />
+              </div>
+            ))}
+          </div>
         </div>
       </div>
-      <div className="c1-lenses__art">
+      <div className="c1-surprise__visual">
         <SurpriseCompass turn={active} />
       </div>
     </div>
