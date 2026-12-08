@@ -17,8 +17,8 @@ export const meta = {
     { id: 'c2-intro', label: d.intro.topicsTitle },
     { id: 'c2-basics', label: d.basicsVideo.title },
     { id: 'c2-concepts', label: d.concepts.title },
-    { id: 'c2-four-m', label: d.fourM.title },
     { id: 'c2-space', label: d.space1.title },
+    { id: 'c2-four-m', label: d.fourM2.title },
     { id: 'c2-ladder', label: d.ladderIntro.title },
     { id: 'c2-quiz', label: d.quiz.title },
     { id: 'c2-responsibility', label: d.responsibility.title },
@@ -59,29 +59,23 @@ export default function Chapter2() {
         <PagedChoice id="c2-concepts" pages={d.concepts.pages} />
       </Section>
 
-      {/* שקף 34 */}
-      <Section id="c2-four-m" slides={34} title={d.fourM.title}>
-        <p className="wrn-lead">{d.fourM.intro}</p>
-        <FourMs items={d.fourM.items} />
-        <Prose paras={d.fourM.paras} />
-      </Section>
+      {/* שקף 34 — זהה לשקף 38, ולכן מוצג פעם אחת בלבד, יחד עם הסרטון (למטה) */}
 
       {/* שקף 35 */}
       <Section id="c2-space" slides={35} title={d.space1.title}>
         <SpaceTimeline lanes={d.space1.paras} />
       </Section>
 
-      {/* שקף 36 */}
-      <Section id="c2-space-readiness" slides={36} title={d.space2.title}>
+      {/* שקף 36 — המשך "מרחב ההתרעה"; הכותרת לא חוזרת פעם שנייה ברצף */}
+      <Section id="c2-space-readiness" slides={36} label={d.space2.title}>
         <p className="wrn-lead">{d.space2.lead}</p>
         <ReadinessBalance title={d.space2.readinessTitle} levels={d.space2.levels} meters={[d.space2.readinessTitle, COLLECTION]} />
         <Prose paras={d.space2.paras} />
       </Section>
 
-      {/* שקפים 37–38 */}
-      <Section id="c2-four-m-video" slides={[37, 38]} title={d.fourMVideo.title}>
+      {/* שקפים 37–38 (ושקף 34, שזהה ל-38) */}
+      <Section id="c2-four-m" slides={[34, 37, 38]} title={d.fourMVideo.title}>
         <VideoArea title={d.fourMVideo.title} slide={37} />
-        <SubHead>{d.fourM2.title}</SubHead>
         <p className="wrn-lead">{d.fourM2.intro}</p>
         <FourMs items={d.fourM2.items} />
         <Prose paras={d.fourM2.paras} />
