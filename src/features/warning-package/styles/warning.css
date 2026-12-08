@@ -1318,7 +1318,6 @@
 }
 
 /* ---------- תרגול בחלקים / עשר השאלות ---------- */
-.wrn-paged__count,
 .wrn-quiz__count {
   margin-bottom: 10px;
   font-size: var(--font-small-size);
@@ -1327,14 +1326,12 @@
   color: var(--teal-ink);
 }
 
-.wrn-paged__count:focus,
 .wrn-quiz__count:focus,
 .wrn-quiz__review:focus,
 .wrn-cases__reader:focus {
   outline: none;
 }
 
-.wrn-paged > * + *,
 .wrn-quiz > * + * {
   margin-top: 20px;
 }
@@ -1365,6 +1362,11 @@
   font-weight: 700;
   line-height: 1.55;
   color: var(--navy);
+}
+
+/* טקסט אירוע בכמה פסקאות (תרגול מושגי יסוד) */
+.wrn-quiz__paras > * + * {
+  margin-top: 6px;
 }
 
 .wrn-quiz__review {
@@ -2340,128 +2342,97 @@
   box-shadow: var(--shadow-card);
 }
 
-/* ---- ארבעת המ״מים ---- */
+/* ---- ארבעת המ״מים ----
+   ארבעה כרטיסי קריאה 2×2. בכל כרטיס: טקסט על קרם אחיד מימין, דימוי
+   משמאל. הצד הימני של הדימוי (הפונה לטקסט) נמוג אל הקרם של הכרטיס —
+   mask על התמונה עצמה, כך שהקרם שמאחוריה הוא שנחשף ולא שכבה אפורה
+   מעל השולחן הכהה (בהשראת .icy-appr__media ב"תהליך העבודה המחקרי").
+   כל הדימויים 3:2 והנושא שלהם בשני השלישים השמאליים, כך שהמעבר יושב
+   על משטח השולחן הריק: שני התצלומים ב"מה?" וחלון הזמן ב"מתי?" נשארים
+   חדים. */
 .wrn-4m {
-  position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 96px minmax(0, 1fr);
-  gap: 14px 0;
-  align-items: stretch;
-  max-width: 980px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(14px, 1.8cqi, 22px);
+  max-width: 1040px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-.wrn-4m__hub {
-  grid-column: 2;
-  grid-row: 1 / span 2;
-  align-self: center;
-  justify-self: center;
-  position: relative;
+.wrn-4m__card {
   display: grid;
-  place-items: center;
-  width: 76px;
-  height: 76px;
-  border: 2px solid var(--gold);
-  border-radius: 50%;
-  background: var(--navy);
-  box-shadow: 0 0 0 7px rgba(196, 163, 71, 0.14);
-  color: var(--gold);
-}
-
-.wrn-4m__cell {
-  position: relative;
-  border: 1.5px solid var(--border);
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1fr);
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--border);
   border-radius: var(--radius-lg);
-  background: var(--white);
+  background: var(--cream);
   box-shadow: var(--shadow-sm);
 }
 
-.wrn-4m__cell:nth-of-type(odd) {
-  grid-column: 1;
-}
-
-.wrn-4m__cell:nth-of-type(even) {
-  grid-column: 3;
-}
-
-/* הקו שמחבר כל רבע אל המוקד */
-.wrn-4m__cell::after {
-  content: '';
-  position: absolute;
-  top: 36px;
-  width: 22px;
-  height: 2px;
-  background: var(--teal-smoke);
-}
-
-.wrn-4m__cell:nth-of-type(odd)::after {
-  left: -23px;
-}
-
-.wrn-4m__cell:nth-of-type(even)::after {
-  right: -23px;
-}
-
-.wrn-4m__cell.is-on {
-  border-color: var(--teal);
-}
-
-.wrn-4m__btn {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-  min-height: 72px;
-  padding: 12px 18px;
-  border: 0;
-  border-radius: inherit;
-  background: transparent;
+.wrn-4m__body {
+  align-self: center;
+  min-width: 0;
+  padding: clamp(18px, 2.2cqi, 26px);
+  padding-inline-end: 6px;
   text-align: start;
 }
 
-.wrn-4m__icon {
-  flex: none;
-  color: var(--teal);
-}
-
 .wrn-4m__q {
-  flex: 1;
+  max-width: none;
+  margin: 0 0 6px;
   font-family: var(--font-heading);
   font-size: var(--font-h3-size);
   font-weight: 700;
+  line-height: 1.2;
   color: var(--navy);
-}
-
-.wrn-4m__chev {
-  flex: none;
-  color: var(--muted);
-  transition: transform var(--dur) var(--ease);
-}
-
-.wrn-4m__cell.is-on .wrn-4m__chev {
-  transform: rotate(180deg);
 }
 
 .wrn-4m__text {
   max-width: none;
   margin: 0;
-  padding: 0 18px 18px;
+  overflow-wrap: break-word;
+  color: var(--text);
 }
 
+.wrn-4m__media {
+  position: relative;
+  min-width: 0;
+  min-height: 170px;
+}
+
+.wrn-4m__media img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* הצד הפונה לטקסט נמוג לקרם: ב-RTL הדימוי משמאל, הטקסט מימינו */
+  -webkit-mask-image: linear-gradient(to left, transparent 0%, rgba(0, 0, 0, 0.55) 16%, #000 42%);
+  mask-image: linear-gradient(to left, transparent 0%, rgba(0, 0, 0, 0.55) 16%, #000 42%);
+}
+
+[dir='ltr'] .wrn-4m__media img {
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, rgba(0, 0, 0, 0.55) 16%, #000 42%);
+  mask-image: linear-gradient(to right, transparent 0%, rgba(0, 0, 0, 0.55) 16%, #000 42%);
+}
+
+/* מסך צר: כרטיס בטור אחד, עדיין טקסט מימין ודימוי משמאל */
 @container (max-width: 640px) {
   .wrn-4m {
     grid-template-columns: minmax(0, 1fr);
-    gap: 12px;
+  }
+}
+
+@container (max-width: 360px) {
+  .wrn-4m__card {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr);
   }
 
-  .wrn-4m__hub,
-  .wrn-4m__cell:nth-of-type(odd),
-  .wrn-4m__cell:nth-of-type(even) {
-    grid-column: 1;
-    grid-row: auto;
-  }
-
-  .wrn-4m__cell::after {
-    content: none;
+  .wrn-4m__media {
+    min-height: 140px;
   }
 }
 

@@ -34,6 +34,18 @@ const NOT_DISPLAYED = {
   67: { 'הערת שוליים: הקטע מוצג רק אם הלומדים טועים.': 'הוראת תצוגה — מיושמת: המשוב מוצג רק אחרי טעות' },
 }
 
+/* REMOVED — חריגה ממוקדת: תוכן מן המצגת שהוסר מן הלומדה בהחלטה מכוונת.
+   שקף 29 ("נושאי הלמידה" של "יסודות ההתרעה") הוסר כדי שהפרק ייפתח ישר
+   בסרטון "מושגי יסוד בהתרעה", כמו פרקי "מעגל המודיעין". רק הפסקאות שאינן
+   מופיעות בשום מקום אחר רשומות כאן; יתר השקף עדיין נבדק כרגיל. */
+const REMOVED = {
+  29: {
+    'בלומדה הקודמת עסקנו בצורך בהתרעה ובהבדלים בין סוגי התרעות.': 'פסקת מבוא של שקף 29 — הוסר',
+    'לומדה זו היא השנייה מתוך שלוש במארז ההתרעה, ובה נלמד על מושגים המשמשים אותנו במחקר ההתרעה.': 'פסקת מבוא של שקף 29 — הוסר',
+    'נושאי הלמידה': 'כותרת רשימת הנושאים של שקף 29 — הוסר',
+  },
+}
+
 /* כל המחרוזות שבקובצי הפרקים (בלי מזהי ניווט ושמות קבצים) */
 const SKIP_KEYS = new Set(['to', 'image'])
 const strings = []
@@ -58,11 +70,16 @@ const covered = (raw) => {
 const problems = []
 let total = 0
 let skipped = 0
+let removed = 0
 for (const [slide, paras] of Object.entries(source)) {
   for (const p of paras) {
     total += 1
     if (NOT_DISPLAYED[slide]?.[p]) {
       skipped += 1
+      continue
+    }
+    if (REMOVED[slide]?.[p]) {
+      removed += 1
       continue
     }
     if (!covered(p)) problems.push(`שקף ${slide}: חסר — ${p.slice(0, 90)}`)
@@ -86,5 +103,5 @@ if (problems.length) {
   console.error(`✗ ${problems.length} בעיות:\n` + problems.join('\n'))
   process.exit(1)
 }
-console.log(`✓ ${total - skipped} פסקאות ותאים מ-78 שקפים נמצאו מילה במילה (${skipped} הערות מצגת אינן מוצגות, ראו NOT_DISPLAYED).`)
+console.log(`✓ ${total - skipped - removed} פסקאות ותאים מ-78 שקפים נמצאו מילה במילה (${skipped} הערות מצגת אינן מוצגות, ראו NOT_DISPLAYED; ${removed} הוסרו בכוונה, ראו REMOVED).`)
 console.log(`✓ ${set.size} מחרוזות בקובצי הפרקים — כולן מן המצגת.`)

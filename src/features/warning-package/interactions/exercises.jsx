@@ -102,61 +102,78 @@ export function ChoiceRows({ id, rows, multi = false, keyed = false, showKey = t
 }
 
 /**
- * תרגול בחלקים (שקפים 32–33): כל חלק הוא שקף — הוראה ושני אירועים.
- * חלק אחד בכל פעם, עם מעבר קדימה ואחורה; הבחירות נשמרות.
+ * תרגול מושגי יסוד (שקפים 32–33): אירוע אחד בכל פעם, באותה פריסה של
+ * QuizStepper (מונה, פס התקדמות, שורות בחירה אנכיות, מעבר קדימה ואחורה).
+ * לכל אירוע מוצגת ההוראה של השקף שלו. אין במצגת מפתח תשובות — הבחירה
+ * נשמרת בלבד, וכשכל האירועים נענו התרגול מסומן כהושלם.
+ *
+ * הבחירות נשמרות במפתח `${חלק}-${אירוע}` — אותו מפתח של הפריסה הקודמת
+ * (שני אירועים בעמוד), כך שבחירות ישנות נשארות משויכות לאירוע הנכון.
+ * מצב ישן שבו יש רק `page` נפתח באירוע הראשון של אותו חלק.
  */
 export function PagedChoice({ id, pages }) {
   const name = useId()
-  const [state, setState] = useSaved(id, { page: 0, values: {} })
-  const current = pages[state.page]
-  const key = (p, i) => `${p}-${i}`
-  const complete = pages.every((p, pi) => p.events.every((_, i) => state.values[key(pi, i)] != null))
-  const top = useRef(null)
+  const [state, setState] = useSaved(id, { page: 0, i: 0, values: {} })
+  const events = pages.flatMap((p, pi) => p.events.map((event, ei) => ({ ...event, page: pi, key: `${pi}-${ei}`, intro: p.intro, slide: p.slide })))
+  const total = events.length
+  const at = state.i ?? Math.max(0, events.findIndex((e) => e.page === (state.page ?? 0)))
+  const event = events[at]
+  const missing = events.map((e, n) => (state.values[e.key] == null ? n + 1 : null)).filter(Boolean)
+  const answered = total - missing.length
+  const complete = missing.length === 0
+  /* המילה "אירוע" נלקחת מן התווית שבמצגת ("אירוע 1:") */
+  const word = event.label.replace(/[\s\d:]+$/, '')
+  const head = useRef(null)
 
   useEffect(() => {
     if (complete) markDone(id)
   }, [complete, id])
 
-  const move = (page) => {
-    setState((s) => ({ ...s, page }))
-    requestAnimationFrame(() => top.current?.focus())
+  const move = (i) => {
+    setState((s) => ({ ...s, i, page: events[i].page }))
+    requestAnimationFrame(() => head.current?.focus())
   }
 
   return (
-    <div className="wrn-paged" data-source-slide={current.slide}>
-      <p className="wrn-paged__count" ref={top} tabIndex={-1}>
-        {ui.pageOf(state.page + 1, pages.length)}
-      </p>
-      <p className="wrn-instr">{current.intro}</p>
-      <div className="wrn-rows wrn-rows--inline">
-        <div className="wrn-rows__list">
-          {current.events.map((event, i) => (
-            <div key={key(state.page, i)} className="wrn-row wrn-row--event">
-              <div className="wrn-row__text">
-                <p className="wrn-row__label">{event.label}</p>
-                <Prose paras={event.paras} />
-              </div>
-              <OptionGroup
-                name={`${name}-${key(state.page, i)}`}
-                legend={event.optionsLabel}
-                legendClass="wrn-opts__legend wrn-opts__legend--small"
-                options={event.options}
-                value={state.values[key(state.page, i)] ?? null}
-                onChange={(v) => setState((s) => ({ ...s, values: { ...s.values, [key(s.page, i)]: v } }))}
-              />
-            </div>
-          ))}
+    <div className="wrn-quiz" data-source-slide={event.slide}>
+      <div className="wrn-quiz__progress">
+        <p className="wrn-quiz__count" ref={head} tabIndex={-1}>
+          {ui.itemOf(word, at + 1, total)}
+        </p>
+        <div className="wrn-quiz__bar" role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={answered} aria-label={ui.answeredOf(answered, total)}>
+          <span style={{ inlineSize: `${(answered / total) * 100}%` }} />
         </div>
       </div>
+
+      <p className="wrn-instr">{event.intro}</p>
+      <div className="wrn-quiz__paras">
+        {event.paras.map((para) => (
+          <p key={para} className="wrn-quiz__text">
+            {para}
+          </p>
+        ))}
+      </div>
+      <OptionGroup
+        key={event.key}
+        name={`${name}-${event.key}`}
+        legend={event.optionsLabel}
+        legendClass="wrn-opts__legend wrn-opts__legend--small"
+        options={event.options}
+        layout="stack"
+        value={state.values[event.key] ?? null}
+        onChange={(v) => setState((s) => ({ ...s, values: { ...s.values, [event.key]: v } }))}
+      />
+
       <div className="wrn-actions">
-        <button type="button" className="btn btn--ghost" disabled={state.page === 0} onClick={() => move(state.page - 1)}>
-          {ui.prev}
+        <button type="button" className="btn btn--ghost" disabled={at === 0} onClick={() => move(at - 1)}>
+          {ui.prevEvent}
         </button>
-        <button type="button" className="btn" disabled={state.page === pages.length - 1} onClick={() => move(state.page + 1)}>
-          {ui.next}
+        <button type="button" className="btn" disabled={at === total - 1} onClick={() => move(at + 1)}>
+          {ui.nextEvent}
         </button>
       </div>
       <Live>
+        {at === total - 1 && !complete ? <p className="wrn-hint">{ui.eventsLeft(missing)}</p> : null}
         {complete ? (
           <p className="wrn-saved">
             <Icon name="check" size={16} />
