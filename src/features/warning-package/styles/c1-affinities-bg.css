@@ -64,56 +64,61 @@
   user-select: none;
 }
 
-/* התרשים וכרטיס ההסבר — שתי עמודות: מימין התרשים (רוחב קבוע) ומשמאל
-   הכרטיס. ההנחיה בשורה משלה מעליהם. כשאין מקום לשניהם זה לצד זה (טלפון)
-   הכרטיס יורד אל מתחת לתרשים — flex-wrap, בלי נקודת שבירה קשיחה. */
+/* ---------- אזור האינטראקציה: התרשים וכרטיס ההסבר ----------
+   ההנחיה בשורה משלה, ומתחתיה שתי עמודות: מימין התרשים בלבד (רוחב קבוע),
+   ומשמאלו כרטיס ההסבר של הפריט שנבחר. ההסבר אינו מוצג מתחת לתרשים.
+   בטלפון אין מקום לשניהם בשורה, והכרטיס יורד אל מתחת לתרשים. */
 .wrn-c1 #c1-affinities .c1-aff {
   --c1-aff-w: min(100%, 400px);
-  --c1-aff-card-min: 300px;
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
   align-items: center;
-  gap: clamp(18px, 2cqi, 28px) clamp(20px, 2.4cqi, 32px);
+  gap: clamp(18px, 2cqi, 28px) 40px;
 }
 
 .wrn-c1 #c1-affinities .c1-aff__hint {
-  flex: 0 0 100%;
-  /* רוחב השורה כולה (בלי מגבלת אורך השורה הכללית), כדי שהתרשים והכרטיס
-     יתחילו תמיד בשורה הבאה */
+  grid-column: 1 / -1;
   max-width: none;
   margin: 0;
   color: var(--teal-light);
 }
 
 .wrn-c1 #c1-affinities .c1-aff__map {
-  flex: 0 0 var(--c1-aff-w);
   width: var(--c1-aff-w);
   margin-inline: 0;
 }
 
-/* כרטיס ההסבר: רוחב קבוע (מה שנשאר בשורה) וגובה קבוע — כל ההסברים
-   יושבים באותו תא (‎.c1-stack), ולכן הגובה הוא של הארוך שבהם, והוא אינו
-   משתנה בין הבחירות. אין גלילה פנימית: הכרטיס תמיד גבוה דיו לתוכן. */
+/* כרטיס ההסבר: רוחב קבוע (העמודה) וגובה קבוע — כל ההסברים יושבים באותו
+   תא (‎.c1-stack), והכרטיס בגובה הארוך שבהם ולא פחות מ-380px. הבחירה
+   מחליפה רק את התוכן שבו. בלי גלילה פנימית: הכרטיס תמיד גבוה דיו. */
 .wrn-c1 #c1-affinities .c1-aff__panels {
-  flex: 1 1 var(--c1-aff-card-min);
-  min-width: min(100%, var(--c1-aff-card-min));
-  max-width: 560px;
   box-sizing: border-box;
-  padding: clamp(20px, 2cqi, 28px) clamp(20px, 2cqi, 28px);
-  border-inline-start: 2px solid var(--c1-turq);
-  border-start-end-radius: 6px;
-  border-end-end-radius: 6px;
-  background: #0b2741;
+  width: 100%;
+  min-height: 380px;
+  padding: 36px 40px;
+  border-inline-start: 3px solid #21b8bd;
+  background: rgba(8, 35, 57, 0.96);
+  color: #fff;
   text-align: right;
   direction: rtl;
 }
 
-/* בכרטיס עצמו הקו והריפוד — הלוח שבתוכו בלי קו משלו */
+/* בכרטיס עצמו הקו והריפוד — הלוח שבתוכו בלי קו משלו, ממורכז אנכית */
 .wrn-c1 #c1-affinities .c1-panel {
-  align-self: start;
+  align-self: center;
   padding: 0;
   border: 0;
   text-align: right;
+}
+
+.wrn-c1 #c1-affinities .c1-panel .c1-panel__title,
+.wrn-c1 #c1-affinities .c1-panel .c1-prose p {
+  color: #fff;
+}
+
+.wrn-c1 #c1-affinities .c1-panel .c1-prose p {
+  max-width: none;
 }
 
 .wrn-c1 #c1-affinities .c1-panel .c1-prose p:last-child {
@@ -126,19 +131,40 @@
   color: rgba(79, 183, 201, 0.4);
 }
 
+/* שתי עמודות (ב-RTL העמודה הראשונה היא הימנית): התרשים מימין, הכרטיס
+   משמאל */
+@container (min-width: 900px) {
+  .wrn-c1 #c1-affinities .c1-aff {
+    grid-template-columns: var(--c1-aff-w) minmax(0, 1fr);
+  }
+
+  .wrn-c1 #c1-affinities .c1-aff__map {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .wrn-c1 #c1-affinities .c1-aff__panels {
+    grid-column: 2;
+    grid-row: 2;
+    max-width: 520px;
+  }
+}
+
 /* ---------- מסך רחב (אזור תוכן של 1440px ומעלה) ----------
-   הסף נקבע כך שבאזור הימני יש מקום לתרשים (300px) ולכרטיס (300px לפחות)
-   זה לצד זה. המקטע ממלא את המסך שמתחת לסרגל העליון:
+   המקטע ממלא את המסך שמתחת לסרגל העליון:
    - הגלילה אליו נעצרת בדיוק מתחת לסרגל (בלי 16 הפיקסלים של
      scroll-padding), ואין לו ריפוד עליון — הכחול והתמונה מתחילים בשפת
      הסרגל.
-   - התמונה: בצד שמאל, 50% מרוחב אזור התוכן ובגובה החלון פחות הסרגל
-     העליון, object-fit: cover. ב-cover נראה חלון מן הקובץ; ‏16.5% ממקם
-     את החלון כך שאמצעי הגילוי ונקודת המטרה עם הכוונת שלה בתוכו. השפה
-     הימנית של התמונה ישרה וחדה.
-   - האזור הימני (כל מה שמימין לתמונה, פחות 40px): הכותרת ושתי פסקאות
-     הפתיח (עד 530px, צמודות לימין), ההנחיה, ושורה של התרשים מימין וכרטיס
-     ההסבר משמאלו. כרטיס בגודל קבוע — הבחירה מחליפה רק את התוכן שבו. */
+   - התמונה: בצד שמאל, 54% מרוחב אזור התוכן ובגובה החלון פחות הסרגל
+     העליון, object-fit: cover. ב-cover נראה חלון מן הקובץ; ‏15% ממקם את
+     החלון כך שכל שלושת אמצעי הגילוי ונקודת המטרה עם הכוונת שלה בתוכו.
+   - הטור הימני (530px, צמוד לימין): הכותרת, שתי פסקאות הפתיח וההנחיה.
+   - אזור האינטראקציה מתחיל בטור הימני ונמשך שמאלה: התרשים (460px) בטור
+     הימני, והכרטיס (480px) משמאלו — מעל החלק הימני של התמונה. הכרטיס
+     כמעט אטום (96%), ולכן התמונה שמאחוריו אינה פוגעת בקריאה, ושאר התמונה
+     — אמצעי הגילוי והאלומות — נשאר גלוי.
+   - לפני בחירה הכרטיס שומר את מקומו אבל אינו נראה, כך שהתמונה גלויה
+     במלואה; הבחירה הראשונה מציגה אותו בלי להזיז דבר. */
 @container (min-width: 1440px) {
   .wrn-c1 #c1-affinities.c1-sec {
     padding-block: 0;
@@ -147,13 +173,9 @@
   }
 
   .wrn-c1 #c1-affinities .c1-sec__in {
-    --c1-aff-pad: max(0px, (100cqi - 1280px) / 2 - var(--wrn-frame));
-    --c1-aff-img: 0.5;
     display: grid;
-    /* טור התוכן בלבד, צמוד לימין (ב-RTL ‏start); התמונה ממוקמת בנפרד.
-       הטור ממלא את כל מה שנשאר מימין לתמונה, פחות מרווח של 40px ממנה
-       (100% כאן הוא רוחב התוכן, ולכן מוסיפים ומחסירים את הריפוד) */
-    grid-template-columns: minmax(0, calc((100% + var(--c1-aff-pad)) * (1 - var(--c1-aff-img)) - var(--c1-aff-pad) - 40px));
+    /* טור התוכן בלבד, צמוד לימין (ב-RTL ‏start); התמונה ממוקמת בנפרד */
+    grid-template-columns: minmax(0, 530px);
     grid-template-rows: auto auto 1fr;
     justify-content: start;
     align-items: start;
@@ -161,22 +183,18 @@
     max-width: none;
     margin-inline: 0;
     /* הקצה הימני של התוכן נשאר בקו של שאר המקטעים (1280px ממורכזים) */
-    padding-inline-start: var(--c1-aff-pad);
+    padding-inline-start: max(0px, (100cqi - 1280px) / 2 - var(--wrn-frame));
   }
 
   .wrn-c1 #c1-affinities .c1-sec__in > .c1-title {
     grid-column: 1;
     grid-row: 1;
-    justify-self: start;
-    max-width: 530px;
     margin: clamp(36px, 5vh, 56px) 0 0;
   }
 
   .wrn-c1 #c1-affinities .c1-sec__in > .c1-prose {
     grid-column: 1;
     grid-row: 2;
-    justify-self: start;
-    max-width: 530px;
     margin: 20px 0 0;
   }
 
@@ -189,34 +207,27 @@
     margin-bottom: 0;
   }
 
+  /* רחב מן הטור: מתחיל בשפה הימנית שלו ונמשך שמאלה (justify-self: start
+     ב-RTL). positioned + z-index — כדי שהכרטיס יהיה מעל התמונה */
   .wrn-c1 #c1-affinities .c1-sec__in > .c1-aff {
+    --c1-aff-w: 460px;
+    position: relative;
+    z-index: 1;
     grid-column: 1;
     grid-row: 3;
-    --c1-aff-w: 300px;
-    --c1-aff-card-min: 300px;
+    justify-self: start;
+    width: calc(460px + 48px + 480px);
+    grid-template-columns: 460px 480px;
     margin: 22px 0 48px;
-    gap: 18px 24px;
+    gap: 18px 48px;
   }
 
-  /* התרשים קטן יותר כאן כדי לפנות מקום לכרטיס — הצמתים בהתאם */
-  .wrn-c1 #c1-affinities .c1-aff__node {
-    min-width: 104px;
-    min-height: 48px;
-    padding-inline: 14px;
-    font-size: 1.125rem;
+  .wrn-c1 #c1-affinities .c1-sec__in > .c1-aff .c1-aff__panels {
+    max-width: none;
   }
 
-  .wrn-c1 #c1-affinities .c1-aff__hub {
-    font-size: 1.1875rem;
-  }
-
-  .wrn-c1 #c1-affinities .c1-aff__panels .c1-panel__title {
-    font-size: 1.375rem;
-  }
-
-  .wrn-c1 #c1-affinities .c1-aff__panels .c1-prose p {
-    font-size: 1.125rem;
-    line-height: 1.65;
+  .wrn-c1 #c1-affinities .c1-aff__panels.is-empty {
+    visibility: hidden;
   }
 
   /* left בלבד (right: auto) — כך גם ב-RTL המיקום נקבע מן הקצה השמאלי */
@@ -224,11 +235,11 @@
     position: absolute;
     top: 0;
     left: 0;
-    width: calc(var(--c1-aff-img) * 100%);
+    width: 54%;
     height: calc(100svh - var(--c1-top-h, var(--header-h)));
     margin: 0;
     object-fit: cover;
-    object-position: 16.5% center;
+    object-position: 15% center;
   }
 }
 
