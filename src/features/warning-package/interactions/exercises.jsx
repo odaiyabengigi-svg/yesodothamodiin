@@ -104,35 +104,62 @@ export function ChoiceRows({ id, rows, multi = false, keyed = false, showKey = t
 /**
  * תרגול מושגי יסוד (שקפים 32–33): אירוע אחד בכל פעם, באותה פריסה של
  * QuizStepper (מונה, פס התקדמות, שורות בחירה אנכיות, מעבר קדימה ואחורה).
- * לכל אירוע מוצגת ההוראה של השקף שלו. אין במצגת מפתח תשובות — הבחירה
- * נשמרת בלבד, וכשכל האירועים נענו התרגול מסומן כהושלם.
+ * לכל אירוע מוצגת ההוראה של השקף שלו.
  *
- * הבחירות נשמרות במפתח `${חלק}-${אירוע}` — אותו מפתח של הפריסה הקודמת
- * (שני אירועים בעמוד), כך שבחירות ישנות נשארות משויכות לאירוע הנכון.
- * מצב ישן שבו יש רק `page` נפתח באירוע הראשון של אותו חלק.
+ * בחירה → "בדיקת תשובה" → משוב (נכון / לא מדויק + התשובה הנכונה וההסבר)
+ * באזור קבוע מתחת לאפשרויות. לפני הבדיקה אפשר לשנות בחירה; אחריה
+ * האפשרויות נעולות, ו"לאירוע הבא" נפתח (גם אחרי טעות). מעבר בין אירועים
+ * מאפס בחירה ומשוב. המצב אינו נשמר באחסון (persist: false) — רענון פותח
+ * את התרגול מחדש באירוע הראשון. רק "הושלם" נרשם בהתקדמות, אחרי בדיקת
+ * האירוע האחרון.
  */
-export function PagedChoice({ id, pages }) {
+export function PagedChoice({ id, pages, terms }) {
   const name = useId()
-  const [state, setState] = useSaved(id, { page: 0, i: 0, values: {} })
-  const events = pages.flatMap((p, pi) => p.events.map((event, ei) => ({ ...event, page: pi, key: `${pi}-${ei}`, intro: p.intro, slide: p.slide })))
+  const [state, setState] = useSaved(id, { i: 0, value: null, checked: false }, { persist: false })
+  const events = pages.flatMap((p, pi) => p.events.map((event, ei) => ({ ...event, key: `${pi}-${ei}`, intro: p.intro, slide: p.slide })))
   const total = events.length
-  const at = state.i ?? Math.max(0, events.findIndex((e) => e.page === (state.page ?? 0)))
+  const at = state.i
   const event = events[at]
-  const missing = events.map((e, n) => (state.values[e.key] == null ? n + 1 : null)).filter(Boolean)
-  const answered = total - missing.length
-  const complete = missing.length === 0
+  const last = at === total - 1
+  const { value, checked } = state
+  const ok = checked && value === event.answer
+  const answered = at + (checked ? 1 : 0)
+  const term = terms[event.answer]
   /* המילה "אירוע" נלקחת מן התווית שבמצגת ("אירוע 1:") */
   const word = event.label.replace(/[\s\d:]+$/, '')
   const head = useRef(null)
+  const result = useRef(null)
 
   useEffect(() => {
-    if (complete) markDone(id)
-  }, [complete, id])
+    if (last && checked) markDone(id)
+  }, [last, checked, id])
 
   const move = (i) => {
-    setState((s) => ({ ...s, i, page: events[i].page }))
+    setState({ i, value: null, checked: false })
     requestAnimationFrame(() => head.current?.focus())
   }
+
+  const check = () => {
+    setState((s) => ({ ...s, checked: true }))
+    /* הכפתור נעלם — המיקוד עובר למשוב, כדי שלא ייפול לראש העמוד */
+    requestAnimationFrame(() => result.current?.focus())
+  }
+
+  const marks = checked ? (ok ? { [value]: 'ok' } : { [value]: 'no', [event.answer]: 'key' }) : undefined
+
+  /* המשוב המלא (גם בגרסת הטעות, הארוכה יותר) מוצב בלתי נראה באותו תא של
+     האזור, כך שגובה האזור קבוע מראש והמסך אינו קופץ בבדיקה */
+  const feedback = (isOk, ref) => (
+    <div className={`wrn-check__fb wrn-check__fb--${isOk ? 'ok' : 'no'}`} ref={ref} tabIndex={ref ? -1 : undefined}>
+      <span className="wrn-check__icon" aria-hidden="true">
+        <Icon name={isOk ? 'check' : 'close'} size={18} />
+      </span>
+      <div className="wrn-check__body">
+        <p className="wrn-check__title">{isOk ? ui.conceptRight(term) : ui.conceptWrong(term)}</p>
+        {isOk ? null : <p className="wrn-check__why">{event.why}</p>}
+      </div>
+    </div>
+  )
 
   return (
     <div className="wrn-quiz" data-source-slide={event.slide}>
@@ -160,27 +187,41 @@ export function PagedChoice({ id, pages }) {
         legendClass="wrn-opts__legend wrn-opts__legend--small"
         options={event.options}
         layout="stack"
-        value={state.values[event.key] ?? null}
-        onChange={(v) => setState((s) => ({ ...s, values: { ...s.values, [event.key]: v } }))}
+        value={value}
+        marks={marks}
+        locked={checked}
+        onChange={(v) => setState((s) => (s.checked ? s : { ...s, value: v }))}
       />
+
+      <div className="wrn-check">
+        <div className="wrn-check__ghost" aria-hidden="true">
+          {feedback(false)}
+        </div>
+        {checked ? null : (
+          <div className="wrn-check__action">
+            {/* הכפתור מופיע רק אחרי בחירה; מקומו שמור מראש */}
+            <button type="button" className={`btn${value == null ? ' wrn-check__btn--idle' : ''}`} disabled={value == null} onClick={check}>
+              {ui.checkAnswer}
+            </button>
+          </div>
+        )}
+        <Live className="wrn-check__live">{checked ? feedback(ok, result) : null}</Live>
+      </div>
 
       <div className="wrn-actions">
         <button type="button" className="btn btn--ghost" disabled={at === 0} onClick={() => move(at - 1)}>
           {ui.prevEvent}
         </button>
-        <button type="button" className="btn" disabled={at === total - 1} onClick={() => move(at + 1)}>
+        <button type="button" className="btn" disabled={last || !checked} onClick={() => move(at + 1)}>
           {ui.nextEvent}
         </button>
-      </div>
-      <Live>
-        {at === total - 1 && !complete ? <p className="wrn-hint">{ui.eventsLeft(missing)}</p> : null}
-        {complete ? (
+        {last && checked ? (
           <p className="wrn-saved">
             <Icon name="check" size={16} />
-            {ui.saved}
+            {ui.exerciseDone}
           </p>
         ) : null}
-      </Live>
+      </div>
     </div>
   )
 }

@@ -158,25 +158,44 @@ export function TopicLinks({ title, items }) {
   )
 }
 
-/** קבוצת בחירה אמיתית: radio או checkbox בתוך fieldset, מעוצבים ככרטיסי בחירה */
-export function OptionGroup({ name, legend, legendClass = '', options, multi = false, value, onChange, layout = 'inline', numbered = false }) {
+/* סימון של אפשרות אחרי בדיקה: צבע, אייקון וטקסט נגיש — לא צבע בלבד */
+const OPT_MARK = {
+  ok: { icon: 'check', label: () => ui.yourPickRight },
+  no: { icon: 'close', label: () => ui.yourPickWrong },
+  key: { icon: 'check', label: () => ui.rightAnswer },
+}
+
+/**
+ * קבוצת בחירה אמיתית: radio או checkbox בתוך fieldset, מעוצבים ככרטיסי בחירה.
+ * marks — אחרי בדיקה: { [אינדקס]: 'ok' | 'no' | 'key' } (בחירה נכונה /
+ * בחירה שגויה / התשובה הנכונה שלא נבחרה). locked — האפשרויות נעולות.
+ */
+export function OptionGroup({ name, legend, legendClass = '', options, multi = false, value, onChange, layout = 'inline', numbered = false, marks, locked = false }) {
   const selected = multi ? value ?? [] : value == null ? [] : [value]
   const toggle = (i) => {
+    if (locked) return
     if (!multi) return onChange(i)
     onChange(selected.includes(i) ? selected.filter((x) => x !== i) : [...selected, i].sort((a, b) => a - b))
   }
   return (
-    <fieldset className={`wrn-opts wrn-opts--${layout}`}>
+    <fieldset className={`wrn-opts wrn-opts--${layout}${locked ? ' is-locked' : ''}`} disabled={locked}>
       <legend className={legendClass || 'wrn-opts__legend'}>{legend}</legend>
       <div className="wrn-opts__list">
         {options.map((opt, i) => {
           const on = selected.includes(i)
+          const mark = marks?.[i] ? OPT_MARK[marks[i]] : null
           return (
-            <label key={i} className={`wrn-opt${on ? ' is-on' : ''}`}>
+            <label key={i} className={`wrn-opt${on ? ' is-on' : ''}${mark ? ` is-${marks[i]}` : ''}`}>
               <input type={multi ? 'checkbox' : 'radio'} name={name} checked={on} onChange={() => toggle(i)} />
               <span className={`wrn-opt__box wrn-opt__box--${multi ? 'check' : 'radio'}`} aria-hidden="true" />
               {numbered ? <span className="wrn-opt__num">{i + 1}</span> : null}
               <span className="wrn-opt__text">{opt}</span>
+              {mark ? (
+                <span className="wrn-opt__mark">
+                  <Icon name={mark.icon} size={16} />
+                  <span className="sr-only">{mark.label()}</span>
+                </span>
+              ) : null}
             </label>
           )
         })}

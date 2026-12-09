@@ -50,9 +50,9 @@ export default function Chapter2() {
         <Prose paras={d.language.paras} />
       </Section>
 
-      {/* שקפים 32–33 — במצגת אין סימון של התשובות, ולכן הבחירה נשמרת בלי משוב */}
+      {/* שקפים 32–33 — בדיקה ומשוב לכל אירוע; מפתח התשובות ב-data/chapter-2.js */}
       <Section id="c2-concepts" slides={[32, 33]} title={d.concepts.title}>
-        <PagedChoice id="c2-concepts" pages={d.concepts.pages} />
+        <PagedChoice id="c2-concepts" pages={d.concepts.pages} terms={d.concepts.terms} />
       </Section>
 
       {/* שקף 34 — זהה לשקף 38, ולכן מוצג פעם אחת בלבד, יחד עם הסרטון (למטה) */}
