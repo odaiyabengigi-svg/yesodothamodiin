@@ -1,5 +1,4 @@
 import { useId, useRef, useState } from 'react'
-import Icon from '../../../components/Icons/Icons'
 import { OptionGroup } from '../components/parts'
 import whoArt from '../assets/four-ms/who.jpg'
 import whatArt from '../assets/four-ms/what.jpg'
@@ -142,30 +141,6 @@ export function FourMs({ items }) {
         )
       })}
     </ul>
-  )
-}
-
-/* ---------- מרחב ההתרעה: ציר זמן ----------
-   שלושת המצבים שבשקף 35, כל אחד כמסלול על ציר זמן שמסתיים באירוע:
-   פרק זמן מדויק (מקטע חד), פרק זמן יחסי (מקטע שתחילתו מטושטשת), ומרחב
-   שאי אפשר לאמוד (מקטע מקווקו). ההסברים — הפסקאות עצמן, כטקסט חי. */
-export function SpaceTimeline({ lanes }) {
-  const kinds = ['exact', 'relative', 'unknown']
-  return (
-    <ol className="wrn-space">
-      {lanes.map((text, i) => (
-        <li key={i} className={`wrn-space__lane wrn-space__lane--${kinds[i]}`}>
-          <span className="wrn-space__axis" aria-hidden="true">
-            <span className="wrn-space__now" />
-            <span className="wrn-space__bar" />
-            <span className="wrn-space__event">
-              <Icon name="flag" size={18} />
-            </span>
-          </span>
-          <p className="wrn-space__text">{text}</p>
-        </li>
-      ))}
-    </ol>
   )
 }
 

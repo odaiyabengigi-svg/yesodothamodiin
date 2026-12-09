@@ -1,0 +1,268 @@
+/* ---------- "מרחב ההתרעה" (שקף 35) — שלוש עמודות (‎WarningSpace.jsx) ----------
+   הכללים חלים על המקטע הזה בלבד (‎.wrn-c2 #c2-space). הרקע — השמנת
+   והמוטיב (טופוגרפיה, לוויין, נקודות ניווט) — הוא הרקע הכללי של העמוד;
+   כאן אין כרטיסים, מסגרות או צללים.
+   - מסך רחב: שלוש עמודות שוות מימין לשמאל, ביניהן קו אנכי דק בבז'־זהב.
+   - המקטע כולו נכנס בגובה התצוגה ב-1920×1080 (בלי גלילה פנימית): המרווחים
+     והמכ"ם קטנים יחד עם גובה החלון.
+   - אזור תוכן צר: המכ"ם מימין והטקסט משמאלו; בטלפון — הכול זה מתחת לזה. */
+
+.wrn-c2 #c2-space {
+  padding-block: clamp(44px, 6.4vh, 76px);
+}
+
+.wrn-c2 #c2-space > * + * {
+  margin-top: clamp(24px, 3.6vh, 40px);
+}
+
+/* גבולות ה-@container שבהמשך — רוחב המקטע */
+.wrn-c2 #c2-space {
+  container-type: inline-size;
+}
+
+.c2-sp {
+  --c2-gold-line: rgba(176, 146, 72, 0.3);
+  --c2-ring: rgba(23, 152, 154, 0.42);
+  --c2-radar: min(100%, 300px, 29vh);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.c2-sp__col {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  min-width: 0;
+  padding-inline: clamp(24px, 2.6cqi, 44px);
+}
+
+.c2-sp__col:first-child {
+  padding-inline-start: 0;
+}
+
+.c2-sp__col:last-child {
+  padding-inline-end: 0;
+}
+
+.c2-sp__col + .c2-sp__col {
+  border-inline-start: 1px solid var(--c2-gold-line);
+}
+
+/* ---- המכ"ם ---- */
+.c2-sp__radar {
+  display: block;
+  width: var(--c2-radar);
+  height: auto;
+  aspect-ratio: 1;
+  margin-inline: auto;
+  overflow: visible;
+}
+
+.c2-sp__rings circle,
+.c2-sp__outer,
+.c2-sp__axes path,
+.c2-sp__dashed path,
+.c2-sp__cross,
+.c2-sp__target,
+.c2-sp__ask circle {
+  fill: none;
+  vector-effect: non-scaling-stroke;
+}
+
+.c2-sp__rings circle {
+  stroke: var(--c2-ring);
+  stroke-width: 1;
+}
+
+.c2-sp__outer {
+  stroke: var(--teal);
+  stroke-width: 1.4;
+}
+
+.c2-sp__axes path {
+  stroke: rgba(23, 152, 154, 0.62);
+  stroke-width: 1;
+}
+
+.c2-sp__axes .c2-sp__diag {
+  stroke: var(--c2-ring);
+}
+
+.c2-sp__center,
+.c2-sp__dot {
+  fill: var(--teal-ink);
+}
+
+.c2-sp__target {
+  stroke: var(--gold);
+  stroke-width: 2.2;
+}
+
+.c2-sp__dashed path {
+  stroke: rgba(100, 105, 103, 0.55);
+  stroke-width: 1.2;
+  stroke-dasharray: 4 4;
+}
+
+.c2-sp__dashed .c2-sp__faint {
+  stroke: rgba(100, 105, 103, 0.3);
+  stroke-dasharray: 2 6;
+}
+
+.c2-sp__cross {
+  stroke: rgba(100, 105, 103, 0.45);
+  stroke-width: 1;
+}
+
+.c2-sp__ask circle {
+  stroke: var(--gold);
+  stroke-width: 2;
+}
+
+.c2-sp__ask text {
+  fill: var(--gold-ink);
+  font-family: var(--font-heading);
+  font-size: 19px;
+  font-weight: 700;
+}
+
+/* ---- ציר הזמן: מימין — עכשיו; משמאל — האירוע (הדגל) ---- */
+.c2-sp__time {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 34px;
+  margin-top: clamp(18px, 3vh, 32px);
+}
+
+.c2-sp__bar {
+  flex: 1;
+  height: 12px;
+  border-radius: 999px;
+  background: var(--teal);
+}
+
+/* מדויק: פס מלא, מחולק למקטעים (ימים, שעות, דקות) */
+.c2-sp__col--exact .c2-sp__bar {
+  background:
+    repeating-linear-gradient(to left, transparent 0 calc(100% / 16 - 1.5px), rgba(7, 26, 45, 0.7) calc(100% / 16 - 1.5px) calc(100% / 16)),
+    var(--teal);
+  background-clip: padding-box;
+}
+
+/* יחסי: הפס מתחיל עמום ומתחזק לקראת האירוע */
+.c2-sp__col--relative .c2-sp__bar {
+  background: linear-gradient(to left, rgba(23, 152, 154, 0.06), rgba(23, 152, 154, 0.55) 45%, var(--teal) 92%);
+}
+
+/* לא ידוע: קו אפור מקווקו */
+.c2-sp__col--unknown .c2-sp__bar {
+  height: 0;
+  border-top: 2px dashed rgba(100, 105, 103, 0.75);
+  border-radius: 0;
+  background: none;
+}
+
+.c2-sp__event {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--navy);
+  color: var(--gold);
+}
+
+/* ---- כותרת, קו זהב והסבר ---- */
+.c2-sp__title {
+  margin: clamp(16px, 2.6vh, 28px) 0 0;
+  padding: 0;
+  font-family: var(--font-heading);
+  font-size: clamp(1.5rem, 1.1rem + 0.9cqi, 2rem);
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--navy);
+}
+
+.c2-sp__rule {
+  display: block;
+  width: 52px;
+  height: 3px;
+  margin-top: 12px;
+  border-radius: 2px;
+  background: var(--gold);
+}
+
+.c2-sp__text {
+  margin: clamp(14px, 2.2vh, 22px) 0 0;
+  font-size: clamp(1.0625rem, 0.95rem + 0.3cqi, 1.1875rem);
+  line-height: 1.75;
+  color: var(--text);
+}
+
+/* ---------- אזור תוכן צר: עמודה אחת — המכ"ם מימין, והציר, הכותרת והטקסט
+   משמאלו. הקווים המפרידים אופקיים. ---------- */
+@container (max-width: 900px) {
+  .c2-sp {
+    --c2-radar: 100%;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .c2-sp__col {
+    display: grid;
+    grid-template-columns: clamp(150px, 30cqi, 220px) minmax(0, 1fr);
+    grid-template-rows: auto auto auto 1fr;
+    column-gap: clamp(20px, 4cqi, 36px);
+    padding: 28px 0;
+  }
+
+  .c2-sp__col:first-child {
+    padding-top: 0;
+  }
+
+  .c2-sp__col:last-child {
+    padding-bottom: 0;
+  }
+
+  .c2-sp__col + .c2-sp__col {
+    border-inline-start: 0;
+    border-top: 1px solid var(--c2-gold-line);
+  }
+
+  .c2-sp__radar {
+    grid-row: 1 / -1;
+    grid-column: 1;
+    align-self: start;
+  }
+
+  .c2-sp__time,
+  .c2-sp__title,
+  .c2-sp__rule,
+  .c2-sp__text {
+    grid-column: 2;
+  }
+
+  .c2-sp__time {
+    margin-top: 0;
+  }
+}
+
+/* טלפון: הכול זה מתחת לזה; המכ"ם קטן ובמרכז */
+@container (max-width: 520px) {
+  .c2-sp__col {
+    display: flex;
+    padding-block: 26px;
+  }
+
+  .c2-sp__radar {
+    width: min(100%, 210px);
+  }
+
+  .c2-sp__time {
+    margin-top: 20px;
+  }
+}

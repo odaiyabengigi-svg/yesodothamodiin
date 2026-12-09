@@ -20,6 +20,10 @@ export const ui = {
   backToSelect: 'לבחירת לומדה',
   toCourse: 'חזרה למסך הפרקים',
 
+  /* שמות שלושת המצבים של "מרחב ההתרעה" (פרק 2, שקף 35) — כותרות העמודות
+     שהמשתמש ביקש בעיצוב; הפסקאות עצמן נשארות מילה במילה מן המצגת */
+  spaceKinds: ['התרעה ממוקדת', 'התרעה כללית', 'מרחב לא ידוע'],
+
   videoPending: 'הסרטון יתווסף בהמשך',
   videoUntitled: 'סרטון',
 
@@ -39,6 +43,14 @@ export const ui = {
   questionOf: (i, n) => `שאלה ${i} מתוך ${n}`,
   unanswered: (nums) =>
     nums.length === 1 ? `נשארה שאלה ${nums[0]} — ענו עליה לפני הסיום.` : `נשארו שאלות ${nums.join(', ')} — ענו עליהן לפני הסיום.`,
+  /* "תרגול מושגי יסוד": בדיקה ומשוב לכל אירוע (term — שם המושג) */
+  checkAnswer: 'בדיקת תשובה',
+  conceptRight: (term) => `נכון! זהו ${term}.`,
+  conceptWrong: (term) => `לא מדויק. התשובה הנכונה היא: ${term}.`,
+  yourPickWrong: 'הבחירה שלכם — לא מדויקת',
+  yourPickRight: 'הבחירה שלכם — נכונה',
+  rightAnswer: 'התשובה הנכונה',
+  exerciseDone: 'התרגול הושלם',
   prevEvent: 'לאירוע הקודם',
   nextEvent: 'לאירוע הבא',
   eventsLeft: (nums) =>

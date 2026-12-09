@@ -2,7 +2,8 @@ import * as d from '../data/chapter-2.js'
 import { Prose, Section, SubHead, VideoArea } from '../components/parts'
 import Explorer from '../interactions/Explorer'
 import { PagedChoice, QuizStepper } from '../interactions/exercises'
-import { FourMs, ReadinessBalance, SpaceTimeline } from '../interactions/visuals'
+import { FourMs, ReadinessBalance } from '../interactions/visuals'
+import WarningSpace from './chapter2/WarningSpace'
 import { ui } from '../data/ui'
 
 /* פרק 2 — "יסודות ההתרעה" (שקפים 29–56). כאן רק ההרכבה; כל הטקסט בא
@@ -56,9 +57,9 @@ export default function Chapter2() {
 
       {/* שקף 34 — זהה לשקף 38, ולכן מוצג פעם אחת בלבד, יחד עם הסרטון (למטה) */}
 
-      {/* שקף 35 */}
+      {/* שקף 35 — שלוש עמודות: מכ"ם, ציר זמן, כותרת והסבר (chapter2/WarningSpace) */}
       <Section id="c2-space" slides={35} title={d.space1.title}>
-        <SpaceTimeline lanes={d.space1.paras} />
+        <WarningSpace lanes={d.space1.paras} titles={ui.spaceKinds} />
       </Section>
 
       {/* שקף 36 — המשך "מרחב ההתרעה"; הכותרת לא חוזרת פעם שנייה ברצף */}
