@@ -11,6 +11,41 @@
       href="https://fonts.googleapis.com/css2?family=Assistant:wght@300;400;500;600;700&family=Rubik:wght@400;500;600;700;800;900&display=swap"
       rel="stylesheet"
     />
+    <!-- פתיח האתר (src/shell/SiteIntro): ההחלטה אם להציג אותו מתקבלת כאן,
+         לפני שהקוד נטען, כדי שהמסך הכהה יופיע כבר בציור הראשון — בלי הבזק
+         בהיר לפני הפתיח. רק בטעינה של מסך בחירת הלומדה (/).
+         full — ביקור ראשון · short — ביקור חוזר · static — הפחתת תנועה.
+         המפתח site-intro-seen זהה ל-SEEN_KEY שב-introStore.js. -->
+    <script>
+      ;(function () {
+        try {
+          if (location.pathname !== '/') return
+          var seen = window.localStorage.getItem('site-intro-seen') === '1'
+          var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+          var mode = reduce ? (seen ? '' : 'static') : seen ? 'short' : 'full'
+          if (mode) document.documentElement.setAttribute('data-intro', mode)
+        } catch (e) {}
+      })()
+    </script>
+    <style>
+      /* כל זמן שהפתיח מכסה את המסך: רקע נייבי (כמו הפתיח עצמו) והדף שמתחתיו
+         אינו נגלל */
+      /* אותו רקע כמו של הפתיח עצמו, ומעליו הכהיה קלה שמאזנת את מרקם הנייר —
+         כך הציור הראשון של הדף והפריים הראשון של הפתיח זהים בבהירותם */
+      html[data-intro] {
+        background:
+          linear-gradient(rgba(0, 0, 0, 0.055), rgba(0, 0, 0, 0.055)) fixed,
+          radial-gradient(ellipse 80% 75% at 50% 50%, rgba(4, 18, 31, 0) 45%, rgba(3, 12, 22, 0.62) 100%) fixed,
+          radial-gradient(ellipse 58% 52% at 50% 50%, rgba(23, 152, 154, 0.07), rgba(23, 152, 154, 0) 72%) fixed,
+          radial-gradient(ellipse 120% 105% at 50% 50%, #0e2b45 0%, #071a2d 55%, #04121f 100%) fixed #071a2d;
+      }
+      /* מרקם הנייר של האתר (body::before) נשאר כמו שהוא: כך הוא מצויר פעם
+         אחת בטעינה, ולא ברגע שהפתיח מחליק — שם ציור שלו גורם לגמגום */
+      html[data-intro] body {
+        background: transparent;
+        overflow: hidden;
+      }
+    </style>
     <title>יסודות המודיעין — פרק 1: מהו מודיעין?</title>
     <meta name="description" content="קורס מתוקשב — יסודות המודיעין. פרק 1: מהו מודיעין?" />
   </head>

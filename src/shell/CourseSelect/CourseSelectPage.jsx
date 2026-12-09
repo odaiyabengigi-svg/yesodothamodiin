@@ -7,6 +7,7 @@ import foundations1 from '../../assets/images/תמונה פרק 1 נסיון.png
 import foundations2 from '../../assets/images/ת2.png'
 import foundations3 from '../../assets/images/ת3.png'
 import warningCard from '../../features/warning-package/assets/warning-card.webp'
+import { IntroReplayButton } from '../SiteIntro/SiteIntro'
 import './CourseSelect.css'
 
 /* מסך בחירת הלומדה — הכניסה לאתר. שלוש לומדות, כל אחת כרטיס אחד
@@ -48,6 +49,8 @@ export default function CourseSelectPage() {
         <header className="csel__head">
           <h1 className="csel__title">בחירת לומדה</h1>
           <span className="gold-rule" aria-hidden="true" />
+          {/* הפעלה חוזרת של פתיח האתר */}
+          <IntroReplayButton className="csel__replay" />
         </header>
 
         <ul className="csel__grid">
