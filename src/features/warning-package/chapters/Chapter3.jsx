@@ -1,14 +1,20 @@
 import * as d from '../data/chapter-3.js'
+import Icon from '../../../components/Icons/Icons'
 import { DataTable, Prose, Section, SubHead, VideoArea, rich } from '../components/parts'
-import Explorer from '../interactions/Explorer'
-import { FlightExercise, ShoppingExercise } from '../interactions/exercises'
+import LearnOverview from './chapter3/LearnOverview'
+import SignsCriteria from './chapter3/SignsCriteria'
+import SignsModel from './chapter3/SignsModel'
+import ResearchCycle from './chapter3/ResearchCycle'
+import ShoppingDrill from './chapter3/ShoppingDrill'
+import FlightDrill from './chapter3/FlightDrill'
+import { CheckSteps, Dilemma, DocsCompare, KindsCompare, ProseWithNotes, Takeaways, ToolRows } from './chapter3/blocks'
 import orgChart from '../assets/slide-71-org-chart.png'
 import timeline from '../assets/slide-72-timeline.png'
-import SignsModel from './chapter3/SignsModel'
-import LearnOverview from './chapter3/LearnOverview'
+import '../styles/chapter-3.css'
 
 /* פרק 3 — "איך חוקרים התרעה" (שקפים 57–78). כאן רק ההרכבה; כל הטקסט בא
-   מ-data/chapter-3.js. */
+   מ-data/chapter-3.js. העיצוב — styles/chapter-3.css, כולו תחת ‎.wrn-c3,
+   והרכיבים הייחודיים לפרק — chapters/chapter3/. */
 
 /* שתי התמונות המקוריות מן המצגת (ppt/media/image1–2), כפי שהן. הטקסט
    שבתוכן הוא חלק מן התמונה המקורית; ה-alt מתאר את מה שרואים בה. */
@@ -50,40 +56,10 @@ export const meta = {
   ],
 }
 
-const titled = (item) => (
-  <>
-    <h3 className="wrn-panelTitle">{item.title}</h3>
-    <Prose paras={item.paras} />
-  </>
-)
-
-/* בלוקי שלב בתהליך: פסקה, או רשימה (עם רשימת משנה, כמו בשלב ד׳) */
-function Blocks({ blocks }) {
-  return (
-    <div className="wrn-prose">
-      {blocks.map((b, i) =>
-        b.p ? (
-          <p key={i}>{b.p}</p>
-        ) : (
-          <ul key={i} className="bullets wrn-bullets">
-            {b.ul.map((item) => (
-              <li key={item.text}>
-                {item.text}
-                {item.sub ? (
-                  <ul className="bullets bullets--teal wrn-bullets wrn-bullets--sub">
-                    {item.sub.map((s) => (
-                      <li key={s}>{s}</li>
-                    ))}
-                  </ul>
-                ) : null}
-              </li>
-            ))}
-          </ul>
-        ),
-      )}
-    </div>
-  )
-}
+/* "כל סימן נבחן על פי כמה מאפיינים:" — הפסקה האחרונה של השקף מובילה אל
+   חמשת המאפיינים, ולכן היא מוצגת צמוד אליהם */
+const traitsIntro = d.traits.paras.slice(0, -1)
+const traitsLead = d.traits.paras[d.traits.paras.length - 1]
 
 export default function Chapter3() {
   return (
@@ -110,151 +86,96 @@ export default function Chapter3() {
         <SignsModel title={d.signsModel.title} paras={d.signsModel.paras} />
       </Section>
 
-      {/* שקף 62: סימנים שמובילים לזיהוי פעולה עתידית; כל מאפיין נפתח */}
+      {/* שקף 62: סימנים שמובילים לזיהוי פעולה עתידית; כל מאפיין נפתח בלחיצה */}
       <Section id="c3-traits" slides={62} title={d.traits.title}>
-        <Prose paras={d.traits.paras} />
-        <Explorer
-          variant="chain"
-          label={d.traits.title}
-          initial={0}
-          groups={[{ items: d.traits.items.map((t, i) => ({ label: t.title, badge: i + 1, body: titled(t) })) }]}
-        />
+        <Prose paras={traitsIntro} />
+        <div className="c3-unit">
+          <p className="c3-unit__lead">{traitsLead}</p>
+          <SignsCriteria items={d.traits.items} label={d.traits.title} />
+        </div>
       </Section>
 
-      {/* שקף 63 — הטבלה ריקה במצגת, והיא נשארת ריקה */}
+      {/* שקף 63 — הטבלה ריקה במצגת, והיא נשארת ריקה (תבנית למילוי) */}
       <Section id="c3-usage" slides={63} title={d.usage.title}>
         <Prose paras={d.usage.before} />
-        <DataTable caption={d.usage.title} head={d.usage.head} rows={d.usage.rows} className="wrn-tableWrap--blank" />
+        <DataTable caption={d.usage.title} head={d.usage.head} rows={d.usage.rows} className="c3-table c3-table--blank" />
         <Prose paras={d.usage.after} />
       </Section>
 
       {/* שקף 64 — דוגמת שוד הבנק; תאים ריקים נשארים ריקים */}
       <Section id="c3-bank" slides={64} title={d.bank.title}>
         <Prose paras={d.bank.paras} />
-        <DataTable caption={d.bank.paras[1]} head={d.bank.head} rows={d.bank.rows} />
+        <DataTable caption={d.bank.paras[1]} head={d.bank.head} rows={d.bank.rows} className="c3-table" />
       </Section>
 
       {/* שקפים 65–67: היציאה לקניות. המשוב (שקף 67) מוצג רק אחרי טעות */}
       <Section id="c3-exercise" slides={[65, 66, 67]} title={d.exerciseTitle.title}>
-        <div className="wrn-prose wrn-instrBlock">
+        <div className="wrn-prose c3-instr">
           {d.shopping.intro.map((p) => (
             <p key={p}>{rich(p)}</p>
           ))}
         </div>
-        <SubHead>{d.shopping.scenarioTitle}</SubHead>
-        <p className="wrn-lead">{d.shopping.scenario}</p>
-        <ShoppingExercise id="c3-shopping" data={d.shopping} feedback={d.shoppingFeedback} />
+        <div className="c3-scenario">
+          <h3 className="c3-scenario__title">{d.shopping.scenarioTitle}</h3>
+          <p className="c3-scenario__text">{d.shopping.scenario}</p>
+        </div>
+        <ShoppingDrill id="c3-shopping" data={d.shopping} feedback={d.shoppingFeedback} />
       </Section>
 
       {/* שקף 68: הטיסה לחו"ל */}
       <Section id="c3-flight" slides={68} title={d.flight.title}>
-        <p className="wrn-lead">{d.flight.intro}</p>
-        <FlightExercise id="c3-flight" items={d.flight.items} />
+        <div className="c3-scenario">
+          <p className="c3-scenario__text">{d.flight.intro}</p>
+        </div>
+        <FlightDrill id="c3-flight" items={d.flight.items} />
       </Section>
 
       {/* שקפים 69–70: ארבעת השלבים על טבעת מחזורית; אחרי שלב ד׳ חוזרים לשלב א׳ */}
       <Section id="c3-process" slides={[69, 70]} title={d.process.title}>
         <p className="wrn-lead">{d.process.lead}</p>
-        <Explorer
-          variant="cycle"
-          label={d.process.title}
-          initial={0}
-          steps
-          loop
-          groups={[
-            {
-              items: d.process.stages.map((s) => ({
-                label: s.title,
-                body: (
-                  <>
-                    <h3 className="wrn-panelTitle">{s.title}</h3>
-                    <Blocks blocks={s.blocks} />
-                  </>
-                ),
-              })),
-            },
-          ]}
-        />
-        <div className="wrn-note" data-source-slide={d.process.dynamic.slide}>
+        <ResearchCycle stages={d.process.stages} label={d.process.title} />
+        <div className="c3-note" data-source-slide={d.process.dynamic.slide}>
+          <span className="c3-note__icon" aria-hidden="true">
+            <Icon name="cycle" size={22} />
+          </span>
           <Prose paras={d.process.dynamic.paras} />
         </div>
       </Section>
 
       {/* שקפים 71–72: התוכן המקורי, ולצדו התמונה המקורית מן המצגת */}
       <Section id="c3-tools" slides={[71, 72]} title={d.tools[0].title}>
-        {d.tools.map((tool) => {
-          const image = TOOL_IMAGES[tool.image]
-          return (
-            <div key={tool.slide} className="wrn-tool" data-source-slide={tool.slide}>
-              <div className="wrn-tool__text">
-                <SubHead>{tool.sub}</SubHead>
-                <Prose paras={tool.paras} />
-              </div>
-              <figure className="wrn-tool__figure">
-                <img src={image.src} alt={image.alt} width={image.width} height={image.height} loading="lazy" decoding="async" />
-              </figure>
-            </div>
-          )
-        })}
+        <ToolRows tools={d.tools} images={TOOL_IMAGES} />
       </Section>
 
       {/* שקף 73: הדילמה — "מצד אחד" מול "מצד שני" */}
       <Section id="c3-wording" slides={73} title={d.wording.title}>
         <p className="wrn-lead">{d.wording.paras[0]}</p>
-        <div className="wrn-dilemma">
-          <p className="wrn-dilemma__side">{d.wording.paras[1]}</p>
-          <span className="wrn-dilemma__mid" aria-hidden="true" />
-          <p className="wrn-dilemma__side">{d.wording.paras[2]}</p>
-        </div>
+        <Dilemma sides={d.wording.paras.slice(1)} />
       </Section>
 
       {/* שקף 74 */}
       <Section id="c3-kinds" slides={74} title={d.kinds.title}>
         <p className="wrn-lead">{d.kinds.lead}</p>
-        <div className="wrn-pair">
-          {d.kinds.items.map((item) => (
-            <div key={item.title} className="wrn-pair__col">
-              {titled(item)}
-            </div>
-          ))}
-        </div>
+        <KindsCompare items={d.kinds.items} />
       </Section>
 
       {/* שקף 75: שתי הדוגמאות המלאות, המודיעינית מימין והאג״מית משמאל */}
       <Section id="c3-dissemination" slides={75} title={d.dissemination.title}>
         <p className="wrn-lead">{d.dissemination.lead}</p>
         <SubHead>{d.dissemination.exampleTitle}</SubHead>
-        <div className="wrn-docs">
-          {d.dissemination.docs.map((doc) => (
-            <figure key={doc.label} className="wrn-doc">
-              <figcaption className="wrn-doc__label">{doc.label}</figcaption>
-              <div className="wrn-doc__sheet">
-                {doc.lines.map((line, i) => (
-                  <p key={i} className={`wrn-doc__line wrn-doc__line--${i}`}>
-                    {line}
-                  </p>
-                ))}
-                <p className="wrn-doc__body">{doc.body}</p>
-              </div>
-            </figure>
-          ))}
-        </div>
+        <DocsCompare docs={d.dissemination.docs} />
       </Section>
 
       {/* שקפים 76–77 */}
       <Section id="c3-validation" slides={[76, 77]} title={d.validation.title}>
         <Prose paras={d.validation.paras} />
-        <ol className="wrn-checks">
-          {d.validation.steps.map((step) => (
-            <li key={step}>{step}</li>
-          ))}
-        </ol>
-        <Prose paras={d.validation.after} />
+        <CheckSteps steps={d.validation.steps} />
+        <ProseWithNotes paras={d.validation.after} />
       </Section>
 
       {/* שקף 78 */}
       <Section id="c3-summary" slides={78} title={d.summary.title}>
-        <Prose paras={d.summary.paras} />
+        <Takeaways paras={d.summary.paras} />
       </Section>
     </>
   )
