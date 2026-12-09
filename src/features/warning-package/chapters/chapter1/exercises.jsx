@@ -47,10 +47,12 @@ function Ticks({ total, current, isDone, label }) {
  * label — כותרת העמודה שבמצגת ("היגד" / "נוסח ההתרעה"), למונה.
  * optionsLabel — כותרת עמודת האפשרויות שבמצגת, אם יש.
  * multi — checkbox (כמה תשובות לפריט) במקום radio.
+ * persist — false: התרגול מתחיל נקי בכל טעינה/רענון (התשובות נשמרות רק
+ *   בזיכרון בזמן הביקור, וישנות נמחקות). סימון ההשלמה (markDone) נשאר.
  */
-export function StatementStepper({ id, title, label, optionsLabel, rows, multi = false, showKey = true }) {
+export function StatementStepper({ id, title, label, optionsLabel, rows, multi = false, showKey = true, persist = true }) {
   const name = useId()
-  const [state, setState] = useSaved(id, { values: {}, checked: false, i: 0 })
+  const [state, setState] = useSaved(id, { values: {}, checked: false, i: 0 }, { persist })
   const [nudge, setNudge] = useState(false)
   const head = useRef(null)
   const total = rows.length

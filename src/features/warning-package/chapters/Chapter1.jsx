@@ -161,6 +161,7 @@ export default function Chapter1() {
         <p className="c1-instr">{d.typesQuiz.intro}</p>
         <StatementStepper
           id="c1-types-quiz"
+          persist={false}
           title={d.typesQuiz.title}
           label={d.typesQuiz.head[0]}
           optionsLabel={d.typesQuiz.head[1]}

@@ -73,13 +73,30 @@ export function useProgress() {
   return data
 }
 
+/* מחיקת התשובות השמורות של תרגול אחד בלבד (שאר ההתקדמות נשארת) */
+function forgetAnswers(id) {
+  const data = read()
+  if (!(id in data.answers)) return
+  const { [id]: _dropped, ...answers } = data.answers
+  write({ ...data, answers })
+}
+
 /* מצב של תרגול שנשמר: כמו useState, אבל הערך נכתב גם לאחסון, כך שתשובות
-   שנבחרו אינן מתאפסות במעבר בין פרקים או ברענון */
-export function useSaved(id, initial) {
+   שנבחרו אינן מתאפסות במעבר בין פרקים או ברענון.
+
+   persist: false — התרגול מתחיל נקי בכל טעינה: הערך נשמר רק בזיכרון של
+   הרכיב (עד רענון או יציאה מהעמוד), לא נכתב לאחסון, ותשובות שנשמרו לו
+   בעבר נמחקות ואינן נטענות. */
+export function useSaved(id, initial, { persist = true } = {}) {
   const [value, setValue] = useState(() => {
+    if (!persist) return initial
     const saved = read().answers[id]
     return saved === undefined ? initial : saved
   })
+
+  useEffect(() => {
+    if (!persist) forgetAnswers(id)
+  }, [id, persist])
 
   /* הערך העדכני נשמר גם ב-ref, כדי שהכתיבה לאחסון תיעשה מחוץ לעדכון
      המצב של React (כתיבה מעדכנת מאזינים ברכיבים אחרים) */
@@ -90,10 +107,11 @@ export function useSaved(id, initial) {
       const resolved = typeof next === 'function' ? next(latest.current) : next
       latest.current = resolved
       setValue(resolved)
+      if (!persist) return
       const data = read()
       write({ ...data, answers: { ...data.answers, [id]: resolved } })
     },
-    [id],
+    [id, persist],
   )
 
   return [value, update]
