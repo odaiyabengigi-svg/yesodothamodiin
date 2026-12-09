@@ -4,6 +4,7 @@ import Explorer from '../interactions/Explorer'
 import { FlightExercise, ShoppingExercise } from '../interactions/exercises'
 import orgChart from '../assets/slide-71-org-chart.png'
 import timeline from '../assets/slide-72-timeline.png'
+import SignsModel from './chapter3/SignsModel'
 
 /* פרק 3 — "איך חוקרים התרעה" (שקפים 57–78). כאן רק ההרכבה; כל הטקסט בא
    מ-data/chapter-3.js. */
@@ -106,8 +107,7 @@ export default function Chapter3() {
       {/* שקפים 60–61 */}
       <Section id="c3-signs" slides={[60, 61]} title={d.signsVideo.title}>
         <VideoArea title={d.signsVideo.title} slide={60} />
-        <SubHead>{d.signsModel.title}</SubHead>
-        <Prose paras={d.signsModel.paras} />
+        <SignsModel title={d.signsModel.title} paras={d.signsModel.paras} />
       </Section>
 
       {/* שקף 62: סימנים שמובילים לזיהוי פעולה עתידית; כל מאפיין נפתח */}

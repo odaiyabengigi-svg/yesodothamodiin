@@ -1,0 +1,66 @@
+/* ---------- מודל "הסימנים המעידים" (‎SignsModel.jsx, שקף 61) ----------
+   הכללים חלים על הרכיב הזה בלבד (‎.wrn-c3 .c3-sm).
+   - שתי עמודות: מימין הטקסט (~58%), משמאל האיור (~42%), ממורכז אנכית
+     ביחס לטקסט.
+   - האיור ישירות על רקע העמוד — בלי כרטיס, מסגרת או רקע משלו; יחס
+     הממדים קבוע (object-fit: contain), והוא לא נחתך ולא נוגע בשוליים.
+   - אזור תוכן צר: האיור יורד אל מתחת לטקסט. */
+
+.wrn-c3 .c3-sm {
+  container-type: inline-size;
+}
+
+.wrn-c3 .c3-sm__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 28px;
+  align-items: center;
+}
+
+.wrn-c3 .c3-sm__text {
+  min-width: 0;
+}
+
+/* שורות קצרות מעט לקריאוּת, ומרווח אחיד בין כל הפסקאות */
+.wrn-c3 .c3-sm .wrn-prose {
+  max-width: 60ch;
+  margin-top: clamp(16px, 2.2vh, 24px);
+}
+
+.wrn-c3 .c3-sm .wrn-prose p {
+  margin: 0;
+}
+
+.wrn-c3 .c3-sm .wrn-prose p + p {
+  margin-top: clamp(14px, 1.9vh, 20px);
+}
+
+.wrn-c3 .c3-sm__art {
+  display: flex;
+  justify-content: center;
+  margin: 0;
+  padding: 0;
+}
+
+.wrn-c3 .c3-sm__art img {
+  display: block;
+  width: 100%;
+  max-width: 560px;
+  height: auto;
+  aspect-ratio: 700 / 550;
+  object-fit: contain;
+}
+
+/* אזור תוכן רחב: שתי עמודות, 58% / 42% */
+@container (min-width: 860px) {
+  .wrn-c3 .c3-sm__grid {
+    grid-template-columns: minmax(0, 58fr) minmax(0, 42fr);
+    gap: clamp(28px, 3.4cqi, 56px);
+  }
+
+  .wrn-c3 .c3-sm__art img {
+    max-width: none;
+    /* ב-1920×1080 הטקסט והאיור נראים יחד בלי גלילה */
+    max-height: min(560px, 62vh);
+  }
+}
