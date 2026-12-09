@@ -19,6 +19,7 @@ import surpriseGapArt from '../assets/surprise-gap-maps.webp'
 import '../styles/chapter-1.css'
 import '../styles/c1-surprise-diff.css'
 import '../styles/c1-duty-radar.css'
+import '../styles/c1-duty-reveal.css'
 import '../styles/c1-principles-video.css'
 import '../styles/c1-compass.css'
 
@@ -220,7 +221,7 @@ export default function Chapter1() {
       </Sec>
 
       {/* שקף 27 — רצועת נייבי מלאה */}
-      <Sec id="c1-duty" slides={27} title={d.duty.title} tone="navy" className="c1-duty" after={<DutyRadar />}>
+      <Sec id="c1-duty" slides={27} title={d.duty.title} tone="navy" className="c1-duty" revealAt={0.18} after={<DutyRadar />}>
         <div className="c1-prose c1-prose--wide">
           {d.duty.paras.map((p, i) =>
             i === DUTY_KEY ? (

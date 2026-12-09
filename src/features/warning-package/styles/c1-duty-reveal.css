@@ -1,0 +1,99 @@
+/* ---------- "חובת ההתרעה האישית" — מעבר עדין בכניסה למקטע ----------
+   1. מעבר צבע קצר בראש המקטע: מן הרקע הבהיר של המקטע הקודם ("7 באוקטובר",
+      ‎--c1-white) אל הכחול הכהה. הגובה קטן מן הריפוד העליון של המקטע, כך
+      שהמעבר לעולם אינו עובר מאחורי הכותרת.
+   2. כניסה מדורגת, פעם אחת בכל טעינת עמוד (is-pending של Sec, עם
+      revealAt=0.18 — כשכ-18% מן המקטע בחלון): המכ"ם ראשון (Fade והזזה של
+      18px מצד שמאל), אחריו הכותרת והפסקאות (16px למעלה), ובסוף המשפט
+      המרכזי (10px). הרקע הכחול עצמו אינו מוסתר אף פעם — אין הבזק בהיר.
+   מקטע שכבר בחלון בזמן הטעינה, ו"תנועה מופחתת" — הכול מוצג מיד. */
+
+/* הבורר מחוזק: הוא גובר על המפריד המנוקד הכללי שבין מקטעים
+   (‎.wrn-sec + .wrn-sec::before) ועל ביטולו בפרק 1 */
+.wrn-c1 .wrn-sec.c1-sec.c1-duty::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 1; /* מעל המכ"ם (0), מתחת לתוכן (שבא אחריו ב-DOM) */
+  height: clamp(40px, 4.5vw, 88px);
+  transform: none;
+  /* עקומה רכה (כמה עצירות) — בלי פס אפור באמצע המעבר */
+  background: linear-gradient(
+    to bottom,
+    rgb(247, 244, 237) 0%,
+    rgba(247, 244, 237, 0.74) 22%,
+    rgba(247, 244, 237, 0.42) 46%,
+    rgba(247, 244, 237, 0.16) 72%,
+    rgba(247, 244, 237, 0) 100%
+  );
+  pointer-events: none;
+}
+
+/* קו השיער שבתחתית המקטע הבהיר היה יוצר תפר מעל המעבר */
+.wrn-c1 .c1-sec--paper:has(+ .c1-duty) {
+  border-bottom-color: transparent;
+}
+
+/* יחידת התוכן עצמה אינה דוהה כאן (כמו בשאר המקטעים) — רק חלקיה, בזה אחר זה */
+.wrn-c1 .c1-sec.c1-duty.is-pending .c1-sec__in {
+  opacity: 1;
+  transform: none;
+}
+
+.wrn-c1 .c1-duty .c1-radarBg {
+  transition:
+    opacity 800ms ease,
+    transform 800ms ease;
+}
+
+.wrn-c1 .c1-duty .c1-sec__in > .c1-title,
+.wrn-c1 .c1-duty .c1-prose > p:not(.c1-pull) {
+  transition:
+    opacity 700ms ease 120ms,
+    transform 700ms ease 120ms;
+}
+
+.wrn-c1 .c1-duty .c1-prose > .c1-pull {
+  transition:
+    opacity 600ms ease 320ms,
+    transform 600ms ease 320ms;
+}
+
+.wrn-c1 .c1-duty.is-pending .c1-radarBg {
+  opacity: 0;
+  transform: translateX(-18px);
+}
+
+.wrn-c1 .c1-duty.is-pending .c1-sec__in > .c1-title,
+.wrn-c1 .c1-duty.is-pending .c1-prose > p:not(.c1-pull) {
+  opacity: 0;
+  transform: translateY(16px);
+}
+
+.wrn-c1 .c1-duty.is-pending .c1-prose > .c1-pull {
+  opacity: 0;
+  transform: translateY(10px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wrn-c1 .c1-duty .c1-radarBg,
+  .wrn-c1 .c1-duty .c1-sec__in > .c1-title,
+  .wrn-c1 .c1-duty .c1-prose > p {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+@media print {
+  .wrn-c1 .wrn-sec.c1-sec.c1-duty::before {
+    display: none;
+  }
+
+  .wrn-c1 .c1-duty.is-pending .c1-radarBg,
+  .wrn-c1 .c1-duty.is-pending .c1-sec__in > .c1-title,
+  .wrn-c1 .c1-duty.is-pending .c1-prose > p {
+    opacity: 1;
+    transform: none;
+  }
+}

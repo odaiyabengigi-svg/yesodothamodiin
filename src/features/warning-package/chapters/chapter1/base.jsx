@@ -7,8 +7,10 @@ import { rich } from '../../components/parts'
 
 /* כניסת מקטע: Fade קצר (ועלייה של 4px) בפעם הראשונה שהמקטע נכנס לחלון.
    מקטע שכבר בחלון בזמן הטעינה, או שמעליו, אינו מוסתר כלל; בלי
-   IntersectionObserver או עם "תנועה מופחתת" — אין הסתרה ואין אנימציה. */
-function useReveal() {
+   IntersectionObserver או עם "תנועה מופחתת" — אין הסתרה ואין אנימציה.
+   threshold — אם ניתן, הכניסה מופעלת כשחלק כזה מן המקטע בחלון (למשל 0.18),
+   במקום ברגע שקצהו העליון עובר את 92% מגובה החלון. */
+function useReveal(threshold) {
   const ref = useRef(null)
 
   useLayoutEffect(() => {
@@ -24,14 +26,14 @@ function useReveal() {
         el.classList.remove('is-pending')
         io.disconnect()
       },
-      { rootMargin: '0px 0px -8% 0px' },
+      threshold ? { threshold } : { rootMargin: '0px 0px -8% 0px' },
     )
     io.observe(el)
     return () => {
       io.disconnect()
       el.classList.remove('is-pending')
     }
-  }, [])
+  }, [threshold])
 
   return ref
 }
@@ -46,9 +48,10 @@ function useReveal() {
  * (עם המזהה ‎`${id}-title`), למשל בתוך עמודת הטקסט של המבוא.
  * label — שם נגיש למקטע שאין לו כותרת גלויה משלו (aria-label).
  * after — תוכן שיושב במקטע עצמו, מחוץ ליחידת התוכן (למשל חיווי גלילה).
+ * revealAt — חלק המקטע (0–1) שצריך להיכנס לחלון כדי להפעיל את הכניסה.
  */
-export function Sec({ id, slides, title, label, tone = 'cream', className = '', titleInside = false, after = null, children }) {
-  const ref = useReveal()
+export function Sec({ id, slides, title, label, tone = 'cream', className = '', titleInside = false, after = null, revealAt, children }) {
+  const ref = useReveal(revealAt)
   return (
     <section
       id={id}
