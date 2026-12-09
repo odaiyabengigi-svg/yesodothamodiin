@@ -1,4 +1,4 @@
-import { Fragment, useId } from 'react'
+import { Fragment } from 'react'
 import Icon from '../../../components/Icons/Icons'
 import { ui } from '../data/ui'
 
@@ -131,30 +131,6 @@ export function DataTable({ caption, head, rows, className = '' }) {
         </tbody>
       </table>
     </div>
-  )
-}
-
-/** רשימת נושאים שכל אחד מהם קישור למקטע שלו בפרק ("לחצו על כל נושא להרחבה") */
-export function TopicLinks({ title, items }) {
-  const id = useId()
-  return (
-    <nav className="wrn-topics" aria-labelledby={title ? id : undefined}>
-      {title ? (
-        <h3 className="wrn-sub" id={id}>
-          {title}
-        </h3>
-      ) : null}
-      <ul className="wrn-topics__list">
-        {items.map((item) => (
-          <li key={item.text}>
-            <a className="wrn-topics__link" href={`#${item.to}`}>
-              <span>{item.text}</span>
-              <Icon name="chevron" size={18} className="wrn-topics__arrow" />
-            </a>
-          </li>
-        ))}
-      </ul>
-    </nav>
   )
 }
 
