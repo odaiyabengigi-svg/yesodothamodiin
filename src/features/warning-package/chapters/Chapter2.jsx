@@ -70,11 +70,19 @@ export default function Chapter2() {
         <Prose paras={d.fourM2.paras} />
       </Section>
 
-      {/* שקפים 39–43: מסלול אלכסוני עם שלוש תחנות, ומתחתיו — מחוץ למדרג —
-          "צפי" ו"דג״ש קמ״ן" (chapter2/WarningLadder) */}
-      <Section id="c2-ladder" slides={[39, 40, 41, 42, 43]} title={d.ladderIntro.title}>
-        <Prose paras={d.ladderIntro.paras} />
-        <WarningLadder rungs={d.ladder} beside={d.beside} label={d.ladderIntro.title} />
+      {/* שקפים 39–43: הטקסט מימין, ומשמאל מסלול אלכסוני עם שלוש תחנות ומתחתיו —
+          מחוץ למדרג — "צפי" ו"דג״ש קמ״ן" (chapter2/WarningLadder) */}
+      <Section id="c2-ladder" slides={[39, 40, 41, 42, 43]} label={d.ladderIntro.title}>
+        <WarningLadder rungs={d.ladder} beside={d.beside} label={d.ladderIntro.title}>
+          {/* הכותרת והפסקאות בעמודה הימנית, באותה שורה עם התרשים */}
+          <header className="wrn-head">
+            <h2 className="section-title wrn-title" id="c2-ladder-title">
+              {d.ladderIntro.title}
+            </h2>
+            <span className="gold-rule" aria-hidden="true" />
+          </header>
+          <Prose paras={d.ladderIntro.paras} />
+        </WarningLadder>
       </Section>
 
       {/* שקפים 44–53 */}

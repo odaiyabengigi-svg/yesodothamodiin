@@ -2,21 +2,20 @@ import { useCallback, useId, useLayoutEffect, useRef, useState } from 'react'
 import { Prose } from '../../components/parts'
 import '../../styles/c2-ladder.css'
 
-/* ---------- "מדרגי ההתרעה" (שקפים 40–43) — מסלול אלכסוני ----------
-   מסלול טורקיז רחב עולה מימין-למטה אל שמאל-למעלה, ועליו שלוש תחנות
-   לחיצות: מידע התרעתי (הנמוכה, מימין) ← התארגנות ← התרעה (הגבוהה,
-   משמאל). בכניסה שום תחנה אינה מסומנת ואין פאנל. לחיצה פותחת פאנל כחול
-   כהה ליד התחנה; לחיצה חוזרת סוגרת. מתחת לחלק השמאלי של המסלול — "לצד
-   המדרגים" (צפי, דג״ש קמ״ן) עם הסבר קטן משלהם, בלי לגעת במדרג הנבחר.
+/* ---------- "מדרגי ההתרעה" (שקפים 39–43) — טקסט ומסלול אלכסוני ----------
+   מעטפת אחת (grid) בשתי עמודות: מימין הכותרת ופסקאות ההסבר (children),
+   משמאל התרשים — מסלול טורקיז שעולה מן הפינה הימנית-התחתונה של העמודה
+   אל השמאלית-העליונה, ועליו שלוש תחנות לחיצות: מידע התרעתי ← התארגנות ←
+   התרעה. מתחת למסלול, בתחתית העמודה — "לצד המדרגים" (צפי, דג״ש קמ״ן).
 
-   הפריסה מחושבת לפי רוחב האזור וגובה הטקסט בפועל (כל הטקסט של כל מדרג,
-   בלי קיצור): הפאנל של "התרעה" נפתח מימין לתחנה, והפאנלים של שתי
-   התחנות הנמוכות — מעליהן; אף פאנל אינו מכסה תחנה אחרת או את "לצד
-   המדרגים". גובה האזור קבוע לכל הפאנלים, כך שמעבר בין תחנות אינו מזיז
-   דבר. באזור צר (מתחת ל-COMPACT) המסלול מוקטן והפאנל נפתח מתחתיו. */
+   הגאומטריה מחושבת ב-JS לפי רוחב עמודת התרשים בלבד, והכול נשאר בתוך
+   העמודה. העמודות מיושרות למעלה, ולכן לחיצה אינה מזיזה את התרשים: הסבר
+   "לצד המדרגים" מאריך את העמודה כלפי מטה בלבד. פאנל ההסבר של מדרג נפתח מתחת לשתי העמודות:
+   הוא אינו דוחף את התרשים ואינו משאיר שטח ריק כשהוא סגור.
+   באזור צר (מתחת ל-SPLIT) העמודות זו מתחת לזו: טקסט, תרשים, פאנל. */
 
-const COMPACT = 820
-const GAP = 18
+/* רוחב המעטפת שממנו הטקסט והתרשים זה לצד זה */
+const SPLIT = 860
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v))
 
 /* ---------- אייקונים: כחול כהה עם נגיעות זהב (currentColor = הכחול) ---------- */
@@ -99,69 +98,41 @@ function IconLayers() {
 const RUNG_ICONS = [IconBinoculars, IconGroup, IconTarget]
 const BESIDE_ICONS = [IconTelescope, IconLayers]
 
-/* ---------- גאומטריה ---------- */
+/* ---------- גאומטריה (W — רוחב עמודת התרשים) ---------- */
 
-/* רדיוס התחנה ומיקומים אופקיים — תלויים רק ברוחב */
-function base(W) {
-  if (W < COMPACT) {
-    const r = Math.round(clamp(W * 0.14, 46, 66))
-    return { compact: true, r, xs: [0.8 * W, 0.5 * W, 0.2 * W] }
-  }
-  const r = Math.round(clamp(W * 0.07, 70, 95))
-  const x2 = Math.max(Math.round(W * 0.15), Math.round(1.55 * r + 12))
-  const x1 = Math.round(W * 0.5)
-  const x0 = Math.round(W * 0.81)
-  const left2 = Math.round(x2 + 0.55 * r)
-  return {
-    compact: false,
-    r,
-    xs: [x0, x1, x2],
-    /* רוחבי הפאנלים: [מידע, התארגנות, התרעה] ו"לצד המדרגים" */
-    widths: [
-      W - (x1 + r + GAP),
-      Math.round(Math.min(0.6 * W, W - (x2 + r + GAP))),
-      Math.round(Math.min(W - left2, Math.max(0.62 * W, 640))),
-    ],
-    left2,
-    besideW: x1 - r - 40,
-  }
+/* צר: המסלול לאורך כל הרוחב, בלי "לצד המדרגים" בתוכו */
+function compactLayout(W) {
+  const r = Math.round(clamp(W * 0.14, 46, 66))
+  const xs = [0.8 * W, 0.5 * W, 0.2 * W]
+  const y2 = r + 30
+  const y1 = y2 + 1.9 * r
+  const y0 = y1 + 1.9 * r
+  return { r, c: [[xs[0], y0], [xs[1], y1], [xs[2], y2]], H: y0 + r + 30, tail: [W - 2, y0 + 0.9 * r] }
 }
 
-/* מיקומים אנכיים — לפי הגובה האמיתי של כל פאנל ושל "לצד המדרגים" */
-function layout(W, b, heights, besideH) {
-  const { r, xs, widths } = b
-  if (b.compact) {
-    const y2 = r + 30
-    const y1 = y2 + 1.9 * r
-    const y0 = y1 + 1.9 * r
-    return { r, c: [[xs[0], y0], [xs[1], y1], [xs[2], y2]], H: y0 + r + 30, tail: [W + 4, y0 + 0.9 * r] }
-  }
-  const [h0, h1, h2] = heights
-  const y2 = r + 40
-  const p2 = { left: b.left2, top: y2 - r + 4, w: widths[2] }
-  p2.bottom = p2.top + h2
-  const y1 = Math.max(p2.bottom + GAP + r + 6, h1 + r + GAP + 22, y2 + 2.2 * r)
-  const p1 = { w: widths[1], bottom: y1 - r - GAP }
-  p1.top = p1.bottom - h1
-  p1.left = clamp(xs[1] - p1.w / 2, xs[2] + r + GAP, W - p1.w)
-  const y0 = Math.max(y1 + 1.35 * r, h0 + r + GAP + 22)
-  const p0 = { w: widths[0], left: W - widths[0], bottom: y0 - r - GAP }
-  p0.top = p0.bottom - h0
-
-  /* "לצד המדרגים": משמאל-למטה, מתחת למסלול ומתחת לכל פאנל שחופף לו לרוחב */
-  const bw = b.besideW
-  const t = (bw - xs[2]) / (xs[1] - xs[2])
-  const underPath = y2 + t * (y1 - y2) + 0.8 * r
-  const underPanels = [p0, p1, p2].filter((p) => p.left < bw).map((p) => p.bottom + GAP + 8)
-  const besideTop = Math.max(underPath, y2 + r + 60, ...underPanels)
-  const H = Math.ceil(Math.max(y0 + r + 54, besideTop + besideH + 8))
+/* שתי עמודות: התחנה הנמוכה בפינה הימנית, העליונה בפינה השמאלית (עם מקום
+   לראש החץ), ו"לצד המדרגים" משמאל-למטה — מתחת למסלול, בלי לגעת בתחנות */
+function splitLayout(W, besideH) {
+  const r = Math.round(clamp(W * 0.105, 50, 76))
+  const x2 = Math.round(1.3 * r + 14)
+  const x0 = Math.round(W - r - 10)
+  const x1 = Math.round((x0 + x2) / 2)
+  const y2 = r + 44
+  const s = Math.round(Math.max(1.75 * r, 0.2 * W))
+  const y1 = y2 + s
+  const y0 = y1 + s
+  const bw = Math.round(x0 - r - 24)
+  const t = clamp((bw - x1) / (x0 - x1), 0, 1)
+  const underPath = y1 + t * (y0 - y1) + 0.45 * r
+  const besideTop = Math.round(Math.max(underPath, y1 + r + 26))
+  const H = Math.ceil(Math.max(y0 + r + 30, besideTop + besideH + 8))
   return {
+    split: true,
     r,
-    c: [[xs[0], y0], [xs[1], y1], [xs[2], y2]],
-    panels: [p0, p1, p2],
+    c: [[x0, y0], [x1, y1], [x2, y2]],
     beside: { top: besideTop, w: bw },
     H,
-    tail: [W + 4, y0 + 0.8 * r],
+    tail: [W - 2, y0 + 0.55 * r],
   }
 }
 
@@ -182,7 +153,7 @@ function trackPath(points) {
 
 function Track({ geo, uid }) {
   const { r, c, H, tail } = geo
-  const W = tail[0] - 4
+  const W = tail[0] + 2
   const top = c[2]
   /* קצה המסלול: מעבר לתחנה העליונה, למעלה-שמאלה */
   const tip = [Math.max(12, top[0] - 1.5 * r), Math.max(12, top[1] - 0.95 * r)]
@@ -194,7 +165,7 @@ function Track({ geo, uid }) {
   const n = [-u[1], u[0]]
   const base1 = [tip[0] - u[0] * head + n[0] * head * 0.62, tip[1] - u[1] * head + n[1] * head * 0.62]
   const base2 = [tip[0] - u[0] * head - n[0] * head * 0.62, tip[1] - u[1] * head - n[1] * head * 0.62]
-  const sw = geo.panels ? Math.max(14, 0.19 * r) : Math.max(9, 0.2 * r)
+  const sw = geo.split ? Math.max(12, 0.19 * r) : Math.max(9, 0.2 * r)
   const d = trackPath([tail, ...c, end])
   return (
     <svg className="c2-ld__track" width={W} height={H} viewBox={`0 0 ${W} ${H}`} aria-hidden="true" focusable="false">
@@ -218,57 +189,45 @@ function Track({ geo, uid }) {
   )
 }
 
-/* rungs — שלושת המדרגים (נמוך → גבוה); beside — "לצד המדרגים" */
-export default function WarningLadder({ rungs, beside, label }) {
+/* rungs — שלושת המדרגים (נמוך → גבוה); beside — "לצד המדרגים";
+   children — הכותרת ופסקאות ההסבר, בעמודה הימנית */
+export default function WarningLadder({ rungs, beside, label, children }) {
   const uid = `c2ld${useId().replace(/[^a-zA-Z0-9]/g, '')}`
   const [sel, setSel] = useState(null)
   const [aside, setAside] = useState(null)
-  const [size, setSize] = useState({ W: 0, heights: [0, 0, 0], besideH: 0 })
+  const [size, setSize] = useState({ rootW: 0, W: 0, besideH: 0 })
   const root = useRef(null)
-  const panelRefs = [useRef(null), useRef(null), useRef(null)]
+  const chart = useRef(null)
   const besideRef = useRef(null)
 
-  /* מדידה: רוחב האזור וגובה כל פאנל, גם כשהם סגורים (הם קיימים ב-DOM) */
+  /* מדידה: רוחב המעטפת (קובע את הפריסה), רוחב עמודת התרשים וגובה "לצד המדרגים" */
   const measure = useCallback(() => {
-    const el = root.current
-    if (!el) return
+    if (!root.current || !chart.current) return
     const next = {
-      W: el.clientWidth,
-      heights: panelRefs.map((p) => p.current?.offsetHeight ?? 0),
+      rootW: root.current.clientWidth,
+      W: chart.current.clientWidth,
       besideH: besideRef.current?.offsetHeight ?? 0,
     }
-    setSize((prev) => (JSON.stringify(prev) === JSON.stringify(next) ? prev : next))
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    setSize((prev) => (prev.rootW === next.rootW && prev.W === next.W && prev.besideH === next.besideH ? prev : next))
   }, [])
 
+  const split = size.rootW >= SPLIT
   const { W } = size
-  const b = W ? base(W) : null
-  const geo = b ? layout(W, b, size.heights, size.besideH) : null
-  const compact = !!b?.compact
-  const ready = !!geo && (compact || size.heights.every((h) => h > 0))
+  const geo = W ? (split ? splitLayout(W, size.besideH) : compactLayout(W)) : null
+  const ready = !!geo && (!split || size.besideH > 0)
 
-  /* מעבר בין הפריסה הרחבה לצרה מרכיב את הפאנלים מחדש — מאזינים להם שוב */
+  /* מעבר בין הפריסות מזיז את "לצד המדרגים" — מאזינים לו שוב */
   useLayoutEffect(() => {
     measure()
     const ro = new ResizeObserver(measure)
     ro.observe(root.current)
-    panelRefs.forEach((p) => p.current && ro.observe(p.current))
+    ro.observe(chart.current)
     if (besideRef.current) ro.observe(besideRef.current)
     document.fonts?.ready.then(measure)
     return () => ro.disconnect()
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [measure, compact])
+  }, [measure, split])
 
   const toggle = (k) => setSel((s) => (s === k ? null : k))
-
-  const panelStyle = (k) => {
-    if (!geo || compact) return compact && geo ? { '--c2l-nx': `${geo.c[k][0]}px` } : undefined
-    const p = geo.panels[k]
-    const style = { left: p.left, top: p.top, width: p.w }
-    if (k === 2) style.paddingLeft = Math.round(0.45 * geo.r + 30)
-    else style['--c2l-nx'] = `${geo.c[k][0] - p.left}px`
-    return style
-  }
 
   const panels = rungs.map((rung, k) => {
     const open = sel === k
@@ -276,9 +235,8 @@ export default function WarningLadder({ rungs, beside, label }) {
       <section
         key={rung.slide}
         id={`${uid}-p${k}`}
-        ref={panelRefs[k]}
-        className={`c2-ld__panel c2-ld__panel--${k === 2 && !compact ? 'side' : 'above'}${open ? ' is-open' : ''}`}
-        style={panelStyle(k)}
+        className={`c2-ld__panel${split ? '' : ' c2-ld__panel--above'}${open ? ' is-open' : ''}`}
+        style={!split && geo ? { '--c2l-nx': `${geo.c[k][0]}px` } : undefined}
         aria-labelledby={`${uid}-t${k}`}
         aria-hidden={open ? undefined : true}
         {...(open ? {} : { inert: '' })}
@@ -296,7 +254,7 @@ export default function WarningLadder({ rungs, beside, label }) {
     <div
       className={`c2-ld__beside${aside == null ? '' : ' has-open'}`}
       ref={besideRef}
-      style={geo && !compact ? { top: geo.beside.top, width: geo.beside.w } : undefined}
+      style={geo?.split ? { top: geo.beside.top, width: geo.beside.w } : undefined}
       data-source-slide={beside.slide}
     >
       <h3 className="c2-ld__besideTitle">
@@ -344,53 +302,59 @@ export default function WarningLadder({ rungs, beside, label }) {
 
   return (
     <div
-      className={`c2-ld${compact ? ' c2-ld--compact' : ''}${ready ? ' is-ready' : ''}${sel == null ? '' : ' has-sel'}`}
+      className={`c2-ld c2-ld--${split ? 'split' : 'compact'}${ready ? ' is-ready' : ''}${sel == null ? '' : ' has-sel'}`}
       ref={root}
-      role="group"
-      aria-label={label}
       onKeyDown={(e) => {
         if (e.key === 'Escape' && sel != null) setSel(null)
       }}
     >
-      <div className="c2-ld__stage" style={geo ? { height: geo.H } : undefined}>
-        {geo ? <Track geo={geo} uid={uid} /> : null}
+      <div className="c2-ld__grid">
+        <div className="c2-ld__text">{children}</div>
 
-        {rungs.map((rung, k) => {
-          const Icon = RUNG_ICONS[k]
-          const on = sel === k
-          const [x, y] = geo ? geo.c[k] : [0, 0]
-          const r = geo?.r ?? 0
-          return (
-            <button
-              key={rung.slide}
-              type="button"
-              className={`c2-ld__st c2-ld__st--${k}${on ? ' is-on' : ''}`}
-              style={geo ? { left: x - r, top: y - r, width: 2 * r, height: 2 * r, '--c2l-r': `${r}px` } : undefined}
-              aria-expanded={on}
-              aria-controls={`${uid}-p${k}`}
-              onClick={() => toggle(k)}
-            >
-              <span className="c2-ld__disc">
-                <span className="c2-ld__icon">
-                  <Icon />
-                </span>
-                <span className="c2-ld__label">{rung.title}</span>
-              </span>
-              <span className="c2-ld__dot" aria-hidden="true" />
-            </button>
-          )
-        })}
+        <div className="c2-ld__chart" ref={chart} role="group" aria-label={label}>
+          <div className="c2-ld__stage" style={geo ? { height: geo.H } : undefined}>
+            {geo ? <Track geo={geo} uid={uid} /> : null}
 
-        {compact ? null : panels}
-        {compact ? null : besideBlock}
+            {rungs.map((rung, k) => {
+              const Icon = RUNG_ICONS[k]
+              const on = sel === k
+              const [x, y] = geo ? geo.c[k] : [0, 0]
+              const r = geo?.r ?? 0
+              return (
+                <button
+                  key={rung.slide}
+                  type="button"
+                  className={`c2-ld__st c2-ld__st--${k}${on ? ' is-on' : ''}`}
+                  style={geo ? { left: x - r, top: y - r, width: 2 * r, height: 2 * r, '--c2l-r': `${r}px` } : undefined}
+                  aria-expanded={on}
+                  aria-controls={`${uid}-p${k}`}
+                  onClick={() => toggle(k)}
+                >
+                  <span className="c2-ld__disc">
+                    <span className="c2-ld__icon">
+                      <Icon />
+                    </span>
+                    <span className="c2-ld__label">{rung.title}</span>
+                  </span>
+                  <span className="c2-ld__dot" aria-hidden="true" />
+                </button>
+              )
+            })}
+
+            {split ? besideBlock : null}
+          </div>
+
+          {split ? null : (
+            <>
+              <div className={`c2-ld__slot${sel == null ? '' : ' is-open'}`}>{panels}</div>
+              {besideBlock}
+            </>
+          )}
+        </div>
       </div>
 
-      {compact ? (
-        <>
-          <div className={`c2-ld__slot${sel == null ? '' : ' is-open'}`}>{panels}</div>
-          {besideBlock}
-        </>
-      ) : null}
+      {/* שתי עמודות: הפאנל מתחת לשתיהן — התרשים נשאר במקומו */}
+      {split ? <div className={`c2-ld__slot${sel == null ? '' : ' is-open'}`}>{panels}</div> : null}
     </div>
   )
 }

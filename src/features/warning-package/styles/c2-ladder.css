@@ -1,7 +1,8 @@
 /* ============================================================
    "מדרגי ההתרעה" (פרק 2, שקפים 40–43) — chapters/chapter2/WarningLadder
-   מסלול אלכסוני, שלוש תחנות עגולות ופאנל כחול כהה. המיקומים מחושבים
-   ב-JS (רוחב האזור וגובה הטקסט); כאן רק המראה. ארבעה צבעים בלבד.
+   טקסט מימין ותרשים משמאל באותה מעטפת (grid): מסלול אלכסוני, שלוש תחנות
+   עגולות, ופאנל כחול כהה שנפתח מתחת לשתי העמודות. המיקומים בתוך עמודת
+   התרשים מחושבים ב-JS; כאן הפריסה והמראה. ארבעה צבעים בלבד.
    ============================================================ */
 .c2-ld {
   --c2l-navy: #061d31;
@@ -11,9 +12,42 @@
   --c2l-ease: cubic-bezier(0.22, 0.61, 0.36, 1);
   --c2l-shadow: 0 10px 24px -12px rgba(6, 29, 49, 0.28), 0 2px 6px rgba(6, 29, 49, 0.06);
   position: relative;
-  margin-top: clamp(28px, 4vh, 48px);
   direction: rtl;
   text-align: right;
+}
+
+/* המקטע: מרווח אנכי כמו ב"מרחב ההתרעה", כדי שהכול ייכנס בגובה המסך */
+.wrn-c2 #c2-ladder {
+  padding-block: clamp(44px, 6.4vh, 76px);
+}
+
+/* ---------- המעטפת: טקסט (48%) ותרשים (52%) באותה שורה ---------- */
+.c2-ld__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(28px, 4vh, 40px);
+}
+
+.c2-ld--split .c2-ld__grid {
+  grid-template-columns: minmax(0, 48fr) minmax(0, 52fr);
+  column-gap: clamp(48px, 4vw, 72px);
+  /* שתי העמודות מתחילות באותו גובה. גובה התרשים כולל מקום שמור להסבר של
+     "לצד המדרגים" (כדי שלחיצה לא תזיז דבר), ולכן align-items: center היה
+     מרים את החלק הנראה של התרשים מעל הטקסט */
+  align-items: start;
+}
+
+.c2-ld__text {
+  min-width: 0;
+}
+
+.c2-ld__text > * + * {
+  margin-top: clamp(22px, 2.4vw, 32px);
+}
+
+.c2-ld__chart {
+  position: relative;
+  min-width: 0;
 }
 
 .c2-ld__stage {
@@ -207,10 +241,6 @@
   width: 4px;
   border-radius: 4px 0 0 4px;
   background: var(--c2l-gold);
-}
-
-.c2-ld__panel--side {
-  transform: translateX(-14px);
 }
 
 .c2-ld__panel--above {
@@ -408,6 +438,33 @@
   margin-top: 6px;
 }
 
+/* ---------- שתי עמודות: הפאנל מתחת לשתיהן, ברוחב המלא ----------
+   הפאנל אינו תופס מקום כשהוא סגור, ואינו משנה את מיקום התרשים */
+.c2-ld--split .c2-ld__slot {
+  margin-top: clamp(24px, 3.4vh, 36px);
+}
+
+.c2-ld--split .c2-ld__panel {
+  padding: 26px 34px 28px;
+  transform: translateY(10px);
+}
+
+.c2-ld--split .c2-ld__panel.is-open {
+  transform: none;
+}
+
+/* ברוחב מלא — הטקסט בשני טורים, כדי שהשורות לא יהיו ארוכות מדי */
+@media (min-width: 1200px) {
+  .c2-ld--split .c2-ld__panelText {
+    columns: 2;
+    column-gap: 48px;
+  }
+
+  .c2-ld--split .c2-ld__panelText p {
+    break-inside: avoid;
+  }
+}
+
 /* ---------- אזור צר: המסלול מוקטן, הפאנל וההסבר מתחתיו ---------- */
 .c2-ld--compact .c2-ld__label {
   font-size: clamp(14px, calc(var(--c2l-r) * 0.28), 18px);
@@ -461,7 +518,9 @@
   margin-top: 28px;
 }
 
-.c2-ld--compact .c2-ld__beside:not(.has-open) .c2-ld__notes {
+/* ההסבר של "לצד המדרגים" אינו שומר מקום כשהוא סגור; כשהוא נפתח העמודה
+   מתארכת כלפי מטה בלבד (העמודות מיושרות למעלה), והתרשים לא זז */
+.c2-ld__beside:not(.has-open) .c2-ld__notes {
   display: none;
 }
 
