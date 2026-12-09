@@ -143,8 +143,8 @@ export default function Chapter1() {
       <Sec id="c1-affinities" slides={8} title={d.affinities.title} tone="navy" className="c1-affinities">
         <Paras paras={d.affinities.intro} className="c1-prose--wide" />
         {/* מפת ההתרעה — דקורטיבית (המלל כולו בתרשים ובהסבר). במסך רחב היא
-            הטור השמאלי של המקטע, בגודל קבוע; במסך צר — שורה מלאה מתחת
-            לפתיח. בחירת פריט אינה משנה את גודלה או את מיקומה. */}
+            העמודה השמאלית של המקטע (50%), ושום רכיב אינו עולה עליה; במסך
+            צר — שורה מלאה מתחת לפתיח. בחירת פריט אינה משנה אותה. */}
         <img
           className="c1-aff-visual"
           src={affinitiesArt}
