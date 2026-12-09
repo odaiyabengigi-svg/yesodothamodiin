@@ -16,9 +16,10 @@
    (טבעת טורקיז) · מושבת (‎.btn[disabled] של האתר).
    תנועה: Fade ועד 4px, ‎200–220ms, ease-out; כבויה ב-reduced-motion.
 
-   מודל "הסימנים המעידים" (שקף 61) מעוצב בקובץ משלו — c3-signs-model.css.
+   "מה נלמד?" (שקף 59) ומודל "הסימנים המעידים" (שקף 61) מעוצבים בקבצים
+   משלהם — c3-learn.css ו-c3-signs-model.css.
 
-   סדר הקובץ: טוקנים ושלד · טקסט · נושאים · מאפיינים ·
+   סדר הקובץ: טוקנים ושלד · טקסט · מאפיינים ·
    טבלאות · תרגול הקניות · תרגול הטיסה · תהליך המחקר · כלים · דילמה ·
    סוגי ניסוחים · מסמכי הפצה · תיקוף · סיכום · מסך צר · תנועה
    ============================================================ */
@@ -112,34 +113,6 @@
   font-weight: 700;
   line-height: 1;
   color: var(--navy);
-}
-
-/* ---------- "מה נלמד?": ההנחיה והנושאים כיחידה אחת ---------- */
-.wrn-c3 .c3-learn > * + * {
-  margin-top: 18px;
-}
-
-.wrn-c3 .wrn-topics__list {
-  max-width: var(--c3-mid);
-}
-
-.wrn-c3 .wrn-topics__link {
-  transition:
-    border-color var(--c3-dur) ease-out,
-    background-color var(--c3-dur) ease-out,
-    box-shadow var(--c3-dur) ease-out;
-}
-
-.wrn-c3 .wrn-topics__link:hover {
-  background: var(--c3-hover);
-}
-
-.wrn-c3 .wrn-topics__link:active {
-  background: var(--teal-soft);
-}
-
-.wrn-c3 .wrn-topics__link:focus-visible {
-  border-radius: var(--radius);
 }
 
 /* ---------- מאפייני הסימנים: חמישה כפתורים ואזור קריאה אחד ---------- */
@@ -1527,8 +1500,7 @@
   .wrn-c3 .c3-crit__panel::before,
   .wrn-c3 .c3-cycle__btn,
   .wrn-c3 .c3-cycle__arc,
-  .wrn-c3 .c3-cycle__dot,
-  .wrn-c3 .wrn-topics__link {
+  .wrn-c3 .c3-cycle__dot {
     transition: none;
   }
 }

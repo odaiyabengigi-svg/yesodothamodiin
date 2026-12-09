@@ -964,45 +964,6 @@
   min-width: 920px;
 }
 
-/* ---------- קישורי נושאים ---------- */
-.wrn-topics__list {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
-  gap: 12px;
-  max-width: 900px;
-  margin-top: 16px;
-}
-
-.wrn-topics__link {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  min-height: 60px;
-  padding: 12px 18px;
-  border: 1px solid var(--border);
-  border-inline-start: 3px solid var(--teal);
-  border-radius: var(--radius);
-  background: var(--white);
-  box-shadow: var(--shadow-sm);
-  font-weight: 700;
-  color: var(--navy);
-  transition:
-    border-color var(--dur) var(--ease),
-    box-shadow var(--dur) var(--ease);
-}
-
-.wrn-topics__link:hover {
-  border-color: var(--teal);
-  box-shadow: var(--shadow-card);
-  text-decoration: none;
-}
-
-.wrn-topics__arrow {
-  flex: none;
-  color: var(--teal);
-}
-
 /* ============================================================
    בחירה, תרגולים ומשוב
    ============================================================ */
