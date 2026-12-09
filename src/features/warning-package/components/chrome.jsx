@@ -10,7 +10,8 @@ import '../styles/wrn-chapter-hero.css'
 
 /**
  * מסך הפתיחה של פרק — תבנית אחת לשלושת הפרקים (‎wrn-chapter-hero.css):
- * Grid של שתי עמודות בגובה המסך שמתחת לסרגל העליון — הכותרת מימין (42%)
+ * Grid של שתי עמודות בגובה המסך שמתחת לסרגל העליון — הכותרת מימין (42%,
+ * בלי פס דקורטיבי מתחתיה)
  * והתמונה משמאל (58%). לכל פרק מועברים רק:
  * n — מספר הלומדה (לשורה "מארז התרעה • לומדה n") · title — שם הלומדה ·
  * image / imageAlt — התמונה והתיאור שלה · focus — ה-object-position שלה.
@@ -26,7 +27,6 @@ export function ChapterHero({ id, slide, n, title, image, imageAlt, focus, scrol
           <h1 className="wrn-chero__title" id={`${id}-title`}>
             {title}
           </h1>
-          <span className="wrn-chero__line" aria-hidden="true" />
         </div>
         <div className="wrn-chero__visual">
           <img className="wrn-chero__image" src={image} alt={imageAlt} style={focus ? { objectPosition: focus } : undefined} loading="eager" decoding="async" fetchpriority="high" draggable="false" />
