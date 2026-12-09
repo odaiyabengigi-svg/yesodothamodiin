@@ -9,11 +9,18 @@ import { warningRoutes } from '../routes'
 import { ui } from '../data/ui'
 import heroImage from '../assets/warning-hero-map.webp'
 import chapter1 from '../assets/chapter-1.webp'
-import chapter2 from '../assets/chapter-2.webp'
+/* כרטיס פרק 2 — אותה תמונה של מסך הפתיחה של הפרק (WarningChapterPage):
+   שלושת רכיבי הזכוכית ונורת ההתרעה, בלי שינוי בקובץ */
+import chapter2 from '../assets/chapter-2-warning-foundations.webp'
 import chapter3 from '../assets/chapter-3.webp'
 import '../styles/warning.css'
+import '../styles/wrn-card-c2.css'
 
-const IMAGES = { 1: chapter1, 2: chapter2, 3: chapter3 }
+const IMAGES = {
+  1: { src: chapter1, width: 1920, height: 1072 },
+  2: { src: chapter2, width: 1120, height: 801 },
+  3: { src: chapter3, width: 1920, height: 1072 },
+}
 
 /**
  * עמוד הכניסה ל"מארז התרעה": פתיח בגובה המסך (תמונה, שם הלומדה ורמז
@@ -53,9 +60,9 @@ export default function WarningHomePage() {
             const status = chapterStatus(progress, c)
             return (
               <li key={c.id}>
-                <Link className={`wrn-card is-${status}`} to={warningRoutes.chapter(c.slug)}>
+                <Link className={`wrn-card wrn-card--c${c.n} is-${status}`} to={warningRoutes.chapter(c.slug)}>
                   <span className="wrn-card__media" aria-hidden="true">
-                    <img src={IMAGES[c.n]} alt="" width="1920" height="1072" loading="lazy" decoding="async" />
+                    <img src={IMAGES[c.n].src} alt="" width={IMAGES[c.n].width} height={IMAGES[c.n].height} loading="lazy" decoding="async" />
                   </span>
                   <span className="wrn-card__shade" aria-hidden="true" />
                   <span className="wrn-card__body">
