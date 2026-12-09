@@ -1,0 +1,984 @@
+/* ---------- פתיח האתר ----------
+   שכבה מעל האתר, לפני מסך בחירת הלומדה. כל הבוררים נשענים על ‎.sintro —
+   מחלקה שקיימת רק בפתיח — ולכן אינם נוגעים בשום רכיב אחר באתר.
+
+   צבע: הפלטה של האתר בלבד — רקע נייבי עמוק, קווים וטבעות בטורקיז מעודן,
+   נקודות והדגשות בזהב, טקסט לבן. תנועה: איטית ורכה, בלי הבזקים ובלי
+   רעשים; משכים ורגעי התחלה מגיעים כמשתנים (‎--name-d, ‎--name-l) מציר
+   הזמן ב-introScene.js.
+
+   נעילת הגלילה והרקע הכהה שלפני הטעינה — בכללי html[data-intro]
+   שב-index.html. */
+
+.sintro {
+  --sintro-out: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --sintro-in: cubic-bezier(0.6, 0, 0.85, 0.35);
+  --sintro-curtain: cubic-bezier(0.76, 0, 0.24, 1);
+
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  /* 100vw ולא right: 0 — כשפס הגלילה של הדף חוזר בתחילת ההחלקה, השכבה
+     אינה מצטמקת והכותרת אינה זזה הצידה */
+  width: 100vw;
+  z-index: 1000;
+  overflow: hidden;
+  isolation: isolate;
+  direction: rtl;
+  color: var(--white);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.4;
+  text-align: center;
+  /* אותו מעבר נייבי כמו בכרטיס "מעגל המודיעין" במסך הבית */
+  background:
+    radial-gradient(ellipse 58% 52% at 50% 50%, rgba(23, 152, 154, 0.07), rgba(23, 152, 154, 0) 72%),
+    radial-gradient(ellipse 120% 105% at 50% 50%, #0e2b45 0%, #071a2d 55%, #04121f 100%);
+  touch-action: none;
+  overscroll-behavior: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* ---- היציאה: המסך מחליק מעלה וחושף את מסך הבית שכבר מוכן מתחתיו ----
+   קצת מעבר ל-100%, כדי שגם הצל שבשפתו התחתונה ייצא מן המסך */
+.sintro.is-leaving,
+.sintro.is-above {
+  transform: translateY(calc(-100% - 96px));
+}
+
+.sintro.is-leaving {
+  transition: transform var(--exit-l) var(--sintro-curtain);
+  pointer-events: none;
+}
+
+/* הפעלה חוזרת: אותה תנועה הפוכה — המסך יורד מלמעלה ומכסה את הדף */
+.sintro.is-entering {
+  transition: transform var(--enter-l) var(--sintro-curtain);
+}
+
+.sintro.is-leaving,
+.sintro.is-above,
+.sintro.is-entering {
+  box-shadow: 0 40px 80px -24px rgba(2, 10, 20, 0.5);
+}
+
+/* קו שיער בזהב בשפה התחתונה — נראה רק בזמן ההחלקה, כקו סריקה שעולה */
+.sintro::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 6;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    rgba(196, 163, 71, 0) 0%,
+    rgba(196, 163, 71, 0.7) 28%,
+    rgba(198, 225, 224, 0.6) 50%,
+    rgba(196, 163, 71, 0.7) 72%,
+    rgba(196, 163, 71, 0) 100%
+  );
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  pointer-events: none;
+}
+
+.sintro.is-leaving::after,
+.sintro.is-above::after,
+.sintro.is-entering::after {
+  opacity: 1;
+}
+
+/* ---------- שכבות הרקע ---------- */
+
+.sintro__scene,
+.sintro__topoDrift,
+.sintro__topo,
+.sintro__vignette,
+.sintro__beamTrack,
+.sintro__field {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.sintro__field {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* המפה הטופוגרפית — נכנסת בדעיכה איטית, ונעה מעט לאורך כל הפתיח, כמו
+   מצלמה שגולשת מעליה. הזזה ולא הגדלה: הגדלה של שכבה בגודל המסך מחייבת
+   לצייר אותה מחדש, והזזה — לא. השכבה גדולה מן המסך כדי שהשוליים לא ייחשפו. */
+.sintro__topoDrift {
+  inset: -28px;
+  animation: sintro-drift var(--drift-l) linear var(--drift-d) both;
+}
+
+.sintro__topo {
+  animation: sintro-in var(--topo-l) ease-out var(--topo-d) both;
+  /* במרכז הקווים חלשים יותר — שם יושבים המעגל והכותרת */
+  -webkit-mask-image: radial-gradient(ellipse 36% 42% at 50% 50%, rgba(0, 0, 0, 0.28) 0%, #000 100%);
+  mask-image: radial-gradient(ellipse 36% 42% at 50% 50%, rgba(0, 0, 0, 0.28) 0%, #000 100%);
+}
+
+.sintro__topo svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.sintro__topo path {
+  fill: none;
+  stroke: rgba(23, 152, 154, 0.17);
+  stroke-width: 1;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+/* קו גובה ראשי — מעט בולט יותר, כמו במפה מודפסת */
+.sintro__topo path.is-major {
+  stroke: rgba(23, 152, 154, 0.28);
+}
+
+.sintro__vignette {
+  background: radial-gradient(ellipse 80% 75% at 50% 50%, rgba(4, 18, 31, 0) 45%, rgba(3, 12, 22, 0.62) 100%);
+}
+
+/* אלומת הסריקה — רצועה שקופה שחוצה את המפה מימין לשמאל, וקצה מוביל דק.
+   ‎-30% בסוף התנועה = רוחב הרצועה (BEAM_WIDTH ב-introScene.js). */
+.sintro__beamTrack {
+  animation: sintro-beam var(--beam-l) linear var(--beam-d) both;
+}
+
+.sintro__beam {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  background: linear-gradient(
+    to right,
+    rgba(198, 225, 224, 0) 0,
+    rgba(198, 225, 224, 0.3) 1.5px,
+    rgba(198, 225, 224, 0.1) 4px,
+    rgba(23, 152, 154, 0.1) 10px,
+    rgba(23, 152, 154, 0.04) 40%,
+    rgba(23, 152, 154, 0) 100%
+  );
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 16%, #000 84%, transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 16%, #000 84%, transparent);
+}
+
+/* ---------- נקודות המידע, הקווים והסמלים ---------- */
+
+/* הנקודה כולה: מתקרבת למרכז בשני צעדים (ראו sintro-gather) */
+.sintro__pt {
+  animation: sintro-gather var(--gather-l) linear calc(var(--gather-d) + var(--j)) both;
+}
+
+/* ההופעה: ברגע שהאלומה עוברת עליה */
+.sintro__ptIn {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: sintro-pop 0.5s var(--sintro-out) var(--d) both;
+}
+
+.sintro__ptDot {
+  fill: #2fb0ad;
+}
+
+.sintro__ptHalo {
+  fill: rgba(23, 152, 154, 0.2);
+}
+
+.is-gold > .sintro__ptIn .sintro__ptDot,
+.sintro__dart.is-gold .sintro__ptDot {
+  fill: var(--gold);
+}
+
+.is-gold > .sintro__ptIn .sintro__ptHalo,
+.sintro__dart.is-gold .sintro__ptHalo {
+  fill: rgba(196, 163, 71, 0.22);
+}
+
+/* גל דק אחד סביב נקודה זהובה כשהיא מתגלה */
+.sintro__ping {
+  fill: none;
+  stroke: rgba(196, 163, 71, 0.6);
+  stroke-width: 1;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: sintro-ping 1.1s ease-out var(--d) forwards;
+}
+
+/* קו אל המרכז: נמתח מן הנקודה, ובהתכנסות מתקצר יחד איתה — אותו משך ואותן
+   עקומות כמו sintro-gather, כך שקצה הקו נשאר תמיד על הנקודה */
+.sintro__line {
+  fill: none;
+  stroke: rgba(23, 152, 154, 0.55);
+  stroke-width: 1;
+  stroke-dasharray: 0 0 1 1;
+  stroke-dashoffset: 1;
+  animation:
+    sintro-draw var(--l) var(--sintro-out) var(--d) both,
+    sintro-retract var(--gather-l) linear calc(var(--gather-d) + var(--j)) both;
+}
+
+/* קווי רשת בין שכנות — נמוגים לפני שהנקודות זזות */
+.sintro__link {
+  fill: none;
+  stroke: rgba(198, 225, 224, 0.17);
+  stroke-width: 1;
+  stroke-dasharray: 1 1;
+  stroke-dashoffset: 1;
+  animation:
+    sintro-draw var(--l) var(--sintro-out) var(--d) both,
+    sintro-out var(--linksOut-l) ease var(--linksOut-d) both;
+}
+
+/* סמל ליד נקודה: מופיע לרגע ונעלם */
+.sintro__badge {
+  animation: sintro-badge var(--bl) ease-in-out var(--bd) both;
+}
+
+.sintro__badgeRing {
+  fill: rgba(7, 26, 45, 0.8);
+  stroke: rgba(198, 225, 224, 0.32);
+  stroke-width: 1;
+}
+
+.sintro__badgeLead {
+  stroke: rgba(198, 225, 224, 0.28);
+  stroke-width: 1;
+}
+
+.sintro__glyph {
+  fill: none;
+  stroke: var(--teal-light);
+  stroke-width: 1.3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* הגרסה הקצרה: נקודות שנאספות אל המרכז */
+.sintro__dart {
+  animation: sintro-dart var(--dart-l) linear calc(var(--dart-d) + var(--j)) both;
+}
+
+/* ---------- הרכב המרכז ----------
+   כל רכיב ממוקם סביב מרכז המסך; הגודל ביחידות תכנון כפול ‎--k. */
+
+.sintro__center {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0;
+  height: 0;
+}
+
+.sintro__center > * {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+
+.sintro__ring,
+.sintro__cycle {
+  --size: calc(var(--box) * var(--k) * 1px);
+  width: var(--size);
+  height: var(--size);
+  margin-left: calc(var(--size) / -2);
+  margin-top: calc(var(--size) / -2);
+}
+
+.sintro__ringOpen,
+.sintro__ringOpen svg,
+.sintro__cycleCollapse,
+.sintro__cycleSpin,
+.sintro__cycleSpin svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.sintro__ring circle {
+  fill: none;
+  stroke: rgba(23, 152, 154, 0.6);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.sintro__ring circle.is-dotted {
+  stroke: rgba(23, 152, 154, 0.62);
+  stroke-dasharray: 1.4 6;
+}
+
+.sintro__ring--3 circle {
+  stroke: rgba(23, 152, 154, 0.3);
+}
+
+/* שלוש הטבעות נפתחות זו אחר זו */
+.sintro__ring--1 .sintro__ringOpen {
+  animation: sintro-ring var(--ring1-l) var(--sintro-out) var(--ring1-d) both;
+}
+
+.sintro__ring--2 .sintro__ringOpen {
+  animation: sintro-ring var(--ring2-l) var(--sintro-out) var(--ring2-d) both;
+}
+
+.sintro__ring--3 .sintro__ringOpen {
+  animation: sintro-ring var(--ring3-l) var(--sintro-out) var(--ring3-d) both;
+}
+
+/* הטבעת המנוקדת מסתובבת לאט מאוד — סריקה, לא סחרור */
+.sintro__ring--2 svg {
+  animation: sintro-spin 24s linear infinite;
+}
+
+/* בגרסה המלאה הטבעת הפנימית והאמצעית הופכות לשפות המעגל: הן נמוגות
+   כשרבעי המעגל נמתחים עליהן. החיצונית נאספת למרכז בסוף, עם המעגל. */
+.sintro--full .sintro__ring--1,
+.sintro--full .sintro__ring--2 {
+  animation: sintro-out var(--ringsOut-l) ease var(--ringsOut-d) both;
+}
+
+.sintro--full .sintro__ring--3,
+.sintro--short .sintro__ring {
+  animation: sintro-collapse var(--collapse-l) var(--sintro-in) var(--collapse-d) both;
+}
+
+/* ---- מעגל המודיעין ---- */
+.sintro__cycleCollapse {
+  animation: sintro-collapse var(--collapse-l) var(--sintro-in) var(--collapse-d) both;
+}
+
+/* סיבוב אחד עדין שנעצר: חצי סיבוב עם כיוון השעון, שמאט עד עצירה */
+.sintro__cycleSpin {
+  animation: sintro-spin-in var(--spin-l) cubic-bezier(0.16, 0.7, 0.3, 1) var(--spin-d) both;
+}
+
+.sintro__sector {
+  fill: rgba(23, 152, 154, 0.09);
+  stroke: rgba(23, 152, 154, 0.8);
+  stroke-width: 1.1;
+  stroke-linejoin: round;
+  stroke-dasharray: 1 1;
+  stroke-dashoffset: 1;
+  animation:
+    sintro-draw var(--sectors-l) var(--sintro-out) var(--sectors-d) both,
+    sintro-fill var(--fill-l) ease var(--fill-d) both;
+}
+
+.sintro__arrow path {
+  fill: none;
+  stroke: rgba(196, 163, 71, 0.85);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.sintro__arrow path:first-child {
+  stroke-dasharray: 1 1;
+  stroke-dashoffset: 1;
+  animation: sintro-draw var(--arrows-l) var(--sintro-out) var(--arrows-d) both;
+}
+
+.sintro__arrow .sintro__chevron {
+  animation: sintro-in 0.25s ease calc(var(--arrows-d) + var(--arrows-l) - 0.18s) both;
+}
+
+/* שמות השלבים — לא מסתובבים: מופיעים כשהמעגל כמעט נעצר */
+.sintro__labels,
+.sintro__mottoOut {
+  animation: sintro-out var(--textOut-l) ease var(--textOut-d) both;
+}
+
+.sintro__label {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  left: calc(var(--x) * var(--k) * 1px);
+  top: calc(var(--y) * var(--k) * 1px);
+  transform: translate(-50%, -50%);
+  font-family: var(--font-heading);
+  font-size: max(15px, calc(20px * var(--k)));
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: 0.01em;
+  color: var(--white);
+  white-space: nowrap;
+  text-shadow: 0 1px 12px rgba(4, 18, 31, 0.8);
+  animation: sintro-in var(--labels-l) ease-out calc(var(--labels-d) + var(--i) * 0.07s) both;
+}
+
+.sintro__label > span {
+  display: block;
+}
+
+/* "מידע הופך לידע" — מעל המעגל, בין שני קווי זהב קצרים */
+.sintro__motto {
+  position: absolute;
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: calc(14px * var(--k));
+  top: calc(var(--k) * -292px);
+  margin: 0;
+  max-width: none;
+  font-family: var(--font-heading);
+  font-size: max(18px, calc(26px * var(--k)));
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: 0.04em;
+  color: rgba(255, 255, 255, 0.94);
+  white-space: nowrap;
+  animation: sintro-motto var(--motto-l) var(--sintro-out) var(--motto-d) both;
+}
+
+.sintro__motto::before,
+.sintro__motto::after {
+  content: '';
+  flex: none;
+  width: calc(30px * var(--k));
+  height: 1px;
+  background: rgba(196, 163, 71, 0.8);
+}
+
+/* ---- הליבה: נקודת האור הזהובה במרכז ---- */
+.sintro__core {
+  width: 0;
+  height: 0;
+}
+
+.sintro__core > span {
+  position: absolute;
+  left: 0;
+  top: 0;
+  border-radius: 50%;
+}
+
+.sintro__coreGlow {
+  width: 0;
+  height: 0;
+  animation: sintro-out var(--coreOut-l) ease var(--coreOut-d) both;
+}
+
+/* left/top מפורשים: בלעדיהם, ב-RTL, אלמנט ממוקם נצמד לימין ולא למרכז */
+.sintro__coreGlow > span {
+  position: absolute;
+  left: 0;
+  top: 0;
+  border-radius: 50%;
+}
+
+.sintro__coreHalo {
+  width: 60px;
+  height: 60px;
+  margin: -30px 0 0 -30px;
+  background: radial-gradient(circle, rgba(196, 163, 71, 0.42) 0%, rgba(196, 163, 71, 0.12) 36%, rgba(196, 163, 71, 0) 70%);
+  animation:
+    sintro-pop var(--core-l) var(--sintro-out) var(--core-d) both,
+    sintro-breathe 2.4s ease-in-out calc(var(--core-d) + var(--core-l)) infinite alternate;
+}
+
+.sintro__coreDot {
+  width: 9px;
+  height: 9px;
+  margin: -4.5px 0 0 -4.5px;
+  background: var(--gold);
+  box-shadow: 0 0 10px 1px rgba(196, 163, 71, 0.55);
+  animation: sintro-grow var(--core-l) var(--sintro-out) var(--core-d) both;
+}
+
+/* פעימה רכה אחת כשהכול נאסף אל הליבה — לא הבזק */
+.sintro__corePulse {
+  width: 60px;
+  height: 60px;
+  margin: -30px 0 0 -30px;
+  background: radial-gradient(circle, rgba(196, 163, 71, 0.45) 0%, rgba(196, 163, 71, 0) 70%);
+  opacity: 0;
+  animation: sintro-pulse var(--pulse-l) ease-out var(--pulse-d) forwards;
+}
+
+/* וגל טורקיז דק אחד שמתרחב החוצה — הד לטבעות של ההתחלה */
+.sintro__ripple {
+  --size: calc(var(--k) * 660px);
+  width: var(--size);
+  height: var(--size);
+  margin-left: calc(var(--size) / -2);
+  margin-top: calc(var(--size) / -2);
+  border: 1px solid rgba(23, 152, 154, 0.55);
+  border-radius: 50%;
+  opacity: 0;
+  animation: sintro-ripple var(--ripple-l) cubic-bezier(0.2, 0.6, 0.3, 1) var(--ripple-d) forwards;
+}
+
+/* ---------- הכותרת ----------
+   קו הזהב יושב בדיוק במרכז — במקום שבו הכול התכנס — והכותרת מעליו */
+
+.sintro__welcome {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.sintro__title {
+  position: absolute;
+  left: 50%;
+  bottom: calc(50% + 26px);
+  width: min(92vw, 1200px);
+  margin: 0;
+  max-width: none;
+  font-family: var(--font-heading);
+  font-size: clamp(30px, min(3.8vw, 7vh), 92px);
+  font-weight: 800;
+  line-height: 1.14;
+  letter-spacing: -0.01em;
+  color: var(--white);
+  text-wrap: balance;
+  text-shadow: 0 2px 28px rgba(4, 18, 31, 0.65);
+  transform: translateX(-50%);
+  animation: sintro-title var(--title-l) var(--sintro-out) var(--title-d) both;
+}
+
+.sintro__rule {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 56px;
+  height: 3px;
+  margin: -1.5px 0 0 -28px;
+  border-radius: 2px;
+  background: var(--gold);
+  animation: sintro-rule var(--rule-l) var(--sintro-out) var(--rule-d) both;
+}
+
+/* ---------- דילוג ---------- */
+
+.sintro__skip {
+  position: absolute;
+  z-index: 5;
+  left: clamp(16px, 2.2vw, 40px);
+  bottom: clamp(16px, 3vh, 36px);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 8px 12px 8px 14px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: rgba(198, 225, 224, 0.76);
+  font-family: var(--font-body);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  animation: sintro-in 0.6s ease-out 0.5s both;
+  transition:
+    color var(--dur) var(--ease),
+    background-color var(--dur) var(--ease),
+    border-color var(--dur) var(--ease);
+}
+
+.sintro__skip svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.sintro__skip:hover {
+  color: var(--white);
+  background: rgba(198, 225, 224, 0.08);
+  border-color: rgba(198, 225, 224, 0.2);
+}
+
+.sintro__skip:focus-visible {
+  color: var(--white);
+  outline: 3px solid var(--teal);
+  outline-offset: 2px;
+  border-radius: var(--radius-pill);
+}
+
+/* ---------- הפחתת תנועה: מסך סטטי ----------
+   הכותרת, קו הזהב, הטבעות והמפה — במצבם הסופי, וכפתור כניסה. */
+
+.sintro--static *,
+.sintro--static *::before,
+.sintro--static *::after {
+  animation: none !important;
+}
+
+/* ממורכז בלי transform: ‎.btn:active של האתר משתמש ב-transform ללחיצה */
+.sintro__enter {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(50% + 44px);
+  width: max-content;
+  margin-inline: auto;
+  pointer-events: auto;
+}
+
+/* ---------- כפתור הצפייה החוזרת (במסך הבית) ---------- */
+
+.sintro-replay {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 14px 8px 12px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--teal-ink);
+  font-family: var(--font-body);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+  transition:
+    color var(--dur) var(--ease),
+    background-color var(--dur) var(--ease),
+    border-color var(--dur) var(--ease);
+}
+
+.sintro-replay:hover {
+  color: var(--navy);
+  background: rgba(23, 152, 154, 0.08);
+  border-color: rgba(23, 152, 154, 0.28);
+}
+
+.sintro-replay:focus-visible {
+  border-radius: var(--radius-pill);
+}
+
+.sintro-replay__icon {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.sintro-replay__icon path:last-child {
+  fill: currentColor;
+  stroke: none;
+}
+
+/* במסך צר נשאר רק הסמל, בעיגול; השם נשאר לקוראי מסך */
+@media (max-width: 560px) {
+  .sintro-replay {
+    width: 44px;
+    padding: 0;
+    justify-content: center;
+    border-color: rgba(23, 152, 154, 0.3);
+  }
+
+  .sintro-replay__text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+}
+
+/* ---------- keyframes ---------- */
+
+@keyframes sintro-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes sintro-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes sintro-drift {
+  from {
+    transform: translate3d(16px, 10px, 0);
+  }
+  to {
+    transform: translate3d(-16px, -10px, 0);
+  }
+}
+
+@keyframes sintro-pop {
+  from {
+    transform: scale(0);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes sintro-grow {
+  from {
+    transform: scale(0);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+@keyframes sintro-breathe {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.6;
+  }
+}
+
+@keyframes sintro-ring {
+  from {
+    transform: scale(0.3);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes sintro-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes sintro-beam {
+  0% {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+  7% {
+    opacity: 1;
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(-30%);
+    opacity: 0;
+  }
+}
+
+@keyframes sintro-ping {
+  0% {
+    transform: scale(0.5);
+    opacity: 0.85;
+  }
+  100% {
+    transform: scale(3.2);
+    opacity: 0;
+  }
+}
+
+@keyframes sintro-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes sintro-fill {
+  from {
+    fill-opacity: 0;
+  }
+  to {
+    fill-opacity: 1;
+  }
+}
+
+/* שני צעדים: עד 30% — התקרבות של 42% מן הדרך (שלב העיבוד); עד 72% — המתנה
+   סביב המעגל; ומשם — התכנסות מלאה אל המרכז, בהאצה, ודעיכה בסופה */
+@keyframes sintro-gather {
+  0% {
+    transform: translate(0, 0);
+    animation-timing-function: cubic-bezier(0.25, 0.6, 0.3, 1);
+  }
+  30% {
+    transform: translate(calc(var(--dx) * 0.42), calc(var(--dy) * 0.42));
+    animation-timing-function: linear;
+  }
+  72% {
+    transform: translate(calc(var(--dx) * 0.42), calc(var(--dy) * 0.42));
+    animation-timing-function: cubic-bezier(0.6, 0, 0.85, 0.35);
+  }
+  86% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--dx), var(--dy));
+    opacity: 0;
+  }
+}
+
+/* אותם צעדים ואותן עקומות בדיוק — הקו מתקצר מצד הנקודה */
+@keyframes sintro-retract {
+  0% {
+    stroke-dasharray: 0 0 1 1;
+    animation-timing-function: cubic-bezier(0.25, 0.6, 0.3, 1);
+  }
+  30% {
+    stroke-dasharray: 0 0.42 1 1;
+    animation-timing-function: linear;
+  }
+  72% {
+    stroke-dasharray: 0 0.42 1 1;
+    animation-timing-function: cubic-bezier(0.6, 0, 0.85, 0.35);
+  }
+  100% {
+    stroke-dasharray: 0 1 1 1;
+  }
+}
+
+@keyframes sintro-badge {
+  0% {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  24% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  76% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes sintro-dart {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0);
+    animation-timing-function: cubic-bezier(0.55, 0, 0.75, 0.3);
+  }
+  20% {
+    opacity: 1;
+  }
+  82% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx), var(--dy));
+  }
+}
+
+@keyframes sintro-spin-in {
+  from {
+    transform: rotate(-180deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes sintro-collapse {
+  0% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    transform: scale(0);
+    opacity: 0;
+  }
+}
+
+@keyframes sintro-motto {
+  from {
+    opacity: 0;
+    transform: translate(-50%, calc(-50% + 8px));
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%);
+  }
+}
+
+@keyframes sintro-pulse {
+  0% {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+  25% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(3.4);
+    opacity: 0;
+  }
+}
+
+@keyframes sintro-ripple {
+  0% {
+    transform: scale(0.02);
+    opacity: 0.75;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 0;
+  }
+}
+
+@keyframes sintro-rule {
+  0% {
+    transform: scaleX(0.06);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+}
+
+@keyframes sintro-title {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 14px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}

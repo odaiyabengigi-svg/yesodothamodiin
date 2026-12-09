@@ -10,6 +10,7 @@ import ChapterPage from './pages/ChapterPage'
 import Chapter2Page from './pages/Chapter2Page'
 import Chapter3Page from './pages/Chapter3Page'
 import CourseSelectPage from './shell/CourseSelect/CourseSelectPage'
+import SiteIntro from './shell/SiteIntro/SiteIntro'
 
 import { routes } from './data/chapter1'
 import { siteRoutes } from './shell/siteRoutes'
@@ -50,6 +51,8 @@ export default function App() {
         </Routes>
       </Suspense>
       <Footer />
+      {/* פתיח האתר — שכבה מעל מסך בחירת הלומדה, רק בטעינה של "/" */}
+      <SiteIntro />
     </>
   )
 }
