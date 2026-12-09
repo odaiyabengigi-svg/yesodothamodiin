@@ -1,0 +1,1534 @@
+/* ============================================================
+   "מארז התרעה" — פרק 3, "איך חוקרים התרעה": עיצוב
+   ------------------------------------------------------------
+   כל בורר כאן מתחיל ב-‎.wrn-c3 — המחלקה של עמוד פרק 3 בלבד — ולכן הקובץ
+   אינו משפיע על פרקים 1–2, על עמוד הלומדה או על לומדות אחרות. הרכיבים
+   המשותפים (warning.css) אינם משתנים; מה שפרק 3 צריך אחרת מוגדר כאן.
+
+   רשת אחידה לכל הפרק — שלושה רוחבים בלבד:
+     · קריאה — 68ch (פסקאות, פתיח, הוראות)
+     · אמצע  — ‎--video-max, 900px (סרטון, קישורי נושאים, שורות כתיבה, צעדים, הערות)
+     · רחב   — ‎--c3-max, 1200px (השוואות, טבלאות, תרגולים ורכיבי חשיפה)
+   המקטע עצמו ממורכז ברוחב הרחב, והתוכן מיושר לימין בתוכו.
+
+   מצבי לחיצה אחידים: רגיל (מסגרת וצל דק) · ריחוף (מסגרת טורקיז ורקע
+   טורקיז חיוור — בלי תזוזה) · נבחר (נייבי מלא ופס זהב) · מיקוד מקלדת
+   (טבעת טורקיז) · מושבת (‎.btn[disabled] של האתר).
+   תנועה: Fade ועד 4px, ‎200–220ms, ease-out; כבויה ב-reduced-motion.
+
+   מודל "הסימנים המעידים" (שקף 61) מעוצב בקובץ משלו — c3-signs-model.css.
+
+   סדר הקובץ: טוקנים ושלד · טקסט · נושאים · מאפיינים ·
+   טבלאות · תרגול הקניות · תרגול הטיסה · תהליך המחקר · כלים · דילמה ·
+   סוגי ניסוחים · מסמכי הפצה · תיקוף · סיכום · מסך צר · תנועה
+   ============================================================ */
+
+.wrn-c3 {
+  --c3-max: 1200px;
+  --c3-mid: var(--video-max);
+  --c3-line: rgba(7, 26, 45, 0.12);
+  --c3-line-strong: rgba(7, 26, 45, 0.24);
+  --c3-surface: rgba(255, 255, 255, 0.74);
+  --c3-hover: #f2f9f9;
+  --c3-intel: var(--navy);
+  --c3-ops: var(--teal);
+  --c3-gap: 12px;
+  --c3-dur: 200ms;
+}
+
+/* ---------- שלד ---------- */
+.wrn-c3 .wrn-sec {
+  max-width: var(--c3-max);
+  margin-inline: auto;
+  padding-block: clamp(44px, 4.6vw, 72px);
+}
+
+.wrn-c3 .wrn-sec > * + * {
+  margin-top: clamp(20px, 2cqi, 28px);
+}
+
+/* ---------- טקסט ---------- */
+.wrn-c3 .wrn-prose p {
+  margin-bottom: 0.6em;
+}
+
+.wrn-c3 .wrn-prose p:last-child {
+  margin-bottom: 0;
+}
+
+/* הוראת התרגול (שקף 66): פס טורקיז, ארבע השורות כיחידה אחת */
+.wrn-c3 .c3-instr {
+  max-width: 68ch;
+  padding-inline-start: 16px;
+  border-inline-start: 3px solid var(--teal);
+  font-weight: 600;
+  color: var(--navy);
+}
+
+.wrn-c3 .c3-instr p {
+  margin-bottom: 0.25em;
+}
+
+.wrn-c3 .c3-instr strong {
+  font-weight: 800;
+}
+
+/* תרחיש התרגול — מסגרת דקה ופס זהב, כמו דוגמה; כותרת השקף שבתוכה קטנה */
+.wrn-c3 .c3-scenario {
+  max-width: var(--c3-mid);
+  padding: 16px 22px;
+  border: 1px solid var(--c3-line);
+  border-inline-start: 3px solid var(--gold);
+  border-radius: var(--radius);
+  background: var(--c3-surface);
+}
+
+.wrn-c3 .c3-scenario__title {
+  margin: 0 0 4px;
+  font-size: var(--font-label-size);
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--teal-ink);
+}
+
+.wrn-c3 .c3-scenario__text {
+  max-width: none;
+  margin: 0;
+  font-weight: 600;
+  color: var(--navy);
+}
+
+/* מספר סידורי בעיגול — שאלות התרגול ושורות הכתיבה */
+.wrn-c3 .c3-q__num,
+.wrn-c3 .c3-flight__num {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 1.5px solid var(--navy);
+  border-radius: 50%;
+  font-family: var(--font-heading);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--navy);
+}
+
+/* ---------- "מה נלמד?": ההנחיה והנושאים כיחידה אחת ---------- */
+.wrn-c3 .c3-learn > * + * {
+  margin-top: 18px;
+}
+
+.wrn-c3 .wrn-topics__list {
+  max-width: var(--c3-mid);
+}
+
+.wrn-c3 .wrn-topics__link {
+  transition:
+    border-color var(--c3-dur) ease-out,
+    background-color var(--c3-dur) ease-out,
+    box-shadow var(--c3-dur) ease-out;
+}
+
+.wrn-c3 .wrn-topics__link:hover {
+  background: var(--c3-hover);
+}
+
+.wrn-c3 .wrn-topics__link:active {
+  background: var(--teal-soft);
+}
+
+.wrn-c3 .wrn-topics__link:focus-visible {
+  border-radius: var(--radius);
+}
+
+/* ---------- מאפייני הסימנים: חמישה כפתורים ואזור קריאה אחד ---------- */
+.wrn-c3 .c3-unit {
+  max-width: var(--c3-max);
+}
+
+.wrn-c3 .c3-unit__lead {
+  margin: 0 0 14px;
+  font-weight: 700;
+  color: var(--navy);
+}
+
+.wrn-c3 .c3-crit__list {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--c3-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wrn-c3 .c3-crit__item {
+  min-width: 0;
+}
+
+.wrn-c3 .c3-crit__btn {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  height: 100%;
+  min-height: 64px;
+  padding: 12px 14px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--white);
+  box-shadow: var(--shadow-sm);
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--navy);
+  text-align: start;
+  cursor: pointer;
+  transition:
+    border-color var(--c3-dur) ease-out,
+    background-color var(--c3-dur) ease-out,
+    color var(--c3-dur) ease-out,
+    box-shadow var(--c3-dur) ease-out;
+}
+
+.wrn-c3 .c3-crit__btn:hover {
+  border-color: var(--teal);
+  background: var(--c3-hover);
+}
+
+.wrn-c3 .c3-crit__btn:active {
+  background: var(--teal-soft);
+}
+
+.wrn-c3 .c3-crit__btn:focus-visible {
+  border-radius: var(--radius);
+}
+
+/* נבחר: נייבי מלא ופס זהב בצד — הפריט עצמו מודגש, לא רק הלוח */
+.wrn-c3 .c3-crit__btn.is-on {
+  border-color: var(--navy);
+  background: var(--navy);
+  box-shadow:
+    inset -4px 0 0 var(--gold),
+    var(--shadow-card);
+  color: var(--white);
+}
+
+.wrn-c3 .c3-crit__name {
+  min-width: 0;
+}
+
+.wrn-c3 .c3-crit__chev {
+  color: var(--teal);
+  transition: transform var(--c3-dur) ease-out;
+}
+
+.wrn-c3 .c3-crit__btn.is-on .c3-crit__chev {
+  color: var(--gold);
+  transform: rotate(180deg);
+}
+
+/* אזור הקריאה: גובה קבוע (ההגדרות כולן מוצבות בו בלתי נראות) */
+.wrn-c3 .c3-crit__panel {
+  position: relative;
+  display: grid;
+  margin-top: 14px;
+  padding: 20px 24px 18px;
+  border: 1px solid var(--c3-line);
+  border-radius: var(--radius-lg);
+  background: var(--white);
+  /* פס הטורקיז העליון — צל פנימי ולא מסגרת, כדי שהמצב הריק והמלא יהיו
+     באותו גובה בדיוק */
+  box-shadow:
+    inset 0 3px 0 var(--teal),
+    var(--shadow-card);
+}
+
+.wrn-c3 .c3-crit__panel > *,
+.wrn-c3 .c3-crit__ghosts > * {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+
+.wrn-c3 .c3-crit__ghosts {
+  display: grid;
+  visibility: hidden;
+}
+
+.wrn-c3 .c3-crit__live {
+  display: grid;
+  align-content: center;
+}
+
+.wrn-c3 .c3-crit__panel.is-empty {
+  border-style: dashed;
+  border-color: var(--c3-line-strong);
+  background: transparent;
+  box-shadow: none;
+}
+
+.wrn-c3 .c3-crit__placeholder {
+  max-width: none;
+  margin: 0;
+  color: var(--muted);
+  text-align: center;
+}
+
+/* חץ קטן שמקשר את הלוח אל הכפתור הפעיל (רק כשחמשת הכפתורים בשורה) */
+.wrn-c3 .c3-crit[style] .c3-crit__panel::before {
+  content: '';
+  position: absolute;
+  top: -9px;
+  inset-inline-start: calc((var(--c3-at) + 0.5) * (100% + var(--c3-gap)) / 5 - var(--c3-gap) / 2);
+  width: 14px;
+  height: 14px;
+  border: solid var(--teal);
+  border-width: 3px 0 0 3px;
+  background: var(--white);
+  transform: translateX(50%) rotate(45deg);
+  transition: inset-inline-start var(--c3-dur) ease-out;
+}
+
+.wrn-c3 .c3-crit__body {
+  display: grid;
+  gap: 8px;
+}
+
+.wrn-c3 .c3-crit__title {
+  margin: 0;
+  padding-inline-start: 12px;
+  border-inline-start: 3px solid var(--gold);
+  font-size: var(--font-h4-size);
+  line-height: 1.3;
+  color: var(--navy);
+}
+
+.wrn-c3 .c3-crit__text p {
+  margin: 0;
+}
+
+@container (min-width: 760px) {
+  .wrn-c3 .c3-crit__body {
+    grid-template-columns: minmax(190px, 0.28fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 24px;
+  }
+}
+
+/* ---------- טבלאות הסימנים המעידים (שקפים 63–64) ----------
+   שתי הטבלאות באותן שמונה עמודות: התחום · הסימן · הכרחיות · בלעדיות ·
+   האם קרה? · זמן לפני פעולה · הסברים חלופיים · נגישות. העמודות של "כן/לא"
+   צרות בדיוק כרוחב הכותרת וממורכזות; העמודות של טקסט חולקות את השאר. */
+.wrn-c3 .c3-table {
+  max-width: var(--c3-max);
+}
+
+.wrn-c3 .c3-table .wrn-table {
+  min-width: 860px;
+}
+
+.wrn-c3 .c3-table th,
+.wrn-c3 .c3-table td {
+  padding: 12px 14px;
+}
+
+.wrn-c3 .c3-table th {
+  vertical-align: bottom;
+  line-height: 1.3;
+  white-space: normal;
+}
+
+/* אותם רוחבים בשתי הטבלאות (גם בתבנית הריקה); כותרת קצרה אינה נשברת,
+   וכשאין די מקום — הדפדפן לוקח מן העמודות של הטקסט */
+.wrn-c3 .c3-table th:nth-child(1) {
+  width: 16%;
+}
+
+.wrn-c3 .c3-table th:nth-child(2) {
+  width: 25%;
+}
+
+.wrn-c3 .c3-table th:nth-child(3),
+.wrn-c3 .c3-table th:nth-child(4) {
+  width: 9%;
+}
+
+.wrn-c3 .c3-table th:nth-child(5),
+.wrn-c3 .c3-table th:nth-child(6) {
+  width: 9.5%;
+}
+
+.wrn-c3 .c3-table th:nth-child(7) {
+  width: 12%;
+}
+
+.wrn-c3 .c3-table th:nth-child(8) {
+  width: 10%;
+}
+
+.wrn-c3 .c3-table :is(th, td):nth-child(3),
+.wrn-c3 .c3-table :is(th, td):nth-child(4),
+.wrn-c3 .c3-table :is(th, td):nth-child(5) {
+  white-space: nowrap;
+  text-align: center;
+}
+
+.wrn-c3 .c3-table :is(th, td):nth-child(6) {
+  text-align: center;
+}
+
+.wrn-c3 .c3-table td:first-child {
+  font-weight: 700;
+  color: var(--navy);
+}
+
+@container (max-width: 1000px) {
+  .wrn-c3 .c3-table th,
+  .wrn-c3 .c3-table td {
+    padding: 10px;
+  }
+}
+
+/* התבנית הריקה (שקף 63): תאים בקו מקווקו — טבלה למילוי, לא טבלה חסרה */
+.wrn-c3 .c3-table--blank td {
+  height: 52px;
+  border-bottom-style: dashed;
+  background: rgba(255, 255, 255, 0.55);
+}
+
+.wrn-c3 .c3-table--blank td + td {
+  border-inline-start-style: dashed;
+}
+
+.wrn-c3 .c3-table--blank tbody tr:nth-child(even) td {
+  background: rgba(255, 255, 255, 0.55);
+}
+
+/* ---------- תרגול היציאה לקניות ---------- */
+.wrn-c3 .c3-qs {
+  max-width: var(--c3-max);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--c3-line);
+}
+
+/* שאלה: הטקסט ושורת התוצאה באותה שורה (התוצאה בקצה השמאלי), ומתחתיהן
+   שלוש האפשרויות ברוחב מלא — כך שהבדיקה אינה משנה את גובה השורה */
+.wrn-c3 .c3-q {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    'num text res'
+    'num opts opts';
+  align-items: center;
+  gap: 12px 14px;
+  padding-block: 16px 18px;
+  border-bottom: 1px solid var(--c3-line);
+}
+
+.wrn-c3 .c3-q__num {
+  grid-area: num;
+  align-self: start;
+}
+
+.wrn-c3 .c3-q__text {
+  grid-area: text;
+  max-width: none;
+  margin: 0;
+  font-weight: 700;
+  line-height: 1.45;
+  color: var(--navy);
+}
+
+.wrn-c3 .c3-q__opts {
+  grid-area: opts;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+/* מקום קבוע לסימן ✓ / × בקצה האפשרות: הטקסט אינו נשבר מחדש בבדיקה */
+.wrn-c3 .c3-q__opts .wrn-opt {
+  position: relative;
+  min-width: 0;
+  padding-inline-end: 44px;
+}
+
+.wrn-c3 .c3-q__opts .wrn-opt__mark {
+  position: absolute;
+  top: 50%;
+  inset-inline-end: 12px;
+  margin: 0;
+  transform: translateY(-50%);
+}
+
+/* אחרי בדיקה: האפשרויות שלא נבחרו ואינן התשובה — מעומעמות (צבע, לא שקיפות) */
+.wrn-c3 .c3-q__opts.is-locked .wrn-opt:not(.is-on, .is-key) {
+  border-color: var(--c3-line);
+  background: var(--paper);
+  color: var(--muted);
+}
+
+.wrn-c3 .c3-q__opts.is-locked .wrn-opt:not(.is-on, .is-key) .wrn-opt__box {
+  border-color: var(--c3-line-strong);
+}
+
+/* שורת התוצאה: מקום שמור מראש, כך שהבדיקה אינה מזיזה את השורות */
+.wrn-c3 .c3-q__res {
+  grid-area: res;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px 12px;
+  min-height: 34px;
+}
+
+.wrn-c3 .c3-q__key {
+  font-size: var(--font-small-size);
+  color: var(--ink-soft);
+}
+
+.wrn-c3 .c3-q__key strong {
+  color: var(--navy);
+}
+
+/* צר: התוצאה בשורה משלה מתחת לאפשרויות (מקומה שמור מראש) */
+@container (max-width: 760px) {
+  .wrn-c3 .c3-q {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas:
+      'num text'
+      'num opts'
+      'num res';
+  }
+
+  .wrn-c3 .c3-q__res {
+    justify-content: flex-start;
+  }
+}
+
+/* הנימוקים — נפתחים אחרי שנבחר סוג סימן לכל הפעולות */
+.wrn-c3 .c3-reasons {
+  max-width: var(--c3-max);
+  margin: 26px 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.wrn-c3 .c3-reasons__title {
+  margin-bottom: 12px;
+  padding: 0;
+  font-family: var(--font-heading);
+  font-size: var(--font-h4-size);
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--navy);
+}
+
+.wrn-c3 .c3-reasons__grid {
+  display: grid;
+  gap: 14px 18px;
+}
+
+@container (min-width: 900px) {
+  .wrn-c3 .c3-reasons__grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.wrn-c3 .c3-field {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+}
+
+.wrn-c3 .c3-field__label {
+  font-weight: 700;
+  color: var(--navy);
+}
+
+.wrn-c3 .c3-field textarea,
+.wrn-c3 .c3-flight__row input {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 14px;
+  border: 1.5px solid rgba(59, 71, 87, 0.45);
+  border-radius: var(--radius);
+  background: var(--white);
+  font: inherit;
+  line-height: 1.5;
+  color: var(--text);
+  transition:
+    border-color var(--c3-dur) ease-out,
+    background-color var(--c3-dur) ease-out;
+}
+
+.wrn-c3 .c3-field textarea {
+  min-height: 96px;
+  resize: vertical;
+}
+
+.wrn-c3 .c3-field textarea:hover,
+.wrn-c3 .c3-flight__row input:hover {
+  border-color: var(--teal);
+}
+
+.wrn-c3 .c3-field textarea:focus-visible,
+.wrn-c3 .c3-flight__row input:focus-visible {
+  border-color: var(--teal);
+  border-radius: var(--radius);
+  outline-offset: 1px;
+}
+
+/* נעול אחרי בדיקה / חשיפה: רקע שמנת ומסגרת מקווקוות — לקריאה בלבד */
+.wrn-c3 .c3-field textarea[readonly],
+.wrn-c3 .c3-flight__row input[readonly] {
+  border-style: dashed;
+  border-color: var(--c3-line-strong);
+  background: var(--cream);
+  color: var(--ink-soft);
+}
+
+.wrn-c3 .c3-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+  margin-top: 24px;
+}
+
+.wrn-c3 .c3-shop__result:focus {
+  outline: none;
+}
+
+.wrn-c3 .c3-allright {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  max-width: none;
+  margin: 20px 0 0;
+  padding: 12px 18px;
+  border: 1px solid rgba(23, 152, 154, 0.45);
+  border-inline-start-width: 4px;
+  border-radius: var(--radius-sm);
+  background: var(--success-soft);
+  font-weight: 700;
+  color: var(--teal-ink);
+}
+
+.wrn-c3 .c3-allright__icon {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--teal-ink);
+  color: var(--white);
+}
+
+/* המשוב של שקף 67 — מוצג רק אחרי טעות */
+.wrn-c3 .c3-fb {
+  max-width: var(--c3-max);
+  margin-top: 24px;
+  padding: clamp(20px, 2.2cqi, 28px);
+  border: 1px solid var(--c3-line);
+  border-top: 3px solid var(--danger);
+  border-radius: var(--radius-lg);
+  background: var(--white);
+  box-shadow: var(--shadow-card);
+}
+
+.wrn-c3 .c3-fb__title {
+  margin: 0;
+  font-size: var(--font-h4-size);
+  line-height: 1.35;
+  color: var(--navy);
+}
+
+.wrn-c3 .c3-fb__grid {
+  display: grid;
+  gap: 14px;
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+@container (min-width: 900px) {
+  .wrn-c3 .c3-fb__grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.wrn-c3 .c3-fb__item {
+  padding: 14px 18px 16px;
+  border: 1px solid var(--c3-line);
+  border-top: 3px solid var(--teal);
+  border-radius: var(--radius);
+  background: var(--paper);
+}
+
+.wrn-c3 .c3-fb__item.is-no {
+  border-top-color: var(--danger);
+}
+
+.wrn-c3 .c3-fb__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+
+.wrn-c3 .c3-fb__name {
+  margin: 0;
+  font-size: 1.3125rem;
+  line-height: 1.35;
+  color: var(--navy);
+}
+
+.wrn-c3 .c3-fb__answer {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: none;
+  margin: 10px 0 8px;
+  font-weight: 700;
+  color: var(--teal-ink);
+}
+
+.wrn-c3 .c3-fb__text p {
+  font-size: var(--font-small-size);
+  line-height: 1.6;
+}
+
+/* ---------- תרגול הטיסה ---------- */
+.wrn-c3 .c3-flight {
+  max-width: var(--c3-mid);
+}
+
+.wrn-c3 .c3-flight__hint {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: none;
+  margin: 0 0 10px;
+  font-size: var(--font-small-size);
+  color: var(--muted);
+}
+
+.wrn-c3 .c3-flight__hint svg {
+  flex: none;
+  color: var(--teal);
+}
+
+.wrn-c3 .c3-flight__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--c3-line);
+}
+
+.wrn-c3 .c3-flight__item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 14px;
+  padding-block: 18px;
+  border-bottom: 1px solid var(--c3-line);
+}
+
+.wrn-c3 .c3-flight__body {
+  min-width: 0;
+}
+
+.wrn-c3 .c3-flight__label {
+  display: block;
+  margin-bottom: 10px;
+  font-weight: 700;
+  line-height: 1.5;
+  color: var(--navy);
+}
+
+.wrn-c3 .c3-flight__row {
+  display: flex;
+  gap: 10px;
+}
+
+.wrn-c3 .c3-flight__row input {
+  flex: 1;
+  min-width: 0;
+}
+
+.wrn-c3 .c3-flight__row .btn {
+  flex: none;
+  min-height: 48px;
+}
+
+.wrn-c3 .c3-flight__live:not(:empty) {
+  margin-top: 12px;
+}
+
+.wrn-c3 .c3-flight__answer {
+  padding: 14px 18px;
+  border: 1px solid var(--c3-line);
+  border-inline-start: 3px solid var(--gold);
+  border-radius: var(--radius-sm);
+  background: var(--white);
+  box-shadow: var(--shadow-sm);
+}
+
+.wrn-c3 .c3-flight__line {
+  max-width: none;
+  margin: 0 0 6px;
+  color: var(--navy);
+}
+
+.wrn-c3 .c3-flight__line strong {
+  color: var(--teal-ink);
+}
+
+/* ---------- תהליך מחקר ההתרעה: טבעת ולוח ---------- */
+.wrn-c3 .c3-cycle {
+  display: grid;
+  gap: clamp(22px, 3cqi, 44px);
+  max-width: var(--c3-max);
+}
+
+@container (min-width: 860px) {
+  .wrn-c3 .c3-cycle {
+    grid-template-columns: minmax(280px, 0.64fr) minmax(0, 1.36fr);
+  }
+
+  /* חמש ההמלצות הקצרות של שלב ד׳ בשתי עמודות — הלוח נמוך יותר */
+  .wrn-c3 .c3-stage__sub {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 24px;
+  }
+}
+
+.wrn-c3 .c3-cycle__stage {
+  position: relative;
+  align-self: start;
+  width: min(100%, 360px);
+  margin-inline: auto;
+  aspect-ratio: 1;
+}
+
+.wrn-c3 .c3-cycle__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wrn-c3 .c3-cycle__ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke-linecap: round;
+  color: var(--teal);
+}
+
+.wrn-c3 .c3-cycle__track {
+  stroke: var(--c3-line);
+  stroke-width: 0.5;
+  stroke-dasharray: 1 2;
+}
+
+.wrn-c3 .c3-cycle__arc {
+  stroke: var(--teal-smoke);
+  stroke-width: 1.3;
+  transition:
+    stroke var(--c3-dur) ease-out,
+    stroke-width var(--c3-dur) ease-out;
+}
+
+.wrn-c3 .c3-cycle__arc.is-on {
+  stroke: var(--teal);
+  stroke-width: 1.9;
+}
+
+.wrn-c3 .c3-cycle__head {
+  color: var(--teal-smoke);
+}
+
+.wrn-c3 .c3-cycle__head.is-on {
+  color: var(--teal);
+}
+
+.wrn-c3 .c3-cycle__item {
+  position: absolute;
+  transform: translate(-50%, -50%);
+}
+
+/* נגד כיוון השעון: למעלה, שמאל, למטה, ימין — כמו החצים שבטבעת */
+.wrn-c3 .c3-cycle__item:nth-child(1) {
+  top: 10%;
+  left: 50%;
+}
+
+.wrn-c3 .c3-cycle__item:nth-child(2) {
+  top: 50%;
+  left: 10%;
+}
+
+.wrn-c3 .c3-cycle__item:nth-child(3) {
+  top: 90%;
+  left: 50%;
+}
+
+.wrn-c3 .c3-cycle__item:nth-child(4) {
+  top: 50%;
+  left: 90%;
+}
+
+.wrn-c3 .c3-cycle__btn {
+  display: grid;
+  place-items: center;
+  width: clamp(84px, 26%, 96px);
+  aspect-ratio: 1;
+  padding: 8px;
+  border: 1.5px solid var(--border);
+  border-radius: 50%;
+  background: var(--white);
+  box-shadow: var(--shadow-card);
+  font-family: var(--font-heading);
+  font-size: 1.1875rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--navy);
+  cursor: pointer;
+  transition:
+    border-color var(--c3-dur) ease-out,
+    background-color var(--c3-dur) ease-out,
+    color var(--c3-dur) ease-out,
+    box-shadow var(--c3-dur) ease-out;
+}
+
+.wrn-c3 .c3-cycle__btn:hover {
+  border-color: var(--teal);
+  background: var(--c3-hover);
+}
+
+.wrn-c3 .c3-cycle__btn:active {
+  background: var(--teal-soft);
+}
+
+.wrn-c3 .c3-cycle__btn:focus-visible {
+  border-radius: 50%;
+}
+
+.wrn-c3 .c3-cycle__btn.is-on {
+  border-color: var(--navy);
+  background: var(--navy);
+  box-shadow:
+    0 0 0 4px var(--gold),
+    var(--shadow-card);
+  color: var(--white);
+}
+
+.wrn-c3 .c3-cycle__main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.wrn-c3 .c3-cycle__panel {
+  flex: 1;
+  display: grid;
+  padding: clamp(20px, 2.4cqi, 30px);
+  line-height: 1.62;
+  border: 1px solid var(--c3-line);
+  border-top: 3px solid var(--teal);
+  border-radius: var(--radius-lg);
+  background: var(--white);
+  box-shadow: var(--shadow-card);
+}
+
+.wrn-c3 .c3-cycle__panel > *,
+.wrn-c3 .c3-cycle__ghosts > * {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+
+.wrn-c3 .c3-cycle__ghosts {
+  display: grid;
+  visibility: hidden;
+}
+
+.wrn-c3 .c3-cycle__panel.is-empty {
+  place-items: center;
+  min-height: 220px;
+  border: 1.5px dashed var(--c3-line-strong);
+  background: transparent;
+  box-shadow: none;
+}
+
+.wrn-c3 .c3-cycle__placeholder {
+  max-width: none;
+  margin: 0;
+  color: var(--muted);
+  text-align: center;
+}
+
+.wrn-c3 .c3-stage__title {
+  margin: 0 0 12px;
+  font-size: var(--font-h3-size);
+  line-height: 1.25;
+  color: var(--navy);
+}
+
+.wrn-c3 .c3-stage__blocks p {
+  max-width: none;
+}
+
+.wrn-c3 .c3-stage__list {
+  gap: 8px;
+  max-width: none;
+  margin: 0 0 0.6em;
+}
+
+.wrn-c3 .c3-stage__list:last-child {
+  margin-bottom: 0;
+}
+
+.wrn-c3 .c3-stage__sub {
+  gap: 4px;
+  margin: 8px 0 0;
+  font-size: var(--font-small-size);
+}
+
+.wrn-c3 .c3-cycle__nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.wrn-c3 .c3-cycle__step {
+  min-width: 112px;
+}
+
+.wrn-c3 .c3-cycle__dots {
+  display: flex;
+  gap: 8px;
+}
+
+.wrn-c3 .c3-cycle__dot {
+  width: 9px;
+  height: 9px;
+  border: 1.5px solid var(--c3-line-strong);
+  border-radius: var(--radius-pill);
+  transition:
+    width var(--c3-dur) ease-out,
+    background-color var(--c3-dur) ease-out;
+}
+
+.wrn-c3 .c3-cycle__dot.is-on {
+  width: 24px;
+  border-color: var(--navy);
+  background: var(--navy);
+}
+
+.wrn-c3 .c3-ico--prev {
+  transform: rotate(-90deg);
+}
+
+.wrn-c3 .c3-ico--next {
+  transform: rotate(90deg);
+}
+
+/* "חשוב לציין…" (שקף 70) — הערה עם סמל מחזור */
+.wrn-c3 .c3-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  max-width: var(--c3-max);
+  padding: 16px 20px;
+  border: 1px solid rgba(23, 152, 154, 0.32);
+  border-radius: var(--radius);
+  background: rgba(23, 152, 154, 0.06);
+}
+
+.wrn-c3 .c3-note__icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--teal-soft);
+  color: var(--teal-ink);
+}
+
+.wrn-c3 .c3-note .wrn-prose p {
+  max-width: 80ch;
+  margin-bottom: 0.2em;
+  color: var(--navy);
+}
+
+/* ---------- כלים מסייעים: טקסט מימין, התמונה המקורית משמאל ---------- */
+.wrn-c3 .c3-tools {
+  max-width: var(--c3-max);
+}
+
+.wrn-c3 .c3-tool {
+  display: grid;
+  align-items: start;
+  gap: clamp(18px, 2.6cqi, 40px);
+}
+
+.wrn-c3 .c3-tool + .c3-tool {
+  margin-top: clamp(28px, 3.4cqi, 44px);
+  padding-top: clamp(28px, 3.4cqi, 44px);
+  border-top: 1px solid var(--c3-line);
+}
+
+.wrn-c3 .c3-tool .wrn-sub {
+  margin: 0 0 12px;
+}
+
+.wrn-c3 .c3-tool__fig {
+  margin: 0;
+}
+
+/* בגודל הטבעי לכל היותר — בלי הגדלה שמטשטשת, ובלי מתיחה */
+.wrn-c3 .c3-tool__fig img {
+  display: block;
+  width: 100%;
+  max-width: var(--c3-img-w, 560px);
+  height: auto;
+  margin-inline: auto;
+  padding: 6px;
+  border: 1px solid var(--c3-line);
+  border-radius: var(--radius);
+  background: var(--white);
+  box-shadow: var(--shadow-card);
+  object-fit: contain;
+}
+
+@container (min-width: 860px) {
+  .wrn-c3 .c3-tool {
+    grid-template-columns: minmax(0, 1fr) minmax(300px, 0.95fr);
+  }
+
+  .wrn-c3 .c3-tool__fig img {
+    margin-inline: auto 0;
+  }
+}
+
+/* ---------- הדילמה: שני צדדים, וביניהם מאזניים ---------- */
+.wrn-c3 .c3-dilemma {
+  display: grid;
+  align-items: stretch;
+  gap: 14px;
+  max-width: var(--c3-max);
+}
+
+.wrn-c3 .c3-dilemma__side {
+  max-width: none;
+  margin: 0;
+  padding: 20px 24px;
+  border: 1px solid var(--c3-line);
+  border-top: 3px solid var(--teal);
+  border-radius: var(--radius-lg);
+  background: var(--white);
+  box-shadow: var(--shadow-sm);
+}
+
+.wrn-c3 .c3-dilemma__side--b {
+  border-top-color: var(--navy);
+}
+
+.wrn-c3 .c3-dilemma__lead {
+  font-weight: 800;
+  color: var(--navy);
+}
+
+.wrn-c3 .c3-dilemma__mid {
+  justify-self: center;
+  align-self: center;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border: 1.5px solid var(--gold);
+  border-radius: 50%;
+  background: var(--paper);
+  color: var(--navy);
+}
+
+@container (min-width: 820px) {
+  .wrn-c3 .c3-dilemma {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    gap: 18px;
+  }
+}
+
+/* ---------- סוגי ניסוחים: שתי עמודות, השורות המקבילות מיושרות ---------- */
+.wrn-c3 .c3-kinds {
+  display: grid;
+  gap: 18px;
+  max-width: var(--c3-max);
+}
+
+.wrn-c3 .c3-kind {
+  padding: 4px 24px 8px;
+  border: 1px solid var(--c3-line);
+  border-top: 3px solid var(--c3-intel);
+  border-radius: var(--radius-lg);
+  background: var(--white);
+  box-shadow: var(--shadow-sm);
+}
+
+.wrn-c3 .c3-kind--ops {
+  border-top-color: var(--c3-ops);
+}
+
+.wrn-c3 .c3-kind__title {
+  margin: 0;
+  padding: 14px 0 12px;
+  font-size: var(--font-h4-size);
+  line-height: 1.3;
+  color: var(--navy);
+}
+
+.wrn-c3 .c3-kind__row {
+  max-width: none;
+  margin: 0;
+  padding: 12px 0;
+  border-top: 1px solid var(--c3-line);
+}
+
+@container (min-width: 760px) {
+  .wrn-c3 .c3-kinds {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(var(--c3-rows), auto);
+    gap: 0 18px;
+  }
+
+  .wrn-c3 .c3-kind {
+    display: grid;
+    grid-row: span var(--c3-rows);
+    grid-template-rows: subgrid;
+  }
+}
+
+/* ---------- מסמכי ההפצה: המודיעיני מימין, האג״מי משמאל ---------- */
+.wrn-c3 .c3-docs {
+  display: grid;
+  gap: 22px;
+  max-width: var(--c3-max);
+}
+
+@container (min-width: 820px) {
+  .wrn-c3 .c3-docs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.wrn-c3 .c3-doc {
+  --c3-accent: var(--c3-intel);
+  --c3-accent-ink: var(--navy);
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+}
+
+.wrn-c3 .c3-doc--ops {
+  --c3-accent: var(--c3-ops);
+  --c3-accent-ink: var(--teal-ink);
+}
+
+.wrn-c3 .c3-doc__label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+  font-family: var(--font-heading);
+  font-size: var(--font-h4-size);
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--navy);
+}
+
+.wrn-c3 .c3-doc__label::before {
+  content: '';
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--c3-accent);
+}
+
+.wrn-c3 .c3-doc__sheet {
+  flex: 1;
+  padding: 22px 28px 26px;
+  border: 1px solid var(--c3-line);
+  border-top: 3px solid var(--c3-accent);
+  border-radius: var(--radius);
+  background: var(--white);
+  box-shadow: var(--shadow-card);
+}
+
+.wrn-c3 .c3-doc__head {
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--c3-line);
+  text-align: center;
+}
+
+.wrn-c3 .c3-doc__head p {
+  max-width: none;
+  margin: 0;
+  line-height: 1.5;
+}
+
+.wrn-c3 .c3-doc__org {
+  font-weight: 700;
+  color: var(--navy);
+}
+
+.wrn-c3 .c3-doc__meta {
+  font-size: var(--font-small-size);
+  color: var(--muted);
+}
+
+.wrn-c3 .c3-doc__head .c3-doc__kind {
+  margin-top: 10px;
+  font-family: var(--font-heading);
+  font-size: var(--font-h3-size);
+  font-weight: 800;
+  line-height: 1.25;
+  color: var(--navy);
+}
+
+.wrn-c3 .c3-doc__head .c3-doc__version {
+  width: fit-content;
+  margin: 12px auto 0;
+  padding: 2px 16px;
+  border: 1.5px solid var(--c3-accent);
+  border-radius: var(--radius-sm);
+  font-weight: 700;
+  color: var(--c3-accent-ink);
+}
+
+.wrn-c3 .c3-doc__body {
+  max-width: none;
+  margin: 16px 0 0;
+  line-height: 1.75;
+}
+
+/* המילים שבהן שני הנוסחים נבדלים — הדגשה עדינה בזהב */
+.wrn-c3 .c3-doc__diff {
+  padding: 0 2px;
+  border-radius: 3px;
+  background: rgba(196, 163, 71, 0.2);
+  box-shadow: inset 0 -2px 0 rgba(196, 163, 71, 0.75);
+  color: inherit;
+}
+
+/* ---------- תיקוף: שלושה צעדים על קו אנכי ---------- */
+.wrn-c3 .c3-steps {
+  position: relative;
+  display: grid;
+  gap: 16px;
+  max-width: var(--c3-mid);
+  margin-bottom: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wrn-c3 .c3-steps::before {
+  content: '';
+  position: absolute;
+  inset-block: 18px;
+  inset-inline-start: 17px;
+  width: 2px;
+  background: var(--teal-smoke);
+}
+
+.wrn-c3 .c3-step {
+  position: relative;
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr);
+  align-items: start;
+  gap: 16px;
+}
+
+.wrn-c3 .c3-step__num {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--navy);
+  box-shadow: 0 0 0 4px var(--paper);
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1;
+  color: var(--white);
+}
+
+.wrn-c3 .c3-step__text {
+  padding-top: 3px;
+  font-weight: 600;
+  line-height: 1.55;
+  color: var(--navy);
+}
+
+/* "שימו לב…" — הערה בולטת עם דגל */
+.wrn-c3 .c3-callout {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  max-width: var(--c3-mid);
+  padding: 16px 20px;
+  border: 1px solid rgba(196, 163, 71, 0.45);
+  border-inline-start: 4px solid var(--gold);
+  border-radius: var(--radius);
+  background: rgba(196, 163, 71, 0.08);
+}
+
+.wrn-c3 .c3-callout__icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: rgba(196, 163, 71, 0.18);
+  color: var(--gold-ink);
+}
+
+.wrn-c3 .c3-callout p {
+  max-width: 72ch;
+  margin: 0;
+  padding-top: 3px;
+  font-weight: 600;
+  color: var(--navy);
+}
+
+/* ---------- לסיכום: משפט פתיחה וארבע תובנות ---------- */
+.wrn-c3 .c3-sum__lead {
+  margin-bottom: 0;
+  font-size: var(--font-h4-size);
+  font-weight: 700;
+  line-height: 1.45;
+  color: var(--navy);
+}
+
+.wrn-c3 .c3-sum {
+  display: grid;
+  gap: 14px 20px;
+  max-width: var(--c3-max);
+  margin-bottom: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@container (min-width: 820px) {
+  .wrn-c3 .c3-sum {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.wrn-c3 .c3-sum__item {
+  padding: 16px 22px 18px;
+  border: 1px solid var(--c3-line);
+  border-radius: var(--radius);
+  background: var(--c3-surface);
+  line-height: 1.65;
+}
+
+.wrn-c3 .c3-sum__item::before {
+  content: '';
+  display: block;
+  width: 32px;
+  height: 3px;
+  margin-bottom: 12px;
+  border-radius: 2px;
+  background: var(--gold);
+}
+
+/* ---------- מסך צר ---------- */
+@container (max-width: 760px) {
+  .wrn-c3 .c3-crit__list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .wrn-c3 .c3-crit__item:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+
+  .wrn-c3 .c3-crit__btn {
+    min-height: 0;
+  }
+
+  .wrn-c3 .c3-crit[style] .c3-crit__panel::before {
+    content: none;
+  }
+}
+
+@container (max-width: 640px) {
+  .wrn-c3 .c3-q__opts {
+    grid-template-columns: 1fr;
+  }
+
+  .wrn-c3 .c3-flight__row {
+    flex-wrap: wrap;
+  }
+
+  .wrn-c3 .c3-flight__row .btn {
+    width: 100%;
+  }
+
+  .wrn-c3 .c3-cycle__step {
+    min-width: 0;
+  }
+}
+
+/* ---------- תנועה ---------- */
+@keyframes c3-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.wrn-c3 .c3-crit__body--on,
+.wrn-c3 .c3-stage--on,
+.wrn-c3 .c3-reasons,
+.wrn-c3 .c3-fb,
+.wrn-c3 .c3-allright,
+.wrn-c3 .c3-flight__answer {
+  animation: c3-in 220ms ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wrn-c3 .c3-crit__body--on,
+  .wrn-c3 .c3-stage--on,
+  .wrn-c3 .c3-reasons,
+  .wrn-c3 .c3-fb,
+  .wrn-c3 .c3-allright,
+  .wrn-c3 .c3-flight__answer {
+    animation: none;
+  }
+
+  .wrn-c3 .c3-crit__btn,
+  .wrn-c3 .c3-crit__chev,
+  .wrn-c3 .c3-crit__panel::before,
+  .wrn-c3 .c3-cycle__btn,
+  .wrn-c3 .c3-cycle__arc,
+  .wrn-c3 .c3-cycle__dot,
+  .wrn-c3 .wrn-topics__link {
+    transition: none;
+  }
+}

@@ -1,10 +1,11 @@
 import * as d from '../data/chapter-3.js'
-import { DataTable, Prose, Section, SubHead, TopicLinks, VideoArea, rich } from '../components/parts'
+import { DataTable, Prose, Section, SubHead, VideoArea, rich } from '../components/parts'
 import Explorer from '../interactions/Explorer'
 import { FlightExercise, ShoppingExercise } from '../interactions/exercises'
 import orgChart from '../assets/slide-71-org-chart.png'
 import timeline from '../assets/slide-72-timeline.png'
 import SignsModel from './chapter3/SignsModel'
+import LearnOverview from './chapter3/LearnOverview'
 
 /* פרק 3 — "איך חוקרים התרעה" (שקפים 57–78). כאן רק ההרכבה; כל הטקסט בא
    מ-data/chapter-3.js. */
@@ -97,11 +98,10 @@ export default function Chapter3() {
         <Prose paras={d.how.paras} />
       </Section>
 
-      {/* שקף 59 */}
-      <Section id="c3-learn" slides={59} title={d.learn.title}>
+      {/* שקף 59 — טקסט מימין, המחשה משמאל; הנושאים רשימה סטטית (chapter3/LearnOverview) */}
+      <Section id="c3-learn" slides={59} title={d.learn.title} className="c3-lo">
         <Prose paras={d.learn.paras} />
-        <p className="wrn-instr">{d.learn.hint}</p>
-        <TopicLinks title={d.learn.topicsTitle} items={d.learn.topics} />
+        <LearnOverview items={d.learn.topics} />
       </Section>
 
       {/* שקפים 60–61 */}
