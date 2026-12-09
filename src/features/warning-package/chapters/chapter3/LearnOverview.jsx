@@ -23,51 +23,33 @@ function Spot({ x, y, r = 6.5 }) {
   )
 }
 
-/* ההמחשה: עין מופשטת במרכז מכ"ם, קווי איתור, גלי קול, נקודות מידע,
-   ובתחתית — כדור ארץ ורכסים בהירים. כולה דועכת אל הרקע (mask), בלי
-   מסגרת ובלי טקסט. דקורטיבית בלבד. */
+/* ההמחשה: עין מופשטת במרכז מכ"ם, קווי איתור, גלי קול ונקודות מידע, על
+   טופוגרפיה עדינה מאוד. השוליים דועכים אל הרקע (mask) — בלי כתם, משטח או
+   אליפסה מתחת לעין, בלי מסגרת ובלי טקסט. דקורטיבית בלבד.
+   ה-viewBox צמוד לציור (לא 0 0 600 600), כך שהעין והמכ"ם גדולים יותר
+   באותו רוחב עמודה; מרכז העין (300,250) מעט מעל מרכז המסגרת. */
 function LearnArt() {
   const uid = `c3lo${useId().replace(/[^a-zA-Z0-9]/g, '')}`
   const id = (name) => `${uid}-${name}`
   const url = (name) => `url(#${id(name)})`
   return (
     <div className="c3-lo__art" aria-hidden="true">
-      <svg viewBox="0 0 600 600" focusable="false" preserveAspectRatio="xMidYMid meet">
+      <svg viewBox="38 22 528 510" focusable="false" preserveAspectRatio="xMidYMid meet">
         <defs>
-          <radialGradient id={id('fade')} cx="0.48" cy="0.52" r="0.56">
+          <radialGradient id={id('fade')} cx="0.5" cy="0.43" r="0.56">
             <stop offset="0.6" stopColor="#fff" />
             <stop offset="1" stopColor="#fff" stopOpacity="0" />
           </radialGradient>
           <mask id={id('mask')} maskUnits="userSpaceOnUse" x="0" y="0" width="600" height="600">
             <rect width="600" height="600" fill={url('fade')} />
           </mask>
-          {/* דעיכה נוספת בתחתית, כדי שהכדור והרכסים לא ייחתכו בקו ישר */}
-          <linearGradient id={id('low')} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0.7" stopColor="#fff" />
-            <stop offset="0.98" stopColor="#fff" stopOpacity="0" />
-          </linearGradient>
-          <mask id={id('lowMask')} maskUnits="userSpaceOnUse" x="0" y="0" width="600" height="600">
-            <rect width="600" height="600" fill={url('low')} />
-          </mask>
-          <linearGradient id={id('globe')} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#c3d0d9" />
-            <stop offset="0.5" stopColor="#dfe3dc" />
-            <stop offset="1" stopColor="#efe8d8" />
-          </linearGradient>
           <radialGradient id={id('pupil')} cx="0.38" cy="0.35" r="0.75">
             <stop offset="0" stopColor="#e2c47a" />
             <stop offset="1" stopColor="var(--gold)" />
           </radialGradient>
-          <filter id={id('mist')} x="-10%" y="-30%" width="120%" height="160%">
-            <feGaussianBlur stdDeviation="7" />
-          </filter>
-          <clipPath id={id('earth')}>
-            <circle cx="300" cy="960" r="480" />
-          </clipPath>
         </defs>
 
         <g mask={url('mask')}>
-        <g mask={url('lowMask')}>
           {/* טופוגרפיה בהירה מאוד */}
           <g className="c3-lo__topo">
             <path d="M40 150c40-50 120-60 170-30s40 90-10 120-140 30-170-10-20-50 10-80z" />
@@ -76,25 +58,6 @@ function LearnArt() {
             <path d="M420 330c50-30 130-20 150 30s-30 100-90 100-110-20-110-60 10-50 50-70z" />
             <path d="M450 350c34-18 88-12 100 20s-20 66-60 66-72-14-72-40 6-32 32-46z" />
           </g>
-
-          {/* רכסים ואובך בתחתית */}
-          <g filter={url('mist')}>
-            <path className="c3-lo__ridge c3-lo__ridge--far" d="M0 430c50-34 96-22 140-46s86-8 128 8 92-34 150-30 104 30 182 6v232H0z" />
-            <path className="c3-lo__ridge c3-lo__ridge--near" d="M0 470c60-20 110 4 170-18s100-6 150 10 110-20 170-12 80 10 110 2v148H0z" />
-          </g>
-
-          {/* כדור הארץ */}
-          <circle cx="300" cy="960" r="480" fill={url('globe')} className="c3-lo__globe" />
-          <g clipPath={url('earth')}>
-            <path className="c3-lo__land" d="M150 520c40-22 90-20 120 2s20 50 60 56 70 8 80 30H120c-10-30 0-70 30-88z" />
-            <path className="c3-lo__land" d="M380 500c30-10 70-4 90 14s50 20 60 40-10 30-40 40H400c-20-30-40-80-20-94z" />
-            <g className="c3-lo__grid">
-              <path d="M-40 560Q300 470 640 560" />
-              <path d="M-40 610Q300 530 640 610" />
-              <path d="M300 470v140M190 485q-30 60-40 125M410 485q30 60 40 125" />
-            </g>
-          </g>
-          <path className="c3-lo__rim" d="M-120 600a480 480 0 0 1 840 0" />
 
           {/* מכ"ם: מעגלים, קשתות שבורות, טבעת מקווקוות וקווי איתור */}
           <g className="c3-lo__radar">
@@ -140,7 +103,6 @@ function LearnArt() {
             <path d="M70 92c8-11 17-16 26-16s18 5 26 16c-8 11-17 16-26 16s-18-5-26-16z" />
             <circle cx="96" cy="92" r="6" />
           </g>
-        </g>
         </g>
       </svg>
     </div>

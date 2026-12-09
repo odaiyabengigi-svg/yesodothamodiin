@@ -1,13 +1,21 @@
 /* ============================================================
    "מה נלמד?" (פרק 3, שקף 59) — chapters/chapter3/LearnOverview
-   המקטע עצמו הוא רשת: הטקסט מימין, ההמחשה משמאל. הכותרת והפסקה הן
-   הרכיבים המשותפים (Section, Prose) — כאן רק מיקומם ברשת.
+   המקטע עצמו הוא רשת: הטקסט מימין (52%), ההמחשה משמאל (48%). הכותרת
+   והפסקה הן הרכיבים המשותפים (Section, Prose) — כאן רק מיקומם ברשת.
+   המקטע ממלא את כל הגובה שמתחת לתפריט העליון, ושתי העמודות ממורכזות
+   אנכית. הוא ברוחב אזור התוכן כולו (לא --c3-max), כך שהשוליים משני
+   הצדדים הם שולי הפריסה — כ-6vw — והטקסט אינו נצמד לקצה.
    ============================================================ */
-.wrn-sec.c3-lo {
+.wrn-c3 .wrn-sec.c3-lo {
   display: grid;
-  grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
-  column-gap: clamp(32px, 4vw, 72px);
+  grid-template-columns: minmax(0, 52fr) minmax(0, 48fr);
+  column-gap: clamp(40px, 4vw, 72px);
+  align-content: center;
   align-items: start;
+  max-width: none;
+  min-height: calc(100vh - var(--header-h));
+  min-height: calc(100svh - var(--header-h));
+  padding-block: clamp(36px, 5vh, 64px);
 }
 
 /* עמודה 1 = ימין (RTL): כותרת, פסקה, נושאים */
@@ -20,6 +28,16 @@
   grid-row: 1 / span 3;
   align-self: center;
   margin: 0;
+}
+
+/* פסקת הפתיחה: גדולה יותר, מרווח שורות נוח, ורוחב שורה קריא */
+.c3-lo .wrn-prose {
+  max-width: 64ch;
+}
+
+.c3-lo .wrn-prose p {
+  font-size: clamp(1.125rem, 0.95rem + 0.4vw, 1.3125rem);
+  line-height: 1.85;
 }
 
 /* ---------- הנושאים בפרק ---------- */
@@ -48,9 +66,8 @@
 
 .c3-lo__item {
   position: relative;
-  padding-block: clamp(18px, 2vw, 28px);
+  padding-block: clamp(14px, 1.5vw, 22px);
   padding-inline-start: 36px;
-  border-bottom: 1px solid rgba(196, 163, 71, 0.55);
   font-family: var(--font-heading);
   font-size: clamp(1.5rem, 2.1vw, 2.125rem);
   font-weight: 700;
@@ -71,11 +88,22 @@
   background: var(--gold);
 }
 
+/* קו ההפרדה: מתחיל מתחת לטקסט (אחרי הנקודה), ואינו נמתח על כל העמודה */
+.c3-lo__item::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  inset-inline-start: 36px;
+  width: min(calc(100% - 36px), 420px);
+  height: 1px;
+  background: rgba(196, 163, 71, 0.55);
+}
+
 /* ---------- ההמחשה ---------- */
 .c3-lo__art {
   position: relative;
   width: 100%;
-  max-width: 640px;
+  max-width: 820px;
   justify-self: center;
   pointer-events: none;
 }
@@ -92,39 +120,6 @@
   stroke: var(--navy);
   stroke-width: 1;
   opacity: 0.08;
-}
-
-.c3-lo__ridge--far {
-  fill: #6d8aa0;
-  opacity: 0.3;
-}
-
-.c3-lo__ridge--near {
-  fill: #9bb1c1;
-  opacity: 0.38;
-}
-
-.c3-lo__globe {
-  opacity: 1;
-}
-
-.c3-lo__land {
-  fill: #cdb98c;
-  opacity: 0.42;
-}
-
-.c3-lo__grid path {
-  fill: none;
-  stroke: var(--navy);
-  stroke-width: 1;
-  opacity: 0.12;
-}
-
-.c3-lo__rim {
-  fill: none;
-  stroke: #fff;
-  stroke-width: 3;
-  opacity: 0.7;
 }
 
 .c3-lo__radar circle,
@@ -224,15 +219,24 @@
 }
 
 /* ---------- אזור צר: עמודה אחת, ההמחשה אחרי הנושאים ---------- */
+@media (max-width: 1079px) {
+  /* כאן יש גם את פס "תוכן הפרק" מתחת לתפריט העליון */
+  .wrn-c3 .wrn-sec.c3-lo {
+    min-height: calc(100vh - var(--header-h) - var(--chnav-bar-h));
+    min-height: calc(100svh - var(--header-h) - var(--chnav-bar-h));
+  }
+}
+
 @media (max-width: 860px) {
-  .wrn-sec.c3-lo {
+  .wrn-c3 .wrn-sec.c3-lo {
     grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
   }
 
   .c3-lo > .c3-lo__art {
     grid-column: 1;
     grid-row: auto;
-    max-width: 440px;
+    max-width: 480px;
     margin-top: clamp(8px, 2vw, 20px);
   }
 
