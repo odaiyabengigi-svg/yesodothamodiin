@@ -22,9 +22,9 @@ import { withExampleLabel } from '../../../../components/ExampleLabel/ExampleLab
    ורק הנבחר נראה), ושום פעולה שמזיזה את הגלילה או את המיקוד מעצמה. */
 
 /* ---------- שלוש הזיקות להתרעה ----------
-   "התרעה" במרכז, ושלושת העקרונות האחרים סביבה. ההנחיה יושבת מעל
-   התרשים. הלחיצה על עיקרון מדגישה את הקו שמחבר אותו אל המרכז ומציגה את
-   הזיקה בכרטיס ההסבר שמשמאל לתרשים (במסך צר מדי — מתחתיו). */
+   "התרעה" במרכז, ושלושת העקרונות האחרים סביבה. Grid של שתי עמודות: התרשים
+   מימין ועמודת ההסבר משמאלו (במסך צר מדי — מתחתיו). הלחיצה על עיקרון
+   מדגישה את הקו שמחבר אותו אל המרכז ומציגה את הזיקה בכרטיס ההסבר. */
 const MAP_W = 400
 const MAP_H = 340
 const HUB = [200, 196]
@@ -41,7 +41,6 @@ export function AffinityMap({ label, center, nodeLabels, items }) {
 
   return (
     <div className="c1-aff">
-      <p className="c1-aff__hint">{ui.chooseItem}</p>
       <div className="c1-aff__map" role="group" aria-label={label}>
         <svg viewBox={`0 0 ${MAP_W} ${MAP_H}`} aria-hidden="true" focusable="false">
           <circle className="c1-aff__orbit" cx={HUB[0]} cy={HUB[1]} r="150" />
@@ -70,21 +69,27 @@ export function AffinityMap({ label, center, nodeLabels, items }) {
         })}
       </div>
 
-      {/* כרטיס ההסבר: כל ההסברים יושבים באותו תא, ולכן גודלו קבוע (לפי
-          הארוך שבהם) ורק התוכן שבתוכו מתחלף. לפני בחירה הכרטיס ריק —
-          סמל קישוטי בלבד, בלי מלל. */}
-      <div className={`c1-stack c1-aff__panels${active == null ? ' is-empty' : ''}`} aria-live="polite">
-        <div className={`c1-stack__item c1-aff__idle${active == null ? ' is-on' : ''}`} aria-hidden="true">
-          <Icon name="link" size={30} />
-        </div>
-        {items.map((item, i) => (
-          <div key={item.title} id={`${base}-panel-${i}`} className={`c1-stack__item c1-panel${i === active ? ' is-on' : ''}`} role="region" aria-labelledby={`${base}-title-${i}`}>
-            <h3 className="c1-panel__title" id={`${base}-title-${i}`}>
-              {item.title}
-            </h3>
-            <Paras paras={item.paras} />
+      {/* עמודת ההסבר — משמאל לתרשים (העמודה השנייה ב-RTL), במיקום רגיל
+          בתוך ה-Grid. שטחה שמור גם לפני בחירה, כך שהתרשים אינו זז. לפני
+          בחירה מוצגת בה רק הנחיה קטנה; עם הבחירה הראשונה מופיע הכרטיס
+          (שקיפות ותזוזה קטנה בתוך העמודה). כל ההסברים יושבים באותו תא
+          בכרטיס, ולכן גודלו קבוע והבחירה מחליפה רק את התוכן שבו. */}
+      <div className="c1-aff__details">
+        <p className={`c1-aff__idle${active == null ? ' is-on' : ''}`} aria-hidden={active != null}>
+          {ui.choosePrinciple}
+        </p>
+        <div className={`c1-aff__card${active == null ? '' : ' is-visible'}`}>
+          <div className="c1-stack c1-aff__panels" aria-live="polite">
+            {items.map((item, i) => (
+              <div key={item.title} id={`${base}-panel-${i}`} className={`c1-stack__item c1-panel${i === active ? ' is-on' : ''}`} role="region" aria-labelledby={`${base}-title-${i}`}>
+                <h3 className="c1-panel__title" id={`${base}-title-${i}`}>
+                  {item.title}
+                </h3>
+                <Paras paras={item.paras} />
+              </div>
+            ))}
           </div>
-        ))}
+        </div>
       </div>
     </div>
   )
