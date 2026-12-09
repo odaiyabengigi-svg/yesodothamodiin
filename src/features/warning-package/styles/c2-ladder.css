@@ -1,0 +1,486 @@
+/* ============================================================
+   "מדרגי ההתרעה" (פרק 2, שקפים 40–43) — chapters/chapter2/WarningLadder
+   מסלול אלכסוני, שלוש תחנות עגולות ופאנל כחול כהה. המיקומים מחושבים
+   ב-JS (רוחב האזור וגובה הטקסט); כאן רק המראה. ארבעה צבעים בלבד.
+   ============================================================ */
+.c2-ld {
+  --c2l-navy: #061d31;
+  --c2l-teal: #159ea2;
+  --c2l-gold: #c9a23f;
+  --c2l-cream: #f7f3ea;
+  --c2l-ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --c2l-shadow: 0 10px 24px -12px rgba(6, 29, 49, 0.28), 0 2px 6px rgba(6, 29, 49, 0.06);
+  position: relative;
+  margin-top: clamp(28px, 4vh, 48px);
+  direction: rtl;
+  text-align: right;
+}
+
+.c2-ld__stage {
+  position: relative;
+  visibility: hidden; /* עד שהמיקומים מחושבים — בלי הבהוב של פריסה שגויה */
+}
+
+.c2-ld.is-ready .c2-ld__stage {
+  visibility: visible;
+}
+
+/* ---------- המסלול ---------- */
+.c2-ld__track {
+  position: absolute;
+  inset: 0 auto auto 0;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.c2-ld__line {
+  fill: none;
+  stroke-linecap: round;
+  filter: drop-shadow(0 6px 6px rgba(6, 29, 49, 0.12));
+}
+
+.c2-ld__shine {
+  fill: none;
+  stroke: var(--c2l-cream);
+  stroke-linecap: round;
+  opacity: 0.32;
+}
+
+.c2-ld__head {
+  fill: var(--c2l-teal);
+  stroke: var(--c2l-teal);
+  stroke-width: 3;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 4px 4px rgba(6, 29, 49, 0.14));
+}
+
+.c2-ld__nav {
+  fill: none;
+  stroke: var(--c2l-gold);
+  stroke-width: 1.2;
+  stroke-dasharray: 1 7;
+  stroke-linecap: round;
+  opacity: 0.45;
+}
+
+.c2-ld__nav circle {
+  fill: var(--c2l-gold);
+  stroke: none;
+}
+
+/* ---------- תחנה ---------- */
+.c2-ld__st {
+  position: absolute;
+  z-index: 3;
+  display: block;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  font: inherit;
+  color: var(--c2l-navy);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.c2-ld__disc {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--c2l-r) * 0.07);
+  padding: 0 10%;
+  border: 3px solid var(--c2l-teal);
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 30%, #fff 0%, var(--c2l-cream) 78%);
+  box-shadow: var(--c2l-shadow);
+  transition:
+    transform 200ms var(--c2l-ease),
+    background-color 200ms var(--c2l-ease),
+    border-color 200ms var(--c2l-ease),
+    box-shadow 200ms var(--c2l-ease);
+}
+
+/* ריחוף: התחנה גדלה מעט (עד 1.03), בלי להזיז רכיב אחר */
+@media (hover: hover) {
+  .c2-ld__st:hover .c2-ld__disc {
+    transform: scale(1.03);
+  }
+}
+
+.c2-ld__st:focus-visible {
+  outline: none;
+}
+
+.c2-ld__st:focus-visible .c2-ld__disc {
+  outline: 3px solid var(--c2l-gold);
+  outline-offset: 5px;
+}
+
+.c2-ld__icon {
+  display: block;
+  width: calc(var(--c2l-r) * 0.7);
+  height: calc(var(--c2l-r) * 0.7);
+  color: var(--c2l-navy);
+}
+
+.c2-ld__icon svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.c2-ld__label {
+  font-family: var(--font-heading);
+  font-size: clamp(14px, calc(var(--c2l-r) * 0.235), 23px);
+  font-weight: 800;
+  line-height: 1.15;
+  text-align: center;
+  color: var(--c2l-navy);
+}
+
+/* נקודת החיבור בתחתית העיגול */
+.c2-ld__dot {
+  position: absolute;
+  bottom: -9px;
+  left: 50%;
+  width: 18px;
+  height: 18px;
+  margin-left: -9px;
+  border: 3px solid var(--c2l-gold);
+  border-radius: 50%;
+  background: var(--c2l-cream);
+  box-shadow: 0 0 0 2px #fff, 0 2px 4px rgba(6, 29, 49, 0.18);
+}
+
+.c2-ld__dot::after {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border-radius: 50%;
+  background: var(--c2l-gold);
+}
+
+/* נבחרה: עיגול כחול כהה, מסגרת זהב, אייקון וכותרת לבנים */
+.c2-ld__st.is-on .c2-ld__disc {
+  border: 4px solid var(--c2l-gold);
+  background: radial-gradient(circle at 50% 28%, #0d3050 0%, var(--c2l-navy) 72%);
+  box-shadow:
+    0 0 0 5px rgba(201, 162, 63, 0.22),
+    0 16px 30px -14px rgba(6, 29, 49, 0.55);
+}
+
+.c2-ld__st.is-on .c2-ld__icon,
+.c2-ld__st.is-on .c2-ld__label {
+  color: #fff;
+  --c2l-gold: #fff;
+}
+
+/* ---------- פאנל המדרג ---------- */
+.c2-ld__panel {
+  position: absolute;
+  z-index: 2;
+  box-sizing: border-box;
+  padding: 26px 34px 28px 30px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, #0d3050 0%, var(--c2l-navy) 62%);
+  box-shadow: 0 18px 36px -18px rgba(6, 29, 49, 0.55);
+  color: #fff;
+  text-align: right;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 250ms var(--c2l-ease),
+    transform 250ms var(--c2l-ease),
+    visibility 0s linear 250ms;
+}
+
+/* פס זהב דק בקצה הפאנל (צד ימין — תחילת השורה) */
+.c2-ld__panel::before {
+  content: '';
+  position: absolute;
+  top: 14px;
+  bottom: 14px;
+  right: 0;
+  width: 4px;
+  border-radius: 4px 0 0 4px;
+  background: var(--c2l-gold);
+}
+
+.c2-ld__panel--side {
+  transform: translateX(-14px);
+}
+
+.c2-ld__panel--above {
+  transform: translateY(12px);
+}
+
+.c2-ld__panel.is-open {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition:
+    opacity 250ms var(--c2l-ease),
+    transform 250ms var(--c2l-ease),
+    visibility 0s;
+}
+
+/* חיבור חזותי לתחנה שמתחת לפאנל: לשונית קטנה מול מרכז התחנה */
+.c2-ld__panel--above::after {
+  content: '';
+  position: absolute;
+  bottom: -8px;
+  left: var(--c2l-nx, 50%);
+  width: 18px;
+  height: 18px;
+  margin-left: -9px;
+  background: var(--c2l-navy);
+  transform: rotate(45deg);
+  border-radius: 0 0 4px 0;
+}
+
+.c2-ld__panelTitle {
+  margin: 0 0 10px;
+  font-family: var(--font-heading);
+  font-size: clamp(26px, 2.1vw, 34px);
+  font-weight: 800;
+  line-height: 1.2;
+  color: #fff;
+}
+
+.c2-ld__panelText p {
+  max-width: none;
+  margin: 0;
+  font-size: 1.0625rem;
+  line-height: 1.7;
+  color: rgba(255, 255, 255, 0.92);
+}
+
+.c2-ld__panelText p + p {
+  margin-top: 8px;
+}
+
+/* ---------- "לצד המדרגים" ---------- */
+.c2-ld__beside {
+  position: absolute;
+  left: 0;
+  z-index: 1;
+}
+
+.c2-ld__besideTitle {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: clamp(20px, 1.5vw, 24px);
+  font-weight: 800;
+  color: var(--c2l-navy);
+}
+
+.c2-ld__besideTitle::before,
+.c2-ld__besideTitle::after {
+  content: '';
+  flex: 1;
+  max-width: 64px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--c2l-gold);
+}
+
+.c2-ld__besideLead {
+  max-width: none;
+  margin: 8px 0 0;
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--c2l-navy);
+  opacity: 0.78;
+}
+
+.c2-ld__pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 16px;
+  margin-top: 14px;
+}
+
+.c2-ld__pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 8px 22px 8px 18px;
+  border: 1.5px solid var(--c2l-teal);
+  border-radius: 999px;
+  background: linear-gradient(180deg, #fff 0%, var(--c2l-cream) 100%);
+  box-shadow: 0 6px 14px -10px rgba(6, 29, 49, 0.35);
+  font: inherit;
+  font-family: var(--font-heading);
+  font-size: 1.125rem;
+  font-weight: 800;
+  color: var(--c2l-navy);
+  cursor: pointer;
+  transition:
+    background-color 200ms var(--c2l-ease),
+    box-shadow 200ms var(--c2l-ease),
+    transform 200ms var(--c2l-ease);
+}
+
+@media (hover: hover) {
+  .c2-ld__pill:hover {
+    transform: scale(1.03);
+  }
+}
+
+.c2-ld__pill:focus-visible {
+  outline: 3px solid var(--c2l-gold);
+  outline-offset: 3px;
+}
+
+.c2-ld__pill.is-on {
+  background: rgba(21, 158, 162, 0.12);
+  box-shadow: inset 0 0 0 1.5px var(--c2l-teal);
+}
+
+.c2-ld__pillIcon {
+  display: block;
+  width: 30px;
+  height: 30px;
+  color: var(--c2l-navy);
+}
+
+.c2-ld__pillIcon svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* ההסברים: שניהם באותו תא, כך שגובה האזור קבוע ואין קפיצה */
+.c2-ld__notes {
+  display: grid;
+  margin-top: 14px;
+}
+
+.c2-ld__note {
+  grid-area: 1 / 1;
+  align-self: start;
+  padding: 14px 18px;
+  border: 1px solid rgba(21, 158, 162, 0.35);
+  border-right: 3px solid var(--c2l-gold);
+  border-radius: 12px;
+  background: rgba(21, 158, 162, 0.07);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(6px);
+  transition:
+    opacity 220ms var(--c2l-ease),
+    transform 220ms var(--c2l-ease),
+    visibility 0s linear 220ms;
+}
+
+.c2-ld__note.is-open {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition:
+    opacity 220ms var(--c2l-ease),
+    transform 220ms var(--c2l-ease),
+    visibility 0s;
+}
+
+.c2-ld__noteTitle {
+  margin: 0 0 4px;
+  font-weight: 800;
+  color: var(--c2l-navy);
+}
+
+.c2-ld__note .wrn-prose p {
+  max-width: none;
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.65;
+  color: var(--c2l-navy);
+}
+
+.c2-ld__note .wrn-prose p + p {
+  margin-top: 6px;
+}
+
+/* ---------- אזור צר: המסלול מוקטן, הפאנל וההסבר מתחתיו ---------- */
+.c2-ld--compact .c2-ld__label {
+  font-size: clamp(14px, calc(var(--c2l-r) * 0.28), 18px);
+}
+
+.c2-ld--compact .c2-ld__icon {
+  width: calc(var(--c2l-r) * 0.58);
+  height: calc(var(--c2l-r) * 0.58);
+}
+
+.c2-ld--compact .c2-ld__dot {
+  bottom: -7px;
+  width: 14px;
+  height: 14px;
+  margin-left: -7px;
+  border-width: 2px;
+}
+
+.c2-ld__slot {
+  display: none;
+  margin-top: 18px;
+}
+
+.c2-ld__slot.is-open {
+  display: grid;
+}
+
+.c2-ld__slot .c2-ld__panel {
+  position: relative;
+  grid-area: 1 / 1;
+  align-self: start;
+  padding: 22px 22px 24px;
+}
+
+/* בפריסה הצרה הלשונית בראש הפאנל, מול התחנה */
+.c2-ld__slot .c2-ld__panel--above {
+  transform: translateY(-10px);
+}
+
+.c2-ld__slot .c2-ld__panel.is-open {
+  transform: none;
+}
+
+.c2-ld__slot .c2-ld__panel--above::after {
+  top: -8px;
+  bottom: auto;
+}
+
+.c2-ld--compact .c2-ld__beside {
+  position: static;
+  margin-top: 28px;
+}
+
+.c2-ld--compact .c2-ld__beside:not(.has-open) .c2-ld__notes {
+  display: none;
+}
+
+.c2-ld--compact .c2-ld__pill {
+  font-size: 1.0625rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .c2-ld__disc,
+  .c2-ld__panel,
+  .c2-ld__panel.is-open,
+  .c2-ld__note,
+  .c2-ld__note.is-open,
+  .c2-ld__pill {
+    transition: none;
+  }
+
+  .c2-ld__st:hover .c2-ld__disc,
+  .c2-ld__pill:hover {
+    transform: none;
+  }
+}

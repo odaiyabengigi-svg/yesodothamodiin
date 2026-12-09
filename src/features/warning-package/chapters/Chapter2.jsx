@@ -1,9 +1,9 @@
 import * as d from '../data/chapter-2.js'
 import { Prose, Section, SubHead, VideoArea } from '../components/parts'
-import Explorer from '../interactions/Explorer'
 import { PagedChoice, QuizStepper } from '../interactions/exercises'
 import { FourMs, ReadinessBalance } from '../interactions/visuals'
 import WarningSpace from './chapter2/WarningSpace'
+import WarningLadder from './chapter2/WarningLadder'
 import { ui } from '../data/ui'
 
 /* פרק 2 — "יסודות ההתרעה" (שקפים 29–56). כאן רק ההרכבה; כל הטקסט בא
@@ -29,13 +29,6 @@ export const meta = {
     { id: 'c2-quiz', label: d.quiz.title, to: 'c2-quiz' },
   ],
 }
-
-const body = (item) => (
-  <>
-    <h3 className="wrn-panelTitle">{item.title}</h3>
-    <Prose paras={item.paras} />
-  </>
-)
 
 export default function Chapter2() {
   return (
@@ -77,23 +70,11 @@ export default function Chapter2() {
         <Prose paras={d.fourM2.paras} />
       </Section>
 
-      {/* שקפים 39–43: המדרג האנכי, ולצדו — מחוץ למדרג — "צפי" ו"דג״ש קמ״ן" */}
+      {/* שקפים 39–43: מסלול אלכסוני עם שלוש תחנות, ומתחתיו — מחוץ למדרג —
+          "צפי" ו"דג״ש קמ״ן" (chapter2/WarningLadder) */}
       <Section id="c2-ladder" slides={[39, 40, 41, 42, 43]} title={d.ladderIntro.title}>
         <Prose paras={d.ladderIntro.paras} />
-        <Explorer
-          variant="ladder"
-          label={d.ladderIntro.title}
-          initial={0}
-          groups={[
-            { items: d.ladder.map((rung, i) => ({ label: rung.title, badge: i + 1, body: <div data-source-slide={rung.slide}>{body(rung)}</div> })) },
-            {
-              kind: 'beside',
-              title: d.beside.title,
-              lead: d.beside.lead,
-              items: d.beside.items.map((item) => ({ label: item.title, body: <div data-source-slide={d.beside.slide}>{body(item)}</div> })),
-            },
-          ]}
-        />
+        <WarningLadder rungs={d.ladder} beside={d.beside} label={d.ladderIntro.title} />
       </Section>
 
       {/* שקפים 44–53 */}
