@@ -1,8 +1,17 @@
 /* הגאומטריה וציר הזמן של פתיח האתר.
 
    כל מה שאינו תלוי ב-React נמצא כאן: ציר הזמן של שתי הגרסאות, קווי המפה
-   הטופוגרפית, נקודות המידע וסמליהן, ומעגל המודיעין. הכול נבנה בקוד, כ-SVG,
-   בלי תמונה ובלי קובץ וידאו — חד בכל גודל מסך ושוקל קילובייטים בודדים. */
+   הטופוגרפית, פריטי המידע, מעגל המודיעין, מערך ההתרעה והסמל המשותף. הכול
+   נבנה בקוד, כ-SVG, בלי תמונה ובלי קובץ וידאו.
+
+   מהלך הפתיח המלא (כעשר שניות), שלושת המארזים בזמן ובנוכחות דומים, וכל
+   מקטע ממשיך מן הקודם:
+     0–1    כניסה: נקודת זהב, שלוש טבעות סריקה, מפה טופוגרפית
+     1–3.2   יסודות המודיעין: פריטי מידע מתחברים למרכז → שכבות מידע
+     3.2–5.6 מעגל המודיעין: הנקודות מסתדרות למעגל, חצי סיבוב איטי
+     5.6–7.7 מארז ההתרעה: המעגל מצטמצם לנקודת מכ"ם, שלושה מקורות, נקודה חשודה
+     7.7–9.4 סיום: שלושת הסמלים מתאחדים לסמל אחד, הכותרת
+     9.4–10  המסך מחליק מעלה וחושף את מסך הבית (נגמר ב-9.96) */
 
 const rad = (deg) => (deg * Math.PI) / 180
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v))
@@ -11,61 +20,93 @@ const r1 = (v) => Math.round(v * 10) / 10
 /* ---------- ציר הזמן ----------
    כל ערך הוא [התחלה, משך] בשניות מתחילת הפתיח. הערכים הופכים למשתני CSS
    (‎--name-d, ‎--name-l) על שכבת הפתיח, וה-CSS קורא מהם — כך שהתזמון כולו
-   כתוב במקום אחד. נקודות המידע, הקווים והסמלים מתוזמנים לכל נקודה בנפרד
-   (buildField), לפי הרגע שבו אלומת הסריקה עוברת עליה. */
+   כתוב במקום אחד. פריטי המידע והנקודות מתוזמנים כל אחד בנפרד (buildField),
+   לפי הרגע שבו אלומת הסריקה עוברת עליו. */
 
 export const FULL = {
-  // שלב 1 (0–1) — הופעת המערכת: נקודת אור, שלוש טבעות ומפה טופוגרפית
+  // 0–1 — כניסה לעולם המודיעין
   topo: [0.1, 1.4],
-  drift: [0, 7.0], // תזוזה איטית מאוד של המפה לאורך כל הפתיח
+  drift: [0, 10], // תזוזה איטית מאוד של המפה לאורך כל הפתיח
   core: [0.15, 0.5],
   ring1: [0.3, 0.9],
   ring2: [0.45, 0.9],
   ring3: [0.6, 0.9],
-  // שלב 2 (1–3) — איסוף המידע: אלומת סריקה, נקודות, קווים וסמלים
-  beam: [0.85, 1.9],
-  linksOut: [2.5, 0.35],
-  // שלב 3 (3–4.5) — עיבוד: הנקודות מתקרבות, ומעגל המודיעין נוצר ומסתובב פעם אחת
-  gather: [2.75, 2.35], // שני צעדים: התקרבות חלקית עכשיו, והתכנסות מלאה בסוף
-  ringsOut: [2.95, 0.6],
-  spin: [2.8, 1.15],
-  sectors: [2.85, 0.75],
-  fill: [3.2, 0.6],
-  arrows: [3.4, 0.5],
-  labels: [3.4, 0.42],
-  motto: [3.6, 0.45],
-  // שלב 4 — הכול מתכנס למרכז (4.5–5.1), והכותרת מופיעה ונשארת כשנייה
-  textOut: [4.5, 0.3],
-  collapse: [4.5, 0.6],
-  ripple: [4.95, 0.9],
-  pulse: [5.0, 0.7],
-  coreOut: [5.05, 0.3],
-  rule: [5.05, 0.45],
-  title: [5.12, 0.45],
+  // 1–3 — יסודות המודיעין: פריטים, אלומה, קווים אל המרכז, שכבות מידע
+  beam: [0.9, 1.7],
+  ring1Out: [2.0, 0.35],
+  gather: [2.12, 0.5], // הנקודות הפזורות נאספות אל קווי השכבות
+  linesIn: [2.2, 0.45], // הקווים זורמים אל המרכז
+  layers: [2.2, 0.55],
+  itemsDim: [2.6, 0.4],
+  itemsOut: [3.0, 0.35],
+  // 3–5.6 — מעגל המודיעין: הנקודות מסתדרות במעגל, חצי סיבוב ועצירה
+  layersOut: [3.15, 0.3],
+  arrange: [3.12, 0.45],
+  arrangeOut: [3.6, 0.35],
+  ring2Out: [3.35, 0.45],
+  spin: [3.4, 1.55],
+  sectors: [3.45, 0.7],
+  fill: [3.8, 0.55],
+  arrows: [4.0, 0.45],
+  labels: [4.05, 0.4],
+  cycleOut: [5.55, 0.25], // שמות השלבים נמוגים
+  collapse: [5.6, 0.45], // המעגל מצטמצם לנקודת מכ"ם
+  // 5.6–7.7 — מארז ההתרעה: מכ"ם, שלושה מקורות, אותות, נקודה חשודה, ציר זמן
+  radar: [5.9, 0.5],
+  sweep: [6.0, 1.75],
+  sources: [6.05, 0.35],
+  beams: [6.2, 0.35],
+  signals: [6.4, 0.55],
+  target: [6.95, 0.3],
+  alert: [7.05, 1.1],
+  clock: [6.55, 0.35],
+  clockRun: [6.95, 0.75],
+  warnOut: [7.72, 0.3],
+  // 7.7–9.4 — סיום משותף: שלושת הסמלים בשורה, מתאחדים לסמל אחד, נקודת
+  // הזהב נמתחת לקו, והכותרת
+  ring3Out: [7.72, 0.35],
+  symbols: [7.72, 0.28],
+  unite: [8.22, 0.3],
+  pulse: [8.44, 0.7],
+  rise: [8.5, 0.32],
+  coreOut: [8.5, 0.22],
+  rule: [8.5, 0.38],
+  title: [8.52, 0.32],
 }
 
-/* ביקור חוזר — אותה שפה בקיצור: טבעות, נקודות שנאספות פנימה, כותרת */
+/* המשפטים — כל מקטע: משפט קצר ואחריו שם המארז, באותו מקום מתחת להרכב.
+   לא כרטיס ולא כותרת גדולה: כיתוב שמשתלב באנימציה. in — תחילת ההופעה
+   (CAPTION_IN שניות), out — תחילת ההיעלמות (CAPTION_OUT שניות). */
+export const CAPTION_IN = 0.3
+export const CAPTION_OUT = 0.25
+export const CAPTIONS = [
+  { key: 'f-motto', kind: 'motto', text: 'מידע הופך לידע', in: 1.8, out: 2.55 },
+  { key: 'f-name', kind: 'name', text: 'יסודות המודיעין', in: 2.8, out: 3.5 },
+  { key: 'c-motto', kind: 'motto', text: 'מידע הופך לידע — וידע חוזר לפעולה', in: 3.9, out: 4.65 },
+  { key: 'c-name', kind: 'name', text: 'מעגל המודיעין', in: 4.9, out: 5.65 },
+  { key: 'w-motto', kind: 'motto', text: 'מזהים. מעריכים. מתריעים.', in: 6.3, out: 6.95 },
+  { key: 'w-name', kind: 'name', text: 'מארז ההתרעה', in: 7.2, out: 8.0 },
+]
+
+/* ביקור חוזר — שלושת הסמלים בקצרה, איחוד למרכז, כותרת */
 export const SHORT = {
-  topo: [0, 0.45],
+  topo: [0, 0.4],
   drift: [0, 2.0],
-  core: [0.05, 0.35],
-  ring1: [0.05, 0.5],
-  ring2: [0.1, 0.5],
-  ring3: [0.15, 0.5],
-  dart: [0.08, 0.55],
-  collapse: [0.5, 0.38],
-  ripple: [0.72, 0.8],
-  pulse: [0.75, 0.6],
-  coreOut: [0.78, 0.25],
-  rule: [0.78, 0.35],
-  title: [0.82, 0.42],
+  core: [0.04, 0.3],
+  symbols: [0.08, 0.3],
+  dart: [0.12, 0.36],
+  unite: [0.5, 0.32],
+  pulse: [0.72, 0.6],
+  rise: [0.82, 0.32],
+  coreOut: [0.82, 0.22],
+  rule: [0.82, 0.32],
+  title: [0.86, 0.34],
 }
 
-/* רגע תחילת ההחלקה מעלה, ומשכה. בגרסה המלאה הכותרת נשארת כשנייה לפני
-   שהמסך מחליק, והכול נגמר בדיוק בשנייה השביעית; בדילוג ההחלקה מתחילה
-   מיד וקצרה מעט יותר. */
+/* רגע תחילת ההחלקה מעלה, ומשכה. בגרסה המלאה הכותרת נשארת כשנייה, והכול
+   נגמר לפני השנייה העשירית; בדילוג ההחלקה מתחילה מיד וקצרה מעט יותר. */
 export const EXIT = {
-  full: { at: 6.38, l: 0.62 },
+  full: { at: 9.36, l: 0.6 },
   short: { at: 1.4, l: 0.6 },
   skip: 0.55,
   enter: 0.6, // הפעלה חוזרת: מסך הפתיח יורד מלמעלה לפני שמתחיל
@@ -82,20 +123,23 @@ export function timelineVars(timeline) {
 
 /* ---------- הרכב המרכז ----------
    ביחידות תכנון: 1 = פיקסל אחד במסך 1920×1080. בגדלים אחרים כולו מוכפל
-   ב-k (ראו compositionScale), כך שהמעגל והטבעות שומרים על אותו יחס. */
+   ב-k (ראו compositionScale), כך שהיחסים נשמרים. */
 
 export const CYCLE = {
-  r1: 64, // הטבעת הפנימית — לימים השפה הפנימית של המעגל
-  r2: 150, // הטבעת האמצעית — השפה החיצונית שלו
-  r3: 236, // הטבעת החיצונית
+  r1: 64, // הטבעת הפנימית
+  r2: 150, // הטבעת האמצעית — השפה החיצונית של המעגל
+  r3: 236, // הטבעת החיצונית — לימים הטבעת החיצונית של המכ"ם
   ri: 64,
   ro: 150,
   rm: 107, // מרכז רצועת השלבים, שם יושבים השמות
   ra: 176, // קשתות החץ, מחוץ למעגל
 }
 
+/* מקום הכיתובים — מתחת להרכב, זהה בשלושת המקטעים */
+export const CAPTION_Y = 292
+
 /* ארבעת שלבי מעגל המודיעין, בסדר שבו הם מוצגים באתר: הראשון ברבע הימני
-   העליון, ומשם עם כיוון השעון. השמות — כפי שנמסרו לפתיח. */
+   העליון, ומשם עם כיוון השעון. */
 export const STAGES = [
   { key: 'direction', lines: ['הכוונה'], from: -90 },
   { key: 'collection', lines: ['איסוף'], from: 0 },
@@ -103,8 +147,11 @@ export const STAGES = [
   { key: 'dissemination', lines: ['הפצה'], from: 180 },
 ]
 
+/* k: לפי גודל המסך, עם רצפה כדי שהטקסט יישאר קריא — אבל במסך נמוך במיוחד
+   (טלפון לרוחב) ההרכב כולו, עד הכיתובים שמתחתיו, חייב להיכנס לגובה */
 export function compositionScale(w, h) {
-  return clamp(Math.min(w / 1920, h / 1080), 0.72, 1.25)
+  const fitHeight = (h / 2 - 40) / (CAPTION_Y + 24)
+  return Math.min(clamp(Math.min(w / 1920, h / 1080), 0.72, 1.25), fitHeight)
 }
 
 const polar = (r, deg, ox = 0, oy = 0) => [r1(ox + r * Math.cos(rad(deg))), r1(oy + r * Math.sin(rad(deg)))]
@@ -129,14 +176,14 @@ export function arrowPath(from) {
   return `M${x1} ${y1}A${ra} ${ra} 0 0 1 ${x2} ${y2}`
 }
 
-export function chevronPath(from) {
-  const a = rad(from + 74)
-  const ex = CYCLE.ra * Math.cos(a)
-  const ey = CYCLE.ra * Math.sin(a)
+export function chevronPath(from, r = CYCLE.ra, at = 74, size = 7) {
+  const a = rad(from + at)
+  const ex = r * Math.cos(a)
+  const ey = r * Math.sin(a)
   // כיוון ההתקדמות עם כיוון השעון הוא המשיק (-sin, cos); הזרועות פונות לאחור
   const bx = Math.sin(a)
   const by = -Math.cos(a)
-  const arm = (s) => [r1(ex + 7 * (bx * Math.cos(s) - by * Math.sin(s))), r1(ey + 7 * (bx * Math.sin(s) + by * Math.cos(s)))]
+  const arm = (s) => [r1(ex + size * (bx * Math.cos(s) - by * Math.sin(s))), r1(ey + size * (bx * Math.sin(s) + by * Math.cos(s)))]
   const [ax, ay] = arm(rad(40))
   const [cx, cy] = arm(rad(-40))
   return `M${ax} ${ay}L${r1(ex)} ${r1(ey)}L${cx} ${cy}`
@@ -146,10 +193,117 @@ export function labelPoint(from) {
   return polar(CYCLE.rm, from + 45)
 }
 
-/* ---------- נקודות המידע ----------
-   מפוזרות בכל המסך בדגימת "המועמד הטוב ביותר" (Mitchell): פיזור אורגני
-   שאינו מתקבץ, עם מחולל אקראי קבוע — אותה תמונה בכל טעינה באותו גודל.
-   לא בתוך הטבעת החיצונית, ולא מתחת לכפתור הדילוג. */
+/* ---------- יסודות המודיעין: שכבות המידע ----------
+   שלושה מעוינים איזומטריים זה מעל זה — "התמונה הברורה" שנוצרת במרכז מן
+   המידע הפזור. העליונה בזהב. */
+
+export const LAYER = { hw: 96, hh: 38, gap: 34 }
+
+export function layerPath(i, { hw, hh, gap } = LAYER) {
+  const y = (i - 1) * gap
+  return `M${-hw} ${y}L0 ${y - hh}L${hw} ${y}L0 ${y + hh}Z`
+}
+
+/* 24 נקודות על קווי השכבות: קודקודים ואמצעי צלעות */
+export function layerPoints() {
+  const { hw, hh, gap } = LAYER
+  const pts = []
+  for (let i = 0; i < 3; i += 1) {
+    const y = (i - 1) * gap
+    pts.push([-hw, y], [0, y - hh], [hw, y], [0, y + hh])
+    pts.push([-hw / 2, y - hh / 2], [hw / 2, y - hh / 2], [hw / 2, y + hh / 2], [-hw / 2, y + hh / 2])
+  }
+  return pts
+}
+
+/* שתים-עשרה נקודות שעוברות מן השכבות אל רצועת המעגל — "הנקודות שנאספו
+   מסתדרות למעגל בן ארבעה חלקים" */
+export function arrangeDots() {
+  const from = layerPoints()
+  return Array.from({ length: 12 }, (_, i) => {
+    const [fx, fy] = from[(i * 2 + 1) % from.length]
+    const [tx, ty] = polar(CYCLE.rm, i * 30 + 15)
+    return { id: i, x: fx, y: fy, dx: r1(tx - fx), dy: r1(ty - fy), gold: i % 4 === 0 }
+  })
+}
+
+/* ---------- מארז ההתרעה ----------
+   נקודת מכ"ם במרכז, שלוש טבעות מכ"ם, שלושה מקורות מידע מסביב שאלומותיהם
+   ואותותיהם מתכנסים אל נקודה חשודה אחת, וציר זמן שמתקצר מעל. */
+
+export const WARN = {
+  radar: [70, 140, 210],
+  target: [-104, -78],
+  clockY: -268,
+  clockW: 240,
+  clockKeep: 0.25, // החלק שנשאר מציר הזמן כשמגיעים לאירוע
+}
+
+/* המקורות — שמאלה, ימינה-למעלה, ימינה-למטה; צמודים לשולי המסך הצר */
+export function warnLayout(w, h, k) {
+  const maxX = (w / 2 - 40) / k
+  const maxY = (h / 2 - 70) / k
+  const [tx, ty] = WARN.target
+  const sources = [
+    [-390, 40],
+    [300, -250],
+    [270, 230],
+  ].map(([x, y], i) => {
+    const sx = r1(clamp(x, -maxX, maxX))
+    const sy = r1(clamp(y, -maxY, maxY))
+    const dx = tx - sx
+    const dy = ty - sy
+    const len = Math.hypot(dx, dy) || 1
+    // אלומה צרה מן המקור אל הנקודה החשודה
+    const ux = dx / len
+    const uy = dy / len
+    const spread = rad(2.6)
+    const reach = len * 1.02
+    const p1 = [r1(sx + reach * (ux * Math.cos(spread) - uy * Math.sin(spread))), r1(sy + reach * (ux * Math.sin(spread) + uy * Math.cos(spread)))]
+    const p2 = [r1(sx + reach * (ux * Math.cos(-spread) - uy * Math.sin(-spread))), r1(sy + reach * (ux * Math.sin(-spread) + uy * Math.cos(-spread)))]
+    return { id: i, x: sx, y: sy, dx: r1(dx), dy: r1(dy), beam: `M${sx} ${sy}L${p1[0]} ${p1[1]}L${p2[0]} ${p2[1]}Z` }
+  })
+  // אלומת המכ"ם עוברת על הנקודה החשודה בדיוק כשהאותות מגיעים אליה.
+  // זווית ב-conic-gradient: מן השעה 12, עם כיוון השעון.
+  const targetAngle = (Math.atan2(tx, -ty) * 180) / Math.PI
+  const [sweepD, sweepL] = FULL.sweep
+  const hitAt = FULL.target[0] - 0.12
+  const sweepFrom = r1(targetAngle - (360 * (hitAt - sweepD)) / sweepL)
+  return { sources, sweepFrom }
+}
+
+/* ---------- הסמל המשותף ----------
+   שלושה סמלים, אחד לכל מארז, שמתאחדים לסמל אחד: שכבות מידע (יסודות
+   המודיעין) בתוך מעגל בן ארבעה חלקים (מעגל המודיעין) בתוך טבעת מכ"ם עם
+   קשת ונקודה זהובות (מארז ההתרעה). spread — הגודל של כל סמל כשהוא עומד
+   לבדו, לפני האיחוד, כך ששלושתם נראים בגודל דומה. */
+
+export const EMBLEM = {
+  box: 80,
+  layers: { hw: 17, hh: 6.8, gap: 7, spread: 4.1 },
+  cycle: { r: 34, spread: 1.75 },
+  radar: { r: 58, inner: 46, spread: 0.98 },
+}
+
+export function emblemCyclePaths() {
+  const { r } = EMBLEM.cycle
+  return [-90, 0, 90, 180].map((from) => {
+    const [x1, y1] = polar(r, from + 8)
+    const [x2, y2] = polar(r, from + 82)
+    return `M${x1} ${y1}A${r} ${r} 0 0 1 ${x2} ${y2}`
+  })
+}
+
+export function emblemRadarArc() {
+  const { r } = EMBLEM.radar
+  const [x1, y1] = polar(r, -62)
+  const [x2, y2] = polar(r, -18)
+  return `M${x1} ${y1}A${r} ${r} 0 0 1 ${x2} ${y2}`
+}
+
+/* ---------- נקודות ופריטי מידע (יסודות המודיעין) ----------
+   חמישה פריטים סביב המרכז — מסמך, מיקום, תצלום, אות תקשורת ותצפית — ועוד
+   נקודות מידע קטנות פזורות. כולם נדלקים כשאלומת הסריקה עוברת עליהם. */
 
 function mulberry32(seed) {
   let a = seed >>> 0
@@ -166,42 +320,48 @@ function mulberry32(seed) {
    מזמן התנועה, והשאר הוא הזנב שיוצא משמאל. */
 export const BEAM_WIDTH = 0.3
 
-/* ארבעת הסמלים — כל אחד ליד נקודה אחת, באזור אחר של המסך */
-const ICON_TARGETS = [
-  { type: 'document', fx: 0.22, fy: 0.3 },
-  { type: 'satellite', fx: 0.66, fy: 0.15 },
-  { type: 'location', fx: 0.82, fy: 0.66 },
-  { type: 'observation', fx: 0.3, fy: 0.76 },
-]
+const beamTime = (fx) => FULL.beam[0] + (FULL.beam[1] * (1 - fx)) / (1 + BEAM_WIDTH) + 0.03
 
-/* בשלב העיבוד כל נקודה עוברת GATHER מן הדרך אל המרכז וממתינה שם (אותו
-   ערך כמו ב-keyframes של sintro-gather ו-sintro-retract ב-SiteIntro.css) */
-const GATHER = 0.42
+const ITEM_ANGLES = {
+  landscape: { document: -150, location: -90, photo: -30, signal: 30, observation: 150 },
+  portrait: { document: -125, location: -90, photo: -55, signal: 60, observation: 120 },
+}
 
 export function buildField(w, h, k) {
-  const rand = mulberry32(20261209)
+  const rand = mulberry32(20261213)
   const cx = w / 2
   const cy = h / 2
-  const count = Math.round(clamp((w * h) / 66000, 12, 30))
-  // רחוק מספיק כדי שגם אחרי ההתקרבות הנקודה תמתין מחוץ לקשתות החץ
-  const clearR = 340 * k
-  const keep = 1 - GATHER
+  const portrait = w < h * 0.85
+  const rx = portrait ? w * 0.34 : Math.min(w * 0.36, 470 * k)
+  const ry = portrait ? h * 0.4 : Math.min(h * 0.33, 310 * k)
+  const linesEnd = FULL.linesIn[0] - 0.03
+
+  const items = Object.entries(ITEM_ANGLES[portrait ? 'portrait' : 'landscape']).map(([type, deg], i) => {
+    const x = clamp(Math.cos(rad(deg)) * rx, -(cx - 46), cx - 46)
+    const y = clamp(Math.sin(rad(deg)) * ry, -(cy - 54), cy - 54)
+    const t = beamTime((x + cx) / w)
+    const lineD = t + 0.1
+    return { id: i, type, x: r1(x), y: r1(y), t, lineD, lineL: clamp(linesEnd - lineD, 0.22, 0.55) }
+  })
+
+  // נקודות קטנות פזורות — לא במרכז, לא מתחת לכיתובים ולא ליד הפריטים
+  const count = Math.round(clamp((w * h) / 115000, 10, 18))
+  const clearR = 300 * k
   const mx = Math.max(24, w * 0.045)
   const my = Math.max(24, h * 0.06)
   const raw = []
-
   for (let i = 0; i < count; i += 1) {
     let best = null
     let bestD = -1
     for (let c = 0; c < 30; c += 1) {
-      const x = mx + rand() * (w - 2 * mx)
-      const y = my + rand() * (h - 2 * my)
-      if (Math.hypot(x - cx, y - cy) < clearR) continue
-      if (x < 300 && y > h - 120) continue
-      // ולא במקום שבו תמתין מתחת למשפט "מידע הופך לידע" שמעל המעגל
-      const wx = (x - cx) * keep
-      const wy = (y - cy) * keep
-      if (Math.abs(wx) < 180 * k && wy > -340 * k && wy < -244 * k) continue
+      const px = mx + rand() * (w - 2 * mx)
+      const py = my + rand() * (h - 2 * my)
+      const x = px - cx
+      const y = py - cy
+      if (Math.hypot(x, y) < clearR) continue
+      if (px < 300 && py > h - 120) continue // כפתור הדילוג
+      if (Math.abs(x) < 230 * k && y > (CAPTION_Y - 40) * k && y < (CAPTION_Y + 40) * k) continue
+      if (items.some((it) => Math.hypot(it.x - x, it.y - y) < 70)) continue
       let near = Infinity
       for (const p of raw) near = Math.min(near, Math.hypot(x - p.x, y - p.y))
       if (near > bestD) {
@@ -211,100 +371,45 @@ export function buildField(w, h, k) {
     }
     if (best) raw.push(best)
   }
-
-  const [beamD, beamL] = FULL.beam
-  const gatherD = FULL.gather[0]
-  const points = raw.map((p, i) => {
-    const fx = p.x / w
-    const fy = p.y / h
-    // הנקודה נדלקת ברגע שהקצה המוביל של האלומה עובר עליה (מימין לשמאל)
-    const t = beamD + (beamL * (1 - fx)) / (1 + BEAM_WIDTH) + 0.03
-    const lineD = t + 0.08
+  const targets = layerPoints()
+  const dots = raw.map((p, i) => {
+    const [tx, ty] = targets[(i * 7) % targets.length]
     return {
       id: i,
-      fx,
-      fy,
-      t,
+      x: r1(p.x),
+      y: r1(p.y),
+      t: beamTime((p.x + cx) / w),
       gold: i % 3 === 0,
-      line: i % 2 === 0,
-      lineD,
-      lineL: clamp(gatherD - 0.04 - lineD, 0.25, 0.6),
-      jitter: r1(rand() * 0.12 * 100) / 100,
-      icon: null,
+      // נאספת אל נקודה על קווי השכבות
+      dx: r1(tx * k - p.x),
+      dy: r1(ty * k - p.y),
+      jitter: r1(rand() * 0.1 * 100) / 100,
     }
   })
-
-  // סמלים: הנקודה הקרובה ביותר לכל יעד, שנדלקת מוקדם מספיק כדי שהסמל ייראה
-  const taken = new Set()
-  for (const target of ICON_TARGETS) {
-    let pick = null
-    let pickD = Infinity
-    for (const p of points) {
-      if (taken.has(p.id) || p.t > 2.15) continue
-      if (p.fx < 0.1 || p.fx > 0.92 || p.fy < 0.12 || p.fy > 0.88) continue
-      const d = Math.hypot((p.fx - target.fx) * w, (p.fy - target.fy) * h)
-      if (d < pickD) {
-        pickD = d
-        pick = p
-      }
-    }
-    if (!pick) continue
-    taken.add(pick.id)
-    // הסמל יושב בצד הרחוק מן המרכז, כדי שלא יסתיר את הקו אל המרכז
-    const vx = pick.fx * w - cx
-    const vy = pick.fy * h - cy
-    const len = Math.hypot(vx, vy) || 1
-    const iconD = pick.t + 0.15
-    pick.icon = {
-      type: target.type,
-      ox: r1((vx / len) * 30),
-      oy: r1((vy / len) * 30 - 6),
-      d: iconD,
-      l: clamp(3.2 - iconD, 0.8, 1.35),
-    }
-  }
-
-  // כמה קווי רשת דקים בין שכנות — רק בין נקודות שנדלקות מוקדם
-  const links = []
-  const linked = new Set()
-  for (const p of points) {
-    if (p.id % 4 !== 1 || p.t > 1.9) continue
-    let near = null
-    let nearD = Infinity
-    for (const q of points) {
-      if (q.id === p.id || q.t > 1.9) continue
-      const d = Math.hypot((p.fx - q.fx) * w, (p.fy - q.fy) * h)
-      if (d < nearD) {
-        nearD = d
-        near = q
-      }
-    }
-    if (!near || nearD > 0.34 * Math.min(w, h)) continue
-    const key = [p.id, near.id].sort((a, b) => a - b).join('-')
-    if (linked.has(key)) continue
-    linked.add(key)
-    links.push({ key, a: p.id, b: near.id, d: Math.max(p.t, near.t) + 0.12, l: 0.45 })
-  }
-
-  return { points, links }
+  return { items, dots }
 }
 
-/* הגרסה הקצרה: עשר נקודות סביב המרכז שנאספות פנימה */
-export function buildDarts(w, h) {
+/* הגרסה הקצרה: כמה נקודות שנאספות אל סמל השכבות ("מידע שמתחבר") */
+export function buildDarts(w, h, k, target) {
   const rand = mulberry32(1209)
   const darts = []
-  for (let i = 0; i < 10; i += 1) {
-    const a = rad(i * 36 + 8 + rand() * 18)
+  for (let i = 0; i < 7; i += 1) {
+    const a = rad(i * 51 + 10 + rand() * 18)
     const u = 0.72 + rand() * 0.28
+    const x = Math.cos(a) * w * 0.4 * u
+    const y = Math.sin(a) * h * 0.38 * u
+    if (x + w / 2 < 300 && y + h / 2 > h - 120) continue
     darts.push({
       id: i,
-      fx: 0.5 + Math.cos(a) * 0.42 * u,
-      fy: 0.5 + Math.sin(a) * 0.4 * u,
+      x: r1(x),
+      y: r1(y),
+      dx: r1(target[0] * k - x),
+      dy: r1(target[1] * k - y),
       gold: i % 3 === 0,
       jitter: r1(rand() * 0.1 * 100) / 100,
     })
   }
-  return darts.filter((d) => !(d.fx * w < 300 && d.fy * h > h - 120))
+  return darts
 }
 
 /* ---------- המפה הטופוגרפית ----------
