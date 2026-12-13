@@ -1,545 +1,603 @@
 /* ============================================================
-   "מדרגי ההתרעה" (פרק 2, שקפים 40–43) — chapters/chapter2/WarningLadder
-   טקסט מימין ותרשים משמאל באותה מעטפת (grid): מסלול אלכסוני, שלוש תחנות
-   עגולות, ופאנל כחול כהה שנפתח מתחת לשתי העמודות. המיקומים בתוך עמודת
-   התרשים מחושבים ב-JS; כאן הפריסה והמראה. ארבעה צבעים בלבד.
+   "מדרגי ההתרעה" (פרק 2, שקפים 39–43) — chapters/chapter2/WarningLadder
+   מלמעלה הכותרת ופסקאות המבוא; מתחתן שתי עמודות (RTL):
+     · מימין — אזור תוכן גדול למדרג הפעיל: משטח שמנת עם חיתוך אלכסוני
+       בפינה העליונה השמאלית ופס כחול דק בצד ימין
+     · משמאל — הבורר: מסלול עולה ועליו שלושה משטחים מוטים בשלושה גווני
+       כחול, ומתחתיו "לצד המדרגים"
+   קו דק מחבר את המשטח הפעיל לאזור התוכן, ולידו התווית "הבחירה הפעילה".
+   מיקומי המשטחים והמסלול מחושבים ב-JS (לפי רוחב הבמה); כאן המראה.
+   בלי ניאון, בלי זוהר חזק, זהב מעומעם במינון קטן.
    ============================================================ */
 .c2-ld {
-  --c2l-navy: #061d31;
-  --c2l-teal: #159ea2;
-  --c2l-gold: #c9a23f;
-  --c2l-cream: #f7f3ea;
+  --c2l-navy: #0b263b;
+  --c2l-text: #22364a;
+  --c2l-blue: #47739a; /* כחול מעודן: המדרג האמצעי, הפס בצד התוכן, הקווים */
+  --c2l-deep: #0f2b47; /* נייבי עמוק: המדרג העליון */
+  --c2l-pale: #d9e7f1; /* כחול בהיר מאוד: המדרג התחתון */
+  --c2l-line: rgba(71, 115, 154, 0.42);
+  --c2l-ribbon: rgba(150, 184, 210, 0.2);
+  --c2l-gold: rgba(196, 163, 71, 0.68); /* זהב מעומעם: נקודות המעבר והתווית */
+  --c2l-panel: #fefdf9; /* מעט בהיר מרקע הדף */
+  --c2l-border: #dbe2e5;
   --c2l-ease: cubic-bezier(0.22, 0.61, 0.36, 1);
-  --c2l-shadow: 0 10px 24px -12px rgba(6, 29, 49, 0.28), 0 2px 6px rgba(6, 29, 49, 0.06);
+  --c2l-dur: 220ms;
+  --c2l-sh: 92px; /* גובה משטח — מתעדכן מ-JS */
+  --c2l-lean: 13px; /* חצי ההיסט האופקי של ההטיה — מתעדכן מ-JS */
   position: relative;
   direction: rtl;
   text-align: right;
 }
 
-/* המקטע: מרווח אנכי כמו ב"מרחב ההתרעה", כדי שהכול ייכנס בגובה המסך */
 .wrn-c2 #c2-ladder {
-  padding-block: clamp(44px, 6.4vh, 76px);
+  padding-block: clamp(48px, 6.4vh, 80px);
 }
 
-/* ---------- המעטפת: טקסט (48%) ותרשים (52%) באותה שורה ---------- */
+/* ---------- הכותרת והמבוא ---------- */
+.wrn-c2 #c2-ladder .wrn-head .gold-rule {
+  width: 40px;
+  height: 2px;
+  opacity: 0.85;
+}
+
+.c2-ld__intro {
+  max-width: 72ch;
+}
+
+.c2-ld__intro > * + * {
+  margin-top: clamp(20px, 2cqi, 28px);
+}
+
+/* ---------- הפריסה ---------- */
 .c2-ld__grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: clamp(28px, 4vh, 40px);
+  grid-template-areas:
+    'stage'
+    'panel'
+    'beside';
+  row-gap: clamp(26px, 4cqi, 36px);
+  margin-top: clamp(30px, 3.4cqi, 48px);
 }
 
-.c2-ld--split .c2-ld__grid {
-  grid-template-columns: minmax(0, 48fr) minmax(0, 52fr);
-  column-gap: clamp(48px, 4vw, 72px);
-  /* שתי העמודות מתחילות באותו גובה. גובה התרשים כולל מקום שמור להסבר של
-     "לצד המדרגים" (כדי שלחיצה לא תזיז דבר), ולכן align-items: center היה
-     מרים את החלק הנראה של התרשים מעל הטקסט */
+/* רחב: התוכן מימין (העמודה הראשונה ב-RTL), הבורר ו"לצד המדרגים" משמאל.
+   אין רווח בין העמודות: בצד ימין של הבמה שמור מסלול לקו החיבור */
+.c2-ld--wide .c2-ld__grid {
+  grid-template-columns: minmax(0, 1.22fr) minmax(0, 1fr);
+  grid-template-areas:
+    'panel stage'
+    'panel beside';
+  grid-template-rows: auto 1fr;
+  column-gap: 0;
+  row-gap: clamp(18px, 2.4cqi, 30px);
   align-items: start;
 }
 
-.c2-ld__text {
-  min-width: 0;
-}
-
-.c2-ld__text > * + * {
-  margin-top: clamp(22px, 2.4vw, 32px);
-}
-
-.c2-ld__chart {
-  position: relative;
-  min-width: 0;
+/* רוחב בינוני (מחשב נייד עם תפריט הצד): יותר מקום לבורר, כדי שהמסלול
+   יישאר אלכסוני */
+@container (max-width: 1040px) {
+  .c2-ld--wide .c2-ld__grid {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  }
 }
 
 .c2-ld__stage {
+  grid-area: stage;
   position: relative;
+  min-width: 0;
+  min-height: 360px;
   visibility: hidden; /* עד שהמיקומים מחושבים — בלי הבהוב של פריסה שגויה */
 }
 
 .c2-ld.is-ready .c2-ld__stage {
+  min-height: 0;
   visibility: visible;
+}
+
+/* קווי טופוגרפיה עדינים מאחורי הבורר */
+.c2-ld__stage::before {
+  content: '';
+  position: absolute;
+  inset: -6% calc(var(--c2l-lane, 0px) + 2%) -4% -4%;
+  z-index: 0;
+  pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 420' fill='none' stroke='%2347739a' stroke-opacity='.11' stroke-width='1.2'%3E%3Cpath d='M300 70c92-6 190 34 200 112s-62 150-176 154-218-46-222-134 106-126 198-132z'/%3E%3Cpath d='M302 110c64-4 132 24 138 78s-44 104-122 106-150-32-152-92 72-88 136-92z'/%3E%3Cpath d='M304 150c38-2 78 14 82 46s-26 62-72 62-88-18-90-54 42-52 80-54z'/%3E%3Cpath d='M306 186c16 0 32 6 34 20s-12 26-30 26-36-8-36-22 16-24 32-24z'/%3E%3Cpath d='M-20 384c120-40 220 10 330-20s210-90 320-60'/%3E%3Cpath d='M-20 412c130-36 230 8 340-18s200-80 310-54'/%3E%3Cpath d='M-20 40c90 30 170-6 260 14s150 50 240 20'/%3E%3C/svg%3E")
+    center / cover no-repeat;
 }
 
 /* ---------- המסלול ---------- */
 .c2-ld__track {
   position: absolute;
   inset: 0 auto auto 0;
+  z-index: 1;
   overflow: visible;
   pointer-events: none;
 }
 
-.c2-ld__line {
+.c2-ld__ribbon {
   fill: none;
   stroke-linecap: round;
-  filter: drop-shadow(0 6px 6px rgba(6, 29, 49, 0.12));
 }
 
-.c2-ld__shine {
+.c2-ld__line,
+.c2-ld__arrow {
   fill: none;
-  stroke: var(--c2l-cream);
+  stroke: var(--c2l-line);
+  stroke-width: 1.5;
   stroke-linecap: round;
-  opacity: 0.32;
-}
-
-.c2-ld__head {
-  fill: var(--c2l-teal);
-  stroke: var(--c2l-teal);
-  stroke-width: 3;
   stroke-linejoin: round;
-  filter: drop-shadow(0 4px 4px rgba(6, 29, 49, 0.14));
 }
 
-.c2-ld__nav {
-  fill: none;
+.c2-ld__stop circle:first-child {
+  fill: #fbf8f1;
   stroke: var(--c2l-gold);
   stroke-width: 1.2;
-  stroke-dasharray: 1 7;
-  stroke-linecap: round;
-  opacity: 0.45;
 }
 
-.c2-ld__nav circle {
+.c2-ld__stop circle:last-child {
   fill: var(--c2l-gold);
-  stroke: none;
 }
 
-/* ---------- תחנה ---------- */
-.c2-ld__st {
+/* קו החיבור: נמתח מן המשטח הפעיל אל אזור התוכן */
+.c2-ld__link path {
+  fill: none;
+  stroke: var(--c2l-blue);
+  stroke-opacity: 0.6;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  animation: c2l-draw 320ms var(--c2l-ease) both;
+}
+
+.c2-ld__link circle {
+  fill: var(--c2l-panel);
+  stroke: var(--c2l-blue);
+  stroke-width: 1.5;
+}
+
+@keyframes c2l-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.c2-ld__tag {
   position: absolute;
-  z-index: 3;
-  display: block;
-  padding: 0;
+  inset-inline-start: 8px; /* בצד ימין של הבמה, ליד אזור התוכן */
+  z-index: 2;
+  padding: 3px 11px 4px;
+  border: 1px solid rgba(196, 163, 71, 0.45);
+  border-radius: 999px;
+  background: var(--c2l-panel);
+  font-size: 1rem;
+  line-height: 1.35;
+  font-weight: 600;
+  color: #50606d;
+  white-space: nowrap;
+  /* מתחת לקו: הפינות התחתונות של המשטחים נוטות שמאלה, כך שהתווית אינה
+     נוגעת במשטח הפעיל */
+  transform: translateY(12px);
+  animation: c2l-fade var(--c2l-dur) var(--c2l-ease) both;
+}
+
+@keyframes c2l-fade {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+/* ---------- המשטחים (tabs) ---------- */
+.c2-ld__tabs {
+  position: relative;
+  z-index: 2;
+}
+
+.c2-ld__st {
+  --face: var(--c2l-pale);
+  --ink: var(--c2l-navy);
+  --edge: rgba(71, 115, 154, 0.26);
+  position: absolute;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  gap: clamp(8px, calc(var(--c2l-sh) * 0.13), 12px);
+  margin: 0;
+  padding: 0 calc(var(--c2l-lean) + clamp(10px, calc(var(--c2l-sh) * 0.17), 22px));
   border: 0;
-  border-radius: 50%;
   background: none;
   font: inherit;
-  color: var(--c2l-navy);
+  color: var(--ink);
+  text-align: right;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
+  transform: scale(0.97);
+  transition: transform var(--c2l-dur) var(--c2l-ease);
 }
 
-.c2-ld__disc {
+.c2-ld__st--1 {
+  --face: rgba(71, 115, 154, 0.95);
+  --ink: #fff;
+  --edge: rgba(255, 255, 255, 0.16);
+}
+
+.c2-ld__st--2 {
+  --face: rgba(15, 43, 71, 0.96);
+  --ink: #fff;
+  --edge: rgba(255, 255, 255, 0.12);
+}
+
+.c2-ld__face {
   position: absolute;
   inset: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: calc(var(--c2l-r) * 0.07);
-  padding: 0 10%;
-  border: 3px solid var(--c2l-teal);
-  border-radius: 50%;
-  background: radial-gradient(circle at 50% 30%, #fff 0%, var(--c2l-cream) 78%);
-  box-shadow: var(--c2l-shadow);
+  z-index: -1;
+  border-radius: 20px;
+  background: var(--face);
+  box-shadow:
+    inset 0 0 0 1px var(--edge),
+    0 6px 14px -10px rgba(11, 38, 59, 0.3);
+  transform: skewX(-16deg);
+  opacity: 0.88;
   transition:
-    transform 200ms var(--c2l-ease),
-    background-color 200ms var(--c2l-ease),
-    border-color 200ms var(--c2l-ease),
-    box-shadow 200ms var(--c2l-ease);
+    opacity var(--c2l-dur) var(--c2l-ease),
+    box-shadow var(--c2l-dur) var(--c2l-ease);
 }
 
-/* ריחוף: התחנה גדלה מעט (עד 1.03), בלי להזיז רכיב אחר */
-@media (hover: hover) {
-  .c2-ld__st:hover .c2-ld__disc {
-    transform: scale(1.03);
-  }
+.c2-ld__st:hover {
+  transform: scale(1);
+}
+
+.c2-ld__st:hover .c2-ld__face {
+  opacity: 1;
+}
+
+/* הפעיל: מעט גדול יותר, מסגרת בהירה דקה וצל רך; זוהר כמעט בלתי מורגש */
+.c2-ld__st.is-on {
+  z-index: 1;
+  transform: scale(1.06);
+}
+
+.c2-ld__st.is-on .c2-ld__face {
+  opacity: 1;
+  box-shadow:
+    inset 0 0 0 1px var(--edge),
+    0 0 0 2px #fff,
+    0 0 0 3.5px rgba(71, 115, 154, 0.45),
+    0 16px 28px -14px rgba(11, 38, 59, 0.42),
+    0 0 22px rgba(120, 160, 196, 0.16);
 }
 
 .c2-ld__st:focus-visible {
   outline: none;
 }
 
-.c2-ld__st:focus-visible .c2-ld__disc {
-  outline: 3px solid var(--c2l-gold);
+.c2-ld__st:focus-visible .c2-ld__face {
+  outline: 3px solid var(--c2l-navy);
   outline-offset: 5px;
 }
 
 .c2-ld__icon {
-  display: block;
-  width: calc(var(--c2l-r) * 0.7);
-  height: calc(var(--c2l-r) * 0.7);
-  color: var(--c2l-navy);
+  flex: none;
+  display: grid;
+  width: clamp(24px, calc(var(--c2l-sh) * 0.34), 34px);
+  height: clamp(24px, calc(var(--c2l-sh) * 0.34), 34px);
 }
 
-.c2-ld__icon svg {
-  display: block;
+.c2-ld__icon svg,
+.c2-ld__pillIcon svg,
+.c2-ld__mark svg {
   width: 100%;
   height: 100%;
 }
 
 .c2-ld__label {
+  min-width: 0;
   font-family: var(--font-heading);
-  font-size: clamp(14px, calc(var(--c2l-r) * 0.235), 23px);
-  font-weight: 800;
+  font-size: clamp(1.125rem, calc(var(--c2l-sh) * 0.215), 1.375rem);
+  font-weight: 700;
   line-height: 1.15;
-  text-align: center;
+  letter-spacing: 0.005em;
+}
+
+/* ---------- אזור התוכן ---------- */
+.c2-ld__panel {
+  grid-area: panel;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  min-width: 0;
+  padding: clamp(30px, 3.4cqi, 46px) clamp(34px, 3.8cqi, 56px) clamp(32px, 3.6cqi, 50px) clamp(28px, 3.4cqi, 52px);
+  padding-inline-start: clamp(36px, 4cqi, 58px); /* מימין — אחרי הפס הכחול */
+}
+
+.c2-ld--wide .c2-ld__panel {
+  align-self: stretch;
+}
+
+.c2-ld__shape {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  filter: drop-shadow(0 18px 26px rgba(11, 38, 59, 0.05)) drop-shadow(0 1px 2px rgba(11, 38, 59, 0.04));
+}
+
+.c2-ld__frame,
+.c2-ld__fill {
+  --cut: clamp(30px, 4.2cqi, 48px);
+  position: absolute;
+  border-radius: 16px;
+  clip-path: polygon(var(--cut) 0, 100% 0, 100% 100%, 0 100%, 0 var(--cut));
+}
+
+.c2-ld__frame {
+  inset: 0;
+  background: var(--c2l-border);
+}
+
+.c2-ld__fill {
+  --cut: calc(clamp(30px, 4.2cqi, 48px) - 0.4px);
+  inset: 1px;
+  border-radius: 15px;
+  background: var(--c2l-panel);
+}
+
+.c2-ld__bar {
+  position: absolute;
+  inset-inline-start: 0;
+  top: clamp(26px, 3cqi, 40px);
+  bottom: clamp(26px, 3cqi, 40px);
+  z-index: -1;
+  width: 4px;
+  border-radius: 4px;
+  background: var(--c2l-blue);
+  opacity: 0.85;
+}
+
+/* סמל המדרג הפעיל ברקע, כמעט שקוף */
+.c2-ld__mark {
+  position: absolute;
+  inset-inline-end: clamp(22px, 3cqi, 40px);
+  bottom: clamp(18px, 2.4cqi, 32px);
+  z-index: -1;
+  width: clamp(120px, 26%, 210px);
+  aspect-ratio: 1;
+  color: var(--c2l-navy);
+  opacity: 0.05;
+  pointer-events: none;
+  animation: c2l-mark var(--c2l-dur) var(--c2l-ease) both;
+}
+
+@keyframes c2l-mark {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 0.05;
+  }
+}
+
+/* שלושת התכנים באותו תא; רק הפעיל נראה, ונכנס בפייד קצר */
+.c2-ld__pane {
+  grid-area: 1 / 1;
+  align-self: start;
+  min-width: 0;
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(6px);
+}
+
+.c2-ld__pane.is-on {
+  visibility: visible;
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 220ms var(--c2l-ease),
+    transform 220ms var(--c2l-ease);
+}
+
+.c2-ld__pane:focus-visible {
+  outline: 3px solid var(--c2l-navy);
+  outline-offset: 8px;
+  border-radius: 8px;
+}
+
+.c2-ld__paneTitle {
+  margin: 0 0 clamp(14px, 1.6cqi, 20px);
+  padding: 0;
+  font-family: var(--font-heading);
+  font-size: clamp(1.75rem, 2.6cqi, 2.375rem);
+  font-weight: 700;
+  line-height: 1.2;
   color: var(--c2l-navy);
 }
 
-/* נקודת החיבור בתחתית העיגול */
-.c2-ld__dot {
-  position: absolute;
-  bottom: -9px;
-  left: 50%;
-  width: 18px;
-  height: 18px;
-  margin-left: -9px;
-  border: 3px solid var(--c2l-gold);
-  border-radius: 50%;
-  background: var(--c2l-cream);
-  box-shadow: 0 0 0 2px #fff, 0 2px 4px rgba(6, 29, 49, 0.18);
+.c2-ld__paneText {
+  max-width: 62ch;
 }
 
-.c2-ld__dot::after {
-  content: '';
-  position: absolute;
-  inset: 3px;
-  border-radius: 50%;
-  background: var(--c2l-gold);
-}
-
-/* נבחרה: עיגול כחול כהה, מסגרת זהב, אייקון וכותרת לבנים */
-.c2-ld__st.is-on .c2-ld__disc {
-  border: 4px solid var(--c2l-gold);
-  background: radial-gradient(circle at 50% 28%, #0d3050 0%, var(--c2l-navy) 72%);
-  box-shadow:
-    0 0 0 5px rgba(201, 162, 63, 0.22),
-    0 16px 30px -14px rgba(6, 29, 49, 0.55);
-}
-
-.c2-ld__st.is-on .c2-ld__icon,
-.c2-ld__st.is-on .c2-ld__label {
-  color: #fff;
-  --c2l-gold: #fff;
-}
-
-/* ---------- פאנל המדרג ---------- */
-.c2-ld__panel {
-  position: absolute;
-  z-index: 2;
-  box-sizing: border-box;
-  padding: 26px 34px 28px 30px;
-  border-radius: 18px;
-  background: linear-gradient(135deg, #0d3050 0%, var(--c2l-navy) 62%);
-  box-shadow: 0 18px 36px -18px rgba(6, 29, 49, 0.55);
-  color: #fff;
-  text-align: right;
-  opacity: 0;
-  visibility: hidden;
-  transition:
-    opacity 250ms var(--c2l-ease),
-    transform 250ms var(--c2l-ease),
-    visibility 0s linear 250ms;
-}
-
-/* פס זהב דק בקצה הפאנל (צד ימין — תחילת השורה) */
-.c2-ld__panel::before {
-  content: '';
-  position: absolute;
-  top: 14px;
-  bottom: 14px;
-  right: 0;
-  width: 4px;
-  border-radius: 4px 0 0 4px;
-  background: var(--c2l-gold);
-}
-
-.c2-ld__panel--above {
-  transform: translateY(12px);
-}
-
-.c2-ld__panel.is-open {
-  opacity: 1;
-  visibility: visible;
-  transform: none;
-  transition:
-    opacity 250ms var(--c2l-ease),
-    transform 250ms var(--c2l-ease),
-    visibility 0s;
-}
-
-/* חיבור חזותי לתחנה שמתחת לפאנל: לשונית קטנה מול מרכז התחנה */
-.c2-ld__panel--above::after {
-  content: '';
-  position: absolute;
-  bottom: -8px;
-  left: var(--c2l-nx, 50%);
-  width: 18px;
-  height: 18px;
-  margin-left: -9px;
-  background: var(--c2l-navy);
-  transform: rotate(45deg);
-  border-radius: 0 0 4px 0;
-}
-
-.c2-ld__panelTitle {
-  margin: 0 0 10px;
-  font-family: var(--font-heading);
-  font-size: clamp(26px, 2.1vw, 34px);
-  font-weight: 800;
-  line-height: 1.2;
-  color: #fff;
-}
-
-.c2-ld__panelText p {
-  max-width: none;
+/* גודל הטקסט: בפריסה הצרה — כגוף הטקסט באתר; זה לצד זה — מעט קטן ממנו,
+   כדי שאורך השורה בעמודת התוכן יישאר נוח */
+.wrn-c2 .c2-ld__paneText p {
   margin: 0;
-  font-size: 1.0625rem;
   line-height: 1.7;
-  color: rgba(255, 255, 255, 0.92);
+  color: var(--c2l-text);
 }
 
-.c2-ld__panelText p + p {
-  margin-top: 8px;
+.wrn-c2 .c2-ld--wide .c2-ld__paneText p {
+  font-size: 1.25rem;
 }
 
-/* ---------- "לצד המדרגים" ---------- */
+.wrn-c2 .c2-ld__paneText p + p {
+  margin-top: 0.75em;
+}
+
+/* המשפט הראשון ("המדרג השני הוא...") — פתיח, מעט מודגש */
+.wrn-c2 .c2-ld__paneText p:first-child {
+  font-weight: 600;
+  color: #2b4a66;
+}
+
+/* ---------- "לצד המדרגים" — אזור משני מתחת לבורר ---------- */
 .c2-ld__beside {
-  position: absolute;
-  left: 0;
-  z-index: 1;
+  grid-area: beside;
+  min-width: 0;
+  padding-inline: 8px;
+  text-align: center;
+}
+
+.c2-ld--wide .c2-ld__beside {
+  padding-inline: 12px calc(var(--c2l-lane, 0px) * 0.5);
 }
 
 .c2-ld__besideTitle {
-  display: flex;
-  align-items: center;
-  gap: 14px;
   margin: 0;
+  padding: 0;
   font-family: var(--font-heading);
-  font-size: clamp(20px, 1.5vw, 24px);
-  font-weight: 800;
+  font-size: 1.375rem;
+  font-weight: 700;
+  line-height: 1.25;
   color: var(--c2l-navy);
 }
 
-.c2-ld__besideTitle::before,
 .c2-ld__besideTitle::after {
   content: '';
-  flex: 1;
-  max-width: 64px;
+  display: block;
+  width: 28px;
   height: 2px;
+  margin: 10px auto 0;
   border-radius: 2px;
   background: var(--c2l-gold);
 }
 
 .c2-ld__besideLead {
-  max-width: none;
-  margin: 8px 0 0;
-  font-size: 1rem;
+  max-width: 40ch;
+  margin: 12px auto 0;
+  font-size: 1.0625rem;
   line-height: 1.6;
-  color: var(--c2l-navy);
-  opacity: 0.78;
+  color: var(--c2l-text);
 }
 
 .c2-ld__pills {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px 16px;
-  margin-top: 14px;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 16px;
 }
 
 .c2-ld__pill {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
-  min-height: 52px;
-  padding: 8px 22px 8px 18px;
-  border: 1.5px solid var(--c2l-teal);
+  gap: 8px;
+  min-height: 46px;
+  padding: 8px 20px 8px 22px;
+  border: 1px solid rgba(71, 115, 154, 0.55);
   border-radius: 999px;
-  background: linear-gradient(180deg, #fff 0%, var(--c2l-cream) 100%);
-  box-shadow: 0 6px 14px -10px rgba(6, 29, 49, 0.35);
+  background: var(--c2l-panel);
   font: inherit;
-  font-family: var(--font-heading);
-  font-size: 1.125rem;
-  font-weight: 800;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.2;
   color: var(--c2l-navy);
   cursor: pointer;
   transition:
-    background-color 200ms var(--c2l-ease),
-    box-shadow 200ms var(--c2l-ease),
-    transform 200ms var(--c2l-ease);
+    background-color var(--c2l-dur) var(--c2l-ease),
+    border-color var(--c2l-dur) var(--c2l-ease);
 }
 
-@media (hover: hover) {
-  .c2-ld__pill:hover {
-    transform: scale(1.03);
-  }
-}
-
-.c2-ld__pill:focus-visible {
-  outline: 3px solid var(--c2l-gold);
-  outline-offset: 3px;
+.c2-ld__pill:hover {
+  background: #f3f7fa;
+  border-color: var(--c2l-blue);
 }
 
 .c2-ld__pill.is-on {
-  background: rgba(21, 158, 162, 0.12);
-  box-shadow: inset 0 0 0 1.5px var(--c2l-teal);
+  background: #edf3f8;
+  border-color: var(--c2l-blue);
+}
+
+.c2-ld__pill:focus-visible {
+  outline: 3px solid var(--c2l-navy);
+  outline-offset: 3px;
 }
 
 .c2-ld__pillIcon {
-  display: block;
-  width: 30px;
-  height: 30px;
-  color: var(--c2l-navy);
-}
-
-.c2-ld__pillIcon svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
-/* ההסברים: שניהם באותו תא, כך שגובה האזור קבוע ואין קפיצה */
-.c2-ld__notes {
+  flex: none;
   display: grid;
-  margin-top: 14px;
+  width: 22px;
+  height: 22px;
+  color: var(--c2l-blue);
 }
 
 .c2-ld__note {
-  grid-area: 1 / 1;
-  align-self: start;
-  padding: 14px 18px;
-  border: 1px solid rgba(21, 158, 162, 0.35);
-  border-right: 3px solid var(--c2l-gold);
-  border-radius: 12px;
-  background: rgba(21, 158, 162, 0.07);
-  opacity: 0;
-  visibility: hidden;
-  transform: translateY(6px);
-  transition:
-    opacity 220ms var(--c2l-ease),
-    transform 220ms var(--c2l-ease),
-    visibility 0s linear 220ms;
+  margin-top: 14px;
+  padding: 16px 20px 18px;
+  border: 1px solid var(--c2l-border);
+  border-radius: 14px;
+  background: var(--c2l-panel);
+  text-align: right;
+  animation: c2l-fade var(--c2l-dur) var(--c2l-ease) both;
 }
 
-.c2-ld__note.is-open {
-  opacity: 1;
-  visibility: visible;
-  transform: none;
-  transition:
-    opacity 220ms var(--c2l-ease),
-    transform 220ms var(--c2l-ease),
-    visibility 0s;
+.c2-ld__note[hidden] {
+  display: none;
 }
 
 .c2-ld__noteTitle {
-  margin: 0 0 4px;
-  font-weight: 800;
+  margin: 0 0 6px;
+  font-family: var(--font-heading);
+  font-size: 1.125rem;
+  font-weight: 700;
   color: var(--c2l-navy);
 }
 
-.c2-ld__note .wrn-prose p {
-  max-width: none;
-  margin: 0;
-  font-size: 1rem;
-  line-height: 1.65;
-  color: var(--c2l-navy);
-}
-
-.c2-ld__note .wrn-prose p + p {
-  margin-top: 6px;
-}
-
-/* ---------- שתי עמודות: הפאנל מתחת לשתיהן, ברוחב המלא ----------
-   הפאנל אינו תופס מקום כשהוא סגור, ואינו משנה את מיקום התרשים */
-.c2-ld--split .c2-ld__slot {
-  margin-top: clamp(24px, 3.4vh, 36px);
-}
-
-.c2-ld--split .c2-ld__panel {
-  padding: 26px 34px 28px;
-  transform: translateY(10px);
-}
-
-.c2-ld--split .c2-ld__panel.is-open {
-  transform: none;
-}
-
-/* ברוחב מלא — הטקסט בשני טורים, כדי שהשורות לא יהיו ארוכות מדי */
-@media (min-width: 1200px) {
-  .c2-ld--split .c2-ld__panelText {
-    columns: 2;
-    column-gap: 48px;
-  }
-
-  .c2-ld--split .c2-ld__panelText p {
-    break-inside: avoid;
-  }
-}
-
-/* ---------- אזור צר: המסלול מוקטן, הפאנל וההסבר מתחתיו ---------- */
-.c2-ld--compact .c2-ld__label {
-  font-size: clamp(14px, calc(var(--c2l-r) * 0.28), 18px);
-}
-
-.c2-ld--compact .c2-ld__icon {
-  width: calc(var(--c2l-r) * 0.58);
-  height: calc(var(--c2l-r) * 0.58);
-}
-
-.c2-ld--compact .c2-ld__dot {
-  bottom: -7px;
-  width: 14px;
-  height: 14px;
-  margin-left: -7px;
-  border-width: 2px;
-}
-
-.c2-ld__slot {
-  display: none;
-  margin-top: 18px;
-}
-
-.c2-ld__slot.is-open {
-  display: grid;
-}
-
-.c2-ld__slot .c2-ld__panel {
-  position: relative;
-  grid-area: 1 / 1;
-  align-self: start;
-  padding: 22px 22px 24px;
-}
-
-/* בפריסה הצרה הלשונית בראש הפאנל, מול התחנה */
-.c2-ld__slot .c2-ld__panel--above {
-  transform: translateY(-10px);
-}
-
-.c2-ld__slot .c2-ld__panel.is-open {
-  transform: none;
-}
-
-.c2-ld__slot .c2-ld__panel--above::after {
-  top: -8px;
-  bottom: auto;
-}
-
-.c2-ld--compact .c2-ld__beside {
-  position: static;
-  margin-top: 28px;
-}
-
-/* ההסבר של "לצד המדרגים" אינו שומר מקום כשהוא סגור; כשהוא נפתח העמודה
-   מתארכת כלפי מטה בלבד (העמודות מיושרות למעלה), והתרשים לא זז */
-.c2-ld__beside:not(.has-open) .c2-ld__notes {
-  display: none;
-}
-
-.c2-ld--compact .c2-ld__pill {
+.wrn-c2 .c2-ld__note .wrn-prose p {
   font-size: 1.0625rem;
+  line-height: 1.65;
+}
+
+/* ---------- צר: בורר, מתחתיו התוכן, ואחריהם "לצד המדרגים" ---------- */
+.c2-ld--narrow .c2-ld__panel {
+  padding: 28px 30px 30px 22px;
+  padding-inline-start: 30px;
+}
+
+.c2-ld--narrow .c2-ld__mark {
+  width: clamp(96px, 30%, 150px);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .c2-ld__disc,
-  .c2-ld__panel,
-  .c2-ld__panel.is-open,
-  .c2-ld__note,
-  .c2-ld__note.is-open,
+  .c2-ld__st,
+  .c2-ld__face,
+  .c2-ld__pane.is-on,
   .c2-ld__pill {
     transition: none;
   }
 
-  .c2-ld__st:hover .c2-ld__disc,
-  .c2-ld__pill:hover {
+  .c2-ld__link path,
+  .c2-ld__tag,
+  .c2-ld__mark,
+  .c2-ld__note {
+    animation: none;
+  }
+
+  .c2-ld__pane {
     transform: none;
+  }
+
+  .c2-ld__st,
+  .c2-ld__st:hover {
+    transform: none;
+  }
+
+  .c2-ld__st.is-on {
+    transform: scale(1.06);
   }
 }

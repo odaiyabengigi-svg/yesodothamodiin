@@ -640,16 +640,6 @@
   transform: rotate(180deg);
 }
 
-/* ---------- מדרגי ההתרעה: טקסט הפאנל בגודל גוף ---------- */
-.wrn-c2 .c2-ld__panelText p {
-  font-size: 1.1875rem;
-  line-height: 1.7;
-}
-
-.wrn-c2 .c2-ld__panelText p + p {
-  margin-top: 10px;
-}
-
 /* ---------- טקסט ולצדו איור (הסמכות של הרמות הכפופות) ---------- */
 .wrn-c2 .c2-split {
   display: grid;
