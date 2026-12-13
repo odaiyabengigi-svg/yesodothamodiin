@@ -13,6 +13,7 @@ import '../styles/c2-four-m.css'
 import '../styles/c2-basics.css'
 import '../styles/c2-responsibility.css'
 import '../styles/c2-authority.css'
+import '../styles/c2-quiz.css'
 
 /* פרק 2 — "יסודות ההתרעה" (שקפים 29–56). כאן רק ההרכבה; כל הטקסט בא
    מ-data/chapter-2.js. העיצוב — styles/chapter-2.css (כולו תחת ‎.wrn-c2),
@@ -124,9 +125,10 @@ export default function Chapter2() {
         </WarningLadder>
       </Section>
 
-      {/* שקפים 44–53 */}
-      <Section id="c2-quiz" slides={[44, 45, 46, 47, 48, 49, 50, 51, 52, 53]} title={d.quiz.title}>
-        <QuizStepper id="c2-quiz" questions={d.quiz.questions} />
+      {/* שקפים 44–53 — הכותרת בתוך התרגול, באותה שורה עם המונה, ולכן
+          המקטע מקבל label ולא title (styles/c2-quiz.css) */}
+      <Section id="c2-quiz" slides={[44, 45, 46, 47, 48, 49, 50, 51, 52, 53]} label={d.quiz.title} className="c2-quiz">
+        <QuizStepper id="c2-quiz" questions={d.quiz.questions} title={d.quiz.title} />
       </Section>
 
       {/* שקפים 54–55: הסרטון של שקף 54 (בלי כותרת במצגת) פותח את הנושא שאחריו —
