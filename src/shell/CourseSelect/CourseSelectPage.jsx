@@ -6,15 +6,14 @@ import mapArt from './assets/landing-map.svg'
 import foundationsArt from './assets/folder-foundations.webp'
 import cycleArt from './assets/folder-cycle.webp'
 import warningArt from './assets/folder-warning.webp'
-import aerialPhoto from '../../assets/images/level-operational.webp'
 import './CourseSelect.css'
 
 /* מסך בחירת הלומדה — הכניסה לאתר: "שולחן מחקר מודיעיני" בהיר.
 
    הרקע: מפה טופוגרפית בהירה (assets/landing-map.svg — נוצרה ב-
-   tools/landing-map/build.mjs), מרקם נייר, אור חלון רך בשתי פינות, ובשוליים
-   בלבד — קצה של תצלום אוויר, עט וסרגל. מעל: הכותרת מימין, לוח סריקה
-   אקרילי משמאל, ובתחתית שלוש תיקיות זהות — כל תיקייה קישור אחד.
+   tools/landing-map/build.mjs) מוחלשת מתחת לשכבת שמנת, מרקם נייר, אור חלון
+   רך בשתי פינות, וקצה סרגל בפינה. מעל: הכותרת מימין, לוח סריקה אקרילי
+   משמאל, ומתחתם שלוש תיקיות זהות — כל תיקייה קישור אחד.
 
    הכול HTML/CSS/SVG. תמונה אחת בכל תיקייה; צורת התיקייה (גב עם לשונית,
    דפים מאחור, כיסוי קדמי עם מדרגה) היא שני נתיבי SVG בקנה מידה של 490×320,
@@ -111,20 +110,6 @@ export default function CourseSelectPage() {
         <img className="lnd__map" src={mapArt} alt="" decoding="async" />
         <span className="lnd__light lnd__light--tl" />
         <span className="lnd__light lnd__light--br" />
-        <img className="lnd__photo" src={aerialPhoto} alt="" decoding="async" />
-        <svg className="lnd__pen" viewBox="0 0 300 26" focusable="false">
-          <defs>
-            <linearGradient id="lnd-metal" x1="0" y1="6" x2="0" y2="20" gradientUnits="userSpaceOnUse">
-              <stop offset="0" stopColor="#aeb5b9" />
-              <stop offset="0.3" stopColor="#f4f6f7" />
-              <stop offset="0.55" stopColor="#cdd2d5" />
-              <stop offset="1" stopColor="#959ea3" />
-            </linearGradient>
-          </defs>
-          <path className="lnd__penBody" d="M16 6h250v14H16a7 7 0 0 1 0-14z" />
-          <path className="lnd__penTip" d="M266 6l30 7-30 7z" />
-          <path className="lnd__penRing" d="M226 6h10v14h-10z" />
-        </svg>
         <svg className="lnd__ruler" viewBox="0 0 340 60" focusable="false">
           <rect className="lnd__rulerBody" x="0.5" y="0.5" width="339" height="59" rx="3" />
           <path
