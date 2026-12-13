@@ -1,140 +1,390 @@
-/* ---------- "מרחב ההתרעה" (שקף 35) — קומפוזיציה אלכסונית (‎WarningSpace.jsx) ----------
-   הכללים חלים על המקטע הזה בלבד (‎.wrn-c2 #c2-space). הרקע — השמנת והמוטיב
-   של העמוד — אינו משתנה; כאן אין כרטיסים, מספרים, דגלים, פסי התקדמות,
-   צללים או זוהר. כל הצבעים בגווני כחול בלבד.
+/* ---------- "מרחב ההתרעה" (שקף 35) — בורר, כרטיסים ומכ״ם משותף (‎WarningSpace.jsx) ----------
+   הכללים חלים על המקטע הזה בלבד (‎.wrn-c2 #c2-space). הרקע של העמוד, הסרגל
+   העליון ותפריט "תוכן הפרק" אינם משתנים. אין כאן מספרים, דגלים, פסי זמן או
+   מדדים — רק הכותרת, הבורר, שלושת הכרטיסים והמכ״ם.
 
-   מקטע רחב — רשת של ארבע עמודות (מימין לשמאל) ושתי שורות:
-     שורה 1: [טקסט ממוקדת] [מעגל ממוקדת] [מעגל כללית] [מעגל לא ידוע]
-     שורה 2: [טקסט ממוקדת] [טקסט כללית ··· ·········] [טקסט לא ידוע]
-   המעגלים יורדים בהדרגה מימין למעלה אל שמאל למטה (margin-top), ויכולים
-   לחפוף מעט זה את זה — אך לא את הטקסטים, שיושבים בתאים משלהם.
-   מקטע צר — שלושת המצבים זה מתחת לזה, באותו סדר: טקסט מימין ומעגל משמאל. */
+   מקטע רחב — שתי עמודות: מימין (55%) הכותרת, הבורר והכרטיסים; משמאל (45%)
+   משטח המכ״ם, לכל גובה העמודה. המכ״ם עצמו מוצב בתוך המשטח (absolute), כך
+   שאינו מגביה את המקטע ואינו גבוה מאזור הכרטיסים.
+   מקטע צר — הכול זה מתחת לזה: כותרת, בורר, מכ״ם, כרטיסים (בלי קו המחבר).
+
+   מצבים — מחלקה על המעטפת (‎.sp2--focused / --general / --unknown); כל המעברים
+   ‎250–350ms, בשקיפות ובקנה מידה בלבד, כך שהפריסה אינה זזה. */
 
 .wrn-c2 #c2-space {
   container-type: inline-size;
-  padding-block: clamp(44px, 6.4vh, 76px);
+  padding-block: clamp(44px, 6vh, 72px);
 }
 
-.wrn-c2 #c2-space > * + * {
-  margin-top: clamp(24px, 3.4vh, 40px);
-}
-
-.c2-sp {
-  --sp-light: #b7cfee;
-  --sp-mid: #5f8ed6;
-  --sp-deep: #1f3f97;
-  --sp-ink: #13297a;
+.sp2 {
+  --sp2-navy: #071e33;
+  --sp2-teal: #159ba0;
+  --sp2-teal-light: #dcefea;
+  --sp2-gold: #be9b3e;
+  --sp2-cream: #faf8f1;
+  --sp2-ink: #10283a;
+  --sp2-dur: 300ms;
+  /* קו המחבר מוצג רק בפריסה הרחבה (נקרא ב-JS) */
+  --sp2-link: on;
   position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 30fr) minmax(0, 17fr) minmax(0, 20fr) minmax(0, 33fr);
-  grid-template-rows: auto auto auto;
+  grid-template-columns: minmax(0, 55fr) minmax(0, 45fr);
+  grid-template-rows: auto auto 1fr;
   grid-template-areas:
-    'ftext fcirc gcirc ucirc'
-    'ftext gtext gtext ucirc'
-    'ftext .     .     utext';
-  row-gap: clamp(12px, 1.6cqi, 22px);
+    'head visual'
+    'tabs visual'
+    'cards visual';
+  column-gap: clamp(32px, 3.6cqi, 48px);
 }
 
-/* בפריסה הרחבה העטיפה של כל מצב שקופה לרשת: המעגל והטקסט ממוקמים לחוד */
-.c2-sp__kind {
-  display: contents;
+/* ---- כותרת ---- */
+.sp2__head {
+  grid-area: head;
 }
 
-/* ---- המעגלים ---- */
-.c2-sp__circle {
+.sp2__head .wrn-title {
+  font-size: clamp(42px, 3.6cqi, 46px);
+}
+
+/* ---- הבורר: שלוש לשוניות ברוחב שווה, מימין לשמאל ---- */
+.sp2-tabs {
+  grid-area: tabs;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: clamp(20px, 2.4cqi, 28px);
+}
+
+.sp2-tab {
+  min-height: 48px;
+  padding: 10px 14px;
+  border: 1px solid var(--sp2-teal);
+  border-radius: 12px;
+  background: var(--sp2-cream);
+  font-family: var(--font-heading);
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--sp2-ink);
+  cursor: pointer;
+  transition:
+    background-color var(--sp2-dur) ease-out,
+    color var(--sp2-dur) ease-out,
+    border-color var(--sp2-dur) ease-out;
+}
+
+.sp2-tab:hover {
+  background: var(--sp2-teal-light);
+}
+
+.sp2-tab:focus-visible {
+  outline: 3px solid var(--sp2-teal);
+  outline-offset: 3px;
+  border-radius: 12px;
+}
+
+/* פעילה: נייבי, טקסט לבן מודגש ומסגרת זהב דקה — באותה מידה בדיוק */
+.sp2-tab.is-on {
+  border-color: var(--sp2-gold);
+  background: var(--sp2-navy);
+  font-weight: 700;
+  color: #fff;
+}
+
+/* ---- הכרטיסים: ברוחב אחיד, כל הטקסט גלוי תמיד ---- */
+.sp2-cards {
+  grid-area: cards;
+  display: grid;
+  align-content: start;
+  gap: 14px;
+  margin: clamp(18px, 2.2cqi, 24px) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sp2-card {
   position: relative;
-  z-index: 1;
-  justify-self: center;
-  align-self: start;
-  aspect-ratio: 1;
+  padding: 20px 26px 22px;
+  border: 1px solid var(--sp2-teal);
+  border-radius: 16px;
+  background: var(--sp2-cream);
+  color: var(--sp2-ink);
+  cursor: pointer;
+  transition:
+    background-color var(--sp2-dur) ease-out,
+    color var(--sp2-dur) ease-out,
+    border-color var(--sp2-dur) ease-out,
+    box-shadow var(--sp2-dur) ease-out;
 }
 
-.c2-sp__circle svg {
-  display: block;
-  width: 100%;
-  height: 100%;
+.sp2-card:not(.is-on):hover {
+  background: var(--sp2-teal-light);
+}
+
+.sp2-card:has(.sp2-card__btn:focus-visible) {
+  outline: 3px solid var(--sp2-teal);
+  outline-offset: 3px;
+}
+
+/* פעיל: נייבי, טקסט לבן, מסגרת זהב, פס זהב אנכי בצד ימין וצל עדין.
+   הפס הוא צל פנימי — עובי המסגרת זהה בשני המצבים, והגובה אינו משתנה */
+.sp2-card.is-on {
+  border-color: var(--sp2-gold);
+  background: var(--sp2-navy);
+  box-shadow:
+    inset -5px 0 0 var(--sp2-gold),
+    0 10px 26px rgba(7, 30, 51, 0.14);
+  color: #fff;
+}
+
+.sp2-card__head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+/* הסמל: עיגול קטן — טורקיז בהיר, ובכרטיס הפעיל זהב */
+.sp2-card__icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--sp2-teal-light);
+  color: var(--sp2-teal);
+  transition:
+    background-color var(--sp2-dur) ease-out,
+    color var(--sp2-dur) ease-out;
+}
+
+.sp2-card.is-on .sp2-card__icon {
+  background: var(--sp2-gold);
+  color: var(--sp2-navy);
+}
+
+.sp2-card__title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: clamp(28px, 2.4cqi, 30px);
+  font-weight: 700;
+  line-height: 1.2;
+  color: inherit;
+}
+
+/* הכותרת היא הכפתור; שטח הלחיצה נמתח על כל הכרטיס */
+.sp2-card__btn {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.sp2-card__btn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+.sp2-card__btn:focus-visible {
+  outline: none;
+}
+
+/* 18–20px גם כשגודל הבסיס של האתר קטן בטלפון */
+.sp2-card__text {
+  max-width: none;
+  margin: 0;
+  font-size: max(18px, 1.1875rem);
+  line-height: 1.65;
+  color: inherit;
+}
+
+/* ---- משטח המכ״ם ---- */
+.sp2__visual {
+  grid-area: visual;
+  display: flex;
+  min-width: 0;
+}
+
+.sp2-panel {
+  position: relative;
+  flex: 1;
+  min-height: 360px;
+  border: 1px solid #fff;
+  border-radius: 24px;
+  background: rgba(250, 248, 241, 0.72);
+  box-shadow: 0 12px 34px rgba(7, 30, 51, 0.06);
+}
+
+.sp2-radar {
+  position: absolute;
+  inset: clamp(16px, 2cqi, 24px);
+  width: calc(100% - 2 * clamp(16px, 2cqi, 24px));
+  height: calc(100% - 2 * clamp(16px, 2cqi, 24px));
   overflow: visible;
 }
 
-.c2-sp__kind--focused .c2-sp__circle {
-  grid-area: fcirc;
-  width: 15cqi;
+.sp2-radar * {
+  vector-effect: non-scaling-stroke;
 }
 
-.c2-sp__kind--general .c2-sp__circle {
-  grid-area: gcirc;
-  width: 27cqi;
-  margin-top: 6cqi;
-}
-
-/* צמוד לצד הימני של העמודה — חופף מעט את "התרעה כללית", כמו בסקיצה */
-.c2-sp__kind--unknown .c2-sp__circle {
-  grid-area: ucirc;
-  justify-self: start;
-  width: 30cqi;
-  margin-top: 14cqi;
-}
-
-.c2-sp__disc--general {
-  fill: rgba(112, 152, 216, 0.3);
-  stroke: rgba(64, 108, 190, 0.7);
-  stroke-width: 1.4;
-}
-
-.c2-sp__edge {
+.sp2-r__ring {
   fill: none;
-  stroke: var(--sp-ink);
-  stroke-width: 2.4;
+  stroke: rgba(21, 155, 160, 0.3);
+  stroke-width: 1;
 }
 
-.c2-sp__cross {
+.sp2-r__axis {
   fill: none;
-  stroke: var(--sp-ink);
-  stroke-width: 1.3;
+  stroke: rgba(7, 30, 51, 0.16);
+  stroke-width: 1;
 }
 
-.c2-sp__corners {
+.sp2-r__outer {
   fill: none;
-  stroke: var(--sp-ink);
-  stroke-width: 3;
+  stroke: var(--sp2-teal);
+  stroke-width: 1.6;
+  transition: opacity var(--sp2-dur) ease-out;
+}
+
+.sp2-r__outer--dash {
+  stroke: rgba(7, 30, 51, 0.5);
+  stroke-dasharray: 4 5;
+  opacity: 0;
+}
+
+.sp2-r__sector {
+  fill: rgba(21, 155, 160, 0.18);
+  stroke: rgba(21, 155, 160, 0.55);
+  stroke-width: 1;
+  transform-origin: 0 0;
+  transition:
+    opacity var(--sp2-dur) ease-out,
+    transform var(--sp2-dur) ease-out;
+}
+
+.sp2-r__sector--wide {
+  fill: rgba(21, 155, 160, 0.22);
+  opacity: 0;
+  transform: scale(0.94);
+}
+
+.sp2-r__fog {
+  fill: rgba(250, 248, 241, 0.75);
+  stroke: rgba(7, 30, 51, 0.38);
+  stroke-width: 1.2;
+  stroke-dasharray: 3 4;
+  opacity: 0.35;
+  transition: opacity var(--sp2-dur) ease-out;
+}
+
+.sp2-r__ask {
+  fill: none;
+  stroke: var(--sp2-gold);
+  stroke-width: 2.2;
   stroke-linecap: round;
-  stroke-linejoin: round;
+  opacity: 0.4;
+  transform-box: fill-box;
+  transform-origin: center;
+  transition:
+    opacity var(--sp2-dur) ease-out,
+    transform var(--sp2-dur) ease-out;
 }
 
-.c2-sp__target {
-  fill: #0f2266;
+.sp2-r__ask circle {
+  fill: var(--sp2-gold);
+  stroke: none;
 }
 
-.c2-sp__dot {
-  fill: #2f56b0;
+.sp2-r__zone {
+  fill: rgba(190, 155, 62, 0.12);
+  stroke: rgba(190, 155, 62, 0.5);
+  stroke-width: 1.2;
+  stroke-dasharray: 3 4;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scale(0.6);
+  transition:
+    opacity var(--sp2-dur) ease-out,
+    transform var(--sp2-dur) ease-out;
 }
 
-.c2-sp__dot--faint {
-  fill: rgba(95, 142, 214, 0.55);
-}
-
-.c2-sp__ask {
+.sp2-r__range {
   fill: none;
-  stroke: #8fb2e2;
-  stroke-width: 6;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+  stroke: var(--sp2-gold);
+  stroke-width: 1.8;
+  transform-box: fill-box;
+  transform-origin: center;
+  transition:
+    opacity var(--sp2-dur) ease-out,
+    transform var(--sp2-dur) ease-out;
 }
 
-.c2-sp__askDot {
-  fill: #8fb2e2;
+.sp2-r__target {
+  fill: var(--sp2-gold);
+  transition: opacity var(--sp2-dur) ease-out;
 }
 
-.c2-sp__node--light {
-  fill: #6f98d8;
+.sp2-r__center {
+  fill: var(--sp2-teal);
 }
 
-.c2-sp__node--mid {
-  fill: var(--sp-deep);
+/* ממוקדת: גזרה צרה, יעד בזהב וטווח קטן ומדויק */
+.sp2--focused .sp2-r__sector--narrow {
+  opacity: 1;
 }
 
-/* ---- המסלול: נקודות קטנות, מתכלת אל כחול עמוק, מעל המעגלים ---- */
-.c2-sp__trail {
+/* כללית: הגזרה מתרחבת; היעד כללי יותר — אזור רחב, בלי טווח מדויק */
+.sp2--general .sp2-r__sector--narrow {
+  opacity: 0;
+}
+
+.sp2--general .sp2-r__sector--wide {
+  opacity: 1;
+  transform: none;
+}
+
+.sp2--general .sp2-r__zone {
+  opacity: 1;
+  transform: none;
+}
+
+.sp2--general .sp2-r__range {
+  opacity: 0;
+  transform: scale(1.6);
+}
+
+.sp2--general .sp2-r__target {
+  opacity: 0.45;
+}
+
+/* לא ידוע: חלק מן הגבול מקווקו, אזור בהיר ולא מוגדר, סימן השאלה בזהב,
+   ואין יעד מדויק */
+.sp2--unknown .sp2-r__sector--narrow,
+.sp2--unknown .sp2-r__range,
+.sp2--unknown .sp2-r__target,
+.sp2--unknown .sp2-r__outer--seg {
+  opacity: 0;
+}
+
+.sp2--unknown .sp2-r__outer--dash,
+.sp2--unknown .sp2-r__fog {
+  opacity: 1;
+}
+
+.sp2--unknown .sp2-r__ask {
+  opacity: 1;
+  transform: scale(1.18);
+}
+
+/* ---- קו המחבר: מן הכרטיס הפעיל אל הנקודה במכ״ם ---- */
+.sp2-link {
   position: absolute;
   z-index: 2;
   inset: 0 auto auto 0;
@@ -142,116 +392,86 @@
   pointer-events: none;
 }
 
-.c2-sp__trail path {
+.sp2-link path {
   fill: none;
-  stroke-width: 4.5;
+  stroke: var(--sp2-teal);
+  stroke-width: 1.5;
   stroke-linecap: round;
-  stroke-dasharray: 0 11;
+  opacity: 0.85;
 }
 
-/* ---- הטקסטים: מיושרים לימין, כותרת נייבי וקו קצר בגוון המעגל ---- */
-.c2-sp__text {
-  position: relative;
-  z-index: 3;
-  min-width: 0;
-  padding-inline-end: clamp(16px, 3cqi, 40px);
+.sp2-link circle {
+  fill: var(--sp2-teal);
 }
 
-.c2-sp__kind--focused .c2-sp__text {
-  grid-area: ftext;
-  align-self: start;
-  padding-top: 2cqi;
+.sp2-link__in {
+  animation: sp2-in var(--sp2-dur) ease-out both;
 }
 
-.c2-sp__kind--general .c2-sp__text {
-  grid-area: gtext;
+@keyframes sp2-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
-.c2-sp__kind--unknown .c2-sp__text {
-  grid-area: utext;
-  padding-inline-end: 0;
-}
-
-.c2-sp__title {
-  margin: 0;
-  font-family: var(--font-heading);
-  font-size: clamp(1.625rem, 2.7cqi, 2.25rem);
-  font-weight: 800;
-  line-height: 1.2;
-  color: var(--navy);
-}
-
-.c2-sp__rule {
-  display: block;
-  width: 56px;
-  height: 4px;
-  margin: 12px 0 16px;
-  border-radius: 2px;
-}
-
-.c2-sp__kind--focused .c2-sp__rule {
-  background: var(--sp-deep);
-}
-
-.c2-sp__kind--general .c2-sp__rule {
-  background: var(--sp-mid);
-}
-
-.c2-sp__kind--unknown .c2-sp__rule {
-  background: var(--sp-light);
-}
-
-.c2-sp__para {
-  max-width: 42ch;
-  margin: 0;
-  font-size: 1.25rem;
-  line-height: 1.65;
-  color: var(--text);
-}
-
-/* ---- מקטע צר: שלושת המצבים זה מתחת לזה ---- */
-@container (max-width: 760px) {
-  .c2-sp {
+/* ---- מקטע צר: הכול זה מתחת לזה ---- */
+@container (max-width: 860px) {
+  .sp2 {
+    --sp2-link: off;
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: none;
-    grid-template-areas: none;
-    row-gap: clamp(28px, 6cqi, 40px);
+    grid-template-areas:
+      'head'
+      'tabs'
+      'visual'
+      'cards';
   }
 
-  .c2-sp__kind {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
-    column-gap: clamp(16px, 4cqi, 32px);
+  .sp2__visual {
+    margin-top: 20px;
   }
 
-  .c2-sp__kind .c2-sp__circle,
-  .c2-sp__kind--focused .c2-sp__circle,
-  .c2-sp__kind--general .c2-sp__circle,
-  .c2-sp__kind--unknown .c2-sp__circle {
-    grid-area: auto;
-    grid-column: 2;
-    grid-row: 1;
-    width: clamp(88px, 24cqi, 140px);
-    margin: 0;
-    align-self: center;
+  .sp2-panel {
+    flex: none;
+    width: min(100%, 440px);
+    min-height: 0;
+    aspect-ratio: 1;
+    margin-inline: auto;
   }
 
-  .c2-sp__kind .c2-sp__text,
-  .c2-sp__kind--focused .c2-sp__text,
-  .c2-sp__kind--general .c2-sp__text,
-  .c2-sp__kind--unknown .c2-sp__text {
-    grid-area: auto;
-    grid-column: 1;
-    grid-row: 1;
-    padding: 0;
+  .sp2__head .wrn-title {
+    font-size: clamp(30px, 7cqi, 42px);
   }
 
-  .c2-sp__title {
+  .sp2-card__title {
     font-size: 1.5rem;
   }
+}
 
-  .c2-sp__para {
-    font-size: 1.125rem;
+@container (max-width: 480px) {
+  .sp2-tabs {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sp2-tab,
+  .sp2-card,
+  .sp2-card__icon,
+  .sp2-r__outer,
+  .sp2-r__sector,
+  .sp2-r__fog,
+  .sp2-r__ask,
+  .sp2-r__zone,
+  .sp2-r__range,
+  .sp2-r__target {
+    transition: none;
+  }
+
+  .sp2-link__in {
+    animation: none;
   }
 }

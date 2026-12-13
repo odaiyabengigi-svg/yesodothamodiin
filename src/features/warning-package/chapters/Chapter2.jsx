@@ -78,9 +78,11 @@ export default function Chapter2() {
 
       {/* שקף 34 — זהה לשקף 38, ולכן מוצג פעם אחת בלבד, יחד עם הסרטון (למטה) */}
 
-      {/* שקף 35 — שלוש עמודות: מכ"ם, ציר זמן, כותרת והסבר (chapter2/WarningSpace) */}
-      <Section id="c2-space" slides={35} title={d.space1.title}>
-        <WarningSpace lanes={d.space1.paras} titles={ui.spaceKinds} />
+      {/* שקף 35 — מימין הכותרת, בורר ושלושה כרטיסים; משמאל מכ״ם משותף
+          (chapter2/WarningSpace). הכותרת בתוך העמודה הימנית, ולכן המקטע
+          מקבל label ולא title */}
+      <Section id="c2-space" slides={35} label={d.space1.title}>
+        <WarningSpace title={d.space1.title} lanes={d.space1.paras} titles={ui.spaceKinds} />
       </Section>
 
       {/* שקף 36 — המשך "מרחב ההתרעה" באותו נושא (בלי קו מפריד ובלי כותרת חוזרת) */}

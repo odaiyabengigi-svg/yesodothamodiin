@@ -1,207 +1,240 @@
-import { useId, useLayoutEffect, useRef, useState } from 'react'
+import { useCallback, useLayoutEffect, useRef, useState } from 'react'
 import '../../styles/c2-space.css'
 
-/* ---------- "מרחב ההתרעה" (שקף 35) — קומפוזיציה אלכסונית ----------
-   שלושה מעגלים בגווני כחול, מן השמאלי-התחתון אל הימני-העליון:
-   מרחב לא ידוע (תכלת חיוור ומטושטש, נקודות מפוזרות וסימן שאלה) ←
-   התרעה כללית (כחול ביניים שקוף, אלומת סריקה רחבה) ← התרעה ממוקדת (כחול
-   עמוק עם מסגרת חדה, נקודת מטרה בכוונת). מסלול מעוגל של נקודות קטנות
-   מחבר ביניהם — מתכלת חלש אל כחול עמוק — ומסתיים במטרה, בלי להמשיך הלאה.
+/* ---------- "מרחב ההתרעה" (שקף 35) — בורר, כרטיסים ומכ״ם משותף ----------
+   מימין (כ-55%): הכותרת, בורר של שלוש לשוניות (התרעה ממוקדת · התרעה כללית
+   · מרחב לא ידוע) ושלושה כרטיסים — בכל כרטיס שם הסוג (ui.spaceKinds),
+   ההסבר מן השקף כפי שהוא וסמל קטן. כל ההסברים גלויים תמיד; הבחירה מדגישה
+   כרטיס אחד ומעדכנת את ההמחשה, ואינה מסתירה תוכן.
+   משמאל (כ-45%): מכ״ם אחד, בלי טקסט, שמציג את המצב שנבחר —
+     ממוקדת: נקודת היעד בזהב וטווח קטן ומדויק סביבה;
+     כללית: הגזרה מתרחבת והיעד נעשה כללי;
+     לא ידוע: חלק מן הגבול מקווקו, אזור בהיר ולא מוגדר, וסימן השאלה בזהב.
+   קו טורקיז עדין מחבר את הכרטיס הפעיל אל הנקודה המתאימה במכ״ם.
 
-   הכותרת והפסקה של כל מצב ליד המעגל שלו: הכותרות (ui.spaceKinds) והפסקאות
-   מן השקף כפי שהן, בסדר שלהן ב-DOM (ממוקדת · כללית · לא ידוע). המעגלים
-   והמסלול קישוט בלבד (aria-hidden).
-
-   המיקום ב-CSS (c2-space.css): במקטע רחב — רשת שבה המעגלים בשורה העליונה
-   והטקסטים בתאים משלהם, כך שאינם חופפים; במקטע צר — שלושת המצבים זה מתחת
-   לזה. המסלול מחושב כאן לפי מרכזי המעגלים בפועל, ולכן הוא נכון בכל רוחב. */
+   ברירת המחדל: "התרעה ממוקדת". הבחירה — מן הלשונית (radio, חצים במקלדת)
+   או מן הכרטיס עצמו (הכותרת היא כפתור שנמתח על כל הכרטיס). המצב אינו
+   נשמר — זו המחשה, לא תרגול. */
 
 const KINDS = ['focused', 'general', 'unknown']
 
-/* ---- המעגלים: viewBox ‏200×200, המעגל במרכז ברדיוס 98 ---- */
-
-function UnknownArt({ uid }) {
-  const dots = [
-    [62, 46, 2.6],
-    [120, 58, 2.2],
-    [150, 88, 2.6],
-    [38, 96, 2.2],
-    [152, 128, 1.8],
-    [66, 150, 2.4],
-    [130, 154, 2.6],
-    [100, 176, 2],
-    [44, 132, 1.6],
-    [104, 28, 1.8],
-  ]
-  return (
-    <svg viewBox="0 0 200 200" focusable="false">
-      <defs>
-        <radialGradient id={`${uid}-u`} cx="50%" cy="50%" r="50%">
-          <stop offset="0" stopColor="#dbe8f8" stopOpacity="0.5" />
-          <stop offset="1" stopColor="#b8d0ee" stopOpacity="0.62" />
-        </radialGradient>
-        <filter id={`${uid}-soft`} x="-10%" y="-10%" width="120%" height="120%">
-          <feGaussianBlur stdDeviation="1.8" />
-        </filter>
-      </defs>
-      <circle cx="100" cy="100" r="97" fill={`url(#${uid}-u)`} filter={`url(#${uid}-soft)`} />
-      {dots.map(([x, y, r]) => (
-        <circle key={`${x}-${y}`} className="c2-sp__dot c2-sp__dot--faint" cx={x} cy={y} r={r} />
-      ))}
-      {/* סימן שאלה עדין, בקו */}
-      <path className="c2-sp__ask" d="M86 68a14 14 0 1 1 21 12c-5 3-7 6-7 12" />
-      <circle className="c2-sp__askDot" cx="100" cy="104" r="3.6" />
-      {/* נקודת המעבר של המסלול */}
-      <circle className="c2-sp__node c2-sp__node--light" cx="93" cy="121" r="5.5" />
-    </svg>
-  )
-}
-
-/* גזרה ממרכז המעגל: זוויות במעלות, 0 = ימינה, עם כיוון השעון */
-const pt = (deg, r = 97) => {
+/* ---- גאומטריית המכ״ם (viewBox ‏-112…112, רדיוס חיצוני 100) ---- */
+const R = 100
+const polar = (r, deg) => {
   const a = (deg * Math.PI) / 180
-  return `${(100 + r * Math.cos(a)).toFixed(2)} ${(100 + r * Math.sin(a)).toFixed(2)}`
+  return [r * Math.cos(a), r * Math.sin(a)]
+}
+const xy = (r, deg) => polar(r, deg).map((v) => v.toFixed(2)).join(' ')
+const arc = (r, from, to) => `M${xy(r, from)}A${r} ${r} 0 ${to - from > 180 ? 1 : 0} 1 ${xy(r, to)}`
+const sector = (r, from, to) => `M0 0L${xy(r, from)}A${r} ${r} 0 ${to - from > 180 ? 1 : 0} 1 ${xy(r, to)}Z`
+
+const AIM = -49 // כיוון היעד
+const TARGET = polar(62, AIM)
+const ASK = [-52, 46] // מרכז האזור הלא ידוע
+const DASHED = [95, 175] // קטע הגבול שנעשה מקווקו במצב "לא ידוע"
+
+/* הנקודה במכ״ם שאליה מתחבר הקו מן הכרטיס הפעיל */
+const ANCHOR = {
+  focused: TARGET,
+  general: polar(80, -20),
+  unknown: ASK,
 }
 
-function GeneralArt({ uid }) {
-  const dots = [
-    [64, 60],
-    [86, 48],
-    [76, 84],
-    [58, 112],
-    [92, 142],
-    [122, 150],
-    [148, 124],
-  ]
+function Radar({ svgRef }) {
   return (
-    <svg viewBox="0 0 200 200" focusable="false">
-      <defs>
-        <radialGradient id={`${uid}-beam`} cx="100" cy="100" r="97" gradientUnits="userSpaceOnUse">
-          <stop offset="0" stopColor="#3f6fc4" stopOpacity="0.5" />
-          <stop offset="1" stopColor="#3f6fc4" stopOpacity="0.16" />
-        </radialGradient>
-      </defs>
-      <circle className="c2-sp__disc c2-sp__disc--general" cx="100" cy="100" r="97" />
-      {/* אלומת סריקה רחבה */}
-      <path d={`M100 100L${pt(-42)}A97 97 0 0 1 ${pt(24)}Z`} fill={`url(#${uid}-beam)`} />
-      {dots.map(([x, y]) => (
-        <circle key={`${x}-${y}`} className="c2-sp__dot" cx={x} cy={y} r="3.2" />
+    <svg className="sp2-radar" ref={svgRef} viewBox="-112 -112 224 224" focusable="false">
+      {/* טבעות וקווי צירים */}
+      {[25, 50, 75].map((r) => (
+        <circle key={r} className="sp2-r__ring" r={r} />
       ))}
-      <circle className="c2-sp__node c2-sp__node--mid" cx="100" cy="100" r="6.5" />
+      <path className="sp2-r__axis" d="M-108 0H108M0-108V108" />
+      <path className="sp2-r__outer" d={arc(R, DASHED[1], DASHED[0] + 360)} />
+      <path className="sp2-r__outer sp2-r__outer--seg" d={arc(R, DASHED[0], DASHED[1])} />
+      <path className="sp2-r__outer sp2-r__outer--dash" d={arc(R, DASHED[0], DASHED[1])} />
+
+      {/* הגזרה: צרה (ממוקדת) ורחבה (כללית) */}
+      <path className="sp2-r__sector sp2-r__sector--narrow" d={sector(R, AIM - 11, AIM + 11)} />
+      <path className="sp2-r__sector sp2-r__sector--wide" d={sector(R, AIM - 40, AIM + 31)} />
+
+      {/* האזור הלא ידוע */}
+      <path
+        className="sp2-r__fog"
+        d={`M${ASK[0] - 36} ${ASK[1] - 4}C${ASK[0] - 34} ${ASK[1] - 30} ${ASK[0] + 8} ${ASK[1] - 34} ${ASK[0] + 30} ${ASK[1] - 18}S${ASK[0] + 38} ${ASK[1] + 26} ${ASK[0] + 6} ${ASK[1] + 30}S${ASK[0] - 38} ${ASK[1] + 22} ${ASK[0] - 36} ${ASK[1] - 4}Z`}
+      />
+      <g className="sp2-r__ask">
+        <path d={`M${ASK[0] - 6} ${ASK[1] - 8}a6.5 6.5 0 1 1 9.5 5.6c-2.4 1.4-3.5 2.8-3.5 5.4`} />
+        <circle cx={ASK[0]} cy={ASK[1] + 9.5} r="1.9" />
+      </g>
+
+      {/* היעד: טווח כללי (כללית), טווח מדויק ונקודה (ממוקדת) */}
+      <circle className="sp2-r__zone" cx={TARGET[0]} cy={TARGET[1]} r="26" />
+      <circle className="sp2-r__range" cx={TARGET[0]} cy={TARGET[1]} r="11" />
+      <circle className="sp2-r__target" cx={TARGET[0]} cy={TARGET[1]} r="5" />
+
+      <circle className="sp2-r__center" r="3.6" />
     </svg>
   )
 }
 
-function FocusedArt({ uid }) {
+/* סמלי קו קטנים לכל סוג (24×24, currentColor) */
+function KindIcon({ kind }) {
   return (
-    <svg viewBox="0 0 200 200" focusable="false">
-      <defs>
-        <radialGradient id={`${uid}-f`} cx="50%" cy="50%" r="50%">
-          <stop offset="0" stopColor="#5b80d0" stopOpacity="0.62" />
-          <stop offset="1" stopColor="#2f56b0" stopOpacity="0.78" />
-        </radialGradient>
-      </defs>
-      <circle cx="100" cy="100" r="97" fill={`url(#${uid}-f)`} />
-      <circle className="c2-sp__edge" cx="100" cy="100" r="97" />
-      {/* כוונת: קווים שחוצים את המעגל, ופינות סביב המטרה */}
-      <path className="c2-sp__cross" d="M-16 100H216M100-16V216" />
-      <path className="c2-sp__corners" d="M72 86V72h14M114 72h14v14M128 114v14h-14M86 128H72v-14" />
-      <circle className="c2-sp__target" cx="100" cy="100" r="9" />
+    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
+      <g fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+        {kind === 'focused' ? (
+          <>
+            <circle cx="12" cy="12" r="6.5" />
+            <path d="M12 2.5v4M12 17.5v4M2.5 12h4M17.5 12h4" />
+          </>
+        ) : null}
+        {kind === 'general' ? (
+          <>
+            <path d="M4 18 18.5 7.5A12 12 0 0 1 20 18z" />
+            <path d="M4 18h16" />
+          </>
+        ) : null}
+        {kind === 'unknown' ? (
+          <>
+            <circle cx="12" cy="12" r="9" strokeDasharray="2.6 3" />
+            <path d="M9.6 9.6a2.6 2.6 0 1 1 3.6 2.4c-.8.4-1.2 1-1.2 1.9" />
+          </>
+        ) : null}
+      </g>
+      {kind === 'focused' ? <circle cx="12" cy="12" r="2.2" fill="currentColor" /> : null}
+      {kind === 'unknown' ? <circle cx="12" cy="16.6" r="1.1" fill="currentColor" /> : null}
     </svg>
   )
 }
 
-const ART = { focused: FocusedArt, general: GeneralArt, unknown: UnknownArt }
+export default function WarningSpace({ title, lanes, titles }) {
+  const [active, setActive] = useState(0)
+  const wrap = useRef(null)
+  const radar = useRef(null)
+  const cards = useRef([])
+  const tabs = useRef([])
+  const [link, setLink] = useState(null)
 
-/* עקומה חלקה (Catmull-Rom → Bézier) שעוברת בכל הנקודות */
-function smoothPath(p) {
-  const f = (v) => Math.round(v * 10) / 10
-  let d = `M${f(p[0].x)} ${f(p[0].y)}`
-  for (let i = 0; i < p.length - 1; i++) {
-    const a = p[i - 1] ?? p[i]
-    const b = p[i]
-    const c = p[i + 1]
-    const e = p[i + 2] ?? c
-    d += ` C${f(b.x + (c.x - a.x) / 6)} ${f(b.y + (c.y - a.y) / 6)} ${f(c.x - (e.x - b.x) / 6)} ${f(c.y - (e.y - b.y) / 6)} ${f(c.x)} ${f(c.y)}`
-  }
-  return d
-}
-
-export default function WarningSpace({ lanes, titles }) {
-  const uid = useId().replace(/:/g, '')
-  const stage = useRef(null)
-  const circles = useRef([])
-  const [trail, setTrail] = useState(null)
+  /* הקו מן הכרטיס הפעיל אל הנקודה במכ״ם — נמדד לפי המיקום בפועל */
+  const measure = useCallback(() => {
+    const el = wrap.current
+    const svg = radar.current
+    const card = cards.current[active]
+    if (!el || !svg || !card || getComputedStyle(el).getPropertyValue('--sp2-link').trim() !== 'on') {
+      setLink(null)
+      return
+    }
+    const box = el.getBoundingClientRect()
+    const c = card.getBoundingClientRect()
+    const ctm = svg.getScreenCTM()
+    if (!ctm) return
+    const [ax, ay] = ANCHOR[KINDS[active]]
+    const p = new DOMPoint(ax, ay).matrixTransform(ctm)
+    const sx = c.left - box.left
+    const sy = c.top - box.top + Math.min(44, c.height / 2)
+    const ex = p.x - box.left
+    const ey = p.y - box.top
+    const dx = sx - ex
+    const r = (v) => Math.round(v * 10) / 10
+    setLink({
+      w: box.width,
+      h: box.height,
+      d: `M${r(sx)} ${r(sy)}C${r(sx - dx * 0.45)} ${r(sy)} ${r(ex + dx * 0.3)} ${r(ey)} ${r(ex)} ${r(ey)}`,
+      sx: r(sx),
+      sy: r(sy),
+    })
+  }, [active])
 
   useLayoutEffect(() => {
-    const el = stage.current
-    if (!el) return undefined
-    const measure = () => {
-      const s = el.getBoundingClientRect()
-      const [f, g, u] = circles.current.map((c) => {
-        const r = c.getBoundingClientRect()
-        return { x: r.left - s.left + r.width / 2, y: r.top - s.top + r.height / 2, r: (r.width / 2) * 0.97 }
-      })
-      /* במקטע רחב המסלול נכנס מן השמאל, עובר בנקודה שבתוך "מרחב לא ידוע"
-         ובמרכז "התרעה כללית", ומסתיים במטרה. במקטע צר — קו בין המרכזים. */
-      const diagonal = f.x > g.x && g.x > u.x && f.y < u.y
-      const nodes = diagonal
-        ? [
-            { x: Math.max(4, u.x - 1.22 * u.r), y: u.y + 0.42 * u.r },
-            { x: u.x - 0.07 * u.r, y: u.y + 0.21 * u.r },
-            { x: g.x, y: g.y },
-            { x: f.x, y: f.y },
-          ]
-        : [
-            { x: u.x, y: u.y },
-            { x: g.x, y: g.y },
-            { x: f.x, y: f.y },
-          ]
-      setTrail({ w: s.width, h: s.height, d: smoothPath(nodes), from: nodes[0], to: nodes[nodes.length - 1] })
-    }
     measure()
+    const el = wrap.current
+    if (!el) return undefined
     const ro = new ResizeObserver(measure)
     ro.observe(el)
     document.fonts?.ready.then(measure)
     return () => ro.disconnect()
-  }, [])
+  }, [measure])
+
+  /* חצים במקלדת בבורר: בעמוד RTL שמאלה = הבא */
+  const onKey = (e) => {
+    const step = { ArrowLeft: 1, ArrowDown: 1, ArrowRight: -1, ArrowUp: -1 }[e.key]
+    const jump = e.key === 'Home' ? 0 : e.key === 'End' ? KINDS.length - 1 : null
+    if (step == null && jump == null) return
+    e.preventDefault()
+    const next = jump ?? (active + step + KINDS.length) % KINDS.length
+    setActive(next)
+    tabs.current[next]?.focus()
+  }
 
   return (
-    <div className="c2-sp" ref={stage}>
-      {trail ? (
-        <svg className="c2-sp__trail" width={trail.w} height={trail.h} viewBox={`0 0 ${trail.w} ${trail.h}`} aria-hidden="true" focusable="false">
-          <defs>
-            <linearGradient id={`${uid}-trail`} gradientUnits="userSpaceOnUse" x1={trail.from.x} y1={trail.from.y} x2={trail.to.x} y2={trail.to.y}>
-              <stop offset="0" stopColor="#bcd3ef" />
-              <stop offset="0.5" stopColor="#6593d8" />
-              <stop offset="1" stopColor="#1c3d96" />
-            </linearGradient>
-          </defs>
-          <path d={trail.d} stroke={`url(#${uid}-trail)`} />
-        </svg>
-      ) : null}
+    <div className={`sp2 sp2--${KINDS[active]}`} ref={wrap}>
+      <header className="wrn-head sp2__head">
+        <h2 className="section-title wrn-title" id="c2-space-title">
+          {title}
+        </h2>
+        <span className="gold-rule" aria-hidden="true" />
+      </header>
 
-      {KINDS.map((kind, i) => {
-        const Art = ART[kind]
-        return (
-          <div key={kind} className={`c2-sp__kind c2-sp__kind--${kind}`}>
-            <div
-              className="c2-sp__circle"
-              aria-hidden="true"
+      <div className="sp2-tabs" role="radiogroup" aria-labelledby="c2-space-title">
+        {KINDS.map((kind, i) => (
+          <button
+            key={kind}
+            type="button"
+            role="radio"
+            aria-checked={i === active}
+            tabIndex={i === active ? 0 : -1}
+            className={`sp2-tab${i === active ? ' is-on' : ''}`}
+            ref={(el) => {
+              tabs.current[i] = el
+            }}
+            onClick={() => setActive(i)}
+            onKeyDown={onKey}
+          >
+            {titles[i]}
+          </button>
+        ))}
+      </div>
+
+      <ul className="sp2-cards">
+        {KINDS.map((kind, i) => {
+          const on = i === active
+          return (
+            <li
+              key={kind}
+              className={`sp2-card${on ? ' is-on' : ''}`}
               ref={(el) => {
-                circles.current[i] = el
+                cards.current[i] = el
               }}
             >
-              <Art uid={`${uid}-${kind}`} />
-            </div>
-            <div className="c2-sp__text">
-              <h3 className="c2-sp__title">{titles[i]}</h3>
-              <span className="c2-sp__rule" aria-hidden="true" />
-              <p className="c2-sp__para">{lanes[i]}</p>
-            </div>
-          </div>
-        )
-      })}
+              <div className="sp2-card__head">
+                <span className="sp2-card__icon">
+                  <KindIcon kind={kind} />
+                </span>
+                <h3 className="sp2-card__title">
+                  <button type="button" className="sp2-card__btn" aria-pressed={on} onClick={() => setActive(i)}>
+                    {titles[i]}
+                  </button>
+                </h3>
+              </div>
+              <p className="sp2-card__text">{lanes[i]}</p>
+            </li>
+          )
+        })}
+      </ul>
+
+      <div className="sp2__visual" aria-hidden="true">
+        <div className="sp2-panel">
+          <Radar svgRef={radar} />
+        </div>
+      </div>
+
+      {link ? (
+        <svg className="sp2-link" width={link.w} height={link.h} viewBox={`0 0 ${link.w} ${link.h}`} aria-hidden="true" focusable="false">
+          <g key={active} className="sp2-link__in">
+            <path d={link.d} />
+            <circle cx={link.sx} cy={link.sy} r="3.5" />
+          </g>
+        </svg>
+      ) : null}
     </div>
   )
 }
