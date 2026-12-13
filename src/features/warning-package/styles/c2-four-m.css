@@ -1,0 +1,146 @@
+/* ============================================================
+   "מארז התרעה" — פרק 2, "ארבעת המ״מים" (שקפים 37–38)
+   ------------------------------------------------------------
+   מסך סרטון נפרד (‎#c2-four-m, ‎.c2-vscreen): רק הכותרת, קו הזהב הקצר
+   והנגן, ממורכזים בגובה החלון שמתחת ל-Header, וחץ זהב עדין שמסמן שיש
+   המשך. משפט הפתיחה, המצפן, כרטיסי ארבעת המ״מים והפסקאות עברו למקטע
+   הבא (‎#c2-four-m-content, ‎.c2-4m-next), כך ששום חלק ממנו אינו נראה
+   במסך הסרטון. שינוי עיצובי בלבד; הטקסט בא כמות שהוא מ-data/chapter-2.js.
+
+   גודל הנגן נקבע ברוחב, מתוך הגובה הפנוי (16:9): עד 1120px, וקטן יותר
+   כשהחלון נמוך — כך שכל הנגן נכנס מעל קו הקיפול. כל בורר מתחיל ב-‎.wrn-c2
+   וב-‎.c2-vscreen / ‎.c2-4m-next, ולכן הקובץ אינו משפיע על סרטונים או
+   מקטעים אחרים.
+   ============================================================ */
+
+/* מה שתופס את ראש החלון: ה-Header, ומתחת ל-1080px גם פס "תוכן הפרק" */
+.wrn-c2 {
+  --c2-vs-top: var(--header-h);
+}
+
+@media (max-width: 1079px) {
+  .wrn-c2 {
+    --c2-vs-top: calc(var(--header-h) + var(--chnav-bar-h));
+  }
+}
+
+/* ---------- מסך הסרטון ---------- */
+.wrn-c2 .wrn-sec.c2-vscreen {
+  --vs-pad: clamp(24px, 3.4vh, 44px);
+  --vs-gap: clamp(20px, 2.8vh, 34px);
+  --vs-arrow: 30px;
+  /* הכותרת וקו הזהב שמתחתיה */
+  --vs-head: 80px;
+  /* הגובה שנשאר לנגן: החלון, פחות ה-Header (והפס), קיזוז הגלילה של 16px
+     (scroll-padding-top ב-html), הריפוד, הכותרת, החץ ושני הרווחים */
+  --vs-room: calc(100svh - var(--c2-vs-top) - 16px - 2 * var(--vs-pad) - var(--vs-head) - var(--vs-arrow) - 2 * var(--vs-gap));
+  --vs-w: min(100%, max(300px, min(1120px, var(--vs-room) * 16 / 9)));
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--vs-gap);
+  min-height: calc(100vh - var(--header-h));
+  min-height: calc(100svh - var(--header-h));
+  /* הריפוד התחתון מקזז את מה שמכסה את ראש המקטע כשמגיעים אליו מן התפריט,
+     כדי שהמרכוז יהיה בתוך החלק הגלוי שלו */
+  padding-block: var(--vs-pad) calc(var(--vs-pad) + var(--c2-vs-top) - var(--header-h) + 16px);
+}
+
+.wrn-c2 .wrn-sec.c2-vscreen > * + * {
+  margin-top: 0;
+}
+
+/* הכותרת ברוחב הנגן: מיושרת לקצה הימני שלו, וקו הזהב מתחתיה */
+.wrn-c2 .c2-vscreen > .wrn-head {
+  width: var(--vs-w);
+}
+
+.wrn-c2 .c2-vscreen .wrn-video {
+  width: var(--vs-w);
+  margin: 0;
+}
+
+/* המסגרת: פינות מעוגלות, קו דק וצל עדין; בפנים רק כפתור ההפעלה, שם
+   הסרטון והכיתוב — על רקע נייבי כהה עם מעבר גוון עדין */
+.wrn-c2 .c2-vscreen .wrn-video__frame {
+  gap: clamp(14px, 1.5vw, 22px);
+  border: 1px solid rgba(196, 163, 71, 0.34);
+  border-radius: 16px;
+  background:
+    radial-gradient(90% 110% at 50% 34%, rgba(26, 64, 96, 0.55) 0%, rgba(26, 64, 96, 0) 62%),
+    linear-gradient(165deg, #0d2a44 0%, #081d33 55%, #051426 100%);
+  box-shadow:
+    0 22px 46px -30px rgba(7, 26, 45, 0.5),
+    0 2px 8px rgba(7, 26, 45, 0.06);
+}
+
+.wrn-c2 .c2-vscreen .wrn-video__play {
+  width: clamp(60px, 5.2vw, 92px);
+}
+
+.wrn-c2 .c2-vscreen .wrn-video__name {
+  font-size: clamp(1.375rem, 1.45vw, 1.875rem);
+}
+
+.wrn-c2 .c2-vscreen .wrn-video__pending {
+  font-size: clamp(16px, 0.95vw, 18px);
+}
+
+/* החץ: קטן, זהב מעומעם, לא לחיץ — רק סימן שיש תוכן בהמשך הגלילה */
+.wrn-c2 .c2-vscreen__more {
+  display: block;
+  flex: none;
+  width: 24px;
+  height: 14px;
+  /* גובה השורה של החץ נשמר (‎--vs-arrow) כדי שהחישוב של גובה הנגן יתאים */
+  margin-block: calc((var(--vs-arrow) - 14px) / 2);
+  overflow: visible;
+  fill: none;
+  stroke: rgba(176, 146, 72, 0.62);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+/* ---------- התוכן שאחרי הסרטון ---------- */
+/* המשך של אותו נושא: בלי קו מפריד — החץ כבר מוביל אליו */
+.wrn-c2 .wrn-sec.c2-4m-next {
+  padding-top: clamp(40px, 4.2vw, 64px);
+}
+
+.wrn-c2 .wrn-sec.c2-4m-next::before {
+  content: none;
+}
+
+/* משפט הפתיחה והמצפן בשורה אחת, באותה חלוקה של כרטיסי ארבעת המ״מים
+   שמתחתיהם: המשפט מעל "מי?", המצפן מעל "מה?" */
+.wrn-c2 .c2-4m-intro {
+  display: grid;
+  align-items: center;
+  gap: 18px;
+}
+
+.wrn-c2 .c2-4m-intro .c2-art-panel {
+  padding-block: 18px;
+}
+
+.wrn-c2 .c2-4m-intro .c2-art {
+  max-width: 300px;
+}
+
+@container (min-width: 700px) {
+  .wrn-c2 .c2-4m-intro {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* ---------- מסך צר ---------- */
+@media (max-width: 767px) {
+  .wrn-c2 .wrn-sec.c2-vscreen {
+    --vs-head: 64px;
+    --vs-w: 100%;
+  }
+}

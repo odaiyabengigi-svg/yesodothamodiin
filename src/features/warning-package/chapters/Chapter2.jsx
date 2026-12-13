@@ -1,5 +1,5 @@
 import * as d from '../data/chapter-2.js'
-import { Prose, Section, SubHead } from '../components/parts'
+import { Prose, Section, SubHead, VideoArea } from '../components/parts'
 import { PagedChoice, QuizStepper } from '../interactions/exercises'
 import WarningSpace from './chapter2/WarningSpace'
 import WarningLadder from './chapter2/WarningLadder'
@@ -9,6 +9,7 @@ import ReadinessGauge from './chapter2/ReadinessGauge'
 import { AuthorityArt, CompassArt, ResponsibilityArt } from './chapter2/art'
 import { ui } from '../data/ui'
 import '../styles/chapter-2.css'
+import '../styles/c2-four-m.css'
 import '../styles/c2-basics.css'
 
 /* פרק 2 — "יסודות ההתרעה" (שקפים 29–56). כאן רק ההרכבה; כל הטקסט בא
@@ -74,7 +75,7 @@ export default function Chapter2() {
         <PagedChoice id="c2-concepts" pages={d.concepts.pages} terms={d.concepts.terms} />
       </Section>
 
-      {/* שקף 34 — זהה לשקף 38, ולכן מוצג פעם אחת בלבד, יחד עם הסרטון (למטה) */}
+      {/* שקף 34 — זהה לשקף 38, ולכן מוצג פעם אחת בלבד, במקטע שאחרי הסרטון (למטה) */}
 
       {/* שקף 35 — שלושה מעגלים באלכסון ומסלול נקודות ביניהם, והטקסט של כל
           מצב ליד המעגל שלו (chapter2/WarningSpace) */}
@@ -89,15 +90,24 @@ export default function Chapter2() {
         <Prose paras={d.space2.paras} className="c2-paras" />
       </Section>
 
-      {/* שקפים 37–38 (ושקף 34, שזהה ל-38): הסרטון, ולצדו משפט הפתיחה והמצפן;
-          אחריהם מטריצת ארבעת המ״מים והפסקאות שאחריה */}
-      <Section id="c2-four-m" slides={[34, 37, 38]} title={d.fourMVideo.title}>
-        <VideoRow title={d.fourMVideo.title} slide={37}>
+      {/* שקף 37: מסך סרטון נפרד — רק הכותרת, קו הזהב והנגן, ממורכזים בגובה
+          החלון, וחץ עדין שמסמן שיש המשך (c2-four-m.css) */}
+      <Section id="c2-four-m" slides={37} title={d.fourMVideo.title} className="c2-vscreen">
+        <VideoArea title={d.fourMVideo.title} slide={37} />
+        <svg className="c2-vscreen__more" viewBox="0 0 24 14" aria-hidden="true" focusable="false">
+          <path d="M3 3.5l9 7.5 9-7.5" />
+        </svg>
+      </Section>
+
+      {/* שקף 38 (ושקף 34, שזהה לו) — המשך הנושא, מתחת למסך הסרטון: משפט
+          הפתיחה והמצפן, מטריצת ארבעת המ״מים והפסקאות שאחריה */}
+      <Section id="c2-four-m-content" slides={[34, 38]} label={d.fourM2.title} className="c2-4m-next">
+        <div className="c2-4m-intro">
           <p className="c2-vrow__lead">{d.fourM2.intro}</p>
           <figure className="c2-art-panel">
             <CompassArt label={ui.artCompass} />
           </figure>
-        </VideoRow>
+        </div>
         <FourMGrid items={d.fourM2.items} label={d.fourM2.title} />
         <Paras paras={d.fourM2.paras} keyAt={1} />
       </Section>
