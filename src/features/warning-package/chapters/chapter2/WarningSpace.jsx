@@ -1,156 +1,207 @@
-import { useId } from 'react'
-import Icon from '../../../../components/Icons/Icons'
+import { useId, useLayoutEffect, useRef, useState } from 'react'
 import '../../styles/c2-space.css'
 
-/* ---------- "מרחב ההתרעה" (שקף 35) — שלוש עמודות ----------
-   שלושת המצבים שבשקף, מימין לשמאל: פרק זמן מדויק, פרק זמן יחסי, ומרחב
-   שאי אפשר לאמוד. בכל עמודה: מכ"ם (SVG), ציר זמן שמסתיים באירוע (הדגל),
-   כותרת, קו זהב ופסקת ההסבר — הפסקה עצמה מן המצגת, כטקסט חי.
-   המכ"ם וציר הזמן דקורטיביים (aria-hidden): כל המידע נמצא בכותרת ובפסקה. */
+/* ---------- "מרחב ההתרעה" (שקף 35) — קומפוזיציה אלכסונית ----------
+   שלושה מעגלים בגווני כחול, מן השמאלי-התחתון אל הימני-העליון:
+   מרחב לא ידוע (תכלת חיוור ומטושטש, נקודות מפוזרות וסימן שאלה) ←
+   התרעה כללית (כחול ביניים שקוף, אלומת סריקה רחבה) ← התרעה ממוקדת (כחול
+   עמוק עם מסגרת חדה, נקודת מטרה בכוונת). מסלול מעוגל של נקודות קטנות
+   מחבר ביניהם — מתכלת חלש אל כחול עמוק — ומסתיים במטרה, בלי להמשיך הלאה.
 
-const KINDS = ['exact', 'relative', 'unknown']
+   הכותרת והפסקה של כל מצב ליד המעגל שלו: הכותרות (ui.spaceKinds) והפסקאות
+   מן השקף כפי שהן, בסדר שלהן ב-DOM (ממוקדת · כללית · לא ידוע). המעגלים
+   והמסלול קישוט בלבד (aria-hidden).
 
-/* נקודה על היקף מעגל; זווית במעלות, 0 = ימינה, עם כיוון השעון (כמו ב-SVG) */
-const pt = (r, deg) => {
-  const a = (deg * Math.PI) / 180
-  return [+(r * Math.cos(a)).toFixed(2), +(r * Math.sin(a)).toFixed(2)]
-}
+   המיקום ב-CSS (c2-space.css): במקטע רחב — רשת שבה המעגלים בשורה העליונה
+   והטקסטים בתאים משלהם, כך שאינם חופפים; במקטע צר — שלושת המצבים זה מתחת
+   לזה. המסלול מחושב כאן לפי מרכזי המעגלים בפועל, ולכן הוא נכון בכל רוחב. */
 
-/* גזרה ממרכז המכ"ם, מזווית from עד זווית to */
-const sector = (r, from, to) => {
-  const [x1, y1] = pt(r, from)
-  const [x2, y2] = pt(r, to)
-  return `M0 0L${x1} ${y1}A${r} ${r} 0 ${to - from > 180 ? 1 : 0} 1 ${x2} ${y2}Z`
-}
+const KINDS = ['focused', 'general', 'unknown']
 
-const R = 100
-const RINGS = [20, 40, 60, 80]
+/* ---- המעגלים: viewBox ‏200×200, המעגל במרכז ברדיוס 98 ---- */
 
-function Rings() {
+function UnknownArt({ uid }) {
+  const dots = [
+    [62, 46, 2.6],
+    [120, 58, 2.2],
+    [150, 88, 2.6],
+    [38, 96, 2.2],
+    [152, 128, 1.8],
+    [66, 150, 2.4],
+    [130, 154, 2.6],
+    [100, 176, 2],
+    [44, 132, 1.6],
+    [104, 28, 1.8],
+  ]
   return (
-    <g className="c2-sp__rings">
-      {RINGS.map((r) => (
-        <circle key={r} r={r} />
+    <svg viewBox="0 0 200 200" focusable="false">
+      <defs>
+        <radialGradient id={`${uid}-u`} cx="50%" cy="50%" r="50%">
+          <stop offset="0" stopColor="#dbe8f8" stopOpacity="0.5" />
+          <stop offset="1" stopColor="#b8d0ee" stopOpacity="0.62" />
+        </radialGradient>
+        <filter id={`${uid}-soft`} x="-10%" y="-10%" width="120%" height="120%">
+          <feGaussianBlur stdDeviation="1.8" />
+        </filter>
+      </defs>
+      <circle cx="100" cy="100" r="97" fill={`url(#${uid}-u)`} filter={`url(#${uid}-soft)`} />
+      {dots.map(([x, y, r]) => (
+        <circle key={`${x}-${y}`} className="c2-sp__dot c2-sp__dot--faint" cx={x} cy={y} r={r} />
       ))}
-    </g>
+      {/* סימן שאלה עדין, בקו */}
+      <path className="c2-sp__ask" d="M86 68a14 14 0 1 1 21 12c-5 3-7 6-7 12" />
+      <circle className="c2-sp__askDot" cx="100" cy="104" r="3.6" />
+      {/* נקודת המעבר של המסלול */}
+      <circle className="c2-sp__node c2-sp__node--light" cx="93" cy="121" r="5.5" />
+    </svg>
   )
 }
 
-/* התרעה ממוקדת: מכ"ם מלא, ונקודה אחת מדויקת בתוך טבעת זהב */
-function RadarExact() {
-  return (
-    <>
-      <Rings />
-      <g className="c2-sp__axes">
-        <path d={`M${-R - 12} 0H${R + 12}M0 ${-R - 12}V${R + 12}`} />
-        <path className="c2-sp__diag" d={`M${pt(R, -135)}L${pt(R, 45)}M${pt(R, -45)}L${pt(R, 135)}`} />
-      </g>
-      <circle className="c2-sp__outer" r={R} />
-      <circle className="c2-sp__center" r="2.6" />
-      <circle className="c2-sp__target" cx="34" cy="-27" r="15" />
-      <circle className="c2-sp__dot" cx="34" cy="-27" r="5.5" />
-    </>
-  )
+/* גזרה ממרכז המעגל: זוויות במעלות, 0 = ימינה, עם כיוון השעון */
+const pt = (deg, r = 97) => {
+  const a = (deg * Math.PI) / 180
+  return `${(100 + r * Math.cos(a)).toFixed(2)} ${(100 + r * Math.sin(a)).toFixed(2)}`
 }
 
-/* התרעה כללית: גזרה רחבה ושקופה, והנקודה איפשהו בתוכה */
-function RadarRelative({ uid }) {
+function GeneralArt({ uid }) {
+  const dots = [
+    [64, 60],
+    [86, 48],
+    [76, 84],
+    [58, 112],
+    [92, 142],
+    [122, 150],
+    [148, 124],
+  ]
   return (
-    <>
+    <svg viewBox="0 0 200 200" focusable="false">
       <defs>
-        <radialGradient id={`${uid}-beam`} cx="0" cy="0" r={R} gradientUnits="userSpaceOnUse">
-          <stop offset="0" stopColor="var(--teal)" stopOpacity="0.08" />
-          <stop offset="1" stopColor="var(--teal)" stopOpacity="0.5" />
+        <radialGradient id={`${uid}-beam`} cx="100" cy="100" r="97" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stopColor="#3f6fc4" stopOpacity="0.5" />
+          <stop offset="1" stopColor="#3f6fc4" stopOpacity="0.16" />
         </radialGradient>
       </defs>
-      <path className="c2-sp__beam" d={sector(R, -60, 46)} fill={`url(#${uid}-beam)`} />
-      <Rings />
-      <g className="c2-sp__axes">
-        <path d={`M${-R - 12} 0H${R + 12}M0 ${-R - 12}V${R + 12}`} />
-      </g>
-      <circle className="c2-sp__outer" r={R} />
-      <circle className="c2-sp__center" r="2.6" />
-      <circle className="c2-sp__dot" cx="40" cy="-6" r="5.5" />
-    </>
+      <circle className="c2-sp__disc c2-sp__disc--general" cx="100" cy="100" r="97" />
+      {/* אלומת סריקה רחבה */}
+      <path d={`M100 100L${pt(-42)}A97 97 0 0 1 ${pt(24)}Z`} fill={`url(#${uid}-beam)`} />
+      {dots.map(([x, y]) => (
+        <circle key={`${x}-${y}`} className="c2-sp__dot" cx={x} cy={y} r="3.2" />
+      ))}
+      <circle className="c2-sp__node c2-sp__node--mid" cx="100" cy="100" r="6.5" />
+    </svg>
   )
 }
 
-/* מרחב לא ידוע: חצי המכ"ם השמאלי דוהה, הקווים בו מקווקווים, וסימן שאלה */
-function RadarUnknown({ uid }) {
+function FocusedArt({ uid }) {
   return (
-    <>
+    <svg viewBox="0 0 200 200" focusable="false">
       <defs>
-        <radialGradient id={`${uid}-beam`} cx="0" cy="0" r={R} gradientUnits="userSpaceOnUse">
-          <stop offset="0" stopColor="var(--teal)" stopOpacity="0.1" />
-          <stop offset="1" stopColor="var(--teal)" stopOpacity="0.48" />
+        <radialGradient id={`${uid}-f`} cx="50%" cy="50%" r="50%">
+          <stop offset="0" stopColor="#5b80d0" stopOpacity="0.62" />
+          <stop offset="1" stopColor="#2f56b0" stopOpacity="0.78" />
         </radialGradient>
-        <radialGradient id={`${uid}-haze`} cx="-48" cy="-30" r="80" gradientUnits="userSpaceOnUse">
-          <stop offset="0" stopColor="var(--gold)" stopOpacity="0.16" />
-          <stop offset="1" stopColor="var(--gold)" stopOpacity="0" />
-        </radialGradient>
-        <linearGradient id={`${uid}-fade`} x1={-R} y1="0" x2="12" y2="0" gradientUnits="userSpaceOnUse">
-          <stop offset="0" stopColor="#fff" stopOpacity="0.06" />
-          <stop offset="1" stopColor="#fff" stopOpacity="1" />
-        </linearGradient>
-        <mask id={`${uid}-mask`} maskUnits="userSpaceOnUse" x={-R - 20} y={-R - 20} width={2 * R + 40} height={2 * R + 40}>
-          <rect x={-R - 20} y={-R - 20} width={2 * R + 40} height={2 * R + 40} fill={`url(#${uid}-fade)`} />
-        </mask>
       </defs>
-      <circle className="c2-sp__haze" cx="-48" cy="-30" r="80" fill={`url(#${uid}-haze)`} />
-      <g mask={`url(#${uid}-mask)`}>
-        <path className="c2-sp__beam" d={sector(R, -62, 140)} fill={`url(#${uid}-beam)`} />
-        <Rings />
-        <path className="c2-sp__outer" d={`M0 ${-R}A${R} ${R} 0 0 1 0 ${R}`} />
-      </g>
-      <g className="c2-sp__axes">
-        <path d={`M0 0H${R + 12}M0 0V${R + 12}`} />
-      </g>
-      <g className="c2-sp__dashed">
-        <path d={`M0 ${R}A${R} ${R} 0 0 1 0 ${-R}`} />
-        <path d={`M0 0V${-R - 12}`} />
-        <path className="c2-sp__faint" d={`M0 0H${-R - 12}`} />
-      </g>
-      <path className="c2-sp__cross" d="M-76 30h16M-68 22v16" />
-      <circle className="c2-sp__center" r="2.6" />
-      <g className="c2-sp__ask">
-        <circle cx="-50" cy="-38" r="15" />
-        <text x="-50" y="-38" dy="0.36em" textAnchor="middle">
-          ?
-        </text>
-      </g>
-    </>
+      <circle cx="100" cy="100" r="97" fill={`url(#${uid}-f)`} />
+      <circle className="c2-sp__edge" cx="100" cy="100" r="97" />
+      {/* כוונת: קווים שחוצים את המעגל, ופינות סביב המטרה */}
+      <path className="c2-sp__cross" d="M-16 100H216M100-16V216" />
+      <path className="c2-sp__corners" d="M72 86V72h14M114 72h14v14M128 114v14h-14M86 128H72v-14" />
+      <circle className="c2-sp__target" cx="100" cy="100" r="9" />
+    </svg>
   )
 }
 
-const RADARS = { exact: RadarExact, relative: RadarRelative, unknown: RadarUnknown }
+const ART = { focused: FocusedArt, general: GeneralArt, unknown: UnknownArt }
 
-/* lanes — שלוש הפסקאות של השקף; titles — שמות שלושת המצבים (data/ui.js) */
+/* עקומה חלקה (Catmull-Rom → Bézier) שעוברת בכל הנקודות */
+function smoothPath(p) {
+  const f = (v) => Math.round(v * 10) / 10
+  let d = `M${f(p[0].x)} ${f(p[0].y)}`
+  for (let i = 0; i < p.length - 1; i++) {
+    const a = p[i - 1] ?? p[i]
+    const b = p[i]
+    const c = p[i + 1]
+    const e = p[i + 2] ?? c
+    d += ` C${f(b.x + (c.x - a.x) / 6)} ${f(b.y + (c.y - a.y) / 6)} ${f(c.x - (e.x - b.x) / 6)} ${f(c.y - (e.y - b.y) / 6)} ${f(c.x)} ${f(c.y)}`
+  }
+  return d
+}
+
 export default function WarningSpace({ lanes, titles }) {
-  const uid = `c2sp${useId().replace(/[^a-zA-Z0-9]/g, '')}`
+  const uid = useId().replace(/:/g, '')
+  const stage = useRef(null)
+  const circles = useRef([])
+  const [trail, setTrail] = useState(null)
+
+  useLayoutEffect(() => {
+    const el = stage.current
+    if (!el) return undefined
+    const measure = () => {
+      const s = el.getBoundingClientRect()
+      const [f, g, u] = circles.current.map((c) => {
+        const r = c.getBoundingClientRect()
+        return { x: r.left - s.left + r.width / 2, y: r.top - s.top + r.height / 2, r: (r.width / 2) * 0.97 }
+      })
+      /* במקטע רחב המסלול נכנס מן השמאל, עובר בנקודה שבתוך "מרחב לא ידוע"
+         ובמרכז "התרעה כללית", ומסתיים במטרה. במקטע צר — קו בין המרכזים. */
+      const diagonal = f.x > g.x && g.x > u.x && f.y < u.y
+      const nodes = diagonal
+        ? [
+            { x: Math.max(4, u.x - 1.22 * u.r), y: u.y + 0.42 * u.r },
+            { x: u.x - 0.07 * u.r, y: u.y + 0.21 * u.r },
+            { x: g.x, y: g.y },
+            { x: f.x, y: f.y },
+          ]
+        : [
+            { x: u.x, y: u.y },
+            { x: g.x, y: g.y },
+            { x: f.x, y: f.y },
+          ]
+      setTrail({ w: s.width, h: s.height, d: smoothPath(nodes), from: nodes[0], to: nodes[nodes.length - 1] })
+    }
+    measure()
+    const ro = new ResizeObserver(measure)
+    ro.observe(el)
+    document.fonts?.ready.then(measure)
+    return () => ro.disconnect()
+  }, [])
+
   return (
-    <ul className="c2-sp" role="list">
-      {lanes.map((text, i) => {
-        const kind = KINDS[i]
-        const Radar = RADARS[kind]
+    <div className="c2-sp" ref={stage}>
+      {trail ? (
+        <svg className="c2-sp__trail" width={trail.w} height={trail.h} viewBox={`0 0 ${trail.w} ${trail.h}`} aria-hidden="true" focusable="false">
+          <defs>
+            <linearGradient id={`${uid}-trail`} gradientUnits="userSpaceOnUse" x1={trail.from.x} y1={trail.from.y} x2={trail.to.x} y2={trail.to.y}>
+              <stop offset="0" stopColor="#bcd3ef" />
+              <stop offset="0.5" stopColor="#6593d8" />
+              <stop offset="1" stopColor="#1c3d96" />
+            </linearGradient>
+          </defs>
+          <path d={trail.d} stroke={`url(#${uid}-trail)`} />
+        </svg>
+      ) : null}
+
+      {KINDS.map((kind, i) => {
+        const Art = ART[kind]
         return (
-          <li key={kind} className={`c2-sp__col c2-sp__col--${kind}`}>
-            <svg className="c2-sp__radar" viewBox="-124 -124 248 248" aria-hidden="true" focusable="false">
-              <Radar uid={`${uid}-${kind}`} />
-            </svg>
-            <span className="c2-sp__time" aria-hidden="true">
-              <span className="c2-sp__bar" />
-              <span className="c2-sp__event">
-                <Icon name="flag" size={17} />
-              </span>
-            </span>
-            <h3 className="c2-sp__title">
-              {titles[i]}
-            </h3>
-            <span className="c2-sp__rule" aria-hidden="true" />
-            <p className="c2-sp__text">{text}</p>
-          </li>
+          <div key={kind} className={`c2-sp__kind c2-sp__kind--${kind}`}>
+            <div
+              className="c2-sp__circle"
+              aria-hidden="true"
+              ref={(el) => {
+                circles.current[i] = el
+              }}
+            >
+              <Art uid={`${uid}-${kind}`} />
+            </div>
+            <div className="c2-sp__text">
+              <h3 className="c2-sp__title">{titles[i]}</h3>
+              <span className="c2-sp__rule" aria-hidden="true" />
+              <p className="c2-sp__para">{lanes[i]}</p>
+            </div>
+          </div>
         )
       })}
-    </ul>
+    </div>
   )
 }
