@@ -6,9 +6,10 @@ import WarningLadder from './chapter2/WarningLadder'
 import VideoRow from './chapter2/VideoRow'
 import FourMGrid from './chapter2/FourMGrid'
 import ReadinessGauge from './chapter2/ReadinessGauge'
-import { AuthorityArt, CompassArt, ResponsibilityArt, SharedLanguageArt } from './chapter2/art'
+import { AuthorityArt, CompassArt, ResponsibilityArt } from './chapter2/art'
 import { ui } from '../data/ui'
 import '../styles/chapter-2.css'
+import '../styles/c2-basics.css'
 
 /* פרק 2 — "יסודות ההתרעה" (שקפים 29–56). כאן רק ההרכבה; כל הטקסט בא
    מ-data/chapter-2.js. העיצוב — styles/chapter-2.css (כולו תחת ‎.wrn-c2),
@@ -58,13 +59,10 @@ export default function Chapter2() {
       {/* שקף 29 ("נושאי הלמידה") הוסר בכוונה — הפרק נפתח ישר בסרטון, כמו
           פרקי "מעגל המודיעין". ראו REMOVED ב-qa/check-content.mjs. */}
 
-      {/* שקפים 30–31: הסרטון ולצדו המחשת השיח קמ״ן–מפקד, ואחריהם הטקסט */}
-      <Section id="c2-basics" slides={[30, 31]} title={d.basicsVideo.title}>
-        <VideoRow title={d.basicsVideo.title} slide={30}>
-          <figure className="c2-art-panel">
-            <SharedLanguageArt label={ui.artSharedLanguage} />
-          </figure>
-        </VideoRow>
+      {/* שקפים 30–31: הסרטון לבדו, רחב וממורכז, ומתחתיו עמודת קריאה ממורכזת
+          שהטקסט בה מיושר לימין (styles/c2-basics.css) */}
+      <Section id="c2-basics" slides={[30, 31]} title={d.basicsVideo.title} className="c2-basics">
+        <VideoRow title={d.basicsVideo.title} slide={30} />
         <div className="c2-read">
           <SubHead>{d.language.title}</SubHead>
           <Paras paras={d.language.paras} keyAt={1} />
