@@ -470,11 +470,13 @@
 /* ---------- מוכנות הכוחות: ראו c2-readiness.css ---------- */
 
 /* ---------- ארבעת המ״מים: מטריצה 2×2 ----------
-   כרטיסים בהירים: תמונה למעלה — באותו גובה בכל הכרטיסים — ורצועת תוכן
-   לבנה למטה: הכותרת מימין, ההסבר לצדה והחץ העגול משמאל. מסגרת דקה וצל
-   עדין מאוד; בלי קווי זהב ובלי רקע כהה, גם בכרטיס הפתוח. */
+   כרטיסי מידע סטטיים: תמונה למעלה — באותו יחס בכל הכרטיסים — ורצועת תוכן
+   לבנה למטה: מילת השאלה מימין וההסבר לצדה, ברוחב שנשאר. כל הכרטיסים
+   באותו רוחב ובאותו גובה; מסגרת דקה וצל רך מאוד. אין כפתור, חץ, מצב פתוח,
+   תנועה או תגובה למעבר עכבר. */
 .wrn-c2 .c2-4m {
   display: grid;
+  grid-auto-rows: 1fr; /* כל השורות — וכך כל הכרטיסים — באותו גובה */
   gap: 22px;
   max-width: var(--c2-max);
   margin-bottom: 0;
@@ -489,7 +491,6 @@
 }
 
 .wrn-c2 .c2-4m__card {
-  position: relative;
   display: grid;
   grid-template-rows: auto 1fr;
   overflow: hidden;
@@ -497,20 +498,6 @@
   border-radius: 14px;
   background: var(--white);
   box-shadow: 0 4px 14px rgba(8, 31, 49, 0.07);
-  cursor: pointer;
-  transition:
-    border-color var(--c2-dur) ease-out,
-    box-shadow var(--c2-dur) ease-out;
-}
-
-.wrn-c2 .c2-4m__card:hover {
-  border-color: #bccfcb;
-  box-shadow: 0 6px 18px rgba(8, 31, 49, 0.09);
-}
-
-.wrn-c2 .c2-4m__card:has(.c2-4m__btn:focus-visible) {
-  outline: 3px solid var(--teal);
-  outline-offset: 3px;
 }
 
 /* גובה אחיד: אותו יחס בכל הכרטיסים, והתמונה ממלאת אותו בלי מתיחה */
@@ -525,16 +512,18 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 300ms ease-out;
 }
 
+/* רצועת התוכן: ריווח פנימי אחיד מכל הצדדים; ההסבר ממלא את כל הרוחב
+   שמשמאל למילת השאלה (גם את המקום שבו היה החץ) */
 .wrn-c2 .c2-4m__body {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
-  gap: 4px 18px;
-  padding: 16px 22px 18px;
+  column-gap: clamp(16px, 1.8cqi, 24px);
+  padding: clamp(18px, 1.8cqi, 24px);
   background: var(--white);
+  text-align: right;
 }
 
 .wrn-c2 .c2-4m__q {
@@ -544,70 +533,11 @@
   color: var(--navy);
 }
 
-/* הכותרת היא הכפתור; שטח הלחיצה נמתח על כל הכרטיס */
-.wrn-c2 .c2-4m__btn {
-  padding: 0;
-  border: 0;
-  background: none;
-  font: inherit;
-  color: inherit;
-  cursor: pointer;
-}
-
-.wrn-c2 .c2-4m__btn::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-}
-
-.wrn-c2 .c2-4m__btn:focus-visible {
-  outline: none;
-}
-
 .wrn-c2 .c2-4m__text {
   max-width: none;
   margin: 0;
   line-height: 1.5;
   color: var(--ink-soft);
-  transition: color var(--c2-dur) ease-out;
-}
-
-.wrn-c2 .c2-4m__mark {
-  display: grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  border: 1px solid #cdd6d3;
-  border-radius: 50%;
-  background: var(--white);
-  color: var(--teal);
-  transition:
-    transform var(--c2-dur) ease-out,
-    background-color var(--c2-dur) ease-out,
-    border-color var(--c2-dur) ease-out,
-    color var(--c2-dur) ease-out;
-}
-
-/* פתוח: התמונה מתקרבת מעט, המסגרת בטורקיז עדין, ההסבר כהה יותר והחץ
-   מתהפך — הכול על רקע בהיר. משקל הטקסט אינו משתנה, כך שהשורות לא זזות. */
-.wrn-c2 .c2-4m__card.is-on {
-  border-color: #9cc3be;
-  box-shadow: 0 6px 18px rgba(8, 31, 49, 0.09);
-}
-
-.wrn-c2 .c2-4m__card.is-on .c2-4m__media img {
-  transform: scale(1.04);
-}
-
-.wrn-c2 .c2-4m__card.is-on .c2-4m__text {
-  color: var(--navy);
-}
-
-.wrn-c2 .c2-4m__card.is-on .c2-4m__mark {
-  border-color: var(--teal);
-  background: var(--teal);
-  color: var(--white);
-  transform: rotate(180deg);
 }
 
 /* ---------- טקסט ולצדו איור (הסמכות של הרמות הכפופות) ---------- */
@@ -638,15 +568,6 @@
 
   .wrn-c2 .wrn-quiz__bar {
     flex-basis: 100%;
-  }
-
-  .wrn-c2 .c2-4m__body {
-    grid-template-columns: minmax(0, 1fr) auto;
-  }
-
-  .wrn-c2 .c2-4m__text {
-    grid-column: 1 / -1;
-    grid-row: 2;
   }
 
   .wrn-c2 .wrn-prose p.c2-key {
@@ -876,15 +797,7 @@
 /* ---------- תנועה ---------- */
 @media (prefers-reduced-motion: reduce) {
   .wrn-c2 .wrn-quiz--concepts .wrn-opt,
-  .wrn-c2 .wrn-quiz__seg,
-  .wrn-c2 .c2-4m__card,
-  .wrn-c2 .c2-4m__media img,
-  .wrn-c2 .c2-4m__text,
-  .wrn-c2 .c2-4m__mark {
+  .wrn-c2 .wrn-quiz__seg {
     transition: none;
-  }
-
-  .wrn-c2 .c2-4m__card.is-on .c2-4m__media img {
-    transform: none;
   }
 }
