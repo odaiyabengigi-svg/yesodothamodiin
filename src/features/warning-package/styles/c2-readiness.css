@@ -34,6 +34,16 @@
     'pick'
     'art'
     'paras';
+  /* רווח ברור מעל המקטע כולו (הטקסט והצילום זזים יחד): 80px במחשב,
+     ‏64px ב-1024px, ‏56px בטאבלט ובטלפון. הרווח כולו כאן — למקטע הקודם
+     אין ריפוד תחתון (למטה) — כך שהוא קבוע בכל גובה חלון. */
+  padding-top: clamp(56px, 6.25vw, 80px);
+}
+
+/* "מרחב ההתרעה" שלפני המקטע: בלי ריפוד תחתון, כדי שהרווח ביניהם ייקבע
+   במקום אחד בלבד (ה-padding-top למעלה) */
+.wrn-c2 .wrn-sec#c2-space {
+  padding-bottom: 0;
 }
 
 .wrn-c2 #c2-space-readiness > * {
@@ -213,20 +223,37 @@
   margin-top: 0.9em;
 }
 
-/* ---------- מסך רחב: שתי עמודות ---------- */
+/* ---------- מסך רחב: שתי עמודות ----------
+   מימין (58%) הפתיחה, הכותרת והבחירה; משמאל (42%) הצילום, ‏24–32px
+   ביניהם. הצילום נמתח לגובה העמודה הימנית: קצהו העליון בראש פסקת
+   הפתיחה, והתחתון בתחתית "נמוכה". התמונה ממוקמת בתוכו (absolute) כדי
+   שהגובה ייקבע בטקסט ולא בה, והחיתוך שומר על השעון ועל הדגם. */
 @container (min-width: 800px) {
   .wrn-c2 #c2-space-readiness {
-    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 58fr) minmax(0, 42fr);
     grid-template-rows: auto 1fr auto;
     grid-template-areas:
       'lead art'
       'pick art'
       'paras paras';
-    column-gap: clamp(32px, 3.4cqi, 48px);
+    column-gap: clamp(24px, 2.4cqi, 32px);
   }
 
   .wrn-c2 #c2-space-readiness .c2-ready__art {
+    position: relative;
+    align-self: stretch;
+    min-height: 280px;
     margin-top: 0;
+  }
+
+  .wrn-c2 #c2-space-readiness .c2-ready__art img {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+    aspect-ratio: auto;
+    /* השעון בפינה השמאלית העליונה של הצילום והדגם במרכזו — החיתוך
+       מוריד בעיקר מן התיקיות שבקצה הימני */
+    object-position: 8% 40%;
   }
 }
 
