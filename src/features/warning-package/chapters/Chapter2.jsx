@@ -6,7 +6,6 @@ import WarningLadder from './chapter2/WarningLadder'
 import VideoRow from './chapter2/VideoRow'
 import FourMGrid from './chapter2/FourMGrid'
 import ReadinessGauge from './chapter2/ReadinessGauge'
-import { CompassArt } from './chapter2/art'
 import { ui } from '../data/ui'
 import authorityPhoto from '../assets/authority-levels.webp'
 import '../styles/chapter-2.css'
@@ -103,14 +102,9 @@ export default function Chapter2() {
       </Section>
 
       {/* שקף 38 (ושקף 34, שזהה לו) — המשך הנושא, מתחת למסך הסרטון: משפט
-          הפתיחה והמצפן, מטריצת ארבעת המ״מים והפסקאות שאחריה */}
+          הפתיחה, ומיד מתחתיו מטריצת ארבעת המ״מים והפסקאות שאחריה */}
       <Section id="c2-four-m-content" slides={[34, 38]} label={d.fourM2.title} className="c2-4m-next">
-        <div className="c2-4m-intro">
-          <p className="c2-vrow__lead">{d.fourM2.intro}</p>
-          <figure className="c2-art-panel">
-            <CompassArt label={ui.artCompass} />
-          </figure>
-        </div>
+        <p className="c2-vrow__lead c2-4m-lead">{d.fourM2.intro}</p>
         <FourMGrid items={d.fourM2.items} label={d.fourM2.title} />
         <Paras paras={d.fourM2.paras} keyAt={1} />
       </Section>

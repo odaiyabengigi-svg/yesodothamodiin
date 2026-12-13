@@ -66,29 +66,3 @@ export function SharedLanguageArt({ label }) {
     </svg>
   )
 }
-
-/* ---- "ארבעת המ״מים" כמצפן (שקף 38: "יהוו מצפן למחקר המודיעיני") ----
-   ארבע זרועות, ובקצה כל אחת צומת — ארבעת הרכיבים; במרכז נקודת הזהב. */
-export function CompassArt({ label }) {
-  const ends = [
-    [180, 52],
-    [268, 140],
-    [180, 228],
-    [92, 140],
-  ]
-  return (
-    <svg className="c2-art" viewBox={VB} role="img" aria-label={label} focusable="false">
-      <Topo />
-      <circle className="c2-art__ring" cx="180" cy="140" r="88" />
-      <circle className="c2-art__line c2-art__thin" cx="180" cy="140" r="56" />
-      <path className="c2-art__line c2-art__thin" d="M180 64V216M104 140H256" />
-      <path className="c2-art__needle" d="M180 140l38-38-14 30z" />
-      <path className="c2-art__needle c2-art__needle--back" d="M180 140l-38 38 14-30z" />
-      {ends.map(([x, y], i) => (
-        <circle key={i} className={`c2-art__end${i === 0 ? ' c2-art__end--lead' : ''}`} cx={x} cy={y} r="11" />
-      ))}
-      <circle className="c2-art__goldHalo" cx="180" cy="140" r="18" />
-      <circle className="c2-art__gold" cx="180" cy="140" r="6" />
-    </svg>
-  )
-}

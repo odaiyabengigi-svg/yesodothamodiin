@@ -1,18 +1,18 @@
 import { useId, useState } from 'react'
 import Icon from '../../../../components/Icons/Icons'
 import { ui } from '../../data/ui'
-import whoArt from '../../assets/four-ms/who.jpg'
-import whatArt from '../../assets/four-ms/what.jpg'
-import whenArt from '../../assets/four-ms/when.jpg'
-import whereArt from '../../assets/four-ms/where.jpg'
+import whoArt from '../../assets/four-ms/who.webp'
+import whatArt from '../../assets/four-ms/what.webp'
+import whenArt from '../../assets/four-ms/when.webp'
+import whereArt from '../../assets/four-ms/where.webp'
 
 /* ---------- "ארבעת המ״מים" (שקף 38) — מטריצה 2×2 אינטראקטיבית ----------
    מימין לשמאל ומלמעלה למטה: מי? · מה? · מתי? · מקום. בכל כרטיס: התמונה
-   (אותו סגנון, אותו יחס), הכותרת הגדולה וההסבר — ההסבר גלוי תמיד, כך שאין
-   מידע שמוסתר מאחורי לחיצה.
+   (סדרה אחת — צילום בהיר על רקע מפה, אותו יחס), הכותרת הגדולה וההסבר —
+   ההסבר גלוי תמיד, כך שאין מידע שמוסתר מאחורי לחיצה.
 
-   לחיצה על כרטיס פותחת אותו: התמונה מתקרבת מעט, ואזור ההסבר הופך לנייבי
-   עם טקסט בהיר — ההסבר בולט יותר. כרטיס אחד פתוח בכל פעם; לחיצה חוזרת
+   לחיצה על כרטיס פותחת אותו: התמונה מתקרבת מעט, המסגרת והחץ בטורקיז
+   וההסבר כהה יותר — הכול על רקע בהיר. כרטיס אחד פתוח בכל פעם; לחיצה חוזרת
    סוגרת. בכניסה אף כרטיס אינו פתוח.
 
    הכותרת היא הכפתור עצמו (aria-pressed), ושטח הלחיצה שלו נמתח על כל
@@ -20,10 +20,10 @@ import whereArt from '../../assets/four-ms/where.jpg'
    משלה. השיוך לתמונה לפי השאלה עצמה, כך ששינוי סדר בנתונים לא יחליף
    תמונות. */
 const ART = {
-  'מי?': { src: whoArt, pos: '30% 50%', alt: ui.alt4m.who },
-  'מה?': { src: whatArt, pos: '36% 55%', alt: ui.alt4m.what },
-  'מתי?': { src: whenArt, pos: '42% 55%', alt: ui.alt4m.when },
-  מקום: { src: whereArt, pos: '34% 52%', alt: ui.alt4m.where },
+  'מי?': { src: whoArt, pos: '50% 50%', alt: ui.alt4m.who },
+  'מה?': { src: whatArt, pos: '50% 50%', alt: ui.alt4m.what },
+  'מתי?': { src: whenArt, pos: '50% 50%', alt: ui.alt4m.when },
+  מקום: { src: whereArt, pos: '50% 50%', alt: ui.alt4m.where },
 }
 
 export default function FourMGrid({ items, label }) {
@@ -39,7 +39,7 @@ export default function FourMGrid({ items, label }) {
         return (
           <li key={item.q} className={`c2-4m__card${on ? ' is-on' : ''}`}>
             <div className="c2-4m__media">
-              {art ? <img src={art.src} alt={art.alt} width="1080" height="720" loading="lazy" decoding="async" style={{ objectPosition: art.pos }} /> : null}
+              {art ? <img src={art.src} alt={art.alt} width="589" height="246" loading="lazy" decoding="async" style={{ objectPosition: art.pos }} /> : null}
             </div>
             <div className="c2-4m__body">
               <h3 className="c2-4m__q">
