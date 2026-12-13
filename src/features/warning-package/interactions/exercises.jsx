@@ -102,9 +102,9 @@ export function ChoiceRows({ id, rows, multi = false, keyed = false, showKey = t
 }
 
 /**
- * מונה ופס התקדמות של תרגול מדורג — אותו רכיב בשני התרגולים: מקטע אחד לכל
- * פריט; מלא = פריט שהושלם, נייבי = הפריט הנוכחי. label — "אירוע 2 מתוך 4"
- * / "שאלה 3 מתוך 10"; המונה מקבל את המיקוד במעבר בין פריטים.
+ * מונה ופס התקדמות של תרגול מדורג (QuizStepper): מקטע אחד לכל פריט; מלא =
+ * פריט שהושלם, נייבי = הפריט הנוכחי. label — "שאלה 3 מתוך 10"; המונה מקבל
+ * את המיקוד במעבר בין פריטים. ("תרגול מושגי יסוד" מוצג בלי מונה ופס.)
  */
 function QuizProgress({ label, total, current, isDone, headRef, valueNow, valueLabel }) {
   return (
@@ -122,16 +122,17 @@ function QuizProgress({ label, total, current, isDone, headRef, valueNow, valueL
 }
 
 /**
- * תרגול מושגי יסוד (שקפים 32–33): אירוע אחד בכל פעם, באותה פריסה של
- * QuizStepper (מונה, פס התקדמות, שורות בחירה אנכיות, מעבר קדימה ואחורה).
- * לכל אירוע מוצגת ההוראה של השקף שלו.
+ * תרגול מושגי יסוד (שקפים 32–33): אירוע אחד בכל פעם, באזור ממורכז בלי
+ * כרטיס, מונה או פס התקדמות: הוראת השקף · רצועת האירוע · שלוש תשובות
+ * בשורה אחת (כפתורים בלי עיגולי רדיו; הקלט האמיתי מכסה כל כפתור) ·
+ * בדיקה ומשוב · מעבר.
  *
  * בחירה → "בדיקת תשובה" → משוב (נכון / לא מדויק + התשובה הנכונה וההסבר)
- * באזור קבוע מתחת לאפשרויות. לפני הבדיקה אפשר לשנות בחירה; אחריה
- * האפשרויות נעולות, ו"לאירוע הבא" נפתח (גם אחרי טעות). מעבר בין אירועים
- * מאפס בחירה ומשוב. המצב אינו נשמר באחסון (persist: false) — רענון פותח
- * את התרגול מחדש באירוע הראשון. רק "הושלם" נרשם בהתקדמות, אחרי בדיקת
- * האירוע האחרון.
+ * מתחת לאפשרויות. לפני הבדיקה אפשר לשנות בחירה; אחריה האפשרויות נעולות,
+ * ו"לאירוע הבא" נפתח (גם אחרי טעות). מעבר בין אירועים מאפס בחירה ומשוב,
+ * והמיקוד עובר לאירוע החדש. המצב אינו נשמר באחסון (persist: false) —
+ * רענון פותח את התרגול מחדש באירוע הראשון. רק "הושלם" נרשם בהתקדמות,
+ * אחרי בדיקת האירוע האחרון.
  */
 export function PagedChoice({ id, pages, terms }) {
   const name = useId()
@@ -143,11 +144,11 @@ export function PagedChoice({ id, pages, terms }) {
   const last = at === total - 1
   const { value, checked } = state
   const ok = checked && value === event.answer
-  const answered = at + (checked ? 1 : 0)
   const term = terms[event.answer]
-  /* המילה "אירוע" נלקחת מן התווית שבמצגת ("אירוע 1:") */
-  const word = event.label.replace(/[\s\d:]+$/, '')
-  const head = useRef(null)
+  /* שם האירוע לקורא מסך — התווית שבמצגת ("אירוע 1:") בלי הנקודתיים; אינו
+     מוצג על המסך */
+  const eventName = event.label.replace(/[\s:]+$/, '')
+  const scene = useRef(null)
   const result = useRef(null)
 
   useEffect(() => {
@@ -156,7 +157,7 @@ export function PagedChoice({ id, pages, terms }) {
 
   const move = (i) => {
     setState({ i, value: null, checked: false })
-    requestAnimationFrame(() => head.current?.focus())
+    requestAnimationFrame(() => scene.current?.focus())
   }
 
   const check = () => {
@@ -167,8 +168,8 @@ export function PagedChoice({ id, pages, terms }) {
 
   const marks = checked ? (ok ? { [value]: 'ok' } : { [value]: 'no', [event.answer]: 'key' }) : undefined
 
-  /* המשוב המלא (גם בגרסת הטעות, הארוכה יותר) מוצב בלתי נראה באותו תא של
-     האזור, כך שגובה האזור קבוע מראש והמסך אינו קופץ בבדיקה */
+  /* אזור הבדיקה שומר מראש רק את מקום הכפתור (כדי שבחירה לא תזיז דבר);
+     המשוב מחליף את הכפתור באותו מקום וגדל לפי התוכן שלו */
   const feedback = (isOk, ref) => (
     <div className={`wrn-check__fb wrn-check__fb--${isOk ? 'ok' : 'no'}`} ref={ref} tabIndex={ref ? -1 : undefined}>
       <span className="wrn-check__icon" aria-hidden="true">
@@ -181,29 +182,18 @@ export function PagedChoice({ id, pages, terms }) {
     </div>
   )
 
-  /* מבנה: מונה ופס · תרחיש (ההוראה והאירוע) · תשובה (אפשרויות, בדיקה ומשוב)
-     · מעבר. במסך רחב התרחיש מימין והתשובה משמאלו. */
+  /* מבנה: הוראה · רצועת האירוע · שלוש תשובות בשורה · בדיקה ומשוב · מעבר.
+     הכיתוב "אפשרויות:" נשאר כ-legend לקורא מסך בלבד. */
   return (
-    <div className="wrn-quiz wrn-quiz--split" data-source-slide={event.slide}>
-      <QuizProgress
-        label={ui.itemOf(word, at + 1, total)}
-        total={total}
-        current={at}
-        isDone={(k) => k < answered}
-        headRef={head}
-        valueNow={answered}
-        valueLabel={ui.answeredOf(answered, total)}
-      />
+    <div className="wrn-quiz wrn-quiz--concepts" data-source-slide={event.slide}>
+      <p className="wrn-instr">{event.intro}</p>
 
-      <div className="wrn-quiz__case">
-        <p className="wrn-instr">{event.intro}</p>
-        <div className="wrn-quiz__paras">
-          {event.paras.map((para) => (
-            <p key={para} className="wrn-quiz__text">
-              {para}
-            </p>
-          ))}
-        </div>
+      <div className="wrn-quiz__paras" ref={scene} tabIndex={-1} role="group" aria-label={eventName}>
+        {event.paras.map((para) => (
+          <p key={para} className="wrn-quiz__text">
+            {para}
+          </p>
+        ))}
       </div>
 
       <div className="wrn-quiz__answer">
@@ -211,9 +201,9 @@ export function PagedChoice({ id, pages, terms }) {
           key={event.key}
           name={`${name}-${event.key}`}
           legend={event.optionsLabel}
-          legendClass="wrn-opts__legend wrn-opts__legend--small"
+          legendClass="sr-only"
           options={event.options}
-          layout="stack"
+          layout="row"
           value={value}
           marks={marks}
           locked={checked}
@@ -221,9 +211,6 @@ export function PagedChoice({ id, pages, terms }) {
         />
 
         <div className="wrn-check">
-          <div className="wrn-check__ghost" aria-hidden="true">
-            {feedback(false)}
-          </div>
           {checked ? null : (
             <div className="wrn-check__action">
               {/* הכפתור מופיע רק אחרי בחירה; מקומו שמור מראש */}
