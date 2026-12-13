@@ -233,18 +233,6 @@
   fill: rgba(196, 163, 71, 0.16);
 }
 
-.wrn-c2 .c2-art__goldLine {
-  fill: none;
-  stroke: var(--gold);
-  stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.wrn-c2 .c2-art__goldLine--bold {
-  stroke-width: 2.6;
-}
-
 .wrn-c2 .c2-art__badge {
   stroke-width: 1.5;
 }
@@ -268,44 +256,6 @@
   stroke: rgba(7, 26, 45, 0.18);
   stroke-width: 5;
   stroke-linecap: round;
-}
-
-.wrn-c2 .c2-art__zone {
-  fill: rgba(23, 152, 154, 0.06);
-  stroke: var(--teal);
-  stroke-width: 1.5;
-}
-
-.wrn-c2 .c2-art__zone--top {
-  fill: rgba(7, 26, 45, 0.04);
-  stroke: var(--navy);
-  stroke-dasharray: 4 5;
-}
-
-.wrn-c2 .c2-art__zone--raised {
-  fill: rgba(196, 163, 71, 0.08);
-  stroke: var(--gold);
-}
-
-.wrn-c2 .c2-art__chief {
-  fill: var(--navy);
-}
-
-.wrn-c2 .c2-art__chiefRing {
-  fill: none;
-  stroke: var(--gold);
-  stroke-width: 2;
-}
-
-.wrn-c2 .c2-art__sub {
-  fill: var(--white);
-  stroke: var(--teal);
-  stroke-width: 2;
-}
-
-.wrn-c2 .c2-art__sub--raised {
-  fill: #fbf5e6;
-  stroke: var(--gold);
 }
 
 .wrn-c2 .c2-art__ring {

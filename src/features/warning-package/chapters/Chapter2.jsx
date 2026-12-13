@@ -6,12 +6,14 @@ import WarningLadder from './chapter2/WarningLadder'
 import VideoRow from './chapter2/VideoRow'
 import FourMGrid from './chapter2/FourMGrid'
 import ReadinessGauge from './chapter2/ReadinessGauge'
-import { AuthorityArt, CompassArt } from './chapter2/art'
+import { CompassArt } from './chapter2/art'
 import { ui } from '../data/ui'
+import authorityPhoto from '../assets/authority-levels.webp'
 import '../styles/chapter-2.css'
 import '../styles/c2-four-m.css'
 import '../styles/c2-basics.css'
 import '../styles/c2-responsibility.css'
+import '../styles/c2-authority.css'
 
 /* פרק 2 — "יסודות ההתרעה" (שקפים 29–56). כאן רק ההרכבה; כל הטקסט בא
    מ-data/chapter-2.js. העיצוב — styles/chapter-2.css (כולו תחת ‎.wrn-c2),
@@ -145,12 +147,12 @@ export default function Chapter2() {
         </div>
       </Section>
 
-      {/* שקף 56: הטקסט בעמודת קריאה, ולצדו המחשת הרמות */}
+      {/* שקף 56: הטקסט בעמודת קריאה, ולצדו צילום הרמות (styles/c2-authority.css) */}
       <Section id="c2-authority" slides={56} title={d.authority.title} className="c2-last">
         <div className="c2-split">
           <Paras paras={d.authority.paras} lead={0} keyAt={3} />
-          <figure className="c2-art-panel c2-split__art">
-            <AuthorityArt label={ui.artAuthority} />
+          <figure className="c2-photo c2-split__art">
+            <img src={authorityPhoto} alt={ui.altAuthority} width="1448" height="1086" loading="lazy" decoding="async" />
           </figure>
         </div>
       </Section>

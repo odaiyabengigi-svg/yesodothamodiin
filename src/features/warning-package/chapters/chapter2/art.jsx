@@ -92,34 +92,3 @@ export function CompassArt({ label }) {
     </svg>
   )
 }
-
-/* ---- "הסמכות של הרמות הכפופות": רמה ממונה ושתי רמות כפופות ----
-   לכל רמה גזרה (מעגל). הרמה הכפופה הימנית מעלה את המדרג בגזרתה (חיצי
-   זהב) — סמכות שנשמרת לה גם מעבר לרמה הממונה. בתחתית שעון: המדרג
-   מתוקף לפי מידע עדכני ובהערכת המצב. */
-export function AuthorityArt({ label }) {
-  return (
-    <svg className="c2-art" viewBox={VB} role="img" aria-label={label} focusable="false">
-      <Topo />
-      {/* הגזרות */}
-      <circle className="c2-art__zone c2-art__zone--top" cx="180" cy="80" r="60" />
-      <circle className="c2-art__zone" cx="96" cy="196" r="46" />
-      <circle className="c2-art__zone c2-art__zone--raised" cx="264" cy="196" r="46" />
-      {/* קווי הכפיפות */}
-      <path className="c2-art__line c2-art__thin" d="M168 94 106 184M192 94l62 90" />
-      {/* הרמה הממונה */}
-      <circle className="c2-art__chief" cx="180" cy="80" r="16" />
-      <circle className="c2-art__chiefRing" cx="180" cy="80" r="22" />
-      {/* הרמות הכפופות */}
-      <circle className="c2-art__sub" cx="96" cy="196" r="12" />
-      <circle className="c2-art__sub c2-art__sub--raised" cx="264" cy="196" r="12" />
-      {/* העלאת המדרג בגזרה הכפופה */}
-      <path className="c2-art__goldLine c2-art__goldLine--bold" d="M254 172l10-9 10 9M254 160l10-9 10 9" />
-      {/* שעון התיקוף */}
-      <circle className="c2-art__node" cx="180" cy="236" r="17" />
-      <path className="c2-art__line" d="M180 226v10l7 5" />
-      <path className="c2-art__teal" d="M203 230a24 24 0 0 0-8-14" />
-      <path className="c2-art__teal" d="M193 212l2.5 4.6 4.6-2.4" />
-    </svg>
-  )
-}
