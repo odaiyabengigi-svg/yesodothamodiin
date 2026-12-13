@@ -1,76 +1,76 @@
 /* מסך בחירת הפרקים — הרצועה שבין ה-Header ל-Footer, ולא מסך מלא.
    הגובה הוא יתרת המסך אחרי שניהם, כך שבמסך דסקטופ רגיל נראים
-   שלושתם יחד — Header, הכרטיסים ותחילת ה-Footer — בלי גלילה. */
-/* רקע אחיד ונקי: אין כאן גיליון מוטיבים, אין שכבת איורים ואין
-   background-image כלשהו — רק גוון שמנת בהיר אחד. */
-.section--plain {
-  background-color: #f8f6f1;
-  background-image: none;
-  border-block: 1px solid var(--border);
-}
+   שלושתם יחד — Header, הכרטיסים וה-Footer — בלי גלילה.
+
+   הרקע: הרקע הקבוע של האתר — ‎.hasMotif (styles/globals.css) עם
+   ‎--page-motif של דף הבית (TopicCards.jsx). אין כאן רקע משלו. */
 
 #topics {
-  /* הגובה הנמדד של ה-Footer, כמשתנה ולא כמספר קסם בתוך ה-calc, כדי
-     שיהיה ברור מה מנוכה מגובה המסך ולמה. הרצועה משלימה בדיוק את
-     המסך: בלי זה הגלילה נעצרת מוקדם מדי ורצועה מתחתית מסך הפתיחה
-     נשארת גלויה מתחת ל-Header */
-  --footer-h: 132px;
+  /* הגובה הנמדד של ה-Footer (‏38px ריפוד מכל צד ושורת התוכן), כמשתנה
+     ולא כמספר קסם בתוך ה-calc, כדי שיהיה ברור מה מנוכה מגובה המסך.
+     הרצועה משלימה בדיוק את המסך — בלי גלילה מיותרת ב-1920×1080.
+     ה-1px הוא קו התחתית של ה-Header, כמו במסך בחירת הלומדה */
+  --footer-h: 154px;
   display: flex;
   /* בשורה ולא בעמודה: הרצועה כאן משלימה את המסך בין ה-Header ל-Footer
      ואינה מסך מלא, ולכן היא מצהירה על הכיוון שלה במקום לרשת את
      ברירת המחדל של .section */
   flex-direction: row;
   align-items: center;
-  min-height: calc(100vh - var(--header-h) - var(--footer-h));
-  min-height: calc(100svh - var(--header-h) - var(--footer-h));
-  /* אסימטרי בכוונה: המרווח התחתון גדול מהעליון, ולכן הכרטיסים יושבים
-     מעל אמצע הרצועה ולא בדיוק במרכזה. אחרי שהכרטיסים נעשו רחבים
-     ונמוכים יותר, המרווח התחתון הצטמצם באותה מידה — אחרת האסימטריה
-     הייתה גדלה והרצועה הייתה נראית ריקה בתחתיתה. */
-  padding-block: clamp(24px, 4vh, 56px) clamp(48px, 8vh, 96px);
+  min-height: calc(100vh - var(--header-h) - 1px - var(--footer-h));
+  min-height: calc(100svh - var(--header-h) - 1px - var(--footer-h));
+  /* הכרטיסים במרכז הרצועה, עם שוליים קטנים מעליהם ומתחתיהם */
+  padding-block: clamp(24px, 4vh, 48px);
   scroll-margin-top: -16px;
 }
 
+/* ---------- הגריד ----------
+   שלושה כרטיסים זהים, בגודל כרטיס "מארז התרעה" שבמסך בחירת הלומדה:
+   ‏480×310 במחשב, רווח 28px, ממורכזים ומסודרים מימין לשמאל (פרק 1
+   מימין). */
 .topics {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 20px;
+  grid-template-columns: repeat(3, 480px);
+  justify-content: center;
   align-items: stretch;
+  gap: 28px;
+  direction: rtl;
   margin-inline: auto;
 }
 
-/* הכרטיס הוא התצלום עצמו — מקצה לקצה, בלי אזור לבן, בלי ריפוד ובלי
-   מסגרת פנימית. היחס קבוע, ולכן שלושת הכרטיסים זהים בגודלם בכל רוחב
-   מסך והגובה נגזר מן הרוחב שלהם.
-
-   היחס רוחבי (16/10) ולא כמעט ריבועי כפי שהיה (1.18/1): הכרטיס נקרא
-   כרצועת קורס רחבה ולא כמלבן עומד. רצפת הגובה נכנסת לפעולה רק
-   בחלון צר, שבו שלוש העמודות מצטמצמות והיחס לבדו היה משטח את
-   הכרטיס — והיא חלה על שלושתם יחד, ולכן הם נשארים זהים. */
+/* הכרטיס הוא התצלום עצמו — מקצה לקצה, בלי אזור לבן ובלי מסגרת פנימית.
+   היחס קבוע (480/310), ולכן שלושת הכרטיסים זהים בגודלם בכל רוחב והגובה
+   נגזר מן הרוחב. container-type — כדי שגודל הטקסט ייגזר מרוחב הכרטיס,
+   כמו בכרטיסי מסך בחירת הלומדה. */
 .topic {
   position: relative;
   display: block;
-  aspect-ratio: 16 / 10;
-  min-height: 210px;
+  width: 100%;
+  aspect-ratio: 480 / 310;
   overflow: hidden;
+  container-type: inline-size;
   background: none;
   border: 0;
-  border-radius: 8px;
-  box-shadow: var(--shadow-card);
+  border-radius: 14px;
+  box-shadow: 0 10px 24px rgba(7, 29, 45, 0.13);
   color: inherit;
-  transition: transform 0.25s ease, box-shadow 0.25s ease;
+  transition:
+    transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 280ms ease,
+    border-color 280ms ease;
 }
 
-/* במעבר עכבר רק הגדלה עדינה — בלי הזזה ובלי שינוי צבע */
-.topic:hover {
-  transform: scale(1.012);
-  box-shadow: var(--shadow-card-hover);
+/* ריחוף: הרמה קלה וצל — בלי הגדלה ובלי שינוי בפריסה */
+.topic:hover,
+.topic:focus-visible {
+  transform: translateY(-8px);
+  box-shadow: 0 18px 32px rgba(7, 29, 45, 0.2);
   text-decoration: none;
 }
 
 .topic--soon:hover {
   transform: none;
-  box-shadow: var(--shadow-card);
+  box-shadow: 0 10px 24px rgba(7, 29, 45, 0.13);
 }
 
 /* התצלום ממלא את הכרטיס כולו */
@@ -86,11 +86,6 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 0.4s ease;
-}
-
-.topic:hover .topic__img {
-  transform: scale(1.03);
 }
 
 /* הצללה רכה בתחתית הכרטיס — היא מתחילה מתחת לאמצעו ומתחזקת בהדרגה
@@ -109,44 +104,77 @@
   pointer-events: none;
 }
 
-/* הכיתוב — בפינה הימנית-התחתונה, מעל ההצללה, בלי רקע משלו */
+/* הכיתוב — בפינה הימנית-התחתונה, מעל ההצללה, בלי רקע משלו; 26px
+   מן הקצוות. גודל הטקסט — כשל כרטיס "מארז התרעה": השם 8.5cqi והשורה
+   שמעליו max(15px, 3.9cqi) */
 .topic__body {
   position: absolute;
-  right: 22px;
-  bottom: 22px;
-  left: 22px;
+  right: 26px;
+  bottom: 26px;
+  left: 26px;
   z-index: 2;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 8px;
+  gap: 2.6cqi;
   direction: rtl;
   text-align: right;
 }
 
 .topic__kicker {
-  font-size: 18px;
+  font-size: max(15px, 3.9cqi);
   font-weight: 700;
+  line-height: 1.2;
   letter-spacing: 0.12em;
   color: var(--gold);
 }
 
 .topic__title {
   margin-top: 0;
-  font-size: var(--font-h3-size);
+  font-family: var(--font-heading);
+  font-size: max(26px, 8.5cqi);
+  font-weight: 800;
+  line-height: 1.1;
   color: var(--white);
 }
 
-/* מספר העמודות משתנה עם המסך; היחס של הכרטיס נשאר כשהיה */
-@media (max-width: 1000px) {
+/* ---------- מסך צר מ-1550px: שלוש עמודות גמישות ---------- */
+@media (max-width: 1550px) {
   .topics {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(3, minmax(320px, 1fr));
+    max-width: 1280px;
   }
 }
 
+/* ---------- טאבלט: שתי עמודות; הכרטיס השלישי ממורכז, באותו גודל ---------- */
+@media (max-width: 1100px) {
+  .topics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+  }
+
+  .topics > li:nth-child(3) {
+    grid-column: 1 / -1;
+    justify-self: center;
+    width: calc((100% - 24px) / 2);
+  }
+}
+
+/* ---------- טלפון: עמודה אחת ---------- */
 @media (max-width: 760px) {
   .topics {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 18px;
+  }
+
+  .topics > li:nth-child(3) {
+    grid-column: auto;
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .topic {
+    transition: none;
   }
 }

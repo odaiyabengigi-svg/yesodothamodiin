@@ -1,15 +1,21 @@
 import { Link } from 'react-router-dom'
 import { topicCards } from '../../data/chapter1'
+import { motifStyle } from '../../data/backgrounds'
 import './TopicCards.css'
 
 /* שלוש הכניסות לקורס. כל כרטיס הוא התצלום עצמו מקצה לקצה, ועליו
    הצללה רכה בתחתיתו ובפינה הימנית-התחתונה מספר הפרק ושמו בלבד.
    אין אזור לבן בתוך הכרטיס.
    אין CTA פנימי ואין חץ: הכרטיס כולו הוא הקישור, ולכן סימן פעולה
-   נוסף היה כפילות של מה שכבר קיים בכל שטחו. */
+   נוסף היה כפילות של מה שכבר קיים בכל שטחו.
+
+   הרקע — הרקע הקבוע של האתר: אותו class ‏(hasMotif) ואותו משתנה
+   (‎--page-motif, מ-motifStyle) של עמודי הפרקים, עם הגיליון שמשובץ לדף
+   הבית ב-data/backgrounds.js. הוא חל על הרצועה הזאת בלבד, ולא על מסך
+   הפתיחה שמעליה. */
 export default function TopicCards() {
   return (
-    <section className="section section--plain" id="topics" aria-label="פרקי הקורס">
+    <section className="section hasMotif" id="topics" aria-label="פרקי הקורס" style={motifStyle('home')}>
       <div className="container">
         <ul className="topics">
           {topicCards.map((card) => {

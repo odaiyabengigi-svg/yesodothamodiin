@@ -3,8 +3,8 @@ import TopicCards from '../components/TopicCards/TopicCards'
 import useDocumentTitle from '../hooks/useDocumentTitle'
 
 /* דף הבית — Hero וכרטיסי הפרקים בלבד.
-   אין כאן hasMotif: מסך בחירת הפרקים מוחרג ממנגנון גיליונות הרקע,
-   והרקע שלו אחיד. */
+   אין כאן hasMotif על ה-main: מסך הפתיחה נשאר כמות שהוא. רצועת כרטיסי
+   הפרקים (TopicCards) נושאת בעצמה את רקע האתר (hasMotif). */
 export default function HomePage() {
   useDocumentTitle('יסודות המודיעין — קורס מתוקשב')
 
