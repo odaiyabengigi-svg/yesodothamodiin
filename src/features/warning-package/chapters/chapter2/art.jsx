@@ -93,51 +93,6 @@ export function CompassArt({ label }) {
   )
 }
 
-/* מגן קטן בתוך צומת */
-function Shield({ x, y }) {
-  return <path className="c2-art__shield" d={`M${x} ${y - 8.5}l7.5 3v5.5c0 5-3.6 8.4-7.5 10-3.9-1.6-7.5-5-7.5-10v-5.5z`} />
-}
-
-/* ---- "האחריות על מדרג ההתרעה": שלושה דרגים מחוברים ----
-   שלוש שכבות זהות — לכל דרג אחריות בגזרתו (מגן). משמאל קו רציף עם חצים
-   כלפי מטה: כל דרג מחויב למה שמעלה הדרג שמעליו. מימין, בין המגנים, קווי
-   שיח מקווקווים לשני הכיוונים — השיח הבין-דרגי. בראש — נקודת זהב. */
-export function ResponsibilityArt({ label }) {
-  const tiers = [62, 140, 218]
-  return (
-    <svg className="c2-art" viewBox={VB} role="img" aria-label={label} focusable="false">
-      <Topo />
-      {/* קו המחויבות כלפי מטה */}
-      <path className="c2-art__line c2-art__spine" d="M46 62V218" />
-      {tiers.map((y, i) => (
-        <g key={y}>
-          <path className="c2-art__line c2-art__thin" d={`M46 ${y}H70`} />
-          <circle className={i ? 'c2-art__joint' : 'c2-art__joint c2-art__joint--top'} cx="46" cy={y} r="5" />
-        </g>
-      ))}
-      <path className="c2-art__line" d="M40 118l6 9 6-9M40 196l6 9 6-9" />
-      {/* שלושת הדרגים */}
-      {tiers.map((y, i) => (
-        <g key={y}>
-          <rect className={`c2-art__tier${i === 0 ? ' c2-art__tier--top' : ''}`} x="70" y={y - 26} width="236" height="52" rx="12" />
-          <g className="c2-art__bars">
-            <path d={`M100 ${y - 6}h118M100 ${y + 7}h78`} />
-          </g>
-          <circle className={`c2-art__seal c2-art__seal--${i}`} cx="270" cy={y} r="17" />
-          <Shield x={270} y={y} />
-        </g>
-      ))}
-      {/* שיח בין הדרגים — מקווקו, לשני הכיוונים */}
-      <path className="c2-art__link" d="M270 81V121M270 159V199" />
-      <path className="c2-art__teal" d="M265 87l5-7 5 7M265 115l5 7 5-7M265 165l5-7 5 7M265 193l5 7 5-7" />
-      {/* נקודת זהב בראש */}
-      <circle className="c2-art__goldHalo" cx="318" cy="40" r="13" />
-      <circle className="c2-art__gold" cx="318" cy="40" r="5" />
-      <path className="c2-art__goldLine" d="M306 48l-20 8" />
-    </svg>
-  )
-}
-
 /* ---- "הסמכות של הרמות הכפופות": רמה ממונה ושתי רמות כפופות ----
    לכל רמה גזרה (מעגל). הרמה הכפופה הימנית מעלה את המדרג בגזרתה (חיצי
    זהב) — סמכות שנשמרת לה גם מעבר לרמה הממונה. בתחתית שעון: המדרג

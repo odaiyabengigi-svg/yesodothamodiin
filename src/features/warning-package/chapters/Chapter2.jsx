@@ -6,11 +6,12 @@ import WarningLadder from './chapter2/WarningLadder'
 import VideoRow from './chapter2/VideoRow'
 import FourMGrid from './chapter2/FourMGrid'
 import ReadinessGauge from './chapter2/ReadinessGauge'
-import { AuthorityArt, CompassArt, ResponsibilityArt } from './chapter2/art'
+import { AuthorityArt, CompassArt } from './chapter2/art'
 import { ui } from '../data/ui'
 import '../styles/chapter-2.css'
 import '../styles/c2-four-m.css'
 import '../styles/c2-basics.css'
+import '../styles/c2-responsibility.css'
 
 /* פרק 2 — "יסודות ההתרעה" (שקפים 29–56). כאן רק ההרכבה; כל הטקסט בא
    מ-data/chapter-2.js. העיצוב — styles/chapter-2.css (כולו תחת ‎.wrn-c2),
@@ -134,13 +135,11 @@ export default function Chapter2() {
 
       {/* שקפים 54–55: הסרטון של שקף 54 (בלי כותרת במצגת) פותח את הנושא שאחריו —
           כמו שאר הסרטונים בפרק — ולכן הוא מוצג מתחת לכותרת הנושא, לפני
-          הפסקאות של שקף 55. סדר התוכן עצמו לא השתנה. */}
-      <Section id="c2-responsibility" slides={[54, 55]} title={d.responsibility.title}>
-        <VideoRow slide={54}>
-          <figure className="c2-art-panel">
-            <ResponsibilityArt label={ui.artResponsibility} />
-          </figure>
-        </VideoRow>
+          הפסקאות של שקף 55. סדר התוכן עצמו לא השתנה. הסרטון לבדו בשורה,
+          ממורכז, ומתחתיו עמודת קריאה ממורכזת שהטקסט בה מיושר לימין
+          (styles/c2-responsibility.css) */}
+      <Section id="c2-responsibility" slides={[54, 55]} title={d.responsibility.title} className="c2-resp">
+        <VideoArea slide={54} />
         <div className="c2-read">
           <Paras paras={d.responsibility.paras} lead={0} keyAt={2} />
         </div>

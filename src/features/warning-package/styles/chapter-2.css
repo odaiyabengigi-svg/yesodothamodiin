@@ -188,10 +188,6 @@
   opacity: 0.7;
 }
 
-.wrn-c2 .c2-art__spine {
-  stroke-width: 2;
-}
-
 .wrn-c2 .c2-art__node {
   fill: var(--white);
   stroke: var(--navy);
@@ -272,48 +268,6 @@
   stroke: rgba(7, 26, 45, 0.18);
   stroke-width: 5;
   stroke-linecap: round;
-}
-
-.wrn-c2 .c2-art__joint {
-  fill: var(--white);
-  stroke: var(--navy);
-  stroke-width: 1.6;
-}
-
-.wrn-c2 .c2-art__joint--top {
-  fill: var(--gold);
-  stroke: var(--gold);
-}
-
-.wrn-c2 .c2-art__tier {
-  fill: var(--white);
-  stroke: rgba(7, 26, 45, 0.55);
-  stroke-width: 1.4;
-}
-
-.wrn-c2 .c2-art__tier--top {
-  fill: #f3f6f8;
-  stroke: var(--navy);
-  stroke-width: 1.8;
-}
-
-.wrn-c2 .c2-art__seal {
-  fill: var(--navy);
-}
-
-.wrn-c2 .c2-art__seal--1 {
-  fill: var(--navy-secondary);
-}
-
-.wrn-c2 .c2-art__seal--2 {
-  fill: var(--teal-ink);
-}
-
-.wrn-c2 .c2-art__shield {
-  fill: none;
-  stroke: var(--white);
-  stroke-width: 1.6;
-  stroke-linejoin: round;
 }
 
 .wrn-c2 .c2-art__zone {
