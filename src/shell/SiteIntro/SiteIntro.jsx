@@ -3,24 +3,38 @@ import { createPortal } from 'react-dom'
 import { closeIntro, getIntroState, markIntroSeen, replayIntro, subscribeIntro } from './introStore'
 import {
   BEAM_WIDTH,
+  CAPTIONS,
+  CAPTION_Y,
   CYCLE,
+  EMBLEM,
   EXIT,
   FULL,
   SHORT,
   STAGES,
+  WARN,
+  arrangeDots,
   arrowPath,
   buildDarts,
   buildField,
   chevronPath,
   compositionScale,
+  emblemCyclePaths,
+  emblemRadarArc,
   labelPoint,
+  layerPath,
   loadTopo,
   sectorPath,
   timelineVars,
+  warnLayout,
 } from './introScene'
 import './SiteIntro.css'
 
 /* פתיח האתר — כניסה אנימטיבית קצרה לפני מסך בחירת הלומדה.
+
+   הפתיח מציג את שלושת המארזים זה אחר זה, כרצף אחד: יסודות המודיעין
+   (פריטי מידע שמתחברים לשכבות), מעגל המודיעין (הנקודות מסתדרות במעגל)
+   ומארז ההתרעה (המעגל מצטמצם לנקודת מכ"ם) — ובסוף שלושת הסמלים מתאחדים
+   לסמל אחד והכותרת "ברוכים הבאים לעולם המודיעין".
 
    הפתיח הוא שכבה אחת שיושבת מעל האתר (portal אל body), ומסך הבית נטען
    ומצויר מתחתיה כבר מן הרגע הראשון — כשהשכבה מחליקה מעלה הוא מוכן, בלי
@@ -33,7 +47,6 @@ import './SiteIntro.css'
 const LABELS = {
   region: 'פתיח האתר',
   title: 'ברוכים הבאים לעולם המודיעין',
-  motto: 'מידע הופך לידע',
   skip: 'דלגו לפתיחה',
   enter: 'לכניסה לאתר',
   replay: 'צפייה חוזרת בפתיח',
@@ -73,6 +86,7 @@ function IntroOverlay({ mode, replay, opener }) {
   const [leaveL, setLeaveL] = useState(0)
   const [visible, setVisible] = useState(() => document.visibilityState !== 'hidden')
   const [vp, setVp] = useState(readViewport)
+  const [titleH, setTitleH] = useState(0)
 
   const rootRef = useRef(null)
   const actionRef = useRef(null)
@@ -180,12 +194,31 @@ function IntroOverlay({ mode, replay, opener }) {
     }
   }, [])
 
+  /* ---- גובה הכותרת ----
+     הסמל המשותף עולה ומתמקם מעל הכותרת; הכותרת נשברת לשתי שורות במסך צר,
+     ולכן המרחק נמדד מן הכותרת עצמה (גם אחרי שהגופן נטען) ולא נקבע מראש */
+  const hasTitle = mode === 'static' || running
+  useLayoutEffect(() => {
+    if (!hasTitle) return undefined
+    let alive = true
+    const measure = () => {
+      const el = rootRef.current?.querySelector('.sintro__title')
+      if (alive && el) setTitleH(el.offsetHeight)
+    }
+    measure()
+    document.fonts?.ready.then(measure)
+    return () => {
+      alive = false
+    }
+  }, [hasTitle, vp])
+
   const k = compositionScale(vp.w, vp.h)
   const style = {
     ...(timeline ? timelineVars(timeline) : null),
     '--k': k,
     '--exit-l': `${leaveL}s`,
     '--enter-l': `${EXIT.enter}s`,
+    ...(titleH ? { '--title-h': `${titleH}px` } : null),
   }
 
   const cls = [
@@ -200,11 +233,7 @@ function IntroOverlay({ mode, replay, opener }) {
 
   return (
     <div ref={rootRef} className={cls} style={style} role="region" aria-label={LABELS.region}>
-      {mode === 'static' ? (
-        <StaticScene />
-      ) : running ? (
-        <Scene mode={mode} vp={vp} k={k} />
-      ) : null}
+      {mode === 'static' ? <StaticScene /> : running ? <Scene mode={mode} vp={vp} k={k} /> : null}
 
       {mode === 'static' ? (
         <div className="sintro__welcome">
@@ -244,13 +273,18 @@ function IntroOverlay({ mode, replay, opener }) {
 
 /* ---------- הסצנה המונפשת ---------- */
 
+/* כמה רחוק מן המרכז עומדים שלושת הסמלים לפני שהם מתאחדים — שורה אחת:
+   יסודות המודיעין מימין, מעגל המודיעין באמצע, מארז ההתרעה משמאל */
+const spreadFor = (w, k) => Math.round(Math.min(270, (w / 2 - 72) / k))
+
 function Scene({ mode, vp, k }) {
   const full = mode === 'full'
+  const spread = spreadFor(vp.w, k)
   // הנקודות נדגמות פעם אחת, לפי גודל החלון בתחילת הפתיח (ולכן התלות היא
-  // רק בגרסה): בשינוי גודל אלה אותן נקודות, במיקום יחסי חדש — ותזמון
-  // ההופעה שלהן אינו משתנה באמצע
+  // רק בגרסה): כך תזמון ההופעה שלהן אינו משתנה באמצע
   const field = useMemo(() => (full ? buildField(vp.w, vp.h, k) : null), [full])
-  const darts = useMemo(() => (full ? null : buildDarts(vp.w, vp.h)), [full])
+  const darts = useMemo(() => (full ? null : buildDarts(vp.w, vp.h, k, [spread, 0])), [full])
+  const warn = useMemo(() => (full ? warnLayout(vp.w, vp.h, k) : null), [full])
 
   return (
     <div className="sintro__scene" aria-hidden="true">
@@ -262,7 +296,19 @@ function Scene({ mode, vp, k }) {
         </div>
       ) : null}
       {full ? <FieldLayer field={field} vp={vp} k={k} /> : <DartLayer darts={darts} vp={vp} />}
-      <Center full={full} />
+      <div className="sintro__center">
+        {full ? (
+          <>
+            <Rings />
+            <Foundations />
+            <Cycle />
+            <Warning layout={warn} />
+          </>
+        ) : null}
+        <Emblem spread={spread} />
+        <Core />
+        {full ? <Captions /> : null}
+      </div>
     </div>
   )
 }
@@ -304,12 +350,12 @@ function Topo() {
   )
 }
 
-/* נקודות המידע, הקווים אל המרכז והסמלים — בפיקסלים של המסך, סביב מרכזו */
+/* ---------- יסודות המודיעין: פריטים, נקודות וקווים ----------
+   בפיקסלים של המסך, סביב מרכזו. חמשת הפריטים נדלקים כשהאלומה עוברת עליהם
+   ומתחברים בקו אל המרכז; הנקודות הפזורות נאספות אל קווי שכבות המידע. */
 function FieldLayer({ field, vp, k }) {
   const { w, h } = vp
-  const pos = (p) => [Math.round((p.fx - 0.5) * w * 10) / 10, Math.round((p.fy - 0.5) * h * 10) / 10]
-  const byId = new Map(field.points.map((p) => [p.id, p]))
-  // הקווים נמוגים לפני שפת המעגל, כדי שהמעגל ושמות השלבים יישארו נקיים
+  // הקווים נמוגים לפני הטבעת האמצעית, כדי שהמרכז יישאר נקי
   const fadeIn = (CYCLE.ro + 10) * k
   const fadeOut = (CYCLE.r3 + 64) * k
   const span = Math.hypot(w, h) / 2
@@ -326,87 +372,54 @@ function FieldLayer({ field, vp, k }) {
         </mask>
       </defs>
       <g transform={`translate(${w / 2} ${h / 2})`}>
-        <g className="sintro__links">
-          {field.links.map((link) => {
-            const [x1, y1] = pos(byId.get(link.a))
-            const [x2, y2] = pos(byId.get(link.b))
-            return (
-              <line
-                key={link.key}
-                className="sintro__link"
-                x1={x1}
-                y1={y1}
-                x2={x2}
-                y2={y2}
-                pathLength="1"
-                style={{ '--d': `${link.d}s`, '--l': `${link.l}s` }}
-              />
-            )
-          })}
+        <g mask="url(#sintro-core-mask)">
+          {field.items.map((it) => (
+            <line
+              key={it.id}
+              className="sintro__line"
+              x1={it.x}
+              y1={it.y}
+              x2="0"
+              y2="0"
+              pathLength="1"
+              style={{ '--d': `${it.lineD}s`, '--l': `${it.lineL}s` }}
+            />
+          ))}
         </g>
-        <g className="sintro__lines" mask="url(#sintro-core-mask)">
-          {field.points
-            .filter((p) => p.line)
-            .map((p) => {
-              const [x, y] = pos(p)
-              return (
-                <line
-                  key={p.id}
-                  className="sintro__line"
-                  x1={x}
-                  y1={y}
-                  x2="0"
-                  y2="0"
-                  pathLength="1"
-                  style={{ '--d': `${p.lineD}s`, '--l': `${p.lineL}s`, '--j': `${p.jitter}s` }}
-                />
-              )
-            })}
-        </g>
-        <g className="sintro__points">
-          {field.points.map((p) => {
-            const [x, y] = pos(p)
-            return (
-              <g key={p.id} transform={`translate(${x} ${y})`}>
-                <g
-                  className={`sintro__pt${p.gold ? ' is-gold' : ''}`}
-                  style={{ '--dx': `${-x}px`, '--dy': `${-y}px`, '--d': `${p.t}s`, '--j': `${p.jitter}s` }}
-                >
-                  {p.gold ? <circle className="sintro__ping" r="5" /> : null}
-                  <g className="sintro__ptIn">
-                    <circle className="sintro__ptHalo" r="7" />
-                    <circle className="sintro__ptDot" r={p.gold ? 2.6 : 2.2} />
+        {field.dots.map((p) => (
+          <g key={p.id} transform={`translate(${p.x} ${p.y})`}>
+            <g
+              className={`sintro__dot${p.gold ? ' is-gold' : ''}`}
+              style={{ '--dx': `${p.dx}px`, '--dy': `${p.dy}px`, '--d': `${p.t}s`, '--j': `${p.jitter}s` }}
+            >
+              {p.gold ? <circle className="sintro__ping" r="5" /> : null}
+              <g className="sintro__ptIn">
+                <circle className="sintro__ptHalo" r="7" />
+                <circle className="sintro__ptDot" r={p.gold ? 2.6 : 2.2} />
+              </g>
+            </g>
+          </g>
+        ))}
+        {field.items.map((it) => (
+          <g key={it.id} transform={`translate(${it.x} ${it.y})`}>
+            <g className="sintro__itemOut">
+              <g className="sintro__itemDim">
+                <g className="sintro__item" style={{ '--d': `${it.t}s` }}>
+                  <circle className="sintro__itemRing" r="24" />
+                  <g className="sintro__glyph" transform="scale(1.45)">
+                    {GLYPHS[it.type]}
                   </g>
-                  {p.icon ? <Badge icon={p.icon} /> : null}
                 </g>
               </g>
-            )
-          })}
-        </g>
+            </g>
+          </g>
+        ))}
       </g>
     </svg>
   )
 }
 
-/* סמל מינימליסטי ליד נקודה: מסמך, מיקום, לוויין או תצפית */
-function Badge({ icon }) {
-  return (
-    <g transform={`translate(${icon.ox} ${icon.oy})`}>
-      <g className="sintro__badge" style={{ '--bd': `${icon.d}s`, '--bl': `${icon.l}s` }}>
-        <line
-          className="sintro__badgeLead"
-          x1={-icon.ox * 0.78}
-          y1={-icon.oy * 0.78}
-          x2={-icon.ox * 0.52}
-          y2={-icon.oy * 0.52}
-        />
-        <circle className="sintro__badgeRing" r="15" />
-        <g className="sintro__glyph">{GLYPHS[icon.type]}</g>
-      </g>
-    </g>
-  )
-}
-
+/* סמלים מינימליסטיים: מסמך, מיקום, תצלום, אות תקשורת, תצפית */
 const GLYPHS = {
   document: (
     <>
@@ -421,14 +434,20 @@ const GLYPHS = {
       <circle cx="0" cy="-1.6" r="2.1" />
     </>
   ),
-  satellite: (
-    <g transform="rotate(-32)">
-      <rect x="-2.4" y="-2.8" width="4.8" height="5.6" rx="0.8" />
-      <rect x="-9.6" y="-2" width="5.2" height="4" />
-      <rect x="4.4" y="-2" width="5.2" height="4" />
-      <path d="M-4.4 0h2M2.4 0h2M0 -2.8v-2.4" />
-      <circle cx="0" cy="-6.2" r="1" />
-    </g>
+  photo: (
+    <>
+      <rect x="-8" y="-6.5" width="16" height="13" rx="1.6" />
+      <path d="M-6 4.3l4-5 3 3 2-2 3 4" />
+      <circle cx="3.6" cy="-2.6" r="1.4" />
+    </>
+  ),
+  signal: (
+    <>
+      <path d="M0 -0.4V8M-3 8h6" />
+      <circle cx="0" cy="-2" r="1.3" />
+      <path d="M-3.2 1.2A4.5 4.5 0 0 1 -3.2 -5.2M3.2 1.2A4.5 4.5 0 0 0 3.2 -5.2" />
+      <path d="M-5.7 3.7A8 8 0 0 1 -5.7 -7.7M5.7 3.7A8 8 0 0 0 5.7 -7.7" />
+    </>
   ),
   observation: (
     <>
@@ -439,39 +458,29 @@ const GLYPHS = {
   ),
 }
 
-/* הגרסה הקצרה: נקודות שנאספות מן השוליים אל המרכז */
+/* הגרסה הקצרה: נקודות שנאספות אל סמל השכבות — "מידע שמתחבר" */
 function DartLayer({ darts, vp }) {
   const { w, h } = vp
   return (
     <svg className="sintro__field" viewBox={`0 0 ${w} ${h}`} focusable="false">
       <g transform={`translate(${w / 2} ${h / 2})`}>
-        {darts.map((p) => {
-          const x = Math.round((p.fx - 0.5) * w * 10) / 10
-          const y = Math.round((p.fy - 0.5) * h * 10) / 10
-          return (
-            <g key={p.id} transform={`translate(${x} ${y})`}>
-              <g
-                className={`sintro__dart${p.gold ? ' is-gold' : ''}`}
-                style={{ '--dx': `${-x}px`, '--dy': `${-y}px`, '--j': `${p.jitter}s` }}
-              >
-                <circle className="sintro__ptHalo" r="7" />
-                <circle className="sintro__ptDot" r="2.4" />
-              </g>
+        {darts.map((p) => (
+          <g key={p.id} transform={`translate(${p.x} ${p.y})`}>
+            <g
+              className={`sintro__dart${p.gold ? ' is-gold' : ''}`}
+              style={{ '--dx': `${p.dx}px`, '--dy': `${p.dy}px`, '--j': `${p.jitter}s` }}
+            >
+              <circle className="sintro__ptHalo" r="7" />
+              <circle className="sintro__ptDot" r="2.4" />
             </g>
-          )
-        })}
+          </g>
+        ))}
       </g>
     </svg>
   )
 }
 
-/* ---------- הרכב המרכז: טבעות, ליבה, מעגל המודיעין והמשפטים ---------- */
-
-const RINGS = [
-  { key: 1, r: CYCLE.r1 },
-  { key: 2, r: CYCLE.r2 },
-  { key: 3, r: CYCLE.r3 },
-]
+/* ---------- הרכב המרכז ---------- */
 
 function Ring({ n, r, dotted = false }) {
   const box = r + 2
@@ -486,61 +495,253 @@ function Ring({ n, r, dotted = false }) {
   )
 }
 
-function Center({ full }) {
+function Rings() {
+  return (
+    <>
+      <Ring n={1} r={CYCLE.r1} />
+      <Ring n={2} r={CYCLE.r2} dotted />
+      <Ring n={3} r={CYCLE.r3} />
+    </>
+  )
+}
+
+const CENTER_BOX = 380
+
+/* יסודות המודיעין במרכז: שלוש שכבות מידע שנבנות מן הנקודות הפזורות,
+   ואחר כך מתפרקות לשתים-עשרה נקודות שמסתדרות על רצועת המעגל */
+function Foundations() {
+  const vb = `${-CENTER_BOX / 2} ${-CENTER_BOX / 2} ${CENTER_BOX} ${CENTER_BOX}`
+  const scatter = [
+    [-22, -18],
+    [26, 4],
+    [-14, 20],
+  ]
+  return (
+    <div className="sintro__found" style={{ '--box': CENTER_BOX }}>
+      <div className="sintro__foundOut">
+        <svg viewBox={vb} focusable="false">
+          {[2, 1, 0].map((i) => (
+            <path
+              key={i}
+              className={`sintro__layer${i === 0 ? ' is-gold' : ''}`}
+              d={layerPath(i)}
+              pathLength="1"
+              style={{ '--i': i, '--sx': `${scatter[i][0]}px`, '--sy': `${scatter[i][1]}px` }}
+            />
+          ))}
+        </svg>
+      </div>
+      <svg className="sintro__arrange" viewBox={vb} focusable="false">
+        {arrangeDots().map((d) => (
+          <g key={d.id} transform={`translate(${d.x} ${d.y})`}>
+            <g className="sintro__arrangeOut">
+              <circle
+                className={`sintro__arrangeDot${d.gold ? ' is-gold' : ''}`}
+                r="3.2"
+                style={{ '--dx': `${d.dx}px`, '--dy': `${d.dy}px` }}
+              />
+            </g>
+          </g>
+        ))}
+      </svg>
+    </div>
+  )
+}
+
+/* מעגל המודיעין: ארבעה רבעים, חצי סיבוב איטי ועצירה, ושמות השלבים */
+function Cycle() {
   const box = CYCLE.ra + 14
   return (
-    <div className="sintro__center">
-      <span className="sintro__ripple" />
-      {RINGS.map((ring) => (
-        <Ring key={ring.key} n={ring.key} r={ring.r} dotted={ring.key === 2} />
-      ))}
+    <>
+      <div className="sintro__cycle" style={{ '--box': box * 2 }}>
+        <div className="sintro__cycleCollapse">
+          <div className="sintro__cycleSpin">
+            <svg viewBox={`${-box} ${-box} ${box * 2} ${box * 2}`} focusable="false">
+              {STAGES.map((s) => (
+                <path key={s.key} className="sintro__sector" d={sectorPath(s.from)} pathLength="1" />
+              ))}
+              {STAGES.map((s) => (
+                <g key={`a-${s.key}`} className="sintro__arrow">
+                  <path d={arrowPath(s.from)} pathLength="1" />
+                  <path className="sintro__chevron" d={chevronPath(s.from)} />
+                </g>
+              ))}
+            </svg>
+          </div>
+        </div>
+      </div>
+      <div className="sintro__labels">
+        {STAGES.map((s, i) => {
+          const [x, y] = labelPoint(s.from)
+          return (
+            <span key={s.key} className="sintro__label" style={{ '--x': x, '--y': y, '--i': i }}>
+              {s.lines.map((line) => (
+                <span key={line}>{line}</span>
+              ))}
+            </span>
+          )
+        })}
+      </div>
+    </>
+  )
+}
 
-      {full ? (
+/* מארז ההתרעה: נקודת מכ"ם, שלושה מקורות שאותותיהם מתכנסים לנקודה חשודה,
+   טבעות התרעה עדינות סביבה, וציר זמן שמתקצר לקראת האירוע. בלי אדום ובלי
+   הבהובים — זהב וטורקיז בלבד. */
+function Warning({ layout }) {
+  const { sources, sweepFrom } = layout
+  const [tx, ty] = WARN.target
+  const half = WARN.clockW / 2
+  const run = WARN.clockW * (1 - WARN.clockKeep)
+  const W = 520
+  const H = 400
+  return (
+    <div className="sintro__warn" style={{ '--wbox-w': W * 2, '--wbox-h': H * 2, '--sweep-from': `${sweepFrom}deg` }}>
+      <span className="sintro__sweep" />
+      <svg viewBox={`${-W} ${-H} ${W * 2} ${H * 2}`} focusable="false">
+        <defs>
+          {sources.map((s) => (
+            <linearGradient
+              key={s.id}
+              id={`sintro-beam-${s.id}`}
+              gradientUnits="userSpaceOnUse"
+              x1={s.x}
+              y1={s.y}
+              x2={tx}
+              y2={ty}
+            >
+              <stop offset="0" stopColor="#17989a" stopOpacity="0.2" />
+              <stop offset="1" stopColor="#17989a" stopOpacity="0.02" />
+            </linearGradient>
+          ))}
+          <radialGradient id="sintro-target-glow">
+            <stop offset="0" stopColor="#c4a347" stopOpacity="0.55" />
+            <stop offset="1" stopColor="#c4a347" stopOpacity="0" />
+          </radialGradient>
+        </defs>
+
+        {WARN.radar.map((r, i) => (
+          <circle key={r} className="sintro__radarRing" r={r} style={{ '--i': i }} />
+        ))}
+
+        <g transform={`translate(0 ${WARN.clockY})`}>
+          <g className="sintro__clock">
+            {Array.from({ length: 9 }, (_, i) => -half + (i * WARN.clockW) / 8).map((x) => (
+              <line key={x} className="sintro__clockTick" x1={x} y1="-3" x2={x} y2="3" />
+            ))}
+            <line className="sintro__clockLine" x1={-half} y1="0" x2={half} y2="0" />
+            <g transform={`translate(${half} 0)`}>
+              <line className="sintro__clockNow" x1="0" y1="-8" x2="0" y2="8" style={{ '--run': `${-run}px` }} />
+            </g>
+            <path className="sintro__clockEvent" d={`M${-half} -6L${-half + 6} 0L${-half} 6L${-half - 6} 0Z`} />
+          </g>
+        </g>
+
+        {sources.map((s) => (
+          <g key={s.id}>
+            <path className="sintro__beamWedge" d={s.beam} fill={`url(#sintro-beam-${s.id})`} style={{ '--i': s.id }} />
+            <g transform={`translate(${s.x} ${s.y})`}>
+              <g className="sintro__source" style={{ '--i': s.id }}>
+                <circle className="sintro__sourceRing" r="11" />
+                <circle className="sintro__sourceDot" r="3.2" />
+              </g>
+              {[0, 1].map((n) => (
+                <circle
+                  key={n}
+                  className="sintro__signal"
+                  r="2.6"
+                  style={{ '--dx': `${s.dx}px`, '--dy': `${s.dy}px`, '--n': n, '--i': s.id }}
+                />
+              ))}
+            </g>
+          </g>
+        ))}
+
+        <g transform={`translate(${tx} ${ty})`}>
+          {[0, 1, 2].map((n) => (
+            <circle key={n} className="sintro__alertRing" r="44" style={{ '--n': n }} />
+          ))}
+          <circle className="sintro__targetSeen" r="3.4" />
+          <g className="sintro__target">
+            <circle r="18" fill="url(#sintro-target-glow)" />
+            <circle className="sintro__targetDot" r="4.4" />
+          </g>
+        </g>
+      </svg>
+    </div>
+  )
+}
+
+/* הסמל המשותף: שכבות מידע, בתוך מעגל בן ארבעה חלקים, בתוך טבעת מכ"ם.
+   שלושת הסמלים עומדים תחילה בשורה, כל אחד לבדו, ומתאחדים במרכז; אחר כך
+   הסמל עולה ומתמקם מעל הכותרת. */
+function Emblem({ spread }) {
+  const { box, layers, cycle, radar } = EMBLEM
+  const vb = `${-box} ${-box} ${box * 2} ${box * 2}`
+  const symbol = (key, i, x, scale, body) => (
+    <div className={`sintro__sym sintro__sym--${key}`} style={{ '--sx': x, '--ss': scale, '--i': i, '--box': box * 2 }}>
+      <svg viewBox={vb} focusable="false">
+        <g className="sintro__symScale">{body}</g>
+      </svg>
+    </div>
+  )
+  return (
+    <div className="sintro__emblem">
+      {symbol(
+        'found',
+        0,
+        spread,
+        layers.spread,
+        [2, 1, 0].map((i) => <path key={i} className={i === 0 ? 'is-gold' : undefined} d={layerPath(i, layers)} />)
+      )}
+      {symbol(
+        'cycle',
+        1,
+        0,
+        cycle.spread,
+        emblemCyclePaths().map((d) => <path key={d} d={d} />)
+      )}
+      {symbol(
+        'warn',
+        2,
+        -spread,
+        radar.spread,
         <>
-          <div className="sintro__cycle" style={{ '--box': box * 2 }}>
-            <div className="sintro__cycleCollapse">
-              <div className="sintro__cycleSpin">
-                <svg viewBox={`${-box} ${-box} ${box * 2} ${box * 2}`} focusable="false">
-                  {STAGES.map((s) => (
-                    <path key={s.key} className="sintro__sector" d={sectorPath(s.from)} pathLength="1" />
-                  ))}
-                  {STAGES.map((s) => (
-                    <g key={`a-${s.key}`} className="sintro__arrow">
-                      <path d={arrowPath(s.from)} pathLength="1" />
-                      <path className="sintro__chevron" d={chevronPath(s.from)} />
-                    </g>
-                  ))}
-                </svg>
-              </div>
-            </div>
-          </div>
-
-          <div className="sintro__labels">
-            {STAGES.map((s, i) => {
-              const [x, y] = labelPoint(s.from)
-              return (
-                <span key={s.key} className="sintro__label" style={{ '--x': x, '--y': y, '--i': i }}>
-                  {s.lines.map((line) => (
-                    <span key={line}>{line}</span>
-                  ))}
-                </span>
-              )
-            })}
-          </div>
-
-          <div className="sintro__mottoOut">
-            <p className="sintro__motto">{LABELS.motto}</p>
-          </div>
+          <circle r={radar.r} />
+          <circle className="is-faint" r={radar.inner} />
+          <path className="is-gold" d={emblemRadarArc()} />
+          <circle className="is-goldDot" cx="27" cy="-26" r="2.6" />
         </>
-      ) : null}
+      )}
+    </div>
+  )
+}
 
-      <span className="sintro__core">
-        <span className="sintro__coreGlow">
-          <span className="sintro__coreHalo" />
-          <span className="sintro__coreDot" />
-        </span>
-        <span className="sintro__corePulse" />
+/* הליבה: נקודת האור הזהובה במרכז, שבסוף נמתחת לקו הזהב שמתחת לכותרת */
+function Core() {
+  return (
+    <span className="sintro__core">
+      <span className="sintro__coreGlow">
+        <span className="sintro__coreHalo" />
+        <span className="sintro__coreDot" />
       </span>
+      <span className="sintro__corePulse" />
+    </span>
+  )
+}
+
+/* הכיתובים: משפט ושם מארז לכל מקטע, באותו מקום מתחת להרכב */
+function Captions() {
+  return (
+    <div className="sintro__captions" style={{ '--cy': CAPTION_Y }}>
+      {CAPTIONS.map((c) => (
+        <span key={c.key} className="sintro__capOut" style={{ '--cout': `${c.out}s` }}>
+          <span className={`sintro__cap sintro__cap--${c.kind}`} style={{ '--cin': `${c.in}s` }}>
+            {c.text}
+          </span>
+        </span>
+      ))}
     </div>
   )
 }
@@ -553,9 +754,7 @@ function StaticScene() {
       <Topo />
       <span className="sintro__vignette" />
       <div className="sintro__center">
-        {RINGS.map((ring) => (
-          <Ring key={ring.key} n={ring.key} r={ring.r} dotted={ring.key === 2} />
-        ))}
+        <Emblem spread={0} />
       </div>
     </div>
   )
