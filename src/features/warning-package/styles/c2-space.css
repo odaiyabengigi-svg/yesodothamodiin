@@ -61,20 +61,23 @@
   width: 15cqi;
 }
 
+/* הרווח בין שני העיגולים הגדולים (כ-24–36px בכל רוחב של פריסה רחבה) נוצר
+   ב-transform בלבד — בלי לשנות גודל ובלי להזיז את הטקסטים: "מרחב לא ידוע"
+   זז שמאלה עד קצה עמודת התוכן ולא מעבר לו (3cqi — הרווח הפנוי בעמודה שלו),
+   ו"התרעה כללית" זז מעט ימינה. */
 .c2-sp__kind--general .c2-sp__circle {
   grid-area: gcirc;
   width: 27cqi;
   margin-top: 6cqi;
+  transform: translateX(calc(0.2cqi + 8px));
 }
 
-/* מוזז מעט שמאלה (transform — בלי להזיז את הטקסטים ובלי לשנות גודל), כך
-   שבינו לבין "התרעה כללית" נשאר רווח של כ-24–36px בכל רוחב של פריסה רחבה */
 .c2-sp__kind--unknown .c2-sp__circle {
   grid-area: ucirc;
   justify-self: start;
   width: 30cqi;
   margin-top: 14cqi;
-  transform: translateX(calc(-3.1cqi - 10px));
+  transform: translateX(-3cqi);
 }
 
 .c2-sp__disc--general {
