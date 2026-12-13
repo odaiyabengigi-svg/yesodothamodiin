@@ -1,0 +1,237 @@
+/* ============================================================
+   "מארז התרעה" — פרק 2, "תרגול מסכם" (‎#c2-quiz, שקפים 44–53)
+   ------------------------------------------------------------
+   עמודה אחת ממורכזת ישירות על רקע העמוד — בלי כרטיס, בלי פס התקדמות
+   ובלי קו זהב מתחת לכותרת:
+     כותרת (מימין) ומונה "שאלה X מתוך 10" (משמאל, קטן) · הוראה · רצועת
+     התרחיש (כחול-אפרפר רך, פס כחול דק מימין) · חמש התשובות כאריחים 3+2 ·
+     המשוב · קו מפריד · "לשאלה הקודמת" מימין ו"לשאלה הבאה" משמאל.
+   אותה עמודה גם במסך הסיכום שאחרי "סיום התרגול".
+
+   כל בורר מתחיל ב-‎.wrn-c2 .c2-quiz — המחלקה של המקטע הזה בלבד — ולכן
+   הקובץ אינו משפיע על "תרגול מושגי יסוד" או על תרגולים אחרים.
+   ============================================================ */
+
+.wrn-c2 .c2-quiz {
+  --cq-band: color-mix(in srgb, var(--navy-secondary) 11%, var(--white));
+  --cq-blue: color-mix(in srgb, var(--navy-secondary) 62%, var(--white));
+}
+
+/* ---------- העמודה: בלי כרטיס ---------- */
+.wrn-c2 .c2-quiz .wrn-quiz--summary,
+.wrn-c2 .c2-quiz .wrn-quiz--review {
+  max-width: var(--c2-max);
+  margin-inline: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.wrn-c2 .c2-quiz .wrn-quiz--summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* grid-area: auto — בלי שמות האזורים שהכללים המשותפים נותנים ל-‎.wrn-quiz__case
+   ול-‎.wrn-quiz__answer */
+.wrn-c2 .c2-quiz .wrn-quiz--summary > * {
+  grid-area: auto;
+  min-width: 0;
+  margin: 0;
+}
+
+/* ---------- שורה עליונה: כותרת מימין, מונה משמאל ---------- */
+.wrn-c2 .c2-quiz .wrn-quiz__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 24px;
+}
+
+.wrn-c2 .c2-quiz .wrn-quiz__title {
+  margin: 0;
+}
+
+.wrn-c2 .c2-quiz .wrn-quiz__count {
+  margin: 0;
+  font-size: var(--font-small-size);
+  font-weight: 700;
+  line-height: 1.4;
+  white-space: nowrap;
+  color: var(--navy);
+}
+
+.wrn-c2 .c2-quiz .wrn-quiz__count:focus {
+  outline: none;
+}
+
+.wrn-c2 .c2-quiz .wrn-quiz__count:focus-visible {
+  outline: 3px solid var(--teal);
+  outline-offset: 4px;
+}
+
+/* ---------- הוראה ורצועת התרחיש ---------- */
+.wrn-c2 .c2-quiz .wrn-quiz__case {
+  display: grid;
+  gap: clamp(16px, 2cqi, 24px);
+  margin-top: clamp(16px, 2cqi, 26px);
+}
+
+/* ההוראה — טקסט רגיל, בלי הפס שבצד */
+.wrn-c2 .c2-quiz .wrn-quiz__case .wrn-instr {
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-size: var(--font-body-size);
+  font-weight: 400;
+  color: var(--text);
+}
+
+/* הרצועה גדלה לפי אורך הטקסט — גם התרחיש הארוך מוצג במלואו */
+.wrn-c2 .c2-quiz .wrn-quiz__case > .wrn-quiz__text {
+  max-width: none;
+  padding: clamp(18px, 2.2cqi, 28px) clamp(20px, 3cqi, 40px);
+  border: 0;
+  border-inline-start: 5px solid var(--cq-blue);
+  border-start-start-radius: 2px;
+  border-end-start-radius: 2px;
+  border-start-end-radius: var(--radius);
+  border-end-end-radius: var(--radius);
+  background: var(--cq-band);
+  font-size: var(--font-h4-size);
+  font-weight: 700;
+  line-height: 1.6;
+  color: var(--navy);
+}
+
+/* ---------- חמש התשובות: אריחים שווים, 3 בשורה ---------- */
+.wrn-c2 .c2-quiz .wrn-quiz__answer {
+  margin-top: clamp(22px, 2.6cqi, 36px);
+}
+
+/* הכיתוב "אפשרויות תשובה:" נשאר לקוראי מסך (שם קבוצת התשובות) */
+.wrn-c2 .c2-quiz .wrn-opts--tiles .wrn-opts__legend {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* סדר ה-DOM נפרס מימין לשמאל; בשורה השנייה שתי התשובות צמודות לימין */
+.wrn-c2 .c2-quiz .wrn-opts--tiles .wrn-opts__list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(12px, 1.8cqi, 22px);
+  max-width: none;
+}
+
+/* כל שטח האריח לחיץ — הקלט האמיתי מכסה אותו (warning.css), ועיגול הרדיו
+   מוסתר; הבחירה מסומנת במילוי נייבי */
+.wrn-c2 .c2-quiz .wrn-opts--tiles .wrn-opt {
+  justify-content: center;
+  align-items: center;
+  min-height: clamp(60px, 5.6cqi, 76px);
+  padding: 10px 18px;
+  border: 1.5px solid var(--cq-blue);
+  border-radius: var(--radius);
+  background: var(--paper);
+  font-size: var(--font-h4-size);
+  font-weight: 700;
+  line-height: 1.3;
+  text-align: center;
+  color: var(--navy);
+  transition:
+    border-color var(--c2-dur) ease-out,
+    background-color var(--c2-dur) ease-out,
+    color var(--c2-dur) ease-out;
+}
+
+.wrn-c2 .c2-quiz .wrn-opts--tiles .wrn-opt__box {
+  display: none;
+}
+
+.wrn-c2 .c2-quiz .wrn-opts--tiles .wrn-opt:not(.is-on):hover {
+  border-color: var(--navy-secondary);
+  background: var(--c2-hover);
+}
+
+.wrn-c2 .c2-quiz .wrn-opts--tiles .wrn-opt:has(input:focus-visible) {
+  outline: 3px solid var(--teal);
+  outline-offset: 3px;
+}
+
+.wrn-c2 .c2-quiz .wrn-opts--tiles .wrn-opt.is-on {
+  border-color: var(--navy);
+  background: var(--navy);
+  color: var(--white);
+}
+
+/* מסך צר: שתי תשובות בשורה, ובטלפון צר במיוחד — אחת; הטקסט נשבר, לא נחתך */
+@container (max-width: 680px) {
+  .wrn-c2 .c2-quiz .wrn-opts--tiles .wrn-opts__list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container (max-width: 380px) {
+  .wrn-c2 .c2-quiz .wrn-opts--tiles .wrn-opts__list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ---------- המשוב, קו מפריד וניווט ---------- */
+.wrn-c2 .c2-quiz .wrn-quiz--summary > .wrn-live:not(:empty) {
+  margin-top: clamp(16px, 2cqi, 22px);
+}
+
+.wrn-c2 .c2-quiz .wrn-hint {
+  max-width: none;
+  margin: 0;
+}
+
+.wrn-c2 .c2-quiz .wrn-quiz--summary > .wrn-actions,
+.wrn-c2 .c2-quiz .wrn-quiz--review > .wrn-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+  margin-top: clamp(22px, 2.6cqi, 34px);
+  padding-top: clamp(18px, 2.2cqi, 26px);
+  border-top: 1px solid var(--border);
+}
+
+.wrn-c2 .c2-quiz .wrn-actions > .btn {
+  min-width: min(100%, 240px);
+}
+
+/* "לשאלה הקודמת" מימין, הכפתור הראשי משמאל */
+.wrn-c2 .c2-quiz .wrn-quiz--summary > .wrn-actions > .btn:not(.btn--ghost) {
+  margin-inline-start: auto;
+}
+
+.wrn-c2 .c2-quiz .wrn-actions > .btn--ghost {
+  border-color: var(--c2-line-strong);
+}
+
+/* מסך צר: שני כפתורי הניווט חולקים שורה אחת, חצי-חצי */
+@container (max-width: 480px) {
+  .wrn-c2 .c2-quiz .wrn-quiz--summary > .wrn-actions > .btn {
+    flex: 1 1 0;
+    min-width: 0;
+    padding-inline: 14px;
+  }
+}
+
+/* ---------- מסך הסיכום אחרי "סיום התרגול" ---------- */
+.wrn-c2 .c2-quiz .wrn-quiz--review > .wrn-quiz__review {
+  margin-top: clamp(18px, 2.2cqi, 28px);
+}

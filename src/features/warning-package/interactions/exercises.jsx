@@ -102,26 +102,6 @@ export function ChoiceRows({ id, rows, multi = false, keyed = false, showKey = t
 }
 
 /**
- * מונה ופס התקדמות של תרגול מדורג (QuizStepper): מקטע אחד לכל פריט; מלא =
- * פריט שהושלם, נייבי = הפריט הנוכחי. label — "שאלה 3 מתוך 10"; המונה מקבל
- * את המיקוד במעבר בין פריטים. ("תרגול מושגי יסוד" מוצג בלי מונה ופס.)
- */
-function QuizProgress({ label, total, current, isDone, headRef, valueNow, valueLabel }) {
-  return (
-    <div className="wrn-quiz__progress">
-      <p className="wrn-quiz__count" ref={headRef} tabIndex={-1}>
-        {label}
-      </p>
-      <div className="wrn-quiz__bar" role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={valueNow} aria-label={valueLabel}>
-        {Array.from({ length: total }, (_, k) => (
-          <span key={k} className={`wrn-quiz__seg${isDone(k) ? ' is-done' : ''}${k === current ? ' is-current' : ''}`} />
-        ))}
-      </div>
-    </div>
-  )
-}
-
-/**
  * תרגול מושגי יסוד (שקפים 32–33): אירוע אחד בכל פעם, באזור ממורכז בלי
  * כרטיס, מונה או פס התקדמות: הוראת השקף · רצועת האירוע · שלוש תשובות
  * בשורה אחת (כפתורים בלי עיגולי רדיו; הקלט האמיתי מכסה כל כפתור) ·
@@ -242,17 +222,21 @@ export function PagedChoice({ id, pages, terms }) {
 }
 
 /**
- * תרגול עשר השאלות (שקפים 44–53): שאלה אחת בכל פעם, פס התקדמות, מעבר
- * קדימה ואחורה בלי לאפס תשובות. בסיום — המשוב שבמצגת בלבד: לכל שאלה
- * "התשובה המסומנת" כפי שהיא כתובה בשקף, וסימון אם הבחירה תואמת.
+ * התרגול המסכם (שקפים 44–53): שאלה אחת בכל פעם, מעבר קדימה ואחורה בלי
+ * לאפס תשובות. בסיום — המשוב שבמצגת בלבד: לכל שאלה "התשובה המסומנת" כפי
+ * שהיא כתובה בשקף, וסימון אם הבחירה תואמת.
+ *
+ * עמודה אחת בלי כרטיס (styles/c2-quiz.css): כותרת ומונה "שאלה X מתוך N"
+ * בשורה אחת · הוראה · רצועת התרחיש · חמש התשובות כאריחים · המשוב · קו
+ * מפריד וניווט. title — כותרת התרגול (ה-Section שמסביב מקבל label);
+ * המונה מקבל את המיקוד במעבר בין שאלות, כדי שקוראי מסך יכריזו עליו.
  */
-export function QuizStepper({ id, questions }) {
+export function QuizStepper({ id, questions, title }) {
   const name = useId()
   const [state, setState] = useSaved(id, { answers: {}, i: 0, finished: false })
   const total = questions.length
   const question = questions[state.i]
   const missing = questions.map((_, i) => i + 1).filter((n) => state.answers[n - 1] == null)
-  const answered = total - missing.length
   const head = useRef(null)
   const focusHead = () => requestAnimationFrame(() => head.current?.focus())
 
@@ -265,9 +249,25 @@ export function QuizStepper({ id, questions }) {
     focusHead()
   }
 
+  const top = (
+    <div className="wrn-quiz__top">
+      {title ? (
+        <h2 className="section-title wrn-title wrn-quiz__title" id={`${id}-title`}>
+          {title}
+        </h2>
+      ) : null}
+      {state.finished ? null : (
+        <p className="wrn-quiz__count" ref={head} tabIndex={-1}>
+          {ui.questionOf(state.i + 1, total)}
+        </p>
+      )}
+    </div>
+  )
+
   if (state.finished) {
     return (
       <div className="wrn-quiz wrn-quiz--review">
+        {top}
         <ol className="wrn-quiz__review" ref={head} tabIndex={-1}>
           {questions.map((q, i) => {
             const picked = state.answers[i]
@@ -299,19 +299,9 @@ export function QuizStepper({ id, questions }) {
     )
   }
 
-  /* פס ההתקדמות לפי מספר השאלה: המקטעים שלפני השאלה הנוכחית מלאים. מספר
-     התשובות שנענו נשאר בתווית הנגישה של הפס. */
   return (
-    <div className="wrn-quiz wrn-quiz--split" data-source-slide={question.slide}>
-      <QuizProgress
-        label={ui.questionOf(state.i + 1, total)}
-        total={total}
-        current={state.i}
-        isDone={(k) => k < state.i}
-        headRef={head}
-        valueNow={state.i + 1}
-        valueLabel={`${ui.questionOf(state.i + 1, total)} · ${ui.answeredOf(answered, total)}`}
-      />
+    <div className="wrn-quiz wrn-quiz--summary" data-source-slide={question.slide}>
+      {top}
 
       <div className="wrn-quiz__case">
         {question.prompt ? <p className="wrn-instr">{question.prompt}</p> : null}
@@ -325,11 +315,14 @@ export function QuizStepper({ id, questions }) {
           legend={question.optionsLabel}
           legendClass="wrn-opts__legend wrn-opts__legend--small"
           options={question.options}
-          layout="stack"
+          layout="tiles"
           value={state.answers[state.i] ?? null}
           onChange={(v) => setState((s) => ({ ...s, answers: { ...s.answers, [s.i]: v } }))}
         />
       </div>
+
+      {/* המשוב — מתחת לתשובות, לפני הקו והניווט */}
+      <Live>{state.i === total - 1 && missing.length > 0 ? <p className="wrn-hint">{ui.unanswered(missing)}</p> : null}</Live>
 
       <div className="wrn-actions">
         <button type="button" className="btn btn--ghost" disabled={state.i === 0} onClick={() => move(state.i - 1)}>
@@ -353,7 +346,6 @@ export function QuizStepper({ id, questions }) {
           </button>
         )}
       </div>
-      <Live>{state.i === total - 1 && missing.length > 0 ? <p className="wrn-hint">{ui.unanswered(missing)}</p> : null}</Live>
     </div>
   )
 }
