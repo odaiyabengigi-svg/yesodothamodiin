@@ -20,7 +20,7 @@
    תנועה: ‎200–320ms, ease-out; כבויה ב-reduced-motion.
 
    סדר הקובץ: טוקנים ושלד · מסך פתיחה · טקסט · שורת סרטון · איורים ·
-   תרגולים · מוכנות הכוחות · ארבעת המ״מים · מדרגי ההתרעה · עמודה ואיור ·
+   תרגולים · ארבעת המ״מים · מדרגי ההתרעה · עמודה ואיור ·
    מסך צר · תנועה
    ============================================================ */
 
@@ -588,180 +588,7 @@
   }
 }
 
-/* ---------- מוכנות הכוחות: בחירה ומדד השוואתי ---------- */
-.wrn-c2 .c2-ready {
-  display: grid;
-  gap: 24px;
-  max-width: var(--c2-max);
-}
-
-@container (min-width: 820px) {
-  .wrn-c2 .c2-ready {
-    grid-template-columns: minmax(0, 1.3fr) minmax(300px, 0.7fr);
-    align-items: stretch;
-  }
-}
-
-.wrn-c2 .c2-ready__title {
-  margin-bottom: 14px;
-  padding: 0;
-  font-family: var(--font-heading);
-  font-size: var(--font-h3-size);
-  font-weight: 700;
-  line-height: var(--font-h3-line-height);
-  color: var(--navy);
-}
-
-.wrn-c2 .c2-ready .wrn-opts--stack .wrn-opts__list {
-  max-width: none;
-}
-
-.wrn-c2 .c2-ready .wrn-opt {
-  padding: 16px 18px;
-}
-
-.wrn-c2 .c2-ready .wrn-opt:not(.is-on):hover {
-  background: var(--c2-hover);
-}
-
-.wrn-c2 .c2-ready__opt {
-  display: grid;
-  gap: 2px;
-}
-
-.wrn-c2 .c2-ready__opt strong {
-  font-weight: 700;
-  color: var(--navy);
-}
-
-.wrn-c2 .c2-ready__gauge {
-  display: grid;
-  place-items: center;
-  padding: 24px 20px 20px;
-  border: 1px solid var(--c2-line);
-  border-radius: var(--radius-lg);
-  background: var(--c2-surface);
-}
-
-.wrn-c2 .c2-ready__meters {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 40px minmax(0, 1fr);
-  align-items: start;
-  gap: 8px;
-  width: 100%;
-  max-width: 360px;
-}
-
-.wrn-c2 .c2-ready__meter {
-  display: grid;
-  justify-items: center;
-  gap: 12px;
-}
-
-.wrn-c2 .c2-ready__meter--force {
-  grid-column: 1;
-  grid-row: 1;
-}
-
-.wrn-c2 .c2-ready__meter--intel {
-  grid-column: 3;
-  grid-row: 1;
-}
-
-.wrn-c2 .c2-ready__swap {
-  grid-column: 2;
-  grid-row: 1;
-  align-self: center;
-  width: 40px;
-  height: 120px;
-  margin-top: 40px;
-  fill: none;
-  stroke: var(--c2-line-strong);
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.wrn-c2 .c2-ready__track {
-  --v: 0.5;
-  position: relative;
-  width: 60px;
-  height: 200px;
-  overflow: hidden;
-  border: 1.5px solid var(--c2-line-strong);
-  border-radius: 12px;
-  background: var(--white);
-}
-
-.wrn-c2 .c2-ready__tick {
-  position: absolute;
-  z-index: 1;
-  inset-inline: 0;
-  height: 1px;
-  background: rgba(7, 26, 45, 0.12);
-}
-
-.wrn-c2 .c2-ready__fill {
-  position: absolute;
-  inset: 0;
-  transform: scaleY(var(--v));
-  transform-origin: bottom;
-  transition: transform 320ms ease-out;
-}
-
-/* מוכנות — נייבי מלא; איסוף — טורקיז מפוספס (לא צבע בלבד) */
-.wrn-c2 .c2-ready__meter--force .c2-ready__fill {
-  background: var(--navy);
-}
-
-.wrn-c2 .c2-ready__meter--intel .c2-ready__fill {
-  background: repeating-linear-gradient(135deg, var(--teal) 0 6px, #36a9ab 6px 12px);
-}
-
-/* קו הרמה — זהב, מעל המילוי */
-.wrn-c2 .c2-ready__level {
-  position: absolute;
-  z-index: 2;
-  inset-inline: 0;
-  bottom: calc(var(--v) * 100% - 1.5px);
-  height: 3px;
-  background: var(--gold);
-  transition: bottom 320ms ease-out;
-}
-
-.wrn-c2 .c2-ready__name {
-  max-width: 150px;
-  font-size: var(--font-small-size);
-  font-weight: 700;
-  line-height: 1.3;
-  color: var(--navy);
-  text-align: center;
-}
-
-/* לפני בחירה: שני המדים באמצע, חיוורים, בלי קו רמה */
-.wrn-c2 .c2-ready--idle .c2-ready__fill {
-  opacity: 0.22;
-}
-
-.wrn-c2 .c2-ready--idle .c2-ready__level {
-  opacity: 0;
-}
-
-.wrn-c2 .c2-ready--high .c2-ready__meter--force .c2-ready__track {
-  --v: 0.88;
-}
-
-.wrn-c2 .c2-ready--high .c2-ready__meter--intel .c2-ready__track {
-  --v: 0.3;
-}
-
-.wrn-c2 .c2-ready--low .c2-ready__meter--force .c2-ready__track {
-  --v: 0.28;
-}
-
-.wrn-c2 .c2-ready--low .c2-ready__meter--intel .c2-ready__track {
-  --v: 0.86;
-}
+/* ---------- מוכנות הכוחות: ראו c2-readiness.css ---------- */
 
 /* ---------- ארבעת המ״מים: מטריצה 2×2 ---------- */
 .wrn-c2 .c2-4m {
@@ -1199,8 +1026,6 @@
 @media (prefers-reduced-motion: reduce) {
   .wrn-c2 .wrn-quiz--concepts .wrn-opt,
   .wrn-c2 .wrn-quiz__seg,
-  .wrn-c2 .c2-ready__fill,
-  .wrn-c2 .c2-ready__level,
   .wrn-c2 .c2-4m__card,
   .wrn-c2 .c2-4m__media img,
   .wrn-c2 .c2-4m__body,

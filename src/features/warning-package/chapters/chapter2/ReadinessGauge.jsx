@@ -1,23 +1,26 @@
 import { useId, useState } from 'react'
 import { OptionGroup } from '../../components/parts'
+import { ui } from '../../data/ui'
+import readinessArt from '../../assets/readiness-forces.webp'
+import '../../styles/c2-readiness.css'
 
-/* ---------- "מוכנות הכוחות" (שקף 36) — מדד השוואתי ----------
-   מימין שני המצבים שבשקף (גבוהה / נמוכה) כבחירה אמיתית (radio), ומשמאל
-   שני מדים אנכיים עם סולם: מוכנות הכוחות מול יכולות האיסוף והמחקר.
-   בחירת מצב מעדכנת את שני המדים יחד, ביחס ההפוך שהשקף מתאר: מוכנות גבוהה
-   — נדרש פחות מגע איסופי; מוכנות נמוכה — המודיעין נדרש לספק יותר.
+/* ---------- "מוכנות הכוחות" (שקף 36) ----------
+   מימין: פסקת הפתיחה (ב-Chapter2.jsx, מחוץ לרכיב), הכותרת ושני המצבים
+   שבשקף (גבוהה / נמוכה) כבחירה אמיתית (radio) — כל שורה לחיצה. משמאל:
+   צילום שממחיש מידע מודיעיני, זמן ומוכנות. בתחתית: שתי הפסקאות של השקף
+   (גם הן ב-Chapter2.jsx).
 
-   בכניסה אין מצב בחור: שני המדים באמצע, מקווקווים, עד שבוחרים.
-   המדים קישוט (aria-hidden): המשמעות כולה בטקסט של שתי האפשרויות. */
-const TICKS = [0, 25, 50, 75, 100]
-
-export default function ReadinessGauge({ title, levels, meters }) {
+   הרכיב מציג את העמודה הימנית ואת הצילום; הפריסה של כל המקטע — פתיחה,
+   בחירה, צילום ופסקאות — נעשית ב-c2-readiness.css, כך ש-Chapter2.jsx
+   אינו משתנה. "נמוכה" נבחרת בכניסה (לפי הנחיית העיצוב של המשתמש,
+   2026-12-13); אפשר לעבור בין המצבים בעכבר ובמקלדת. הבחירה אינה נשמרת
+   באחסון. */
+export default function ReadinessGauge({ title, levels }) {
   const name = useId()
-  const [level, setLevel] = useState(null)
-  const state = level == null ? 'idle' : level === 0 ? 'high' : 'low'
+  const [level, setLevel] = useState(1)
 
   return (
-    <div className={`c2-ready c2-ready--${state}`}>
+    <div className={`c2-ready c2-ready--${level === 0 ? 'high' : 'low'}`}>
       <div className="c2-ready__pick">
         <OptionGroup
           name={name}
@@ -34,27 +37,9 @@ export default function ReadinessGauge({ title, levels, meters }) {
         />
       </div>
 
-      <div className="c2-ready__gauge" aria-hidden="true">
-        <div className="c2-ready__meters">
-          {meters.map((m, i) => (
-            <div key={m} className={`c2-ready__meter c2-ready__meter--${i === 0 ? 'force' : 'intel'}`}>
-              <div className="c2-ready__track">
-                {TICKS.map((t) => (
-                  <span key={t} className="c2-ready__tick" style={{ bottom: `${t}%` }} />
-                ))}
-                <span className="c2-ready__fill" />
-                <span className="c2-ready__level" />
-              </div>
-              <span className="c2-ready__name">{m}</span>
-            </div>
-          ))}
-          {/* היחס ההפוך: חץ עולה ליד מד אחד וחץ יורד ליד השני */}
-          <svg className="c2-ready__swap" viewBox="0 0 40 120" focusable="false">
-            <path d="M14 96V24M7 32l7-9 7 9" />
-            <path d="M26 24v72M19 88l7 9 7-9" />
-          </svg>
-        </div>
-      </div>
+      <figure className="c2-ready__art">
+        <img src={readinessArt} alt={ui.altReadiness} width="1200" height="900" loading="lazy" decoding="async" />
+      </figure>
     </div>
   )
 }

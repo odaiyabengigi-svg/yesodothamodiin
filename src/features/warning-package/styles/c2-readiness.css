@@ -1,0 +1,246 @@
+/* ============================================================
+   "מארז התרעה" — פרק 2, "מוכנות הכוחות" (שקף 36, ‎#c2-space-readiness)
+   ------------------------------------------------------------
+   המקטע הוא המשך של "מרחב ההתרעה" (‎.c2-cont, בלי כותרת נראית). מבנה:
+     · מימין — פסקת הפתיחה, הכותרת "מוכנות הכוחות" ושתי שורות בחירה
+     · משמאל — צילום 4:3 (דגם טופוגרפי, שעון, סמני מוכנות, תיקיות)
+     · בתחתית — כרטיס הסבר רחב עם שתי הפסקאות של השקף
+   ‎.c2-ready מקבל display: contents, כך שהבחירה והצילום (שברכיב) והפתיחה
+   והפסקאות (שב-Chapter2.jsx) נפרסים יחד ברשת אחת של המקטע.
+
+   פלטה רגועה לחלק הזה בלבד — בלי זהב ובלי טורקיז חזק: נייבי לכותרות,
+   כחול-אפור לטקסט, טורקיז מעושן לבחירה. נבחר = רקע טורקיז-אפור בהיר,
+   מסגרת ופס אנכי בטורקיז מעושן, ונקודה בתוך עיגול הבחירה (לא צבע בלבד).
+   הפס הוא שכבה (‎::before) ולכן הבחירה אינה משנה את גודל הכרטיס.
+   ============================================================ */
+
+.wrn-c2 #c2-space-readiness {
+  --rd-navy: #0b263b;
+  --rd-text: #273b4a;
+  --rd-smoke: #76aaa9;
+  /* טבעת הבחירה והנקודה — גוון כהה של הטורקיז המעושן (3.8:1 על הרקע
+     הבהיר), כי #76aaa9 עצמו חלש מדי לרכיב ממשק */
+  --rd-smoke-ink: #4e8786;
+  --rd-tint: #eff7f6;
+  --rd-line: #d8dfe1;
+  --rd-card: #fcfbf7;
+  --rd-radio: #7f9198;
+  --rd-dur: 220ms;
+
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    'lead'
+    'pick'
+    'art'
+    'paras';
+}
+
+.wrn-c2 #c2-space-readiness > * {
+  min-width: 0;
+  margin: 0;
+}
+
+.wrn-c2 #c2-space-readiness > .c2-ready {
+  display: contents;
+}
+
+/* ---------- עמודה ימנית: פתיחה, כותרת, בחירה ---------- */
+.wrn-c2 #c2-space-readiness > .wrn-lead {
+  grid-area: lead;
+  max-width: 62ch;
+  font-weight: 400;
+  line-height: 1.65;
+  color: var(--rd-text);
+}
+
+.wrn-c2 #c2-space-readiness .c2-ready__pick {
+  grid-area: pick;
+  margin-top: clamp(26px, 2.6cqi, 36px);
+}
+
+/* הכותרת — legend של קבוצת הבחירה; בלי קו זהב */
+.wrn-c2 #c2-space-readiness .c2-ready__title {
+  display: block;
+  width: 100%;
+  margin: 0 0 clamp(18px, 2cqi, 26px);
+  padding: 0;
+  font-family: var(--font-heading);
+  font-size: clamp(30px, 16px + 2.2vw, 44px);
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--rd-navy);
+}
+
+/* שתי השורות באותו גובה גם כשאחד ההסברים ארוך יותר */
+.wrn-c2 #c2-space-readiness .wrn-opts__list {
+  display: grid;
+  grid-auto-rows: 1fr;
+  gap: 16px;
+  max-width: none;
+}
+
+/* שורת בחירה — כל השורה לחיצה (הקלט האמיתי מכסה אותה) */
+.wrn-c2 #c2-space-readiness .wrn-opt {
+  align-items: flex-start;
+  gap: 14px;
+  min-height: 64px;
+  padding: 20px 22px;
+  border: 1px solid var(--rd-line);
+  border-radius: 12px;
+  background: var(--rd-card);
+  box-shadow: 0 1px 2px rgba(11, 38, 59, 0.04);
+  font-weight: 400;
+  color: var(--rd-text);
+  transition:
+    background-color var(--rd-dur) ease-out,
+    border-color var(--rd-dur) ease-out;
+}
+
+/* הפס האנכי של הבחירה — שכבה על הקצה הימני, מעל המסגרת */
+.wrn-c2 #c2-space-readiness .wrn-opt::before {
+  content: '';
+  position: absolute;
+  inset-block: -1px;
+  inset-inline-start: -1px;
+  width: 5px;
+  border-start-start-radius: 12px;
+  border-end-start-radius: 12px;
+  background: var(--rd-smoke);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--rd-dur) ease-out;
+}
+
+.wrn-c2 #c2-space-readiness .wrn-opt:not(.is-on):hover {
+  border-color: #bccacd;
+  background: var(--white);
+}
+
+.wrn-c2 #c2-space-readiness .wrn-opt:has(input:focus-visible) {
+  outline: 3px solid var(--rd-navy);
+  outline-offset: 3px;
+}
+
+.wrn-c2 #c2-space-readiness .wrn-opt.is-on {
+  border-color: var(--rd-smoke);
+  background: var(--rd-tint);
+  font-weight: 400;
+  color: var(--rd-text);
+}
+
+.wrn-c2 #c2-space-readiness .wrn-opt.is-on::before {
+  opacity: 1;
+}
+
+/* עיגול הבחירה: מסגרת אפורה-כחלחלה; נבחר — מסגרת ונקודה בטורקיז מעושן */
+.wrn-c2 #c2-space-readiness .wrn-opt__box {
+  width: 24px;
+  height: 24px;
+  margin-top: 3px;
+  border: 2px solid var(--rd-radio);
+  background: var(--white);
+  transition: border-color var(--rd-dur) ease-out;
+}
+
+.wrn-c2 #c2-space-readiness .wrn-opt.is-on .wrn-opt__box {
+  border-color: var(--rd-smoke-ink);
+  background: var(--white);
+}
+
+.wrn-c2 #c2-space-readiness .wrn-opt.is-on .wrn-opt__box--radio::after {
+  width: 12px;
+  height: 12px;
+  background: var(--rd-smoke-ink);
+}
+
+.wrn-c2 #c2-space-readiness .c2-ready__opt {
+  display: grid;
+  gap: 4px;
+}
+
+.wrn-c2 #c2-space-readiness .c2-ready__opt strong {
+  font-size: 1.4375rem;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--rd-navy);
+}
+
+.wrn-c2 #c2-space-readiness .c2-ready__opt > span {
+  font-size: max(18px, 1.1875rem);
+  line-height: 1.55;
+}
+
+/* ---------- הצילום ---------- */
+.wrn-c2 #c2-space-readiness .c2-ready__art {
+  grid-area: art;
+  align-self: start;
+  margin: clamp(26px, 2.6cqi, 36px) 0 0;
+}
+
+.wrn-c2 #c2-space-readiness .c2-ready__art img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 18px;
+  box-shadow:
+    0 10px 30px rgba(11, 38, 59, 0.08),
+    0 2px 6px rgba(11, 38, 59, 0.05);
+}
+
+/* ---------- כרטיס ההסבר בתחתית ---------- */
+.wrn-c2 #c2-space-readiness > .c2-paras {
+  grid-area: paras;
+  margin-top: clamp(32px, 3.4cqi, 48px);
+  padding: clamp(22px, 2.6cqi, 34px) clamp(22px, 3cqi, 36px);
+  border: 1px solid var(--rd-line);
+  border-radius: 16px;
+  background: var(--rd-card);
+  box-shadow: 0 6px 22px rgba(11, 38, 59, 0.05);
+}
+
+.wrn-c2 #c2-space-readiness > .c2-paras p {
+  max-width: 72ch;
+  margin: 0;
+  line-height: 1.65;
+  text-align: start;
+  color: var(--rd-text);
+}
+
+.wrn-c2 #c2-space-readiness > .c2-paras p + p {
+  margin-top: 0.9em;
+}
+
+/* ---------- מסך רחב: שתי עמודות ---------- */
+@container (min-width: 800px) {
+  .wrn-c2 #c2-space-readiness {
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    grid-template-rows: auto 1fr auto;
+    grid-template-areas:
+      'lead art'
+      'pick art'
+      'paras paras';
+    column-gap: clamp(32px, 3.4cqi, 48px);
+  }
+
+  .wrn-c2 #c2-space-readiness .c2-ready__art {
+    margin-top: 0;
+  }
+}
+
+/* מסך צר: הצילום ברוחב נוח, לא רחב מן העמודה */
+@container (max-width: 799px) {
+  .wrn-c2 #c2-space-readiness .c2-ready__art {
+    max-width: 640px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wrn-c2 #c2-space-readiness .wrn-opt,
+  .wrn-c2 #c2-space-readiness .wrn-opt::before,
+  .wrn-c2 #c2-space-readiness .wrn-opt__box {
+    transition: none;
+  }
+}
