@@ -1,9 +1,4 @@
 import { useId, useRef, useState } from 'react'
-import { OptionGroup } from '../components/parts'
-import whoArt from '../assets/four-ms/who.jpg'
-import whatArt from '../assets/four-ms/what.jpg'
-import whenArt from '../assets/four-ms/when.jpg'
-import whereArt from '../assets/four-ms/where.jpg'
 
 /* ההמחשות של הלומדה. כל הכיתובים הם טקסט HTML חי מקובצי הפרקים; הגרפיקה
    עצמה (SVG / CSS) קישוט בלבד (aria-hidden), ואין בה טקסט. */
@@ -105,79 +100,6 @@ export function ArtCaptions({ title, groups }) {
           </ul>
         </div>
       ))}
-    </div>
-  )
-}
-
-/* ---------- ארבעת המ״מים ----------
-   ארבעה כרטיסי קריאה במערך 2×2 (מימין לשמאל: מי? · מה? · מתי? · מקום).
-   בכל כרטיס הטקסט מימין והדימוי משמאל; צד הדימוי הפונה לטקסט נמוג אל
-   הקרם של הכרטיס (mask ב-CSS). הדימויים קישוט בלבד — המשמעות בטקסט.
-   השיוך לפי השאלה עצמה, כך ששינוי סדר בנתונים לא יחליף תמונות. */
-const M_ART = {
-  'מי?': { src: whoArt, pos: '30% 50%' },
-  'מה?': { src: whatArt, pos: '38% 50%' },
-  'מתי?': { src: whenArt, pos: '40% 55%' },
-  מקום: { src: whereArt, pos: '34% 50%' },
-}
-
-export function FourMs({ items }) {
-  return (
-    <ul className="wrn-4m">
-      {items.map((item) => {
-        const art = M_ART[item.q]
-        return (
-          <li key={item.q} className="wrn-4m__card">
-            <div className="wrn-4m__body">
-              <p className="wrn-4m__q">{item.q}</p>
-              <p className="wrn-4m__text">{item.text}</p>
-            </div>
-            {art && (
-              <div className="wrn-4m__media" aria-hidden="true">
-                <img src={art.src} alt="" loading="lazy" decoding="async" style={{ objectPosition: art.pos }} />
-              </div>
-            )}
-          </li>
-        )
-      })}
-    </ul>
-  )
-}
-
-/* ---------- מוכנות הכוחות מול יכולות האיסוף ----------
-   שני המצבים שבשקף 36 כבחירה (radio), ומדים שמראים את היחס ההפוך שהשקף
-   מתאר: ככל שהמוכנות גבוהה יותר נדרש פחות מגע איסופי, ולהפך. */
-export function ReadinessBalance({ title, levels, meters }) {
-  const name = useId()
-  const [level, setLevel] = useState(0)
-  return (
-    <div className={`wrn-ready wrn-ready--${level === 0 ? 'high' : 'low'}`}>
-      <div className="wrn-ready__pick">
-        <OptionGroup
-          name={name}
-          legend={title}
-          legendClass="wrn-sub"
-          layout="stack"
-          options={levels.map((l) => (
-            <span key={l.label} className="wrn-ready__opt">
-              <strong>{l.label}</strong>
-              <span>{l.text}</span>
-            </span>
-          ))}
-          value={level}
-          onChange={setLevel}
-        />
-      </div>
-      <div className="wrn-ready__meters">
-        {meters.map((m, i) => (
-          <div key={m} className={`wrn-ready__meter wrn-ready__meter--${i === 0 ? 'force' : 'intel'}`}>
-            <span className="wrn-ready__track" aria-hidden="true">
-              <span className="wrn-ready__fill" />
-            </span>
-            <span className="wrn-ready__name">{m}</span>
-          </div>
-        ))}
-      </div>
     </div>
   )
 }

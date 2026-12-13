@@ -1,0 +1,981 @@
+/* ============================================================
+   "מארז התרעה" — פרק 2, "יסודות ההתרעה": עיצוב
+   ------------------------------------------------------------
+   כל בורר כאן מתחיל ב-‎.wrn-c2 — המחלקה של עמוד פרק 2 בלבד — ולכן הקובץ
+   אינו משפיע על פרקים 1 ו-3, על עמוד הלומדה או על לומדות אחרות. הרקע של
+   העמוד ותפריט "תוכן הפרק" אינם משתנים כאן.
+
+   קונספט: "בניית תמונת התרעה" — אותה מערכת לאורך כל הפרק:
+     · שורת סרטון: הסרטון בעמודה רחבה ולצדו עמודה משלימה (‎.c2-vrow)
+     · עמודת קריאה עם הדגשה טיפוגרפית בלבד (‎.c2-lead / ‎.c2-key)
+     · תרגולים בכרטיס משימה אחד: מונה ופס מקוטע, תרחיש מימין ותשובה
+       משמאל, מעבר בתחתית (‎.wrn-quiz--split)
+     · איורי קו באותה שפה (‎.c2-art): נייבי, נגיעת טורקיז, נקודת זהב
+   רשת: קריאה 68ch · אמצע 900px · רחב 1200px. "מרחב ההתרעה" ו"מדרגי
+   ההתרעה" מעוצבים בקבצים משלהם (c2-space.css, c2-ladder.css).
+
+   מצבי לחיצה אחידים: רגיל (מסגרת וצל דק) · ריחוף (מסגרת טורקיז ורקע
+   טורקיז חיוור — בלי תזוזה) · נבחר (נייבי / טורקיז מלא) · מיקוד מקלדת
+   (טבעת טורקיז) · מושבת (‎.btn[disabled] של האתר).
+   תנועה: ‎200–320ms, ease-out; כבויה ב-reduced-motion.
+
+   סדר הקובץ: טוקנים ושלד · מסך פתיחה · טקסט · שורת סרטון · איורים ·
+   תרגולים · מוכנות הכוחות · ארבעת המ״מים · מדרגי ההתרעה · עמודה ואיור ·
+   מסך צר · תנועה
+   ============================================================ */
+
+.wrn-c2 {
+  --c2-max: 1200px;
+  --c2-mid: var(--video-max);
+  --c2-line: rgba(7, 26, 45, 0.12);
+  --c2-line-strong: rgba(7, 26, 45, 0.24);
+  --c2-surface: rgba(255, 255, 255, 0.78);
+  --c2-hover: #f2f9f9;
+  --c2-dur: 220ms;
+}
+
+/* ---------- שלד ---------- */
+.wrn-c2 .wrn-sec {
+  max-width: var(--c2-max);
+  margin-inline: auto;
+  padding-block: clamp(44px, 4.6vw, 72px);
+}
+
+.wrn-c2 .wrn-sec > * + * {
+  margin-top: clamp(20px, 2cqi, 28px);
+}
+
+/* המשך של אותו נושא ("מרחב ההתרעה" → מוכנות הכוחות): בלי קו מפריד */
+.wrn-c2 .wrn-sec.c2-cont {
+  padding-top: clamp(8px, 1vw, 16px);
+}
+
+.wrn-c2 .c2-cont::before {
+  content: none;
+}
+
+/* ---------- מסך הפתיחה: הכותרת בטווח 52–64px במסך מחשב ---------- */
+@media (min-width: 1101px) {
+  .wrn-c2 .wrn-chero__title {
+    font-size: clamp(52px, 3.35vw, 64px);
+  }
+}
+
+/* ---------- טקסט ---------- */
+.wrn-c2 .wrn-prose p {
+  margin-bottom: 0.7em;
+}
+
+.wrn-c2 .wrn-prose p:last-child {
+  margin-bottom: 0;
+}
+
+.wrn-c2 .c2-read {
+  max-width: 72ch;
+}
+
+.wrn-c2 .c2-read > .wrn-sub + * {
+  margin-top: 14px;
+}
+
+/* פסקת פתיחה — אותו טקסט, משקל וצבע חזקים יותר */
+.wrn-c2 .c2-lead {
+  font-weight: 600;
+  color: var(--navy);
+}
+
+/* משפט מפתח — פס זהב בצד וטקסט נייבי מודגש, בלי כרטיס */
+.wrn-c2 .wrn-prose p.c2-key {
+  max-width: 64ch;
+  margin-block: 0.9em;
+  padding: 2px 0;
+  padding-inline-start: 18px;
+  border-inline-start: 3px solid var(--gold);
+  font-size: 1.4375rem;
+  font-weight: 700;
+  line-height: 1.55;
+  color: var(--navy);
+}
+
+.wrn-c2 .wrn-prose p.c2-key:last-child {
+  margin-bottom: 0;
+}
+
+/* ---------- שורת סרטון: סרטון רחב ועמודה משלימה ---------- */
+.wrn-c2 .c2-vrow {
+  display: grid;
+  gap: clamp(18px, 2.2cqi, 32px);
+  max-width: var(--c2-max);
+}
+
+.wrn-c2 .c2-vrow--solo {
+  max-width: var(--c2-mid);
+}
+
+.wrn-c2 .c2-vrow .wrn-video {
+  width: 100%;
+}
+
+.wrn-c2 .c2-vrow__side {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.wrn-c2 .c2-vrow__side > .c2-art-panel {
+  flex: 1;
+}
+
+/* משפט הפתיחה של הנושא בעמודה המשלימה */
+.wrn-c2 .c2-vrow__lead {
+  max-width: none;
+  margin: 0;
+  padding-inline-start: 16px;
+  border-inline-start: 3px solid var(--teal);
+  font-size: 1.375rem;
+  font-weight: 600;
+  line-height: 1.55;
+  color: var(--navy);
+}
+
+@container (min-width: 900px) {
+  .wrn-c2 .c2-vrow {
+    grid-template-columns: minmax(0, 1.62fr) minmax(260px, 1fr);
+    align-items: stretch;
+  }
+}
+
+/* ---------- איורי הקו ---------- */
+.wrn-c2 .c2-art-panel {
+  display: grid;
+  place-items: center;
+  margin: 0;
+  padding: 14px;
+  border: 1px solid var(--c2-line);
+  border-radius: var(--radius-lg);
+  background: var(--c2-surface);
+}
+
+.wrn-c2 .c2-art {
+  display: block;
+  width: 100%;
+  max-width: 420px;
+  height: auto;
+  overflow: visible;
+}
+
+.wrn-c2 .c2-art * {
+  vector-effect: non-scaling-stroke;
+}
+
+.wrn-c2 .c2-art__topo path {
+  fill: none;
+  stroke: rgba(7, 26, 45, 0.08);
+  stroke-width: 1;
+}
+
+.wrn-c2 .c2-art__line {
+  fill: none;
+  stroke: var(--navy);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.wrn-c2 .c2-art__thin {
+  stroke-width: 1.2;
+  opacity: 0.7;
+}
+
+.wrn-c2 .c2-art__spine {
+  stroke-width: 2;
+}
+
+.wrn-c2 .c2-art__node {
+  fill: var(--white);
+  stroke: var(--navy);
+  stroke-width: 1.8;
+}
+
+.wrn-c2 .c2-art__link {
+  fill: none;
+  stroke: var(--teal);
+  stroke-width: 1.8;
+  stroke-dasharray: 5 6;
+  stroke-linecap: round;
+}
+
+.wrn-c2 .c2-art__link--back {
+  stroke: rgba(7, 26, 45, 0.45);
+}
+
+.wrn-c2 .c2-art__teal {
+  fill: none;
+  stroke: var(--teal);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.wrn-c2 .c2-art__tealDot {
+  fill: var(--teal);
+}
+
+.wrn-c2 .c2-art__gold {
+  fill: var(--gold);
+}
+
+.wrn-c2 .c2-art__goldRing {
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 1.5;
+  opacity: 0.75;
+}
+
+.wrn-c2 .c2-art__goldHalo {
+  fill: rgba(196, 163, 71, 0.16);
+}
+
+.wrn-c2 .c2-art__goldLine {
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.wrn-c2 .c2-art__goldLine--bold {
+  stroke-width: 2.6;
+}
+
+.wrn-c2 .c2-art__badge {
+  stroke-width: 1.5;
+}
+
+.wrn-c2 .c2-art__badge--teal {
+  fill: #e8f4f4;
+  stroke: var(--teal);
+}
+
+.wrn-c2 .c2-art__badge--navy {
+  fill: var(--navy);
+  stroke: var(--navy);
+}
+
+.wrn-c2 .c2-art__star {
+  fill: var(--gold);
+}
+
+.wrn-c2 .c2-art__bars path {
+  fill: none;
+  stroke: rgba(7, 26, 45, 0.18);
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+
+.wrn-c2 .c2-art__joint {
+  fill: var(--white);
+  stroke: var(--navy);
+  stroke-width: 1.6;
+}
+
+.wrn-c2 .c2-art__joint--top {
+  fill: var(--gold);
+  stroke: var(--gold);
+}
+
+.wrn-c2 .c2-art__tier {
+  fill: var(--white);
+  stroke: rgba(7, 26, 45, 0.55);
+  stroke-width: 1.4;
+}
+
+.wrn-c2 .c2-art__tier--top {
+  fill: #f3f6f8;
+  stroke: var(--navy);
+  stroke-width: 1.8;
+}
+
+.wrn-c2 .c2-art__seal {
+  fill: var(--navy);
+}
+
+.wrn-c2 .c2-art__seal--1 {
+  fill: var(--navy-secondary);
+}
+
+.wrn-c2 .c2-art__seal--2 {
+  fill: var(--teal-ink);
+}
+
+.wrn-c2 .c2-art__shield {
+  fill: none;
+  stroke: var(--white);
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+}
+
+.wrn-c2 .c2-art__zone {
+  fill: rgba(23, 152, 154, 0.06);
+  stroke: var(--teal);
+  stroke-width: 1.5;
+}
+
+.wrn-c2 .c2-art__zone--top {
+  fill: rgba(7, 26, 45, 0.04);
+  stroke: var(--navy);
+  stroke-dasharray: 4 5;
+}
+
+.wrn-c2 .c2-art__zone--raised {
+  fill: rgba(196, 163, 71, 0.08);
+  stroke: var(--gold);
+}
+
+.wrn-c2 .c2-art__chief {
+  fill: var(--navy);
+}
+
+.wrn-c2 .c2-art__chiefRing {
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 2;
+}
+
+.wrn-c2 .c2-art__sub {
+  fill: var(--white);
+  stroke: var(--teal);
+  stroke-width: 2;
+}
+
+.wrn-c2 .c2-art__sub--raised {
+  fill: #fbf5e6;
+  stroke: var(--gold);
+}
+
+.wrn-c2 .c2-art__ring {
+  fill: rgba(7, 26, 45, 0.03);
+  stroke: var(--navy);
+  stroke-width: 1.6;
+  stroke-dasharray: 4 5;
+}
+
+.wrn-c2 .c2-art__needle {
+  fill: var(--teal);
+}
+
+.wrn-c2 .c2-art__needle--back {
+  fill: rgba(7, 26, 45, 0.28);
+}
+
+.wrn-c2 .c2-art__end {
+  fill: var(--white);
+  stroke: var(--navy);
+  stroke-width: 1.8;
+}
+
+.wrn-c2 .c2-art__end--lead {
+  fill: var(--navy);
+}
+
+/* ---------- תרגולים: כרטיס משימה אחד ----------
+   מונה ופס מקוטע · תרחיש (מימין) · תשובה (משמאל) · מעבר. הכרטיס מבדיל את
+   התרגול מן הלמידה שסביבו, וכל התרגול — עם הכפתורים — נכנס במסך אחד. */
+.wrn-c2 .wrn-quiz--split,
+.wrn-c2 .wrn-quiz--review {
+  max-width: var(--c2-max);
+  padding: clamp(20px, 2.4cqi, 34px);
+  border: 1px solid var(--c2-line);
+  border-radius: var(--radius-lg);
+  background: var(--c2-surface);
+  box-shadow: var(--shadow-card);
+}
+
+.wrn-c2 .wrn-quiz--split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    'prog'
+    'case'
+    'answer'
+    'act';
+  gap: 22px;
+}
+
+.wrn-c2 .wrn-quiz--split > * {
+  min-width: 0;
+  margin: 0;
+}
+
+.wrn-c2 .wrn-quiz--split > .wrn-quiz__progress {
+  grid-area: prog;
+}
+
+.wrn-c2 .wrn-quiz__case {
+  grid-area: case;
+  display: grid;
+  align-content: start;
+  gap: 16px;
+}
+
+.wrn-c2 .wrn-quiz__answer {
+  grid-area: answer;
+  display: grid;
+  align-content: start;
+  gap: 16px;
+}
+
+.wrn-c2 .wrn-quiz--split > .wrn-actions {
+  grid-area: act;
+}
+
+/* ההערה "נשארו שאלות…" — בשורה משלה מתחת למעבר, רק כשיש בה תוכן */
+.wrn-c2 .wrn-quiz--split > .wrn-live {
+  grid-column: 1 / -1;
+}
+
+@container (min-width: 860px) {
+  .wrn-c2 .wrn-quiz--split {
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+    grid-template-areas:
+      'prog prog'
+      'case answer'
+      'act act';
+    column-gap: clamp(28px, 3.4cqi, 52px);
+  }
+}
+
+/* מונה ופס מקוטע: מקטע לכל פריט — מלא = הושלם, נייבי = הנוכחי */
+.wrn-c2 .wrn-quiz__progress {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.wrn-c2 .wrn-quiz__count {
+  flex: none;
+  margin: 0;
+  font-size: var(--font-small-size);
+  font-weight: 700;
+  letter-spacing: 0;
+  color: var(--teal-ink);
+}
+
+.wrn-c2 .wrn-quiz__bar {
+  display: flex;
+  flex: 1;
+  gap: 6px;
+  height: auto;
+  overflow: visible;
+  border-radius: 0;
+  background: none;
+}
+
+.wrn-c2 .wrn-quiz__bar .wrn-quiz__seg {
+  flex: 1;
+  height: 6px;
+  border-radius: var(--radius-pill);
+  background: var(--navy-12);
+  transition: background-color var(--c2-dur) ease-out;
+}
+
+.wrn-c2 .wrn-quiz__bar .wrn-quiz__seg.is-done {
+  background: var(--teal);
+}
+
+.wrn-c2 .wrn-quiz__bar .wrn-quiz__seg.is-current {
+  background: var(--navy);
+}
+
+.wrn-c2 .wrn-quiz__bar .wrn-quiz__seg.is-current.is-done {
+  background: var(--teal);
+  box-shadow: 0 0 0 2px var(--navy);
+}
+
+/* התרחיש — אזור מובחן, כמו דף מתוך תיק: לבן, פס נייבי בצד */
+.wrn-c2 .wrn-quiz__case .wrn-instr {
+  margin: 0;
+}
+
+.wrn-c2 .wrn-quiz__paras,
+.wrn-c2 .wrn-quiz__case > .wrn-quiz__text {
+  padding: 20px 24px;
+  border: 1px solid var(--c2-line);
+  border-inline-start: 4px solid var(--navy);
+  border-radius: var(--radius);
+  background: var(--white);
+}
+
+.wrn-c2 .wrn-quiz__text {
+  font-size: 1.375rem;
+  line-height: 1.6;
+}
+
+.wrn-c2 .wrn-quiz__paras > * + * {
+  margin-top: 8px;
+}
+
+/* האפשרויות — שורות בחירה ברוחב העמודה, לא שדות ריקים */
+.wrn-c2 .wrn-quiz .wrn-opts__legend--small {
+  margin-bottom: 12px;
+}
+
+.wrn-c2 .wrn-quiz .wrn-opts--stack .wrn-opts__list {
+  gap: 10px;
+  max-width: none;
+}
+
+.wrn-c2 .wrn-quiz .wrn-opts--stack .wrn-opt {
+  align-items: center;
+  min-height: 56px;
+  padding: 12px 18px;
+  font-weight: 600;
+  color: var(--navy);
+}
+
+.wrn-c2 .wrn-quiz .wrn-opt__box {
+  margin-top: 0;
+}
+
+.wrn-c2 .wrn-quiz .wrn-opt:not(.is-on, .is-ok, .is-no, .is-key):hover {
+  background: var(--c2-hover);
+}
+
+/* אחרי בדיקה: אפשרות שלא נבחרה ואינה התשובה — מעומעמת (צבע, לא שקיפות) */
+.wrn-c2 .wrn-quiz .wrn-opts.is-locked .wrn-opt:not(.is-on, .is-ok, .is-no, .is-key) {
+  border-color: var(--c2-line);
+  background: var(--paper);
+  color: var(--muted);
+}
+
+.wrn-c2 .wrn-quiz .wrn-check {
+  max-width: none;
+}
+
+/* מעבר: "הקודם" בצד ימין, הכפתור הראשי בצד שמאל, קו מפריד מעל */
+.wrn-c2 .wrn-quiz--split > .wrn-actions,
+.wrn-c2 .wrn-quiz--review > .wrn-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+  padding-top: 18px;
+  border-top: 1px solid var(--c2-line);
+}
+
+.wrn-c2 .wrn-quiz--split > .wrn-actions > .btn:not(.btn--ghost) {
+  margin-inline-start: auto;
+}
+
+.wrn-c2 .wrn-quiz--split > .wrn-actions .wrn-saved {
+  margin: 0;
+}
+
+.wrn-c2 .wrn-quiz--split .wrn-hint {
+  margin: 0;
+}
+
+/* סיכום התרגול המסכם: שתי עמודות של תוצאות */
+.wrn-c2 .wrn-quiz--review > * + * {
+  margin-top: 20px;
+}
+
+@container (min-width: 900px) {
+  .wrn-c2 .wrn-quiz__review {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 36px;
+  }
+}
+
+/* ---------- מוכנות הכוחות: בחירה ומדד השוואתי ---------- */
+.wrn-c2 .c2-ready {
+  display: grid;
+  gap: 24px;
+  max-width: var(--c2-max);
+}
+
+@container (min-width: 820px) {
+  .wrn-c2 .c2-ready {
+    grid-template-columns: minmax(0, 1.3fr) minmax(300px, 0.7fr);
+    align-items: stretch;
+  }
+}
+
+.wrn-c2 .c2-ready__title {
+  margin-bottom: 14px;
+  padding: 0;
+  font-family: var(--font-heading);
+  font-size: var(--font-h3-size);
+  font-weight: 700;
+  line-height: var(--font-h3-line-height);
+  color: var(--navy);
+}
+
+.wrn-c2 .c2-ready .wrn-opts--stack .wrn-opts__list {
+  max-width: none;
+}
+
+.wrn-c2 .c2-ready .wrn-opt {
+  padding: 16px 18px;
+}
+
+.wrn-c2 .c2-ready .wrn-opt:not(.is-on):hover {
+  background: var(--c2-hover);
+}
+
+.wrn-c2 .c2-ready__opt {
+  display: grid;
+  gap: 2px;
+}
+
+.wrn-c2 .c2-ready__opt strong {
+  font-weight: 700;
+  color: var(--navy);
+}
+
+.wrn-c2 .c2-ready__gauge {
+  display: grid;
+  place-items: center;
+  padding: 24px 20px 20px;
+  border: 1px solid var(--c2-line);
+  border-radius: var(--radius-lg);
+  background: var(--c2-surface);
+}
+
+.wrn-c2 .c2-ready__meters {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 40px minmax(0, 1fr);
+  align-items: start;
+  gap: 8px;
+  width: 100%;
+  max-width: 360px;
+}
+
+.wrn-c2 .c2-ready__meter {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+}
+
+.wrn-c2 .c2-ready__meter--force {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.wrn-c2 .c2-ready__meter--intel {
+  grid-column: 3;
+  grid-row: 1;
+}
+
+.wrn-c2 .c2-ready__swap {
+  grid-column: 2;
+  grid-row: 1;
+  align-self: center;
+  width: 40px;
+  height: 120px;
+  margin-top: 40px;
+  fill: none;
+  stroke: var(--c2-line-strong);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.wrn-c2 .c2-ready__track {
+  --v: 0.5;
+  position: relative;
+  width: 60px;
+  height: 200px;
+  overflow: hidden;
+  border: 1.5px solid var(--c2-line-strong);
+  border-radius: 12px;
+  background: var(--white);
+}
+
+.wrn-c2 .c2-ready__tick {
+  position: absolute;
+  z-index: 1;
+  inset-inline: 0;
+  height: 1px;
+  background: rgba(7, 26, 45, 0.12);
+}
+
+.wrn-c2 .c2-ready__fill {
+  position: absolute;
+  inset: 0;
+  transform: scaleY(var(--v));
+  transform-origin: bottom;
+  transition: transform 320ms ease-out;
+}
+
+/* מוכנות — נייבי מלא; איסוף — טורקיז מפוספס (לא צבע בלבד) */
+.wrn-c2 .c2-ready__meter--force .c2-ready__fill {
+  background: var(--navy);
+}
+
+.wrn-c2 .c2-ready__meter--intel .c2-ready__fill {
+  background: repeating-linear-gradient(135deg, var(--teal) 0 6px, #36a9ab 6px 12px);
+}
+
+/* קו הרמה — זהב, מעל המילוי */
+.wrn-c2 .c2-ready__level {
+  position: absolute;
+  z-index: 2;
+  inset-inline: 0;
+  bottom: calc(var(--v) * 100% - 1.5px);
+  height: 3px;
+  background: var(--gold);
+  transition: bottom 320ms ease-out;
+}
+
+.wrn-c2 .c2-ready__name {
+  max-width: 150px;
+  font-size: var(--font-small-size);
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--navy);
+  text-align: center;
+}
+
+/* לפני בחירה: שני המדים באמצע, חיוורים, בלי קו רמה */
+.wrn-c2 .c2-ready--idle .c2-ready__fill {
+  opacity: 0.22;
+}
+
+.wrn-c2 .c2-ready--idle .c2-ready__level {
+  opacity: 0;
+}
+
+.wrn-c2 .c2-ready--high .c2-ready__meter--force .c2-ready__track {
+  --v: 0.88;
+}
+
+.wrn-c2 .c2-ready--high .c2-ready__meter--intel .c2-ready__track {
+  --v: 0.3;
+}
+
+.wrn-c2 .c2-ready--low .c2-ready__meter--force .c2-ready__track {
+  --v: 0.28;
+}
+
+.wrn-c2 .c2-ready--low .c2-ready__meter--intel .c2-ready__track {
+  --v: 0.86;
+}
+
+/* ---------- ארבעת המ״מים: מטריצה 2×2 ---------- */
+.wrn-c2 .c2-4m {
+  display: grid;
+  gap: 18px;
+  max-width: var(--c2-max);
+  margin-bottom: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@container (min-width: 700px) {
+  .wrn-c2 .c2-4m {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.wrn-c2 .c2-4m__card {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  overflow: hidden;
+  border: 1px solid var(--c2-line);
+  border-radius: var(--radius-lg);
+  background: var(--white);
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+  transition:
+    border-color var(--c2-dur) ease-out,
+    box-shadow var(--c2-dur) ease-out;
+}
+
+.wrn-c2 .c2-4m__card:hover {
+  border-color: var(--teal);
+  box-shadow: var(--shadow-card);
+}
+
+.wrn-c2 .c2-4m__card:has(.c2-4m__btn:focus-visible) {
+  outline: 3px solid var(--teal);
+  outline-offset: 3px;
+}
+
+.wrn-c2 .c2-4m__media {
+  aspect-ratio: 16 / 5.4;
+  overflow: hidden;
+  background: #0d2234;
+}
+
+.wrn-c2 .c2-4m__media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 300ms ease-out;
+}
+
+.wrn-c2 .c2-4m__body {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px 18px;
+  padding: 16px 22px 18px;
+  transition:
+    background-color var(--c2-dur) ease-out,
+    color var(--c2-dur) ease-out;
+}
+
+.wrn-c2 .c2-4m__q {
+  margin: 0;
+  font-size: clamp(2rem, 2.6cqi, 2.5rem);
+  line-height: 1.1;
+  color: var(--navy);
+}
+
+/* הכותרת היא הכפתור; שטח הלחיצה נמתח על כל הכרטיס */
+.wrn-c2 .c2-4m__btn {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+.wrn-c2 .c2-4m__btn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.wrn-c2 .c2-4m__btn:focus-visible {
+  outline: none;
+}
+
+.wrn-c2 .c2-4m__text {
+  max-width: none;
+  margin: 0;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+
+.wrn-c2 .c2-4m__mark {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 1.5px solid var(--c2-line-strong);
+  border-radius: 50%;
+  color: var(--teal);
+  transition:
+    transform var(--c2-dur) ease-out,
+    border-color var(--c2-dur) ease-out,
+    color var(--c2-dur) ease-out;
+}
+
+/* פתוח: התמונה מתקרבת, ואזור ההסבר נייבי — ההסבר בולט יותר */
+.wrn-c2 .c2-4m__card.is-on {
+  border-color: var(--navy);
+  box-shadow:
+    0 0 0 1px var(--navy),
+    var(--shadow-card);
+}
+
+.wrn-c2 .c2-4m__card.is-on .c2-4m__media img {
+  transform: scale(1.05);
+}
+
+.wrn-c2 .c2-4m__card.is-on .c2-4m__body {
+  background: var(--navy);
+  box-shadow: inset 0 3px 0 var(--gold);
+}
+
+.wrn-c2 .c2-4m__card.is-on .c2-4m__q {
+  color: var(--white);
+}
+
+.wrn-c2 .c2-4m__card.is-on .c2-4m__text {
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.95);
+}
+
+.wrn-c2 .c2-4m__card.is-on .c2-4m__mark {
+  border-color: rgba(196, 163, 71, 0.7);
+  color: var(--gold);
+  transform: rotate(180deg);
+}
+
+/* ---------- מדרגי ההתרעה: טקסט הפאנל בגודל גוף ---------- */
+.wrn-c2 .c2-ld__panelText p {
+  font-size: 1.1875rem;
+  line-height: 1.7;
+}
+
+.wrn-c2 .c2-ld__panelText p + p {
+  margin-top: 10px;
+}
+
+/* ---------- טקסט ולצדו איור (הסמכות של הרמות הכפופות) ---------- */
+.wrn-c2 .c2-split {
+  display: grid;
+  gap: clamp(22px, 3cqi, 48px);
+  max-width: var(--c2-max);
+}
+
+@container (min-width: 900px) {
+  .wrn-c2 .c2-split {
+    grid-template-columns: minmax(0, 1.45fr) minmax(280px, 1fr);
+    align-items: start;
+  }
+
+  .wrn-c2 .c2-split__art {
+    position: sticky;
+    top: calc(var(--header-h) + 24px);
+  }
+}
+
+/* ---------- מסך צר ---------- */
+@container (max-width: 560px) {
+  .wrn-c2 .wrn-quiz__progress {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .wrn-c2 .wrn-quiz__bar {
+    flex-basis: 100%;
+  }
+
+  .wrn-c2 .c2-4m__body {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .wrn-c2 .c2-4m__text {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  .wrn-c2 .wrn-prose p.c2-key {
+    font-size: 1.25rem;
+  }
+}
+
+/* ---------- תנועה ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .wrn-c2 .wrn-quiz__seg,
+  .wrn-c2 .c2-ready__fill,
+  .wrn-c2 .c2-ready__level,
+  .wrn-c2 .c2-4m__card,
+  .wrn-c2 .c2-4m__media img,
+  .wrn-c2 .c2-4m__body,
+  .wrn-c2 .c2-4m__mark {
+    transition: none;
+  }
+
+  .wrn-c2 .c2-4m__card.is-on .c2-4m__media img {
+    transform: none;
+  }
+}

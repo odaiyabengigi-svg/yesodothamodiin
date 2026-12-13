@@ -1,13 +1,21 @@
 import * as d from '../data/chapter-2.js'
-import { Prose, Section, SubHead, VideoArea } from '../components/parts'
+import { Prose, Section, SubHead } from '../components/parts'
 import { PagedChoice, QuizStepper } from '../interactions/exercises'
-import { FourMs, ReadinessBalance } from '../interactions/visuals'
 import WarningSpace from './chapter2/WarningSpace'
 import WarningLadder from './chapter2/WarningLadder'
+import VideoRow from './chapter2/VideoRow'
+import FourMGrid from './chapter2/FourMGrid'
+import ReadinessGauge from './chapter2/ReadinessGauge'
+import { AuthorityArt, CompassArt, ResponsibilityArt, SharedLanguageArt } from './chapter2/art'
 import { ui } from '../data/ui'
+import '../styles/chapter-2.css'
 
 /* פרק 2 — "יסודות ההתרעה" (שקפים 29–56). כאן רק ההרכבה; כל הטקסט בא
-   מ-data/chapter-2.js. */
+   מ-data/chapter-2.js. העיצוב — styles/chapter-2.css (כולו תחת ‎.wrn-c2),
+   ו-c2-space.css / c2-ladder.css לשני המקטעים שיש להם קובץ משלהם.
+
+   קונספט: "בניית תמונת התרעה" — לאורך הפרק אותה מערכת: שורת סרטון עם
+   עמודה משלימה, תרגולים בכרטיס משימה אחד, ואיורי קו באותה שפה. */
 
 /* שם המד השני במאזני המוכנות — צירוף מתוך שקף 35, כפי שהוא כתוב שם */
 const COLLECTION = d.space1.paras[0].match(/יכולות האיסוף והמחקר/)[0]
@@ -30,17 +38,37 @@ export const meta = {
   ],
 }
 
+/* פסקאות כפי שהן, בסדרן; פסקה אחת או שתיים מקבלות הדגשה טיפוגרפית בלבד:
+   lead — פסקת פתיחה בולטת, key — משפט מפתח עם פס זהב */
+function Paras({ paras, lead = -1, keyAt = -1 }) {
+  return (
+    <div className="wrn-prose c2-paras">
+      {paras.map((p, i) => (
+        <p key={p} className={i === lead ? 'c2-lead' : i === keyAt ? 'c2-key' : undefined}>
+          {p}
+        </p>
+      ))}
+    </div>
+  )
+}
+
 export default function Chapter2() {
   return (
     <>
       {/* שקף 29 ("נושאי הלמידה") הוסר בכוונה — הפרק נפתח ישר בסרטון, כמו
           פרקי "מעגל המודיעין". ראו REMOVED ב-qa/check-content.mjs. */}
 
-      {/* שקפים 30–31 */}
+      {/* שקפים 30–31: הסרטון ולצדו המחשת השיח קמ״ן–מפקד, ואחריהם הטקסט */}
       <Section id="c2-basics" slides={[30, 31]} title={d.basicsVideo.title}>
-        <VideoArea title={d.basicsVideo.title} slide={30} />
-        <SubHead>{d.language.title}</SubHead>
-        <Prose paras={d.language.paras} />
+        <VideoRow title={d.basicsVideo.title} slide={30}>
+          <figure className="c2-art-panel">
+            <SharedLanguageArt label={ui.artSharedLanguage} />
+          </figure>
+        </VideoRow>
+        <div className="c2-read">
+          <SubHead>{d.language.title}</SubHead>
+          <Paras paras={d.language.paras} keyAt={1} />
+        </div>
       </Section>
 
       {/* שקפים 32–33 — בדיקה ומשוב לכל אירוע; מפתח התשובות ב-data/chapter-2.js */}
@@ -55,19 +83,24 @@ export default function Chapter2() {
         <WarningSpace lanes={d.space1.paras} titles={ui.spaceKinds} />
       </Section>
 
-      {/* שקף 36 — המשך "מרחב ההתרעה"; הכותרת לא חוזרת פעם שנייה ברצף */}
-      <Section id="c2-space-readiness" slides={36} label={d.space2.title}>
+      {/* שקף 36 — המשך "מרחב ההתרעה" באותו נושא (בלי קו מפריד ובלי כותרת חוזרת) */}
+      <Section id="c2-space-readiness" slides={36} label={d.space2.title} className="c2-cont">
         <p className="wrn-lead">{d.space2.lead}</p>
-        <ReadinessBalance title={d.space2.readinessTitle} levels={d.space2.levels} meters={[d.space2.readinessTitle, COLLECTION]} />
-        <Prose paras={d.space2.paras} />
+        <ReadinessGauge title={d.space2.readinessTitle} levels={d.space2.levels} meters={[d.space2.readinessTitle, COLLECTION]} />
+        <Prose paras={d.space2.paras} className="c2-paras" />
       </Section>
 
-      {/* שקפים 37–38 (ושקף 34, שזהה ל-38) */}
+      {/* שקפים 37–38 (ושקף 34, שזהה ל-38): הסרטון, ולצדו משפט הפתיחה והמצפן;
+          אחריהם מטריצת ארבעת המ״מים והפסקאות שאחריה */}
       <Section id="c2-four-m" slides={[34, 37, 38]} title={d.fourMVideo.title}>
-        <VideoArea title={d.fourMVideo.title} slide={37} />
-        <p className="wrn-lead">{d.fourM2.intro}</p>
-        <FourMs items={d.fourM2.items} />
-        <Prose paras={d.fourM2.paras} />
+        <VideoRow title={d.fourMVideo.title} slide={37}>
+          <p className="c2-vrow__lead">{d.fourM2.intro}</p>
+          <figure className="c2-art-panel">
+            <CompassArt label={ui.artCompass} />
+          </figure>
+        </VideoRow>
+        <FourMGrid items={d.fourM2.items} label={d.fourM2.title} />
+        <Paras paras={d.fourM2.paras} keyAt={1} />
       </Section>
 
       {/* שקפים 39–43: הטקסט מימין, ומשמאל מסלול אלכסוני עם שלוש תחנות ומתחתיו —
@@ -90,17 +123,28 @@ export default function Chapter2() {
         <QuizStepper id="c2-quiz" questions={d.quiz.questions} />
       </Section>
 
-      {/* שקף 54 — סרטון בלי כותרת במצגת */}
-      <Section id="c2-video" slides={54} label={ui.videoUntitled}>
-        <VideoArea slide={54} />
+      {/* שקפים 54–55: הסרטון של שקף 54 (בלי כותרת במצגת) פותח את הנושא שאחריו —
+          כמו שאר הסרטונים בפרק — ולכן הוא מוצג מתחת לכותרת הנושא, לפני
+          הפסקאות של שקף 55. סדר התוכן עצמו לא השתנה. */}
+      <Section id="c2-responsibility" slides={[54, 55]} title={d.responsibility.title}>
+        <VideoRow slide={54}>
+          <figure className="c2-art-panel">
+            <ResponsibilityArt label={ui.artResponsibility} />
+          </figure>
+        </VideoRow>
+        <div className="c2-read">
+          <Paras paras={d.responsibility.paras} lead={0} keyAt={2} />
+        </div>
       </Section>
 
-      {/* שקפים 55–56 */}
-      <Section id="c2-responsibility" slides={55} title={d.responsibility.title}>
-        <Prose paras={d.responsibility.paras} />
-      </Section>
-      <Section id="c2-authority" slides={56} title={d.authority.title}>
-        <Prose paras={d.authority.paras} />
+      {/* שקף 56: הטקסט בעמודת קריאה, ולצדו המחשת הרמות */}
+      <Section id="c2-authority" slides={56} title={d.authority.title} className="c2-last">
+        <div className="c2-split">
+          <Paras paras={d.authority.paras} lead={0} keyAt={3} />
+          <figure className="c2-art-panel c2-split__art">
+            <AuthorityArt label={ui.artAuthority} />
+          </figure>
+        </div>
       </Section>
     </>
   )
