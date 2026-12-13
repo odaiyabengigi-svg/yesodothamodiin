@@ -792,32 +792,19 @@
 
 /* ---------- תרגול מושגי יסוד (‎#c2-concepts, ‎.wrn-quiz--concepts) ----------
    אזור ממורכז ישירות על רקע העמוד — בלי כרטיס, מונה או פס התקדמות:
-   כותרת וקו שיער עם מקטע זהב בקצה הימני · הוראה · רצועת האירוע (כחול-
+   כותרת וקו שיער אפור רציף · הוראה · רצועת האירוע (כחול-
    אפרפר, פס טורקיז) · שלוש תשובות בשורה · בדיקה ומשוב · מעבר עם קו מעליו */
 .wrn-c2 #c2-concepts .wrn-head {
   max-width: var(--c2-max);
 }
 
-/* קו השיער לכל רוחב האזור, ומקטע הזהב הקצר יושב על קצהו הימני */
+/* קו שיער אפור דק לכל רוחב האזור, רציף עד הקצה הימני — בלי מקטע זהב */
 .wrn-c2 #c2-concepts .wrn-head .gold-rule {
-  position: relative;
   width: 100%;
   height: 1px;
   margin-block: 18px 0;
   border-radius: 0;
   background: var(--border);
-}
-
-.wrn-c2 #c2-concepts .wrn-head .gold-rule::before {
-  content: '';
-  position: absolute;
-  inset-inline-start: 0;
-  top: 50%;
-  width: 58px;
-  height: 4px;
-  border-radius: 2px;
-  background: var(--gold);
-  transform: translateY(-50%);
 }
 
 .wrn-c2 .wrn-quiz--concepts {
